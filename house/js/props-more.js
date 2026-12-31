@@ -1,4 +1,5 @@
-/* The house prop collection, part two (2026-12-31): the 33 room, kitchen and night-patch props.
+/* The house prop collection, part two (2026-12-31): the 33 room, kitchen and night-patch props, and the 3 garden tools,
+ * and the aquarium shop props (group A, from Fish Tanks).
  * Kept out of house/js/props.js so the games that load props.js don't download drawings they don't use.
  * Load it AFTER house/js/props.js (it registers into the same window.HOUSE_PROPS with HOUSE_PROPS.add):
  *   <script src="../house/js/props.js"></script><script src="../house/js/props-more.js"></script>
@@ -1225,6 +1226,239 @@
         `<circle cx="-7.2" cy="-20.4" r="2" fill="${c.brass}" stroke="${c.line}" stroke-width="${w(1)}"/><circle cx="8.2" cy="-19.4" r="2" fill="${c.pinHead}" stroke="${c.line}" stroke-width="${w(1)}"/>` +
         `<ellipse cx="0" cy="-7" rx="10" ry="7" fill="${c.tomato}" stroke="${c.line}" stroke-width="${w(1.6)}"/><path d="M-4,-13 Q-6,-7 -4,-1 M4,-13 Q6,-7 4,-1 M0,-14 V0" fill="none" stroke="${c.tomatoD}" stroke-width="${w(1.1)}"/>` +
         `<path d="M-3,-13.6 L0,-12 L3,-13.6 L1.4,-15.6 L-1.4,-15.6 Z" fill="${c.leaf}" stroke="${c.line}" stroke-width="${w(1)}"/>`);
+    },
+  });
+})();
+
+/* ---------- group A: the aquarium shop (air-pump, flake-tin, fish-net) ----------
+ * From Fish Tanks' glow-up 3 low shelf (fish-tanks/js/sea.js, 2026-12-31): drawn there in a 400 x 92 strip with the
+ * shelf at y = 90, scaled into the prop box here. The game keeps its own copy (it draws them in place). */
+(function () {
+  "use strict";
+  const H = window.HOUSE_PROPS, O = H.P.O;
+  const SH = "#5a3e2a";
+  const n = (v) => Math.round(v * 10) / 10;
+  const shadow = (cx, rx) => `<ellipse cx="${cx}" cy="90.3" rx="${rx}" ry="2.4" fill="${SH}" opacity=".28"/>`;
+  const fishPath = "M34 51 C26 38 16 32 6 34 C8 41 12 45 17 48 C11 50 9 54 10 58 C14 57 18 57 21 58 C15 63 11 69 8 76 C18 78 28 70 34 58 Z " +
+    "M64 34 C62 23 53 16 42 15 C44 22 43 30 40 37 Z M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z";
+  // a round tin of fish flakes: a knurled brass shaker lid, a cobalt body with a light and a shade side, a paper label
+  // with a goldfish on it, and a few flakes spilled on the shelf
+  const tin = (cx) => {
+    const L = cx - 21, R = cx + 21, T = 42, B = 87;
+    const body = `M${L} ${T} V${B} Q${cx} ${B + 4.5} ${R} ${B} V${T} Z`;
+    let s = shadow(cx + 2, 26);
+    s += `<path d="${body}" fill="#4f86c6"/>`;
+    s += `<path d="M${L + 3} ${T + 2} V${B - 1} Q${L + 6} ${B + 1.4} ${L + 10} ${B + 2.2} V${T + 3} Z" fill="#7aa6dc"/>`;   // light side
+    s += `<path d="M${R - 9} ${T + 3} V${B + 2.2} Q${R - 5} ${B + 1.4} ${R - 2.4} ${B} V${T + 2} Z" fill="#3a6aa6"/>`;    // shade side
+    // the paper label, curving round the tin
+    s += `<path d="M${L} 54 Q${cx} 58.5 ${R} 54 V78 Q${cx} 82.5 ${L} 78 Z" fill="#fdf0d8" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    s += `<path d="M${R - 8} 56.6 V80.4" stroke="#ecd6b2" stroke-width="5" />`;   // the label's own shade side
+    s += `<g transform="translate(${cx - 10} 57.4) scale(.22)"><path d="${fishPath}" fill="#ff8a70" stroke="${O}" stroke-width="5" stroke-linejoin="round"/><circle cx="66" cy="48" r="4.5" fill="${O}"/></g>`;
+    s += `<path d="M${cx - 9} 74.6 H${cx + 7}" stroke="#d9805e" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<path d="M${cx - 6} 77.8 H${cx + 4}" stroke="#e8b48a" stroke-width="1.3" stroke-linecap="round"/>`;
+    s += `<path d="${body}" fill="none" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>`;
+    s += `<path d="M${L} 46 Q${cx} 50 ${R} 46" stroke="#3a6aa6" stroke-width="1.4" fill="none"/>`;                    // a rolled seam under the lid
+    // the brass lid: a knurled band and a top with shaker holes and a flip flap
+    s += `<path d="M${L - 1.5} ${T} Q${cx} ${T + 5} ${R + 1.5} ${T} V${T - 8} Q${cx} ${T - 3} ${L - 1.5} ${T - 8} Z" fill="#c9a050" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    for (let x = L + 2; x < R; x += 4.2) s += `<path d="M${n(x)} ${n(T - 5.6 + Math.abs(x - cx) * -0.09 + 2.4)} v4" stroke="${x > cx + 8 ? "#a8823a" : "#e0bd72"}" stroke-width="1.3" stroke-linecap="round"/>`;
+    s += `<ellipse cx="${cx}" cy="${T - 8}" rx="${22.5}" ry="4.6" fill="#e0bd72" stroke="${O}" stroke-width="2"/>`;
+    s += `<path d="M${cx - 15} ${T - 8.4} Q${cx - 6} ${T - 11.8} ${cx + 4} ${T - 11.6}" stroke="#f3d99a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+    s += [[-9, -7.4], [-5, -6.2], [-1, -7.8], [-5.4, -9.4]].map(([dx, dy]) => `<circle cx="${cx + dx}" cy="${T + dy}" r="1.15" fill="${O}"/>`).join("");
+    s += `<path d="M${cx + 4} ${T - 8.6} Q${cx + 10} ${T - 17} ${cx + 17} ${T - 9.6} Q${cx + 11} ${T - 6.6} ${cx + 4} ${T - 8.6} Z" fill="#c9a050" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;  // the flap, flipped open
+    // spilled flakes
+    s += [[R + 6, 88.6, "#ff8a70", 20], [R + 12, 89.2, "#f2c14e", -30], [R + 3, 89.6, "#8fbf5a", 60], [R + 17, 88.8, "#ff8a70", -10]].map(([x, y, c, r]) =>
+      `<path d="M${x - 2} ${y} l1.6 -1.6 l2.6 .4 l-.6 2 Z" fill="${c}" stroke="${O}" stroke-width=".9" stroke-linejoin="round" transform="rotate(${r} ${x} ${y})"/>`).join("");
+    return s;
+  };
+  // the aquarium air pump: a moulded case with a lighter top face, a vent grille, a name plate, an airflow dial, a light,
+  // rubber feet, a brass nozzle on top (the air line runs from it) and the power cord trailing off the back
+  const pump = (x, cordRight) => {
+    const W = 62, T = 63, B = 86;
+    let s = shadow(x + W / 2, W / 2 + 4);
+    // the cord first, so it tucks behind the case
+    s += cordRight
+      ? `<path d="M${x + W - 4} ${B - 6} C${x + W + 10} ${B - 6} ${x + W + 8} 89 ${x + W + 22} 89" stroke="${O}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${x + W - 4} ${B - 6} C${x + W + 10} ${B - 6} ${x + W + 8} 89 ${x + W + 22} 89" stroke="#4a4a48" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+      : `<path d="M${x + 4} ${B - 6} C${x - 10} ${B - 6} ${x - 8} 89 ${x - 22} 89" stroke="${O}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${x + 4} ${B - 6} C${x - 10} ${B - 6} ${x - 8} 89 ${x - 22} 89" stroke="#4a4a48" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    s += `<rect x="${x + 6}" y="${B - 1}" width="9" height="4.6" rx="2" fill="#4a4a48" stroke="${O}" stroke-width="1.4"/><rect x="${x + W - 15}" y="${B - 1}" width="9" height="4.6" rx="2" fill="#4a4a48" stroke="${O}" stroke-width="1.4"/>`;
+    // the nozzle
+    s += `<rect x="${x + W - 17}" y="${T - 8}" width="7" height="9" rx="1.6" fill="#c9a050" stroke="${O}" stroke-width="1.5"/><path d="M${x + W - 15.4} ${T - 6} v5" stroke="#e0bd72" stroke-width="1.2" stroke-linecap="round"/>`;
+    s += `<rect x="${x}" y="${T}" width="${W}" height="${B - T}" rx="8" fill="#5fb3a8"/>`;
+    s += `<path d="M${x + 3} ${T + 7.5} H${x + W - 3}" stroke="#4a968c" stroke-width="1.4"/>`;
+    s += `<path d="M${x + 1.4} ${T + 7} V${T + 6} Q${x + 1.4} ${T + 1.2} ${x + 8} ${T + 1.2} H${x + W - 8} Q${x + W - 1.4} ${T + 1.2} ${x + W - 1.4} ${T + 6} V${T + 7} Z" fill="#8fd0c4"/>`;   // the top face, catching the light
+    s += `<path d="M${x + W - 6} ${T + 9} V${B - 4}" stroke="#4a968c" stroke-width="3.4" stroke-linecap="round"/>`;                                  // shade side
+    s += `<path d="M${x + 4} ${T + 10} V${B - 5}" stroke="#86ccc0" stroke-width="2.2" stroke-linecap="round"/>`;                                       // light edge
+    // name plate and vent grille
+    s += `<rect x="${x + 9}" y="${T + 10}" width="20" height="5.6" rx="2" fill="#e0bd72" stroke="${O}" stroke-width="1.2"/><path d="M${x + 12} ${T + 12.8} h7 M${x + 21} ${T + 12.8} h4" stroke="#a8823a" stroke-width="1" stroke-linecap="round"/>`;
+    for (let i = 0; i < 3; i++) s += `<rect x="${x + 9}" y="${T + 18.4 + i * 3.6}" width="20" height="2" rx="1" fill="#3c7f77"/>`;
+    // the airflow dial: ticks round a cream knob with a pointer
+    const dx = x + W - 17, dy = T + 15.5;
+    for (let a = -120; a <= 120; a += 40) { const r = a * Math.PI / 180; s += `<path d="M${n(dx + Math.sin(r) * 8.2)} ${n(dy - Math.cos(r) * 8.2)} L${n(dx + Math.sin(r) * 9.8)} ${n(dy - Math.cos(r) * 9.8)}" stroke="${O}" stroke-width="1" stroke-linecap="round"/>`; }
+    s += `<circle cx="${dx}" cy="${dy}" r="6.2" fill="#fdf0d8" stroke="${O}" stroke-width="1.6"/><path d="M${dx + 2.6} ${dy + 3.6} A4.6 4.6 0 0 0 ${dx + 4.4} ${dy - .6}" stroke="#e2cfae" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M${dx} ${dy} L${dx + 3.4} ${dy - 3.4}" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<circle class="ps-led" cx="${x + 35}" cy="${T + 12.8}" r="2.3" fill="#7ee08f" stroke="${O}" stroke-width="1.1"/>`;
+    s += `<rect x="${x}" y="${T}" width="${W}" height="${B - T}" rx="8" fill="none" stroke="${O}" stroke-width="2.3"/>`;
+    return { s, nozzle: [x + W - 13.5, T - 8] };
+  };
+  // the fishing net, leaning
+  const net = (x, y) => `<g transform="rotate(14 ${x} ${y})"><rect x="${x - 2}" y="${y - 58}" width="4.4" height="58" rx="2" fill="#c48d58" stroke="${O}" stroke-width="1.6"/>` +
+    `<path d="M${x - .2} ${y - 52} V${y - 4}" stroke="#d8a874" stroke-width="1.1" stroke-linecap="round"/><rect x="${x - 2.6}" y="${y - 22}" width="5.6" height="5" rx="1" fill="#4a968c" stroke="${O}" stroke-width="1.2"/>` +
+    `<path d="M${x - 12} ${y - 76} Q${x} ${y - 46} ${x + 12} ${y - 76} Z" fill="#e4eff0" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
+    `<path d="M${x - 8} ${y - 70} L${x + 6} ${y - 62} M${x + 8} ${y - 70} L${x - 6} ${y - 62} M${x - 10} ${y - 74} L${x + 10} ${y - 74}" stroke="#8fb4ba" stroke-width="1.1" stroke-linecap="round"/>` +
+    `<path d="M${x - 13} ${y - 76} H${x + 13}" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><path d="M${x - 12} ${y - 76} H${x + 12}" stroke="#c9a050" stroke-width="1.6" stroke-linecap="round"/></g>`;
+  // a drawing in the strip's coordinates, its foot at (cx, 90), scaled into the box (base point 0,0)
+  const box = (sc, cx, inner) => `<g transform="scale(${sc}) translate(${-cx} -90)">${inner}</g>`;
+
+  H.add("air-pump", {
+    about: "an aquarium air pump: a teal moulded case with a vent grille, a brass name plate, an airflow dial, a little green light, rubber feet, a brass nozzle on top and its power cord",
+    source: "fish-tanks/js/sea.js pump() (glow-up 3, 2026-12-31); the game runs its air line from the nozzle into a tank",
+    draw() { return box(0.44, 338, pump(296, true).s); },
+  });
+  H.add("flake-tin", {
+    about: "a round tin of fish flakes: a knurled brass shaker lid with its flap open, a cobalt body, a paper label with a goldfish, flakes spilled beside it",
+    source: "fish-tanks/js/sea.js tin() (glow-up 3, 2026-12-31)",
+    draw() { return box(0.55, 106, tin(98)); },
+  });
+  H.add("fish-net", {
+    about: "a little aquarium fish net leaning over: a wooden handle with a teal grip and a fine mesh net on a brass rim",
+    source: "fish-tanks/js/sea.js net() (glow-up 3, 2026-12-31)",
+    draw() { return box(0.44, 78, net(68, 88)); },
+  });
+})();
+
+/* ---------- group G: garden tools (watering-can, wheelbarrow, seed-crate) ----------
+ * Drawn for the Carrot Patch daytime polish (option B "Cottage veg patch", Jaime's pick 2026-12-31, the day garden
+ * mirroring the Pumpkin Patch scene). Each has its own detail and a little story: the can's chipped paint and drip
+ * from the rose, the barrow heaped with fresh-pulled carrots, the crate of seed packets with a dog-eared corner.
+ * carrot-patch/js/garden.js keeps its own copies (it doesn't load this file); these are the library's. Day and
+ * night colourings ({ night: true } = the Pumpkin Patch's moonlit woods), palette keys to recolour. */
+(function () {
+  "use strict";
+  const H = window.HOUSE_PROPS, O = H.P.O;
+  const f = (n) => Math.round(n * 100) / 100;
+  const shp = (d, c, w = 2) => `<path d="${d}" fill="${c}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const ln = (d, c, w = 1.4) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const fl = (d, c) => `<path d="${d}" fill="${c}"/>`;
+  const g = (x, y, k, inner) => `<g transform="translate(${f(x)} ${f(y)}) scale(${f(k)})">${inner}</g>`;
+  // the scene art is drawn at about twice the box; this scales it in and keeps the outline near house weight
+  const fit = (dx, k, m, s) => `<g transform="scale(${f(k)}) translate(${f(dx)} 0)">${s.replace(/stroke-width="([\d.]+)"/g, (_, n) => `stroke-width="${f(n * m)}"`)}</g>`;
+
+  // ---------- watering-can: a painted tin can side-on ----------
+  // a barrel body with a rolled rim and two raised seams, a loop handle over the top, a back grip, a long spout to a
+  // brass rose with a pierced face; a light side and a shade side; a chip of bare tin and a drip falling from the rose
+  const PAINT = [["#5fa39a", "#7fbdb2", "#4a8a82"], ["#d9734e", "#e8956f", "#b85c3c"], ["#8fb8d8", "#acd0e6", "#6f9cc0"]];
+  const PAINT_N = [["#3f6e6a", "#527f7a", "#33585a"], ["#9a5a40", "#a86c50", "#7e4834"], ["#5a7a92", "#6a8aa2", "#4a6478"]];
+  function can(c, p) {
+    let t = `<ellipse cx="2" cy="0.6" rx="30" ry="3.6" fill="${c.shadow}" opacity=".2"/>`;
+    t += shp("M10 -10L34 -34L38 -30L14 -5Z", p[2], 1.8) + ln("M15 -12L33 -30", p[1], 1.2);
+    t += shp("M33 -36L38 -41L44 -31L38 -29Z", c.brassD, 1.6);
+    t += `<ellipse cx="42" cy="-36" rx="3.6" ry="6.4" transform="rotate(-36 42 -36)" fill="${c.brass}" stroke="${O}" stroke-width="1.6"/>`;
+    [[41.2, -38.4], [43.4, -36.6], [40.6, -35.6], [42.8, -34], [44, -38.8]].forEach(([a, b]) => { t += `<circle cx="${a}" cy="${b}" r="0.7" fill="${c.holes}"/>`; });
+    t += `<path d="M46 -30q-1.6 3 0 4.2q1.6 -1.2 0 -4.2Z" fill="${c.drip}" stroke="${O}" stroke-width="0.8"/>`;
+    t += ln("M-17 -30Q-4 -48 12 -30", O, 5.6) + ln("M-17 -30Q-4 -48 12 -30", p[2], 3.2) + ln("M-14 -32.5Q-4 -44.5 8 -33", p[1], 1);
+    t += ln("M-22 -26Q-34 -22 -24 -8", O, 5.2) + ln("M-22 -26Q-34 -22 -24 -8", p[2], 2.8);
+    t += shp("M-22 0L-23 -29Q-1 -33 21 -29L20 0Q-1 2 -22 0Z", p[0], 2.2);
+    t += fl("M8 -31L20.6 -29L19.8 -0.4Q14 0.6 8 0.9Z", p[2]) + fl("M-20 -27L-14 -28L-14.6 -2L-20.4 -2.2Z", p[1]);
+    t += shp("M-24 -29Q-1 -34 22 -29L22 -26.6Q-1 -31 -24 -26.6Z", p[1], 1.5);
+    t += ln("M-22.6 -12Q-1 -15 20.4 -12", O, 1.2) + ln("M-22.4 -10.6Q-1 -13.6 20.2 -10.6", p[1], 0.9) + ln("M-22.2 -3Q-1 -5.4 20 -3", O, 1.1);
+    [[-15, -29.4], [10, -29.4], [-21.6, -24]].forEach(([a, b]) => { t += `<circle cx="${a}" cy="${b}" r="0.9" fill="${O}"/>`; });
+    return t + shp("M-6 -21q3 -2 5 0q1 3 -2 4q-4 0 -3 -4Z", c.tin, 0.9);
+  }
+  H.add("watering-can", {
+    variants: 3, line: 1.4,
+    pal: {
+      day: { brass: "#e0bd72", brassD: "#c9a050", holes: "#8a6a34", drip: "#9fd3ea", tin: "#c9cfc8", shadow: "#5a3e2a" },
+      night: { brass: "#a8904e", brassD: "#8a7440", holes: "#4e4030", drip: "#6f95a3", tin: "#7f8f8c", shadow: "#0f1c22" },
+    },
+    about: "a painted tin watering can side-on: rolled rim, two seams, loop handle and back grip, a long spout to a pierced brass rose with a drip falling, a chip of bare tin (0 teal, 1 terracotta, 2 sky blue)",
+    source: "the Carrot Patch daytime polish (option B, 2026-12-31); carrot-patch/js/garden.js wateringCan()",
+    draw(v, k) { return fit(-8.5, 0.48, 1.15, can(k.c, (k.night ? PAINT_N : PAINT)[v])); },
+  });
+
+  // ---------- wheelbarrow: a wooden barrow heaped with fresh-pulled carrots ----------
+  function barrow(c, load) {
+    let t = `<ellipse cx="2" cy="0.8" rx="44" ry="3.8" fill="${c.shadow}" opacity=".2"/>`;
+    t += ln("M-14 -14L-20 0", O, 4.6) + ln("M-14 -14L-20 0", c.leg, 2.6);
+    t += ln("M-46 -26L-30 -22L28 -16", O, 5) + ln("M-46 -26L-30 -22L28 -16", c.shaft, 3);
+    t += shp("M-52 -28.4L-44 -26.6L-44.8 -23.4L-52.6 -25.2Z", c.grip, 1.2);
+    if (load) {
+      t += shp("M-28 -36Q-4 -48 24 -36Z", c.soil, 1.4);
+      const carrot = (a, b, r, len) => g(a, b, 1, `<g transform="rotate(${r})">` + shp(`M-3.4 0Q0 ${len} 0.6 ${len}Q3.4 2 3.4 0Q0 -1.6 -3.4 0Z`, c.carrot, 1.3) + ln(`M-1.8 ${f(len * 0.3)}h2.4M-1 ${f(len * 0.55)}h1.8`, c.carrotD, 0.9) + `</g>`);
+      const top = (a, b, r) => g(a, b, 1, `<g transform="rotate(${r})">` + shp("M0 0Q-6 -6 -4 -13Q-1 -8 0 0Q0 -9 3 -14Q4 -7 0 0Q5 -5 9 -8Q7 -2 0 0Z", c.leaf, 1.1) + ln("M0 0L-2.4 -8M0 0L2 -9", c.leafD, 0.8) + `</g>`);
+      [[-22, -37, 120, 15], [-12, -41, 100, 15], [-2, -43, 80, 14], [8, -42, 60, 15], [17, -39, 40, 14]].forEach(([a, b, r, l]) => { t += carrot(a, b, r, l); });
+      [[-21, -40, -36], [-12, -44, -18], [-3, -46, -4], [7, -45, 14], [16, -42, 30], [-8, -45, -10], [11, -44, 22]].forEach(([a, b, r]) => { t += top(a, b, r); });
+      [[-24, -39, 160, 13], [-6, -43, 150, 12], [12, -42, 20, 13], [22, -39, 10, 12]].forEach(([a, b, r, l]) => { t += carrot(a, b, r, l); });
+    }
+    t += shp("M-30 -38L26 -38L20 -14L-24 -14Z", c.wood, 2.2);
+    t += fl("M14 -38L26 -38L20 -14L10 -14Z", c.woodD) + fl("M-29 -37L-22 -37L-17.8 -15L-23.4 -15Z", c.woodL);
+    t += ln("M-28.4 -30H24M-26.4 -22H22", c.seam, 1.3);
+    [[-22, -34], [16, -34], [-20, -26], [14, -26], [-18, -18], [13, -18]].forEach(([a, b]) => { t += `<circle cx="${a}" cy="${b}" r="0.9" fill="${c.nail}"/>`; });
+    t += ln("M-6 -37l1.6 2.6M3 -29l-2 2", c.shaft, 0.9);
+    t += shp("M18 -38.6H27V-35.8L22.4 -35.6Z", c.strap, 1) + `<circle cx="24.4" cy="-37" r="0.7" fill="#3e3a44"/>`;
+    t += `<circle cx="24" cy="-9" r="9" fill="${c.tyre}" stroke="${O}" stroke-width="2"/><circle cx="24" cy="-9" r="6" fill="${c.rim}" stroke="${O}" stroke-width="1.2"/>`;
+    t += ln("M24 -15V-3M18 -9H30M19.8 -13.2L28.2 -4.8M28.2 -13.2L19.8 -4.8", c.spoke, 1);
+    t += `<circle cx="24" cy="-9" r="1.8" fill="${c.hub}" stroke="${O}" stroke-width="0.8"/>`;
+    return t + ln("M19.6 -15.6A9 9 0 0 1 27 -17.4", c.strap, 1.2) + ln("M20 -16L24 -9", c.fork, 2.4);
+  }
+  H.add("wheelbarrow", {
+    variants: 2, line: 1.4,
+    pal: {
+      day: { wood: "#c48e58", woodD: "#a8743f", woodL: "#d8a874", seam: "#8a5a3a", nail: "#5c3a2a", shaft: "#9a6a44", leg: "#6a4a34", grip: "#5c3a2a",
+        strap: "#7a7a74", tyre: "#4a4a48", rim: "#d9a441", spoke: "#a8823a", hub: "#6a5434", fork: "#8a6a44",
+        soil: "#8a5a3a", carrot: "#f08a3a", carrotD: "#c9652a", leaf: "#5fa04e", leafD: "#3f7a3a", shadow: "#5a3e2a" },
+      night: { wood: "#7a5a44", woodD: "#644836", woodL: "#8a6a52", seam: "#4e3a2c", nail: "#2c211c", shaft: "#6a5a50", leg: "#4e4038", grip: "#3a302a",
+        strap: "#5a6266", tyre: "#2e3236", rim: "#a8843a", spoke: "#7e6430", hub: "#4e4030", fork: "#5e4c3a",
+        soil: "#5e4838", carrot: "#c96a26", carrotD: "#9a4e1e", leaf: "#356552", leafD: "#1f4438", shadow: "#0f1c22" },
+    },
+    about: "a wooden wheelbarrow side-on: a three-board tray with nail heads and a metal corner strap, shafts to the handles, a back leg, a spoked wheel; 0 heaped with fresh-pulled carrots and their leafy tops, 1 empty",
+    source: "the Carrot Patch daytime polish (option B, 2026-12-31); carrot-patch/js/garden.js wheelbarrow()",
+    draw(v, k) { return fit(9.5, 0.44, 1.1, barrow(k.c, v === 0)); },
+  });
+
+  // ---------- seed-crate: a wooden crate of seed packets ----------
+  // paper packets with a crimped top, a picture window of the crop, a name band and a dog-eared corner, standing in
+  // a plank crate with a paper label
+  const SEEDS = [
+    { paper: "#f3e2bf", band: "#d9734e", sky: "#cfe6ee", crop: "carrot" }, { paper: "#e9eecf", band: "#6e9a52", sky: "#f6e3b8", crop: "pea" },
+    { paper: "#f6e0d4", band: "#c8453c", sky: "#e6efd2", crop: "radish" }, { paper: "#e6eef3", band: "#e8a33a", sky: "#cfe0ea", crop: "sunflower" },
+  ];
+  const SEEDS_N = [
+    { paper: "#a89c84", band: "#9a5a40", sky: "#6f8a94", crop: "carrot" }, { paper: "#9aa08a", band: "#4e6a42", sky: "#8a8064", crop: "pea" },
+    { paper: "#a8968c", band: "#8a3a34", sky: "#7f8a74", crop: "radish" }, { paper: "#96a0a6", band: "#a07a3a", sky: "#6f8494", crop: "sunflower" },
+  ];
+  function cropPic(crop, n) {
+    const or = n ? "#c96a26" : "#f08a3a", gr = n ? "#4a7c62" : "#5fa04e";
+    if (crop === "carrot") return shp("M-2.6 -6Q0 4 0.6 5Q2.8 -5 2.6 -6Z", or, 0.8) + shp("M0 -6Q-3 -9 -2 -12Q0 -9 0 -6Q1 -10 3 -11Q2 -8 0 -6Z", gr, 0.7);
+    if (crop === "pea") return shp("M-6 2Q0 -8 6 -2Q0 6 -6 2Z", n ? "#4a7c62" : "#7fb35a", 0.8) + `<circle cx="-2" cy="-0.6" r="1.6" fill="${n ? "#6a9a6a" : "#a6d07a"}"/><circle cx="1.6" cy="-1.6" r="1.6" fill="${n ? "#6a9a6a" : "#a6d07a"}"/>`;
+    if (crop === "radish") return shp("M0 -4Q5 -4 4.6 1Q3.6 5 0 6Q-3.6 5 -4.6 1Q-5 -4 0 -4Z", n ? "#9a4a4a" : "#d9574a", 0.8) + shp("M0 -4Q-3 -8 -1.6 -11Q0 -8 0 -4Q1.6 -9 3.4 -10Q2.4 -6 0 -4Z", gr, 0.7);
+    return `<circle cx="0" cy="-1" r="5.4" fill="${n ? "#b88f35" : "#f2b134"}" stroke="${O}" stroke-width="0.8"/><circle cx="0" cy="-1" r="2.6" fill="${n ? "#5e4838" : "#8a5a3a"}" stroke="${O}" stroke-width="0.6"/>`;
+  }
+  function packet(x, y, k, S, rot, n) {
+    let t = shp("M-11 -34L11 -34L11 -1Q0 0.4 -11 -1Z", S.paper, 1.6) + fl("M6 -33L10.2 -33L10.2 -1.4Q8 -1 6 -0.8Z", "#00000014");
+    let cr = "M-11 -34"; for (let i = 0; i < 11; i++) cr += `L${f(-11 + i * 2 + 1)} -36L${f(-11 + i * 2 + 2)} -34`;
+    t += `<path d="${cr}" fill="${S.paper}" stroke="${O}" stroke-width="1" stroke-linejoin="round"/>` + ln("M-11 -31.4H11", n ? "#7a7060" : "#c9b48a", 0.9);
+    t += `<rect x="-8" y="-28.6" width="16" height="15" rx="1.6" fill="${S.sky}" stroke="${O}" stroke-width="1"/>`;
+    t += fl("M-8 -16.2Q0 -19 8 -16.2V-15.2Q8 -13.6 6.4 -13.6H-6.4Q-8 -13.6 -8 -15.2Z", n ? "#5a7a5a" : "#b7d68f") + g(0, -20, 0.95, cropPic(S.crop, n));
+    t += `<rect x="-11" y="-10.6" width="22" height="5.6" fill="${S.band}" stroke="${O}" stroke-width="0.9"/>` + ln("M-7 -7.8H5", n ? "#c8bea8" : "#fdf3dc", 1) + ln("M-6 -3H3", n ? "#6a6050" : "#a8936a", 0.8);
+    t += shp("M11 -6L6.4 -1.2L11 -1Z", n ? "#8a806a" : "#e2cfa6", 0.9);
+    return g(x, y, k, `<g transform="rotate(${rot})">${t}</g>`);
+  }
+  H.add("seed-crate", {
+    variants: 1, line: 1.4,
+    pal: {
+      day: { wood: "#c48e58", woodD: "#a8743f", seam: "#8a5a3a", nail: "#5c3a2a", label: "#efe3c8", print: "#a8936a", shadow: "#5a3e2a" },
+      night: { wood: "#7a5a44", woodD: "#644836", seam: "#4e3a2c", nail: "#2c211c", label: "#a89c84", print: "#6a6050", shadow: "#0f1c22" },
+    },
+    about: "a plank crate of seed packets standing up (carrot, sunflower, radish, pea): crimped tops, little picture windows of each crop, name bands, a dog-eared corner, a paper label on the crate",
+    source: "the Carrot Patch daytime polish mock-ups (2026-12-31); the seed packets are carrot-patch/js/garden.js seedPacket()",
+    draw(v, k) {
+      const c = k.c, S = k.night ? SEEDS_N : SEEDS, n = k.night;
+      let t = `<ellipse cx="0" cy="1" rx="34" ry="3.4" fill="${c.shadow}" opacity=".2"/>`;
+      t += packet(-18, -12, 0.62, S[0], -8, n) + packet(-4, -14, 0.62, S[3], 2, n) + packet(10, -12, 0.62, S[2], 8, n) + packet(22, -10, 0.6, S[1], 14, n);
+      t += shp("M-30 -18H30V0H-30Z", c.wood, 1.8) + fl("M16 -17H29V-1H16Z", c.woodD);
+      t += ln("M-29 -9H29", c.seam, 1.2) + ln("M-22 -17V-1M22 -17V-1", c.seam, 1);
+      [[-26, -14], [26, -14], [-26, -4], [26, -4]].forEach(([a, b]) => { t += `<circle cx="${a}" cy="${b}" r="0.8" fill="${c.nail}"/>`; });
+      t += shp("M-10 -15h20v4h-20Z", c.label, 0.9) + ln("M-7 -13h12", c.print, 0.8);
+      return fit(-1, 0.56, 1.05, t);
     },
   });
 })();

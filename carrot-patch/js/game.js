@@ -352,9 +352,22 @@
     // a phone on its side scrolls the whole page (see style.css): size by the screen, not the grown board box
     const scrolls = matchMedia("(max-height: 480px) and (orientation: landscape)").matches;
     const RIM = 10;   // the bed's wooden rim (glow-up 2026-12-25): 5 more pixels a side than the old edge
-    const W = wrap.clientWidth - (matchMedia("(min-width: 700px)").matches ? 40 : 8) - RIM, H = (scrolls ? innerHeight - 18 : wrap.clientHeight - 18) - RIM;
+    const big = matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
+    const W = wrap.clientWidth - (matchMedia("(min-width: 700px)").matches ? 40 : 8) - RIM;
+    let H = (scrolls ? innerHeight - 18 : wrap.clientHeight - 18) - RIM;
+    // (2026-12-31, Jaime: "bigger!") an upright iPad: the patch gives a little of its height back so the garden's
+    // back row (sun, scarecrow, shed, apple tree) gets about 150px above the bed instead of a thin strip. Squares
+    // stay at least 60px. Phones, and wide screens (the garden stands beside the bed there), are unchanged.
+    let lift = 0;
+    if (big && isPortrait() && !scrolls) {
+      const strip = document.querySelector(".hs-strip"), pb = strip ? strip.getBoundingClientRect().bottom : 0;
+      const gap = wrap.getBoundingClientRect().top - pb;
+      lift = Math.max(0, Math.min(150 - gap, H - 60 * st.rows));
+      H -= lift;
+    }
+    wrap.style.paddingTop = lift ? 2 + lift + "px" : "";
     let s = Math.floor(Math.min(W / st.cols, H / st.rows));
-    s = Math.max(44, Math.min(matchMedia("(min-width: 700px) and (min-height: 700px)").matches ? 116 : 58, s));   // iPad: the patch fills the screen
+    s = Math.max(44, Math.min(big ? 116 : 58, s));   // iPad: the patch fills the screen
     boardEl.style.setProperty("--cell", s + "px");
   }
 

@@ -1,21 +1,23 @@
-// The aquarium shop behind the game (glow-up 2, 2026-12-30: out of the pale palette, it comes alive). A warm
-// butter-yellow wallpaper (other looks: ?wall=, below) printed with shells, starfish and weed sprigs (a half-drop repeat, tone on tone, no
-// stripes), a walnut chair rail with panelled wainscot below it, and a long walnut shelf along the bottom with a bag
-// of fish food, a goldfish bowl, a fern and a tank filter (its little green light breathes, its air line bubbles).
-// Where there's room beside the board (iPad, desktop) a high shelf on each side holds a small tank of its own, and a
+// The aquarium shop behind the game (glow-up 2, 2026-12-30; glow-up 3, 2026-12-31: a paler butter wall and a new low
+// shelf). A pale butter wallpaper (other looks: ?wall=, below) printed with shells, starfish and weed sprigs (a half-drop
+// repeat, tone on tone, no stripes), a walnut chair rail with panelled wainscot below it, and a low walnut shelf in the
+// strip UNDER the buttons (so no button ever covers it) holding a fern basket, a net, a tin of fish flakes, a lit tank
+// with a hood and its feeding hatch propped open, and the air pump whose line runs into the tank (the bubbles rise
+// inside the water). Where there's no free strip (a short phone) the props step aside and only the shelf edge shows.
+// Where there's room beside the board (wide desktop) a high shelf on each side holds a small tank of its own, and a
 // jar of shells and a net. All of it sits behind everything; motion stops for reduced motion (see css/style.css).
 (() => {
   const O = "#7a4e32";
   const fishPath = "M34 51 C26 38 16 32 6 34 C8 41 12 45 17 48 C11 50 9 54 10 58 C14 57 18 57 21 58 C15 63 11 69 8 76 C18 78 28 70 34 58 Z " +
     "M64 34 C62 23 53 16 42 15 C44 22 43 30 40 37 Z M30 54 C30 39 44 31 58 31 C72 31 82 41 82 54 C82 67 72 76 58 76 C44 76 30 69 30 54 Z";
   const fishG = (x, y, s, col, flip) => `<g class="sea-bob" style="animation-duration:${4 + s}s"><g transform="translate(${x} ${y}) scale(${(flip ? -1 : 1) * s * 0.3} ${s * 0.3})"><path d="${fishPath}" fill="${col}" stroke="${O}" stroke-width="5" stroke-linejoin="round"/><circle cx="66" cy="48" r="4.5" fill="${O}"/></g></g>`;
-  const bubbles = (x, y, n, dx) => { let s = ""; for (let i = 0; i < n; i++) s += `<circle class="sea-rise" style="--d:-${(i * 0.9).toFixed(1)}s" cx="${x + (i % 2 ? dx : -dx)}" cy="${y}" r="${2.2 + (i % 3)}" fill="#e4f6f8" stroke="${O}" stroke-width="1.2"/>`; return s; };
 
   // ---- the wallpaper print, in a half-drop repeat so no line of motifs runs straight ----
   // Several looks (2026-12-30, after the brick red): ?wall=<name> picks one; the default is the first key of WALLS.
   // Each is a flat ground with three tones of print: INK (deeper), LITE (lighter), CRM (lightest, never white).
   const WALLS = {
-    butter:     { WALL: "#f5cd5a", INK: "#d99a2e", LITE: "#f9df93", CRM: "#fcefc6", print: "beach", k: 0.7 },   // the default
+    pale:       { WALL: "#f8e29a", INK: "#e6b54e", LITE: "#fbedbf", CRM: "#fdf6dc", print: "beach", k: 0.7 },   // the default (glow-up 3)
+    butter:     { WALL: "#f5cd5a", INK: "#d99a2e", LITE: "#f9df93", CRM: "#fcefc6", print: "beach", k: 0.7 },   // glow-up 2's
     seaglass:   { WALL: "#9fd0b0", INK: "#6aa884", LITE: "#c6e6cf", CRM: "#e6f3e2", print: "glass" },
     periwinkle: { WALL: "#93a8ec", INK: "#6b80d4", LITE: "#c3cff7", CRM: "#e5eafc", print: "shop" },
     peach:      { WALL: "#f9b896", INK: "#e98d68", LITE: "#fdd0b8", CRM: "#fee6d8", print: "shop" },
@@ -68,40 +70,161 @@
       <g transform="translate(160 80)">${tileB}</g><g transform="translate(160 -80)">${tileB}</g></g>
     </pattern></defs><rect width="100%" height="100%" fill="url(#ftWall)"/></svg>`;
 
-  // the long walnut shelf along the bottom, full width
-  const shelf = `<svg class="ps-shelf" viewBox="0 0 1600 40" preserveAspectRatio="none" style="left:0;right:0;bottom:0;width:100%;height:40px">
-    <rect x="-10" y="0" width="1620" height="14" fill="#9e6c48" stroke="${O}" stroke-width="2.5"/><rect x="-10" y="14" width="1620" height="30" fill="#74482d" stroke="${O}" stroke-width="2.5"/>
-    <path d="M60 7 h90 M420 6 h70 M780 8 h110 M1160 6 h80 M1400 7 h90" stroke="#8a5a3a" stroke-width="2" stroke-linecap="round"/></svg>`;
-  const left = `<svg class="ps-lo" viewBox="0 0 230 170" style="left:0;bottom:36px;width:230px;height:170px">
-    <!-- a paper bag of fish food, folded over, a fish on its label -->
-    <path d="M18 168 L22 70 L30 58 L96 58 L104 70 L108 168 Z" fill="#e9c48c" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
-    <path d="M30 58 L36 46 L90 46 L96 58" fill="#d9ad6e" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/><path d="M22 70 L104 70" stroke="${O}" stroke-width="2.5"/>
-    <path d="M27 150 L101 150 L101.6 166 L26.4 166 Z" fill="#d9ad6e"/>
-    <rect x="34" y="88" width="58" height="50" rx="10" fill="#fffaf3" stroke="${O}" stroke-width="2.5"/>
-    <g transform="translate(40 96) scale(.42)"><path d="${fishPath}" fill="#ff8a70" stroke="${O}" stroke-width="6" stroke-linejoin="round"/><circle cx="66" cy="48" r="5" fill="${O}"/></g>
-    <path d="M18 168 L22 70 L30 58 L96 58 L104 70 L108 168 Z" fill="none" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
-    <circle cx="116" cy="164" r="2.6" fill="#c48d58" stroke="${O}" stroke-width="1"/><circle cx="124" cy="166" r="2" fill="#e8a33a" stroke="${O}" stroke-width="1"/>
-    <!-- a round goldfish bowl with a bit of gravel and a weed -->
-    <path d="M140 168 C112 160 108 112 132 96 L132 86 L198 86 L198 96 C222 112 218 160 190 168 Z" fill="#d6eef0"/>
-    <path d="M118 118 C118 152 140 166 165 166 C190 166 212 152 212 118 Z" fill="#4fb8cc"/><path d="M118 118 Q165 112 212 118" stroke="#1f7d8c" stroke-width="2.5" fill="none"/>
-    <path d="M128 158 Q165 150 202 158 L196 166 L134 166 Z" fill="#f2d39c"/><circle cx="146" cy="158" r="3" fill="#e8806a"/><circle cx="176" cy="157" r="3" fill="#4fa8d0"/><circle cx="188" cy="160" r="2.5" fill="#9a80d8"/>
-    <path class="sea-sway" style="--t:5s;--d:-1s;--a:6deg" d="M158 158 C150 140 166 132 158 116" stroke="#3f9a64" stroke-width="5" fill="none" stroke-linecap="round"/>
-    ${fishG(170, 126, 1, "#ffa21f", true)}
-    <path d="M132 100 C122 112 120 130 123 144" stroke="#f4fbfb" stroke-width="4" fill="none" stroke-linecap="round" opacity=".8"/>
-    <path d="M140 168 C112 160 108 112 132 96 L132 86 L198 86 L198 96 C222 112 218 160 190 168 Z" fill="none" stroke="${O}" stroke-width="3" stroke-linejoin="round"/>
-    <rect x="128" y="82" width="74" height="8" rx="4" fill="#d6eef0" stroke="${O}" stroke-width="2.6"/></svg>`;
-  const right = `<svg class="ps-lo" viewBox="0 0 230 170" style="right:0;bottom:36px;width:230px;height:170px">
-    <!-- a fern in a clay pot -->
-    <g class="sea-sway" style="--t:7s;--d:-2s;--a:3deg"><path d="M50 126 C30 110 22 90 28 72 C40 84 48 104 50 126 Z M52 126 C56 100 68 84 86 78 C86 98 72 116 52 126 Z M50 124 C46 98 50 70 62 52 C70 74 62 102 50 124 Z" fill="#6e9a52" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>
-      <path d="M49 118 C44 100 36 88 31 80 M53 118 C62 104 72 94 82 84 M51 116 C51 96 54 78 60 62" stroke="#4f7a45" stroke-width="2" fill="none" stroke-linecap="round"/></g>
-    <path d="M22 168 L28 130 L74 130 L80 168 Z" fill="#c9774f" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><rect x="20" y="122" width="62" height="13" rx="4" fill="#dd9670" stroke="${O}" stroke-width="3"/>
-    <path d="M31 150 h40" stroke="#a95f3c" stroke-width="2.4" stroke-linecap="round"/>
-    <!-- the tank filter: a box with a little green light, its air line running up and off, bubbles rising -->
-    <path d="M160 92 C160 60 180 40 214 30 L240 24" stroke="${O}" stroke-width="9" fill="none" stroke-linecap="round"/><path d="M160 92 C160 60 180 40 214 30 L240 24" stroke="#cfe6e9" stroke-width="5" fill="none" stroke-linecap="round"/>
-    <rect x="112" y="92" width="96" height="76" rx="12" fill="#9fc8cf" stroke="${O}" stroke-width="3"/><rect x="124" y="106" width="44" height="10" rx="5" fill="#7aaab2"/><rect x="124" y="122" width="44" height="10" rx="5" fill="#7aaab2"/>
-    <circle class="ps-led" cx="190" cy="112" r="6.5" fill="#5fd477" stroke="${O}" stroke-width="2"/>
-    <circle cx="188" cy="146" r="9" fill="#e4eff0" stroke="${O}" stroke-width="2.5"/><path d="M188 140 V146 H193" stroke="${O}" stroke-width="2" fill="none" stroke-linecap="round"/>
-    ${bubbles(214, 26, 4, 3)}</svg>`;
+  // ---- glow-up 3 (2026-12-31): the low shelf only lives in the strip UNDER the buttons, so nothing is ever covered ----
+  // The props are drawn in one 400 x 92 picture (ground at y = 90) and sized by place() below to fit the free strip;
+  // where there is no strip (a short phone) they are put away and only the shelf edge shows.
+  const SH = "#5a3e2a";   // the flat contact shadow
+  const n = (v) => Math.round(v * 10) / 10;
+  const shadow = (cx, rx) => `<ellipse cx="${cx}" cy="90.3" rx="${rx}" ry="2.4" fill="${SH}" opacity=".28"/>`;
+
+  // a round tin of fish flakes: a knurled brass shaker lid, a cobalt body with a light and a shade side, a paper label
+  // with a goldfish on it, and a few flakes spilled on the shelf
+  const tin = (cx) => {
+    const L = cx - 21, R = cx + 21, T = 42, B = 87;
+    const body = `M${L} ${T} V${B} Q${cx} ${B + 4.5} ${R} ${B} V${T} Z`;
+    let s = shadow(cx + 2, 26);
+    s += `<path d="${body}" fill="#4f86c6"/>`;
+    s += `<path d="M${L + 3} ${T + 2} V${B - 1} Q${L + 6} ${B + 1.4} ${L + 10} ${B + 2.2} V${T + 3} Z" fill="#7aa6dc"/>`;   // light side
+    s += `<path d="M${R - 9} ${T + 3} V${B + 2.2} Q${R - 5} ${B + 1.4} ${R - 2.4} ${B} V${T + 2} Z" fill="#3a6aa6"/>`;    // shade side
+    // the paper label, curving round the tin
+    s += `<path d="M${L} 54 Q${cx} 58.5 ${R} 54 V78 Q${cx} 82.5 ${L} 78 Z" fill="#fdf0d8" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
+    s += `<path d="M${R - 8} 56.6 V80.4" stroke="#ecd6b2" stroke-width="5" />`;   // the label's own shade side
+    s += `<g transform="translate(${cx - 10} 57.4) scale(.22)"><path d="${fishPath}" fill="#ff8a70" stroke="${O}" stroke-width="5" stroke-linejoin="round"/><circle cx="66" cy="48" r="4.5" fill="${O}"/></g>`;
+    s += `<path d="M${cx - 9} 74.6 H${cx + 7}" stroke="#d9805e" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<path d="M${cx - 6} 77.8 H${cx + 4}" stroke="#e8b48a" stroke-width="1.3" stroke-linecap="round"/>`;
+    s += `<path d="${body}" fill="none" stroke="${O}" stroke-width="2.3" stroke-linejoin="round"/>`;
+    s += `<path d="M${L} 46 Q${cx} 50 ${R} 46" stroke="#3a6aa6" stroke-width="1.4" fill="none"/>`;                    // a rolled seam under the lid
+    // the brass lid: a knurled band and a top with shaker holes and a flip flap
+    s += `<path d="M${L - 1.5} ${T} Q${cx} ${T + 5} ${R + 1.5} ${T} V${T - 8} Q${cx} ${T - 3} ${L - 1.5} ${T - 8} Z" fill="#c9a050" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    for (let x = L + 2; x < R; x += 4.2) s += `<path d="M${n(x)} ${n(T - 5.6 + Math.abs(x - cx) * -0.09 + 2.4)} v4" stroke="${x > cx + 8 ? "#a8823a" : "#e0bd72"}" stroke-width="1.3" stroke-linecap="round"/>`;
+    s += `<ellipse cx="${cx}" cy="${T - 8}" rx="${22.5}" ry="4.6" fill="#e0bd72" stroke="${O}" stroke-width="2"/>`;
+    s += `<path d="M${cx - 15} ${T - 8.4} Q${cx - 6} ${T - 11.8} ${cx + 4} ${T - 11.6}" stroke="#f3d99a" stroke-width="1.5" fill="none" stroke-linecap="round"/>`;
+    s += [[-9, -7.4], [-5, -6.2], [-1, -7.8], [-5.4, -9.4]].map(([dx, dy]) => `<circle cx="${cx + dx}" cy="${T + dy}" r="1.15" fill="${O}"/>`).join("");
+    s += `<path d="M${cx + 4} ${T - 8.6} Q${cx + 10} ${T - 17} ${cx + 17} ${T - 9.6} Q${cx + 11} ${T - 6.6} ${cx + 4} ${T - 8.6} Z" fill="#c9a050" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;  // the flap, flipped open
+    // spilled flakes
+    s += [[R + 6, 88.6, "#ff8a70", 20], [R + 12, 89.2, "#f2c14e", -30], [R + 3, 89.6, "#8fbf5a", 60], [R + 17, 88.8, "#ff8a70", -10]].map(([x, y, c, r]) =>
+      `<path d="M${x - 2} ${y} l1.6 -1.6 l2.6 .4 l-.6 2 Z" fill="${c}" stroke="${O}" stroke-width=".9" stroke-linejoin="round" transform="rotate(${r} ${x} ${y})"/>`).join("");
+    return s;
+  };
+
+  // a bubbling air stone and its column of bubbles, rising to the water's surface and no further
+  const airBubbles = (x, y0, y1) => {
+    let s = "";
+    const rise = y0 - y1;
+    for (let i = 0; i < 5; i++) {
+      const r = [1.6, 2.2, 1.4, 2.6, 1.8][i];
+      s += `<circle class="ps-air" style="--d:-${(i * 0.52).toFixed(2)}s;--rise:-${rise - 4}px" cx="${x - 6 + (i % 2 ? 1.4 : -1.2)}" cy="${y0 - 3}" r="${r}" fill="#e4f6f8" stroke="${O}" stroke-width=".9"/>`;
+    }
+    return s;
+  };
+  const airStone = (x, y) => `<rect x="${x - 5}" y="${y - 4}" width="10" height="6" rx="2.4" fill="#b8aea2" stroke="${O}" stroke-width="1.4"/>` +
+    `<path d="M${x - 3} ${y - 2.6} h6" stroke="#d6cec2" stroke-width="1.2" stroke-linecap="round"/><circle cx="${x - 1.6}" cy="${y}" r=".7" fill="#8d8378"/><circle cx="${x + 2}" cy="${y - .4}" r=".7" fill="#8d8378"/>`;
+  // the clear air line: a brown outline round a pale tube
+  const tube = (d, inWater) => `<path d="${d}" stroke="${O}" stroke-width="4.4" fill="none" stroke-linecap="round"/><path d="${d}" stroke="${inWater ? "#a9e0e6" : "#e8f4f2"}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  // the check valve partway along the line (it stops water running back into the pump): a little red capsule
+  const valve = (x, y, rot) => `<g transform="rotate(${rot} ${x} ${y})"><rect x="${x - 5.5}" y="${y - 3.2}" width="11" height="6.4" rx="3" fill="#d9574a" stroke="${O}" stroke-width="1.5"/>` +
+    `<path d="M${x - 3.6} ${y - 1.4} h5" stroke="#ee8a7c" stroke-width="1.2" stroke-linecap="round"/><path d="M${x - 1} ${y + 1.2} l2 -1.4 l-2 -1.4" stroke="#fdf0d8" stroke-width="1" fill="none" stroke-linecap="round" stroke-linejoin="round"/></g>`;
+
+  // the aquarium air pump: a moulded case with a lighter top face, a vent grille, a name plate, an airflow dial, a light,
+  // rubber feet, a brass nozzle on top (the air line runs from it) and the power cord trailing off the back
+  const pump = (x, cordRight) => {
+    const W = 62, T = 63, B = 86;
+    let s = shadow(x + W / 2, W / 2 + 4);
+    // the cord first, so it tucks behind the case
+    s += cordRight
+      ? `<path d="M${x + W - 4} ${B - 6} C${x + W + 10} ${B - 6} ${x + W + 8} 89 ${x + W + 22} 89" stroke="${O}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${x + W - 4} ${B - 6} C${x + W + 10} ${B - 6} ${x + W + 8} 89 ${x + W + 22} 89" stroke="#4a4a48" stroke-width="1.6" fill="none" stroke-linecap="round"/>`
+      : `<path d="M${x + 4} ${B - 6} C${x - 10} ${B - 6} ${x - 8} 89 ${x - 22} 89" stroke="${O}" stroke-width="3.4" fill="none" stroke-linecap="round"/><path d="M${x + 4} ${B - 6} C${x - 10} ${B - 6} ${x - 8} 89 ${x - 22} 89" stroke="#4a4a48" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
+    s += `<rect x="${x + 6}" y="${B - 1}" width="9" height="4.6" rx="2" fill="#4a4a48" stroke="${O}" stroke-width="1.4"/><rect x="${x + W - 15}" y="${B - 1}" width="9" height="4.6" rx="2" fill="#4a4a48" stroke="${O}" stroke-width="1.4"/>`;
+    // the nozzle
+    s += `<rect x="${x + W - 17}" y="${T - 8}" width="7" height="9" rx="1.6" fill="#c9a050" stroke="${O}" stroke-width="1.5"/><path d="M${x + W - 15.4} ${T - 6} v5" stroke="#e0bd72" stroke-width="1.2" stroke-linecap="round"/>`;
+    s += `<rect x="${x}" y="${T}" width="${W}" height="${B - T}" rx="8" fill="#5fb3a8"/>`;
+    s += `<path d="M${x + 3} ${T + 7.5} H${x + W - 3}" stroke="#4a968c" stroke-width="1.4"/>`;
+    s += `<path d="M${x + 1.4} ${T + 7} V${T + 6} Q${x + 1.4} ${T + 1.2} ${x + 8} ${T + 1.2} H${x + W - 8} Q${x + W - 1.4} ${T + 1.2} ${x + W - 1.4} ${T + 6} V${T + 7} Z" fill="#8fd0c4"/>`;   // the top face, catching the light
+    s += `<path d="M${x + W - 6} ${T + 9} V${B - 4}" stroke="#4a968c" stroke-width="3.4" stroke-linecap="round"/>`;                                  // shade side
+    s += `<path d="M${x + 4} ${T + 10} V${B - 5}" stroke="#86ccc0" stroke-width="2.2" stroke-linecap="round"/>`;                                       // light edge
+    // name plate and vent grille
+    s += `<rect x="${x + 9}" y="${T + 10}" width="20" height="5.6" rx="2" fill="#e0bd72" stroke="${O}" stroke-width="1.2"/><path d="M${x + 12} ${T + 12.8} h7 M${x + 21} ${T + 12.8} h4" stroke="#a8823a" stroke-width="1" stroke-linecap="round"/>`;
+    for (let i = 0; i < 3; i++) s += `<rect x="${x + 9}" y="${T + 18.4 + i * 3.6}" width="20" height="2" rx="1" fill="#3c7f77"/>`;
+    // the airflow dial: ticks round a cream knob with a pointer
+    const dx = x + W - 17, dy = T + 15.5;
+    for (let a = -120; a <= 120; a += 40) { const r = a * Math.PI / 180; s += `<path d="M${n(dx + Math.sin(r) * 8.2)} ${n(dy - Math.cos(r) * 8.2)} L${n(dx + Math.sin(r) * 9.8)} ${n(dy - Math.cos(r) * 9.8)}" stroke="${O}" stroke-width="1" stroke-linecap="round"/>`; }
+    s += `<circle cx="${dx}" cy="${dy}" r="6.2" fill="#fdf0d8" stroke="${O}" stroke-width="1.6"/><path d="M${dx + 2.6} ${dy + 3.6} A4.6 4.6 0 0 0 ${dx + 4.4} ${dy - .6}" stroke="#e2cfae" stroke-width="1.4" fill="none" stroke-linecap="round"/>`;
+    s += `<path d="M${dx} ${dy} L${dx + 3.4} ${dy - 3.4}" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<circle class="ps-led" cx="${x + 35}" cy="${T + 12.8}" r="2.3" fill="#7ee08f" stroke="${O}" stroke-width="1.1"/>`;
+    s += `<rect x="${x}" y="${T}" width="${W}" height="${B - T}" rx="8" fill="none" stroke="${O}" stroke-width="2.3"/>`;
+    return { s, nozzle: [x + W - 13.5, T - 8] };
+  };
+
+  // a little clay pot lying on its side in the gravel: a cave for a shy fish
+  const potCave = (x, y, flip) => `<g transform="translate(${x} ${y}) scale(${flip ? -1 : 1} 1)">` +
+    `<path d="M-9 -1 L7 -4 L8 4 L-8 3 Z" fill="#c9774f" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/><path d="M-6 -1.2 L5 -3" stroke="#dd9670" stroke-width="1.2" stroke-linecap="round"/>` +
+    `<ellipse cx="7.6" cy="0" rx="2.4" ry="4.6" fill="#7a3f28" stroke="${O}" stroke-width="1.4"/><path d="M-9 -1 L-10.4 -1.4 L-9.8 3.4 L-8 3" fill="#a95f3c" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/></g>`;
+  const weed = (x, y, h, lean, col, dur) => `<g class="sea-sway" style="--t:${dur}s;--d:-${dur / 3}s;--a:5deg">` +
+    `<path d="M${x} ${y} C${x - 4} ${y - h * .35} ${x + 4 + lean} ${y - h * .6} ${x + lean} ${y - h}" stroke="${O}" stroke-width="4.4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M${x} ${y} C${x - 4} ${y - h * .35} ${x + 4 + lean} ${y - h * .6} ${x + lean} ${y - h}" stroke="${col}" stroke-width="2.4" fill="none" stroke-linecap="round"/>` +
+    `<path d="M${x - .6} ${y - h * .4} q-5 -2 -6 -7 q4 1 6 5 Z M${x + 1.6 + lean * .5} ${y - h * .62} q5 -2 6 -7 q-4 1 -6 5 Z" fill="${col}" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/></g>`;
+  const pebbles = (x0, x1, y) => {
+    let s = ""; const cols = ["#e8806a", "#4fa8d0", "#9a80d8", "#d9b47a", "#8fbf5a"];
+    for (let i = 0, x = x0; x < x1; i++, x += 5.6) s += `<ellipse cx="${n(x)}" cy="${n(y + (i % 3) * .9)}" rx="1.7" ry="1.2" fill="${cols[i % 5]}"/>`;
+    return s;
+  };
+
+  let clipN = 0;
+  // the rectangular tank: a walnut stand rim, a hood with a strip light and a little feeding hatch propped open,
+  // a pool of lamplight in the water, gravel, weed, a cave, two fish and the bubbling stone
+  const tank = (x0, x1, lineFrom) => {
+    const T = 30, B = 82, id = "ftTank" + (++clipN), mid = (x0 + x1) / 2;
+    let s = shadow(mid, (x1 - x0) / 2 + 6);
+    s += `<defs><clipPath id="${id}"><rect x="${x0}" y="${T}" width="${x1 - x0}" height="${B - T}"/></clipPath></defs>`;
+    s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${B - T}" fill="#dcf0f2"/>`;
+    s += `<g clip-path="url(#${id})">` +
+      `<rect x="${x0}" y="${T + 6}" width="${x1 - x0}" height="60" fill="#4fb8cc"/>` +
+      `<path d="M${x1 - 22} ${T + 6} L${x1} ${T + 6} V${B} H${x1 - 10} Z" fill="#3a9fb5"/>` +
+      `<path d="M${x0 + 18} ${T + 9} H${x1 - 30} L${x1 - 42} ${B} H${x0 + 30} Z" fill="#6cc8d6"/>` +       // the lamp's pool of light
+      `<path d="M${x0} ${T + 6} H${x1} V${T + 9.6} H${x0} Z" fill="#82d4df"/>` +
+      `<path d="M${x0} ${B - 8} Q${mid} ${B - 13} ${x1} ${B - 7} V${B} H${x0} Z" fill="#f2d39c"/><path d="M${x0} ${B - 3.4} Q${mid} ${B - 7} ${x1} ${B - 3}" stroke="#d9b47a" stroke-width="1.4" fill="none"/>` +
+      pebbles(x0 + 4, x1 - 4, B - 8.6) +
+      weed(x0 + 10, B - 6, 38, 2, "#4f9a5e", 6) + weed(x0 + 17, B - 6, 26, -3, "#6db86f", 5) + weed(x1 - 30, B - 7, 30, 3, "#6db86f", 7) +
+      potCave(mid - 12, B - 10, true) +
+      airStone(x1 - 12, B - 5) + airBubbles(x1 - 12, B - 8, T + 8) +
+      tube(`M${x1 - 12} ${B - 8} V${T + 2}`, true) +
+      `</g>`;
+    s += `<path d="M${x0} ${T + 6} H${x1}" stroke="#1f7d8c" stroke-width="1.5"/>`;
+    s += fishG(x0 + 36, T + 10, 0.78, "#b08ae6", false) + fishG(x0 + 84, T + 14, 0.62, "#ff8a70", true);
+    s += `<path d="M${x0 + 6} ${T + 18} L${x0 + 16} ${T + 9} M${x0 + 6} ${T + 26} L${x0 + 11} ${T + 21.6}" stroke="#f2fbfb" stroke-width="2.6" stroke-linecap="round" opacity=".9"/>`;
+    s += `<rect x="${x0}" y="${T}" width="${x1 - x0}" height="${B - T}" fill="none" stroke="${O}" stroke-width="2.4"/>`;
+    s += `<path d="M${x0 + 2} ${T + 2} V${B - 2} M${x1 - 2} ${T + 2} V${B - 2}" stroke="#b9dfe3" stroke-width="1.2"/>`;   // the glass edges, seen end-on
+    // walnut base rim
+    s += `<rect x="${x0 - 4}" y="${B}" width="${x1 - x0 + 8}" height="8" rx="1.6" fill="#74482d" stroke="${O}" stroke-width="2"/><path d="M${x0 - 1} ${B + 2.6} H${x1 + 1}" stroke="#9e6c48" stroke-width="1.4"/>`;
+    // the hood: walnut, a cream strip light under its lip, and a hatch propped open on the left
+    s += `<rect x="${x0 - 4}" y="${T - 9}" width="${x1 - x0 + 8}" height="10" rx="2" fill="#8a5a3a" stroke="${O}" stroke-width="2"/>`;
+    s += `<path d="M${x0 + 26} ${T - 6.4} H${x1 - 3} " stroke="#9e6c48" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<rect x="${x0 + 4}" y="${T + 1}" width="${x1 - x0 - 8}" height="3" rx="1.4" fill="#ffe7a8" stroke="${O}" stroke-width="1"/>`;
+    s += `<rect x="${x0 + 3}" y="${T - 9}" width="19" height="4.4" rx="1" fill="#3a2a26"/>`;
+    s += `<path d="M${x0 + 2} ${T - 9} L${x0 - 1} ${T - 22} L${x0 + 20} ${T - 24} L${x0 + 23} ${T - 9}" fill="#9e6c48" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
+      `<circle cx="${x0 + 12}" cy="${T - 17}" r="1.6" fill="#c9a050" stroke="${O}" stroke-width=".9"/>`;   // the hatch and its knob
+    s += `<path d="M${x0 + 3} ${T - 9} H${x0 + 22}" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`;
+    // a hole in the back of the hood for the air line, the line coming in from the pump
+    s += tube(`M${x1 - 12} ${T + 2} V${T - 12} C${x1 - 12} ${T - 20} ${x1 - 6} ${T - 24} ${x1 + 2} ${T - 24} ${lineFrom}`, false);
+    return s;
+  };
+
+  // the fishing net, leaning
+  const net = (x, y) => `<g transform="rotate(14 ${x} ${y})"><rect x="${x - 2}" y="${y - 58}" width="4.4" height="58" rx="2" fill="#c48d58" stroke="${O}" stroke-width="1.6"/>` +
+    `<path d="M${x - .2} ${y - 52} V${y - 4}" stroke="#d8a874" stroke-width="1.1" stroke-linecap="round"/><rect x="${x - 2.6}" y="${y - 22}" width="5.6" height="5" rx="1" fill="#4a968c" stroke="${O}" stroke-width="1.2"/>` +
+    `<path d="M${x - 12} ${y - 76} Q${x} ${y - 46} ${x + 12} ${y - 76} Z" fill="#e4eff0" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
+    `<path d="M${x - 8} ${y - 70} L${x + 6} ${y - 62} M${x + 8} ${y - 70} L${x - 6} ${y - 62} M${x - 10} ${y - 74} L${x + 10} ${y - 74}" stroke="#8fb4ba" stroke-width="1.1" stroke-linecap="round"/>` +
+    `<path d="M${x - 13} ${y - 76} H${x + 13}" stroke="${O}" stroke-width="3.6" stroke-linecap="round"/><path d="M${x - 12} ${y - 76} H${x + 12}" stroke="#c9a050" stroke-width="1.6" stroke-linecap="round"/></g>`;
+
+  const lib = (name, o) => (window.HOUSE_PROPS ? window.HOUSE_PROPS.svg(name, o) : "");
+  const p = pump(296, true);
+  const [nx, ny] = p.nozzle;
+  const props = lib("sword-fern", { x: 30, y: 90.5, size: 64, variant: 0 }) + net(68, 88) + tin(98) +
+    tank(136, 268, `M270 6 C310 4 ${nx} 22 ${nx} ${ny}`) + p.s + valve(322, 17.4, 24);
+  const propsSvg = `<svg class="ps-props" viewBox="0 0 400 92" preserveAspectRatio="xMidYMax meet">${props}</svg>`;
+  const shelf = `<svg class="ps-shelf2" viewBox="0 0 1600 20" preserveAspectRatio="none">
+    <rect x="-10" y="1.5" width="1620" height="6.5" fill="#b07c55" stroke="${O}" stroke-width="2.5"/><rect x="-10" y="8" width="1620" height="14" fill="#74482d" stroke="${O}" stroke-width="2.5"/>
+    <path d="M60 14 h90 M420 13 h70 M780 15 h110 M1160 13 h80 M1400 14 h90" stroke="#8a5a3a" stroke-width="2" stroke-linecap="round"/></svg>`;
   // the high shelves at the sides: a small tank of its own on the left, a jar of shells and a net on the right
   const hiL = `<svg class="ps-hi" viewBox="0 0 200 120" style="left:0;top:31vh;width:200px;height:120px">
     <rect x="-10" y="100" width="210" height="12" fill="#9e6c48" stroke="${O}" stroke-width="2.5"/><path d="M150 112 L150 122 L180 112" fill="#74482d" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
@@ -130,6 +253,23 @@
   const sea = document.createElement("div");
   sea.className = "sea-bg";
   sea.setAttribute("aria-hidden", "true");
-  sea.innerHTML = wall + `<div class="ps-low">${wains}</div><div class="ps-rail"></div>` + hiL + hiR + left + right + shelf;
+  sea.innerHTML = wall + `<div class="ps-low">${wains}</div><div class="ps-rail"></div>` + hiL + hiR + `<div class="ps-floor"></div>` + shelf + propsSvg;
   document.body.prepend(sea);
+
+  // fit the low shelf's props into the free strip under the buttons; none on a phone too short to have one
+  // (the shelf and its props stand on the home bar's safe area, never under it: --sb, css/style.css)
+  const P = sea.querySelector(".ps-props"), F = sea.querySelector(".ps-floor");
+  const place = () => {
+    const t = document.querySelector(".tools");
+    if (!t || !t.getClientRects().length) return;          // (during a win the tools hide: keep the last fit)
+    const sb = F.getBoundingClientRect().height || 0;
+    const band = innerHeight - t.getBoundingClientRect().bottom - 4 - 15 - sb;
+    let h = Math.min(130, band), w = h * 400 / 92;
+    if (w > innerWidth - 8) { w = innerWidth - 8; h = w * 92 / 400; }
+    if (h < 50) { P.style.display = "none"; return; }
+    P.style.display = ""; P.style.height = h + "px"; P.style.width = w + "px";
+  };
+  addEventListener("resize", place); addEventListener("load", place);
+  if (window.ResizeObserver) new ResizeObserver(place).observe(document.documentElement);
+  setTimeout(place, 0);
 })();
