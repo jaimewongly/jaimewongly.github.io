@@ -161,7 +161,8 @@
     if (under > 0 && wr.height > curBw) room = Math.min(room, window.innerHeight - top - under - (wr.height - curBw));
     const n = p ? p.n : 7;
     // big enough to drag comfortably, but never giant squares on a small board (a board within 12px of that size may shrink to fit)
-    const floor = Math.min(vw, 330), least = room >= floor - 12 ? Math.min(room, floor) : floor;
+    const short = !big && window.innerHeight <= 700;   // iPhone SE-size phones: the board may shrink a little so nothing scrolls
+    const floor = Math.min(vw, short ? 250 : 330), least = room >= floor - 12 ? Math.min(room, floor) : floor;
     const bw = Math.floor(Math.max(240, Math.min(big ? 820 : 580, n * (big ? 124 : 76), vw, Math.max(room, least))));
     document.documentElement.style.setProperty('--bw', bw + 'px');
     if (p) { board.setPx(bw); drawCrew(); }

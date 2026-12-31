@@ -244,3 +244,15 @@ body.has-desk .hint::before { content: ""; position: absolute; left: 50%; top: -
 .skip-chip[hidden] { display: none; }
 html { overflow-x: hidden; overscroll-behavior: none; }   /* the overflow-clip pattern: a win never widens the page */
 body { overflow-x: clip; }
+
+/* short phones (iPhone SE 375x667, 360x640): the play screen fits without scrolling. A shorter row of friends,
+   tighter spacing, and the board may shrink a little (js/game.js layout); taller phones and iPads are unchanged */
+@media (max-width: 520px) and (max-height: 700px) and (orientation: portrait) {
+  :root { --crew: 56px; }
+  .app { gap: 5px; padding-bottom: max(8px, calc(env(safe-area-inset-bottom) + 4px)); }
+  .pickers { gap: 5px; }
+  .seg button { padding-top: 4px; padding-bottom: 4px; }
+  .diff-row .hs-new { min-height: 34px; }
+  .tools button { padding: 6px 12px; }
+  .hint { font-size: 12px; }
+}
