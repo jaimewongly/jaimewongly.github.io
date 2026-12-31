@@ -953,9 +953,13 @@ window.ARCADE_GAMES = [
       return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   // Pocket Parlour (billiards; built 2026-12-26, launched 2026-12-27 on Jaime's yes). A cozy billiards table
   // in Pepper's parlour: Clear the table (a little rack of 6 or the full 15) and twelve trick shots. Pepper hosts and is the cover
-  // buddy, with a cue held upright. Saves in billiards.v1: best = { r6, r15: fewest shots }, stars[shot id] = 1..3, cur = the table in progress.
+  // buddy, with a cue held upright. Saves in billiards.v1: best = { r6, r15: fewest shots }, done[shot id] = 1 (since 2026-12-30, no stars; an old save's
+  // stars[shot id] = 1..3 still count as done), cur = the table in progress.
   { id: "billiards", name: "Pocket Parlour", url: "/billiards/", img: "img/billiards.jpg", saves: ["billiards."], blurb: "Pull back, let go and clear the table at your own pace in Pepper's cozy parlour, or try a dozen gentle trick shots.", color: "#b8e0dc", tags: ["cozy", "action"],
-    read: (s) => { const d = s.json("billiards.v1"), st = d && d.stars && typeof d.stars === "object" ? s.vals(d.stars).filter((v) => v === 1 || v === 2 || v === 3).length : 0;
+    read: (s) => { const d = s.json("billiards.v1"), ids = new Set();
+      if (d && d.stars && typeof d.stars === "object") for (const k in d.stars) if ([1, 2, 3].includes(d.stars[k])) ids.add(k);
+      if (d && d.done && typeof d.done === "object") for (const k in d.done) if (d.done[k] === 1) ids.add(k);
+      const st = ids.size;
       const b = d && d.best && typeof d.best === "object" ? d.best.r15 : 0;
       return { stats: [typeof b === "number" && b > 0 && `Best ${b} shots`, st && `${st} trick shot${st === 1 ? "" : "s"}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   // Toot Toot Rally (kart racing; at the town's Speedway since 2026-12-25, on the games list since 2026-12-28 so nobody
