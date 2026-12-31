@@ -233,7 +233,7 @@
         if (!fade) { el.style.visibility = "hidden"; return; }
         el.style.transition = "opacity .9s ease";
         el.style.opacity = "0";
-        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; }, 950);   // unless a line that isn't a tip came in meanwhile
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // unless a line that isn't a tip came in meanwhile
       });
     }
     if (count() >= LIMIT) hide(false);

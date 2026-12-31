@@ -641,7 +641,7 @@
         if (!fade) { el.style.visibility = "hidden"; return; }
         el.style.transition = "opacity .9s ease";
         el.style.opacity = "0";
-        setTimeout(() => { el.style.visibility = "hidden"; }, 950);
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; else el.style.opacity = ""; }, 950);   // a feedback line came in meanwhile: keep it
       });
     }
     if (count() >= LIMIT) hide(false);

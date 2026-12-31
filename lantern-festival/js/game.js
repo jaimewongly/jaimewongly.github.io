@@ -349,7 +349,7 @@
       const blank = () => { t.dataset.base = NO_TIP; if (!t.classList.contains('on')) t.textContent = NO_TIP; t.style.transition = ''; t.style.opacity = ''; };
       if (!fade || t.classList.contains('on') || document.documentElement.classList.contains('lf-phone')) { blank(); return; }
       t.style.transition = 'opacity .9s ease'; t.style.opacity = '0';
-      setTimeout(() => { if (!t.classList.contains('on')) blank(); else t.dataset.base = NO_TIP; }, 950);
+      setTimeout(() => { if (!t.classList.contains('on')) blank(); else { t.dataset.base = NO_TIP; t.style.transition = ''; t.style.opacity = ''; } }, 950);
     }
     if (count() >= LIMIT) hide(false);
     return {
