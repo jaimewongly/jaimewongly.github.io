@@ -136,17 +136,18 @@
   // the left table, the window over the right one, and the two outer seats are the ends of the row.
   function twoPlan(n) {
     const sizes = n === 6 ? [3, 3] : n === 7 ? [3, 4] : [4, 4];
-    const half = 68, gap = 178, seats = [], tables = [], across = [], door = [], windowS = [], end = [], stands = [], candles = [];
+    const half = 64, inset = 21, seats = [], tables = [], across = [], door = [], windowS = [], end = [], stands = [], candles = [];
     sizes.forEach((m, t) => {
-      // set on a slant (the left one further back), so the two inner chairs never meet
-      const cx = CX + (t === 0 ? -gap / 2 : gap / 2), cy = CY + (t === 0 ? -30 : 34);
+      // pushed out to the sides as far as the outer chairs allow and set on a strong slant (the left one further
+      // back), so the two inner chairs sit well apart and never read as back to back
+      const room = m === 3 ? 80 : 104, cx = t === 0 ? room : W - room, cy = CY + (t === 0 ? -36 : 38);
       // a three-seat table has no chair on its outer side
       const drop = m === 3 ? (t === 0 ? 3 : 1) : -1;
       const sides = [[], [], [], []], at = [[0, -1], [1, 0], [0, 1], [-1, 0]];
       at.forEach(([ox, oy], k) => {
         if (k === drop) return;
         sides[k].push(seats.length);
-        seats.push(seat(cx + ox * (half - INSET), cy + oy * (half - INSET), ox, oy, t));
+        seats.push(Object.assign(seat(cx + ox * (half - inset), cy + oy * (half - inset), ox, oy, t), { inset }));
       });
       tables.push({ kind: "square", x: cx - half, y: cy - half, w: half * 2, h: half * 2, sides, cx, cy });
       if (sides[0].length && sides[2].length) across.push([sides[0][0], sides[2][0]]);

@@ -195,8 +195,8 @@
     return s;
   }
   // where the chair goes for a seat: just past the table edge
-  const EDGE = 25;
-  const chairAt = (st) => [st.x + st.ox * (EDGE + 1), st.y + st.oy * (EDGE + 1)];
+  const EDGE = 25;   // plate centre from the table edge (a seat may carry its own: the two small tables use less)
+  const chairAt = (st) => { const e = (st.inset || EDGE) + 1; return [st.x + st.ox * e, st.y + st.oy * e]; };
 
   /* ---------- the place settings ---------- */
   function plate(x, y, r = 17) {
@@ -206,11 +206,12 @@
       `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r - 6.8}" fill="none" stroke="${C.gold}" stroke-width="0.9" opacity="0.8"/>`;
   }
   function cutlery(st) {
-    // a fork on the diner's left, a knife on their right, and a glass beyond the knife
-    const fx = -st.oy, fy = st.ox;   // across the seat (the diner faces -o)
+    // read from the diner's chair: a fork on their left, a knife on their right, both pointing in toward the
+    // middle of the table (handles by the diner), and a glass beyond the knife
+    const fx = -st.oy, fy = st.ox;   // across the seat: +f is the diner's left (the diner faces -o)
     const at = (d, k) => [st.x + fx * d - st.ox * k, st.y + fy * d - st.oy * k];
-    const ang = Math.atan2(st.oy, st.ox) * 180 / Math.PI + 90;
-    const [lx, ly] = at(-24, 0), [kx, ky] = at(24, 0), [gx, gy] = at(23, 22);
+    const ang = Math.atan2(st.oy, st.ox) * 180 / Math.PI + 270;   // local -y points in, away from the chair
+    const [lx, ly] = at(24, 0), [kx, ky] = at(-24, 0), [gx, gy] = at(-23, 22);
     const fork = `<g transform="translate(${r1(lx)} ${r1(ly)}) rotate(${r1(ang)})"><path d="M0 -12 V11" stroke="${OL}" stroke-width="3.6" stroke-linecap="round"/><path d="M0 -12 V11" stroke="${C.silver}" stroke-width="1.6" stroke-linecap="round"/>` +
       `<path d="M-2.6 -6 V-12 M0 -6 V-13 M2.6 -6 V-12" stroke="${OL}" stroke-width="1.3" stroke-linecap="round"/></g>`;
     const knife = `<g transform="translate(${r1(kx)} ${r1(ky)}) rotate(${r1(ang)})"><path d="M0 -13 C2.8 -11 2.8 -4 1.6 0 V11 H-1.2 V-13 Z" fill="${C.silver}" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/></g>`;
