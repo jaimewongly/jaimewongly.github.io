@@ -354,9 +354,10 @@
     const tc = big ? 44 : 30, perRow = Math.max(3, Math.floor((vw - 24) / (tc * 2.8))), trayRows = Math.ceil(G.pieces.length / perRow);
     let byH = (vh - (big ? 380 : 330) - trayRows * (tc * 2.1)) / (geo.h / 100);
     if (WIDE.matches) {
-      // sideways iPad: the box has its own column, as tall as the screen below the friend's line allows
-      const col = $("boxcol").getBoundingClientRect(), top = $("stage").getBoundingClientRect().top + window.scrollY;
-      byW = (col.width - 8) / (geo.w / 100); byH = (vh - top - 26 - (geo.utensil || 0)) / (geo.h / 100);
+      // sideways iPad: the box has the middle column (the friend on its left, the tray and buttons on its right),
+      // as tall as the screen below the title allows
+      const top = $("stage").getBoundingClientRect().top + window.scrollY, mid = Math.min(1400, window.innerWidth - 40) - 220 - 300 - 56;
+      byW = (mid - 8) / (geo.w / 100); byH = (vh - top - 26 - (geo.utensil || 0)) / (geo.h / 100);
     }
     cell = Math.floor(Math.max(34, Math.min(big ? 112 : 68, fitCap, byW, Math.max(byH + fitGrow, 40))));
     tcell = Math.max(16, Math.min(tc, Math.round(cell * trayK)));   // tray foods big enough to catch with a thumb (every slot stays 48 px or more)
@@ -387,12 +388,16 @@
     };
     // a big box with lots of foods on a phone: the tray foods get a little smaller (they're full size again once
     // picked up) before the box does, if that keeps the box clearly bigger or stops the page scrolling
+    // the game sits at the bottom of the screen and the lunch's scene shows above it: measured with no lift first
+    $("game").style.setProperty("--lift", "0px");
     trayK = 0.6; const a = search();
     if (!a.ok || a.cell < 44) {
       trayK = 0.46; const b = search();
       if (!(b.ok && (!a.ok || b.cell >= a.cell + 3))) { trayK = 0.6; search(); }
     }
     fitCap = 999; fitGrow = 0;
+    // then the room left over goes above the game (2026-12-31, Jaime's idea), where the lunch's scene is drawn
+    $("game").style.setProperty("--lift", Math.max(0, Math.floor(window.innerHeight - $("game").getBoundingClientRect().bottom - window.scrollY)) + "px");
     // the lunch's table and the things on it, laid out round the box as it is now
     if (window.SETTING) SETTING.place();
   }

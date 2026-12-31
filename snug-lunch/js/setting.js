@@ -177,17 +177,17 @@ window.SETTING = (() => {
     macarons: (x, y) => shadowE(x, y, 10) + ["#f6b8c4", "#a8dcc8", "#f6d878", "#c9b6e4"].map((c, k) => `<rect x="${x - 9}" y="${y - 6 - k * 6.4}" width="18" height="6" rx="3" fill="${c}" stroke="${O}" stroke-width="1.3"/><path d="M${x - 8} ${y - 3 - k * 6.4} h16" stroke="#fbf3e6" stroke-width="1.2"/>`).join(""),
   };
   // what hangs at the top of the pass: each gets the width w (inside the posts) and the pass height
-  function hanger(kind, w, c) {
+  function hanger(kind, w, len) {
     let g = "";
     if (kind === "noren") {   // four red panels from a rod, slits between, a hem stitch, a sakura crest on the two end panels
-      const nT = 6, nB = 84, nw = (w - 16) / 4;
+      const nT = 6, nB = len || 84, nw = (w - 16) / 4;
       for (let i = 0; i < 4; i++) {
         const x0 = 8 + i * nw + 1.5, x1 = x0 + nw - 3, sway = [-1, .6, -.6, 1][i] * 2;
         g += `<path d="M${f1(x0)} ${nT} H${f1(x1)} L${f1(x1 + sway)} ${nB} H${f1(x0 + sway)} Z" fill="#d9574c" stroke="${O}" stroke-width="2"/>`;
         g += `<path d="M${f1(x1 - 6)} ${nT + 2} L${f1(x1 - 6 + sway)} ${nB - 1}" stroke="#bd463d" stroke-width="7"/><path d="M${f1(x0 + 5)} ${nT + 2} L${f1(x0 + 5 + sway)} ${nB - 1}" stroke="#e8776c" stroke-width="3"/>`;
         g += `<path d="M${f1(x0 + 3 + sway)} ${nB - 7} H${f1(x1 - 3 + sway)}" stroke="#f3c9bf" stroke-width="1.4" stroke-dasharray="3 3"/>`;
         for (const lx of [x0 + 8, x1 - 8]) g += `<rect x="${f1(lx - 3)}" y="-12" width="6" height="12" rx="2" fill="#c24a40" stroke="${O}" stroke-width="1.6"/>`;
-        if (i === 0 || i === 3) { const cx = i ? x1 - 19 : x0 + 19; g += `<circle cx="${f1(cx)}" cy="${nT + 40}" r="13" fill="#fbeee0" stroke="${O}" stroke-width="1.6"/>` + sak(f1(cx), nT + 40, 5.2, "#e98b80", O); }
+        if (i === 0 || i === 3) { const cx = i ? x1 - 19 : x0 + 19; g += `<circle cx="${f1(cx)}" cy="${f1(nT + (nB - nT) * .44)}" r="13" fill="#fbeee0" stroke="${O}" stroke-width="1.6"/>` + sak(f1(cx), f1(nT + (nB - nT) * .44), 5.2, "#e98b80", O); }
       }
     } else if (kind === "tickets") {   // a chrome order rail with tickets clipped on, a round clock above one end
       g += `<rect x="4" y="10" width="${w - 8}" height="7" rx="3.5" fill="#d6d4dc" stroke="${O}" stroke-width="1.8"/><path d="M8 12.5 H${w - 8}" stroke="#f4f3f8" stroke-width="1.6"/>`;
@@ -260,44 +260,200 @@ window.SETTING = (() => {
     italian:   { beyond: "#d6ebf6", sky: true, post: ["#5b84b8", "#7ea2d0", "#46699a"], ledge: ["#f2e6cc", "#d8c6a2"], hang: "lemons", shutters: true, ends: ["basil", "breadsticks"] },
     dessert:   { beyond: "#fbe4e6", shelf: "#f2cdd2", post: ["#f6b8c4", "#fbd6de", "#e494a6"], ledge: ["#fbf3e6", "#e6d3bd"], hang: "awning-mint", ends: ["cakedome", "macarons"] },
   };
-  function sceneSvg(pack, w) {
-    if (pack === "picnic") {   // far hills and round trees, the life at the two sides
-      let g = `<path d="M-20 ${HB} V96 Q${w * .2} 52 ${w * .45} 92 Q${w * .7} 60 ${w + 20} 100 V${HB} Z" fill="#cfe6b2"/>` +
-        `<path d="M-20 ${HB} V124 Q${w * .3} 92 ${w * .6} 122 Q${w * .85} 104 ${w + 20} 118 V${HB} Z" fill="#c2df9f"/>`;
-      const tree = (x, y, r, c) => `<path d="M${x - 3} ${y} v-${r} h6 v${r}z" fill="#a8754a" stroke="${O}" stroke-width="1.6"/><circle cx="${x}" cy="${y - r - r * .55}" r="${r}" fill="${c}" stroke="${O}" stroke-width="1.8"/>` +
-        `<circle cx="${x - r * .35}" cy="${y - r * 1.85}" r="${r * .32}" fill="#c6e4a4"/><ellipse cx="${x}" cy="${y}" rx="${r * .7}" ry="2.4" fill="${O}" opacity=".12"/>`;
-      g += tree(28, 108, 18, "#9cc47a") + tree(66, 98, 12, "#8cbc6a") + tree(w - 34, 112, 20, "#8cbc6a") + tree(w - 74, 100, 11, "#9cc47a");
-      // a little kite up in the sky on the right
-      g += `<path d="M${w - 60} 20 l10 12 -10 16 -10 -16z" fill="#f6b8c4" stroke="${O}" stroke-width="1.6"/><path d="M${w - 60} 48 q-6 10 2 18 q6 8 -2 16" fill="none" stroke="${O}" stroke-width="1.2"/>` +
-        [58, 70].map((y) => `<path d="M${w - 62} ${y} l-4 -2 v4z M${w - 62} ${y} l4 -2 v4z" fill="#ffd466" stroke="${O}" stroke-width="1"/>`).join("");
-      return g;
+  // ---------------- the taller scene (2026-12-31): the game sits at the bottom now, so the wall shows above it ----------------
+  // How far down the middle of each hanger reaches (lanterns and tassels at the sides may hang in front of a shelf), so the shelves and menus beyond start below it.
+  const HANG_B = { noren: 92, tickets: 60, awning: 52, "awning-mint": 56, cafe: 14, lattice: 46, "lanterns-red": 44, "lanterns-silk": 46, papel: 42, lemons: 40 };
+  // What stands on the back shelves (p:name:variant is a house prop, anything else a LEDGE thing) and what hangs on
+  // the wall beyond: art is the middle piece, side the small round frames either side of it (in the lunch's motif).
+  const BACK = {
+    bento:   { items: ["p:teapot:2", "dishes", "p:tea-bowl:0", "soy", "bowls"], art: "tags", cols: ["#f6e8cc", "#5a4636", "#d9574c"], side: "#e98b80" },
+    comfort: { items: ["sauces", "p:drink-glass:3", "cakedome", "bell", "p:squeeze-bottle:0"], art: "board", cols: ["#5a4636", "#f3e7cc", "#d6d4dc", "#ffb0a0"], side: "#ff8f73" },
+    fair:    { items: ["popcorn", "lemonade", "candy", "p:drink-glass:1", "popcorn"], art: "board", cols: ["#fff4d8", "#c9654f", "#ee6c5e", "#ffd466"], side: "#8fd3bd" },
+    kbbq:    { items: ["jars", "p:onggi:0", "kettle", "p:tea-bowl:1", "bowls"], art: "scroll", cols: ["#f8eedb", "#5a4636", "#3f6f8f"], side: "#3f6f8f" },
+    dimsum:  { items: ["steamers", "p:teapot:1", "chopjar", "p:tea-bowl:2", "steamers"], art: "tags", cols: ["#d9574c", "#f6dc98", "#a0452e"], side: "#d9473c" },
+    taco:    { items: ["marigolds", "p:cactus:0", "p:salsa-bowl:0", "p:drink-glass:2", "marigolds"], art: "plates", cols: ["#fbf3e6", "#3f6f9f", "#ee8a6a"], side: "#5b84b8" },
+    viet:    { items: ["orchid", "phin", "p:herb-bowl:0", "p:drink-glass:4", "bowls"], art: "frame", cols: ["#c09460", "#bfe0c8", "#7cb862"], side: "#5f9a8a" },
+    dessert: { items: ["cakedome", "macarons", "p:cupcake:0", "p:teacup:0", "macarons"], art: "board", cols: ["#56705f", "#fbf3e6", "#e8c9a0", "#f6b8c4"], side: "#f6b8c4" },
+  };
+  // a few more shelf things: a stack of small bowls and a candy jar
+  LEDGE.bowls = (x, y) => shadowE(x, y, 13) + [0, 1, 2].map((k) => `<path d="M${x - 12 + k * 1.5} ${y - k * 6} h${24 - k * 3} q-1 -6 -${(24 - k * 3) / 2} -7 q-${(24 - k * 3) / 2 - 1} 1 -${(24 - k * 3) / 2} 7z" fill="${["#f3e2c8", "#cfe0d6", "#e9a89c"][k]}" stroke="${O}" stroke-width="1.5"/>`).join("");
+  LEDGE.candy = (x, y) => shadowE(x, y, 11) + `<path d="M${x - 10} ${y} v-18 q0 -4 4 -4 h12 q4 0 4 4 v18z" fill="#eef5f4" stroke="${O}" stroke-width="1.6"/>` +
+    [[-5, -5, "#f6b8c4"], [2, -6, "#ffd466"], [6, -11, "#8fd3bd"], [-4, -12, "#ee8a6a"], [1, -16, "#c9b6e4"]].map(([dx, dy, c]) => `<circle cx="${x + dx}" cy="${y + dy}" r="3" fill="${c}"/>`).join("") +
+    `<rect x="${x - 8}" y="${y - 27}" width="16" height="5" rx="2" fill="#ee6c5e" stroke="${O}" stroke-width="1.4"/><path d="M${x + 6} ${y - 19} v12" stroke="#fffaf3" stroke-width="1.6"/>`;
+
+  // one back shelf across the room beyond: a board on two brackets, and things standing on it, spread out evenly
+  function backShelf(pack, x0, x1, y, k0) {
+    const S = SCENE[pack], B = BACK[pack], [lc, ld] = S.ledge, P = window.HOUSE_PROPS, w = x1 - x0;
+    let g = `<path d="M${f1(x0 + 16)} ${y + 4} v12 l10 -12z M${f1(x1 - 16)} ${y + 4} v12 l-10 -12z" fill="${ld}" stroke="${O}" stroke-width="1.6"/>` +
+      `<rect x="${f1(x0)}" y="${y}" width="${f1(w)}" height="6" rx="1.5" fill="${lc}" stroke="${O}" stroke-width="1.8"/><rect x="${f1(x0 + 2)}" y="${y + 6}" width="${f1(w - 4)}" height="3" fill="${O}" opacity=".12"/>`;
+    const n = Math.max(1, Math.floor((w - 32) / (w > 480 ? 88 : 62))), step = (w - 32) / n;   // roomier on a long shelf
+    for (let i = 0; i < n; i++) {
+      const it = B.items[(i + k0) % B.items.length], x = f1(x0 + 16 + step * (i + .5));
+      if (it.startsWith("p:")) { const [, nm, v] = it.split(":"); if (P && P.info(nm)) g += shadowE(x, y, 12) + P.svg(nm, { x, y, size: 36, variant: +v }); }
+      else if (LEDGE[it]) g += LEDGE[it](x, y);
+    }
+    return g;
+  }
+  // the lunch's motif flower or fruit, small, for the round frames
+  function badge(pack, x, y, r) {
+    const B = BACK[pack], c = B.side;
+    let g = `<circle cx="${x}" cy="${y}" r="${r}" fill="#fbf3e6" stroke="${O}" stroke-width="1.8"/><circle cx="${x}" cy="${y}" r="${f1(r - 4)}" fill="none" stroke="${c}" stroke-width="2"/>`;
+    const m = SET[pack].motif;
+    if (m === "sakura" || m === "plum") g += sak(x, y, r * .36, c, O);
+    else if (m === "star") { let d = ""; for (let k = 0; k < 10; k++) { const t = (k * 36 - 90) * Math.PI / 180, rr = k % 2 ? r * .22 : r * .5; d += (k ? "L" : "M") + f1(x + Math.cos(t) * rr) + " " + f1(y + Math.sin(t) * rr); } g += `<path d="${d}Z" fill="#ffd466" stroke="${O}" stroke-width="1.3"/>`; }
+    else if (m === "leaf") g += `<path d="M${x} ${f1(y + r * .5)} C${f1(x - r * .45)} ${y} ${f1(x - r * .3)} ${f1(y - r * .4)} ${x} ${f1(y - r * .55)} C${f1(x + r * .3)} ${f1(y - r * .4)} ${f1(x + r * .45)} ${y} ${x} ${f1(y + r * .5)}Z" fill="#7cb862" stroke="${O}" stroke-width="1.3"/>`;
+    else g += `<circle cx="${x}" cy="${y}" r="${f1(r * .38)}" fill="${c}" stroke="${O}" stroke-width="1.3"/><path d="M${f1(x - r * .14)} ${f1(y - r * .16)} q2 -2 4 -1" fill="none" stroke="#fffaf3" stroke-width="1.4"/>`;
+    // the hook it hangs from
+    return `<path d="M${x} ${f1(y - r - 6)} v6" stroke="${O}" stroke-width="1.4"/><circle cx="${x}" cy="${f1(y - r - 7)}" r="1.8" fill="#b9855a" stroke="${O}" stroke-width="1"/>` + g;
+  }
+  // the middle piece on the wall beyond, in the box [x0, y0, x1, y1]
+  function wallArt(pack, x0, y0, x1, y1) {
+    const B = BACK[pack], [c0, c1, c2, c3] = B.cols, cx = (x0 + x1) / 2, W = x1 - x0, H = y1 - y0;
+    let g = "";
+    const lines = (lx, ly, lw, rows, col, gap) => { let t = ""; for (let r = 0; r < rows; r++) t += `<path d="M${f1(lx)} ${f1(ly + r * gap)} h${f1(lw * [1, .72, .86, .6][r % 4])}" stroke="${col}" stroke-width="2.6" stroke-linecap="round"/>`; return t; };
+    if (B.art === "tags") {   // wooden menu tags on a rail, each with a few brush strokes and a little seal
+      const n = Math.max(3, Math.min(7, Math.floor(W / 30))), tw = 22, gap = (W - n * tw) / (n + 1), th = Math.min(H - 10, 74);
+      g += `<rect x="${f1(x0)}" y="${f1(y0)}" width="${f1(W)}" height="5" rx="2" fill="#a8754a" stroke="${O}" stroke-width="1.6"/>`;
+      for (let i = 0; i < n; i++) {
+        const tx = x0 + gap + i * (tw + gap), ty = y0 + 8 + (i % 2) * 3;
+        g += `<path d="M${f1(tx + tw / 2)} ${f1(y0 + 4)} v4" stroke="${O}" stroke-width="1.2"/><rect x="${f1(tx)}" y="${f1(ty)}" width="${tw}" height="${f1(th - 8)}" rx="2" fill="${c0}" stroke="${O}" stroke-width="1.6"/>`;
+        const ns = Math.max(2, Math.floor((th - 26) / 11));
+        for (let s = 0; s < ns; s++) g += `<path d="M${f1(tx + 6 + (s % 2) * 2)} ${f1(ty + 8 + s * 11)} q${f1(4 + (s % 3))} 1 ${f1(9 - (s % 2) * 2)} ${f1(3 + (s % 2))}" fill="none" stroke="${c1}" stroke-width="2.4" stroke-linecap="round"/>`;
+        g += `<rect x="${f1(tx + tw / 2 - 3.5)}" y="${f1(ty + th - 19)}" width="7" height="7" rx="1.5" fill="${c2}"/>`;
+      }
+    } else if (B.art === "board") {   // a framed menu board: a picture of the lunch's treat, then lines of writing
+      const bw = Math.min(W, 190), bh = Math.min(H, 96), bx = cx - bw / 2, by = y0;
+      g += `<path d="M${f1(cx)} ${f1(by - 10)} l-${f1(bw * .3)} 10 M${f1(cx)} ${f1(by - 10)} l${f1(bw * .3)} 10" stroke="${O}" stroke-width="1.4"/><circle cx="${f1(cx)}" cy="${f1(by - 10)}" r="2" fill="#b9855a" stroke="${O}" stroke-width="1"/>`;
+      g += `<rect x="${f1(bx)}" y="${f1(by)}" width="${f1(bw)}" height="${f1(bh)}" rx="5" fill="${c2}" stroke="${O}" stroke-width="2"/><rect x="${f1(bx + 6)}" y="${f1(by + 6)}" width="${f1(bw - 12)}" height="${f1(bh - 12)}" rx="2" fill="${c0}" stroke="${O}" stroke-width="1.4"/>`;
+      const ix = bx + 30, iy = by + bh / 2;
+      g += `<circle cx="${f1(ix)}" cy="${f1(iy)}" r="${f1(Math.min(15, bh * .2))}" fill="${c3}" stroke="${c1}" stroke-width="2"/><circle cx="${f1(ix)}" cy="${f1(iy)}" r="${f1(Math.min(8, bh * .1))}" fill="${c1}" opacity=".8"/>`;
+      const rows = Math.max(2, Math.min(5, Math.floor((bh - 20) / 13)));
+      g += lines(bx + 56, by + (bh - (rows - 1) * 13) / 2, bw - 76, rows, c1, 13);
+    } else if (B.art === "scroll") {   // a hanging scroll with a plum branch painted on it
+      const sw = Math.min(70, W * .4), sh = Math.min(H - 6, 110), sx = cx - sw / 2, sy = y0 + 4;
+      g += `<path d="M${f1(cx)} ${f1(y0 - 6)} l-${f1(sw * .35)} 10 M${f1(cx)} ${f1(y0 - 6)} l${f1(sw * .35)} 10" stroke="${O}" stroke-width="1.4"/>`;
+      g += `<rect x="${f1(sx - 4)}" y="${f1(sy)}" width="${f1(sw + 8)}" height="6" rx="3" fill="#8a5a3a" stroke="${O}" stroke-width="1.5"/><rect x="${f1(sx)}" y="${f1(sy + 6)}" width="${f1(sw)}" height="${f1(sh - 12)}" fill="${c2}" stroke="${O}" stroke-width="1.6"/>` +
+        `<rect x="${f1(sx + 5)}" y="${f1(sy + 12)}" width="${f1(sw - 10)}" height="${f1(sh - 24)}" fill="${c0}"/><rect x="${f1(sx - 4)}" y="${f1(sy + sh - 6)}" width="${f1(sw + 8)}" height="6" rx="3" fill="#8a5a3a" stroke="${O}" stroke-width="1.5"/>`;
+      const bx0 = sx + 10, by0 = sy + sh - 22, bx1 = sx + sw - 10, by1 = sy + 18;
+      g += `<path d="M${f1(bx0)} ${f1(by0)} Q${f1(cx)} ${f1((by0 + by1) / 2 + 6)} ${f1(bx1)} ${f1(by1)}" fill="none" stroke="${c1}" stroke-width="2.4" stroke-linecap="round"/>`;
+      for (const t of [.3, .55, .8]) { const px = bx0 + (bx1 - bx0) * t, py = by0 + (by1 - by0) * t - 4; g += sak(f1(px), f1(py), 4.2, "#f2b5c4", null); }
+    } else if (B.art === "plates") {   // painted plates hung on the wall, three in a row
+      const r = Math.min(H / 2 - 6, 26, W / 7);
+      [-1, 0, 1].forEach((k) => { const x = f1(cx + k * r * 2.6), y = f1(y0 + r + 6 + (k ? 6 : 0)), rr = k ? r * .82 : r;
+        g += `<circle cx="${x}" cy="${y}" r="${f1(rr)}" fill="${c0}" stroke="${O}" stroke-width="1.8"/><circle cx="${x}" cy="${y}" r="${f1(rr * .78)}" fill="none" stroke="${c1}" stroke-width="2.4"/>` +
+          [0, 60, 120, 180, 240, 300].map((a) => { const t = a * Math.PI / 180; return `<circle cx="${f1(+x + Math.cos(t) * rr * .48)}" cy="${f1(+y + Math.sin(t) * rr * .48)}" r="${f1(rr * .13)}" fill="${k ? c2 : c1}"/>`; }).join("") +
+          `<circle cx="${x}" cy="${y}" r="${f1(rr * .2)}" fill="#ffd466" stroke="${O}" stroke-width="1"/>`; });
+    } else if (B.art === "frame") {   // a framed picture of green rice terraces under a soft sky
+      const fw = Math.min(W, 150), fh = Math.min(H, 92), fx = cx - fw / 2, fy = y0;
+      g += `<rect x="${f1(fx)}" y="${f1(fy)}" width="${f1(fw)}" height="${f1(fh)}" rx="3" fill="${c0}" stroke="${O}" stroke-width="2"/><rect x="${f1(fx + 7)}" y="${f1(fy + 7)}" width="${f1(fw - 14)}" height="${f1(fh - 14)}" fill="#e6f2ee" stroke="${O}" stroke-width="1.4"/>`;
+      const ix0 = fx + 8, ix1 = fx + fw - 8, iy1 = fy + fh - 8;
+      for (let k = 0; k < 3; k++) { const yy = fy + fh * (.42 + k * .17); g += `<path d="M${f1(ix0)} ${f1(yy + 6)} Q${f1(cx - fw * .1)} ${f1(yy - 6)} ${f1(ix1)} ${f1(yy + 2)} V${f1(iy1)} H${f1(ix0)}Z" fill="${["#bfe0c8", "#9cd08a", c2][k]}"/>`; }
+      g += `<circle cx="${f1(fx + fw * .74)}" cy="${f1(fy + fh * .3)}" r="${f1(fh * .1)}" fill="#ffd45e"/>`;
+    }
+    return g;
+  }
+  // the view through a window (breakfast, Italian) or across the park (picnic): hills from the horizon hz down,
+  // with trees (or cypresses and a little village), and the sky above with a sun, clouds or a kite
+  function skyView(pack, w, h, hz, top) {
+    let g = "";
+    const tree = (x, y, r, c) => `<path d="M${x - 3} ${y} v-${r} h6 v${r}z" fill="#a8754a" stroke="${O}" stroke-width="1.6"/><circle cx="${x}" cy="${f1(y - r - r * .55)}" r="${r}" fill="${c}" stroke="${O}" stroke-width="1.8"/>` +
+      `<circle cx="${f1(x - r * .35)}" cy="${f1(y - r * 1.85)}" r="${f1(r * .32)}" fill="#c6e4a4"/>`;
+    const cypress = (x, y, r) => `<path d="M${x} ${f1(y - r * 3.4)} C${f1(x + r)} ${f1(y - r * 2.2)} ${f1(x + r)} ${f1(y - r * .6)} ${x} ${y} C${f1(x - r)} ${f1(y - r * .6)} ${f1(x - r)} ${f1(y - r * 2.2)} ${x} ${f1(y - r * 3.4)}Z" fill="#5f9a5a" stroke="${O}" stroke-width="1.6"/><path d="M${f1(x - r * .3)} ${f1(y - r * 2.4)} q-2 ${f1(r)} 0 ${f1(r * 1.6)}" fill="none" stroke="#8cc46e" stroke-width="1.6"/>`;
+    const cloud = (x, y, s) => `<path transform="translate(${f1(x)} ${f1(y)}) scale(${s})" d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="#fbf8f0" stroke="${O}" stroke-width="${f1(1.4 / s)}"/>`;
+    const far = pack === "italian" ? "#c8e0b4" : pack === "picnic" ? "#cfe6b2" : "#d6ecc4", near = pack === "italian" ? "#b4d49a" : pack === "picnic" ? "#c2df9f" : "#c6e2ae";
+    g += `<path d="M-20 ${h + 20} V${hz + 6} Q${f1(w * .22)} ${hz - 22} ${f1(w * .46)} ${hz + 2} Q${f1(w * .72)} ${hz - 16} ${w + 20} ${hz + 4} V${h + 20} Z" fill="${far}"/>` +
+      `<path d="M-20 ${h + 20} V${hz + 30} Q${f1(w * .3)} ${hz + 8} ${f1(w * .62)} ${hz + 28} Q${f1(w * .86)} ${hz + 16} ${w + 20} ${hz + 26} V${h + 20} Z" fill="${near}"/>`;
+    const sky = hz - top;   // the sky's height above the horizon, below what hangs at the top
+    if (pack === "italian") {
+      // a little hill town: cream houses with terracotta roofs, and cypresses
+      const town = (x, y, k) => { const hw = 14 + (k % 2) * 4, hh = 12 + (k % 3) * 4;
+        return `<rect x="${f1(x - hw / 2)}" y="${f1(y - hh)}" width="${hw}" height="${hh}" fill="${["#f6e6c6", "#f2d8b0", "#fbefd8"][k % 3]}" stroke="${O}" stroke-width="1.4"/>` +
+          `<path d="M${f1(x - hw / 2 - 2)} ${f1(y - hh)} L${f1(x)} ${f1(y - hh - 7)} L${f1(x + hw / 2 + 2)} ${f1(y - hh)}Z" fill="#d9774f" stroke="${O}" stroke-width="1.4"/><rect x="${f1(x - 2)}" y="${f1(y - hh + 4)}" width="4" height="5" fill="#5b84b8"/>`; };
+      g += cypress(w * .1, hz + 10, 7) + cypress(w * .17, hz + 14, 6);
+      [.66, .74, .82].forEach((t, k) => { g += town(f1(w * t), hz - 8 + (k === 1 ? -6 : 0), k); });
+      g += cypress(w * .9, hz + 12, 7);
+      if (sky > 40) g += cloud(w * .3, top + Math.min(sky * .45, 60), .7);
+    } else if (pack === "breakfast") {
+      g += tree(f1(w * .12), hz + 12, 13, "#9cc47a") + tree(f1(w * .86), hz + 10, 11, "#8cbc6a");
+      // a little blue-roofed cottage on the far hill
+      const cx = f1(w * .62), cy = hz - 2;
+      g += `<rect x="${cx - 12}" y="${cy - 14}" width="24" height="14" fill="#fbefd8" stroke="${O}" stroke-width="1.4"/><path d="M${cx - 15} ${cy - 14} L${cx} ${cy - 25} L${cx + 15} ${cy - 14}Z" fill="#7ea2d0" stroke="${O}" stroke-width="1.4"/><rect x="${cx - 3}" y="${cy - 9}" width="6" height="9" fill="#c08a5e"/>`;
+      const sy = top + Math.max(22, Math.min(sky * .45, 80)), sx = w - 64;
+      g += `<circle cx="${sx}" cy="${f1(sy)}" r="14" fill="#ffd45e" stroke="${O}" stroke-width="1.6"/>` + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const t = a * Math.PI / 180; return `<path d="M${f1(sx + Math.cos(t) * 19)} ${f1(sy + Math.sin(t) * 19)} L${f1(sx + Math.cos(t) * 24)} ${f1(sy + Math.sin(t) * 24)}" stroke="#f3b83a" stroke-width="2.4"/>`; }).join("");
+      if (sky > 70) g += cloud(w * .34, top + sky * .35, .6);
+    } else {   // picnic
+      g += tree(28, hz + 14, 18, "#9cc47a") + tree(66, hz + 4, 12, "#8cbc6a") + tree(w - 34, hz + 16, 20, "#8cbc6a") + tree(w - 74, hz + 6, 11, "#9cc47a");
+      const ky = top + Math.max(6, Math.min(sky - 70, 40));
+      g += `<path d="M${w - 60} ${f1(ky)} l10 12 -10 16 -10 -16z" fill="#f6b8c4" stroke="${O}" stroke-width="1.6"/><path d="M${w - 60} ${f1(ky + 28)} q-6 10 2 18 q6 8 -2 16" fill="none" stroke="${O}" stroke-width="1.2"/>` +
+        [38, 50].map((d) => `<path d="M${w - 62} ${f1(ky + d)} l-4 -2 v4z M${w - 62} ${f1(ky + d)} l4 -2 v4z" fill="#ffd466" stroke="${O}" stroke-width="1"/>`).join("");
+      if (sky > 90) {   // a far hot-air balloon and a cloud
+        const bx = f1(w * .24), by = f1(top + Math.min(sky * .38, 90));
+        g += `<path d="M${bx} ${by - 22} c14 0 18 12 12 22 l-8 10 h-8 l-8 -10 c-6 -10 -2 -22 12 -22z" fill="#ffd466" stroke="${O}" stroke-width="1.6"/>` +
+          `<path d="M${bx} ${by - 22} c-5 6 -5 22 -4 32 M${bx} ${by - 22} c5 6 5 22 4 32" fill="none" stroke="#ee8a6a" stroke-width="2.4"/>` +
+          `<path d="M${bx - 4} ${by + 10} l1 6 M${bx + 4} ${by + 10} l-1 6" stroke="${O}" stroke-width="1"/><rect x="${bx - 4}" y="${by + 15}" width="8" height="6" rx="1.5" fill="#c08a5e" stroke="${O}" stroke-width="1.2"/>`;
+        g += cloud(w * .58, top + sky * .3, .62);
+      }
+    }
+    return g;
+  }
+  // the scene, w x h scene units (h is at least HB). vis: how far down the scene shows above the friend's line (the
+  // rest is behind the friend, the box and the table), so the shelves and menus go where they can be seen.
+  function sceneSvg(pack, w, h, vis, box) {
+    h = Math.max(HB, h || HB); vis = vis == null ? h : Math.min(vis, h);
+    const dy = h - HB;
+    if (pack === "picnic") {   // across the park: far hills and round trees, the life at the two sides
+      const hz = Math.max(Math.min(vis - 30, h - 50), 96 + dy * 0);
+      return skyView(pack, w, h, Math.min(hz, h - 40), 0);
     }
     const S = SCENE[pack] || SCENE.bento;
-    let g = `<rect x="0" y="0" width="${w}" height="${HB}" fill="${S.beyond}"/>`;
-    if (S.sky) {   // through a window: a soft hill line, a sun or a cloud at the sides
-      g += `<path d="M0 ${HB} V122 Q${w * .25} 98 ${w * .5} 118 Q${w * .75} 102 ${w} 120 V${HB} Z" fill="${pack === "italian" ? "#c8e0b4" : "#d6ecc4"}"/>`;
-      g += pack === "breakfast" ? `<circle cx="${w - 54}" cy="74" r="14" fill="#ffd45e" stroke="${O}" stroke-width="1.6"/>` + [0, 45, 90, 135, 180, 225, 270, 315].map((a) => { const t = a * Math.PI / 180; return `<path d="M${f1(w - 54 + Math.cos(t) * 19)} ${f1(74 + Math.sin(t) * 19)} L${f1(w - 54 + Math.cos(t) * 24)} ${f1(74 + Math.sin(t) * 24)}" stroke="#f3b83a" stroke-width="2.4"/>`; }).join("")
-        : `<path d="M${w - 92} 86 q0 -10 10 -9 q4 -9 14 -5 q10 -2 10 8 q6 1 6 6z" fill="#fbf8f0" stroke="${O}" stroke-width="1.4"/>`;
-    } else {   // the room beyond: a back shelf with soft bowls (no outlines: the back layer)
-      g += `<rect x="0" y="108" width="${w}" height="5" fill="${S.shelf}"/>`;
-      for (const [x, c] of [[20, "#f3e2c8"], [38, "#e9a89c"], [w - 38, "#cfe0d6"], [w - 18, "#f3e2c8"]]) g += `<path d="M${x - 8} 100 h16 q-1 8 -8 8 q-7 0 -8 -8z" fill="${c}"/>`;
+    // the noren hangs a little shorter when that lets the shelf beyond show under it
+    const nLen = S.hang === "noren" ? Math.max(50, Math.min(84, vis - 58)) : 0, hb = nLen ? nLen + 8 : HANG_B[S.hang] || 60;
+    let g = `<rect x="0" y="0" width="${w}" height="${h}" fill="${S.beyond}"/>`;
+    if (S.sky) {   // through a window: the hills meet the sky a little above the friend's line
+      const hz = Math.max(110, Math.min(vis - 26, h - 40));
+      g += skyView(pack, w, h, hz, hb);
+    } else if (BACK[pack] && vis - 8 >= hb + 41.5) {
+      // the room beyond, as far as it shows: a back shelf just above the friend's line, a second one higher up when
+      // there's a lot of room, and the lunch's menu or wall picture above them, with a round frame either side
+      let floor = Math.min(vis - 8, h - 30);
+      g += `<rect x="0" y="${f1(floor + 30)}" width="${w}" height="${f1(Math.max(0, h - floor - 30))}" fill="${S.shelf}" opacity=".5"/>`;
+      const shelves = [floor];
+      if (floor - 44 - (hb + 10) >= 170) { floor -= 92; shelves.push(floor); }
+      shelves.forEach((y, k) => { g += backShelf(pack, 14, w - 14, f1(y), k * 2); });
+      // a big screen shows the wall either side of the box too: a short shelf on each side, below the friend's line
+      if (box && h - vis >= 150) { const ys = f1(Math.min(h - 50, vis + (h - vis) * .5));
+        if (box[0] - 30 >= 80) g += backShelf(pack, 14, box[0] - 16, ys, 1);
+        if (w - box[1] - 30 >= 80) g += backShelf(pack, box[1] + 16, w - 14, ys, 3); }
+      const top = hb + 12, bot = floor - 46;
+      const r = Math.min(20, (bot - top) / 2 - 4);
+      if (bot - top >= 50) {
+        const aw = Math.min(w - 150, 230);
+        g += wallArt(pack, w / 2 - aw / 2, top + Math.max(0, (bot - top - 100) / 2), w / 2 + aw / 2, bot);
+        const sx = Math.min(w * .14, w / 2 - aw / 2 - r - 10);
+        if (r >= 12 && sx > 26 + r) g += badge(pack, f1(sx), f1((top + bot) / 2 + 4), f1(r)) + badge(pack, f1(w - sx), f1((top + bot) / 2 + 4), f1(r));
+      } else if (r >= 11) {   // not room for the menu: a row of three little round frames instead
+        for (const t of [.3, .5, .7]) g += badge(pack, f1(w * t), f1((top + bot) / 2 + 4), f1(r));
+      }
+    } else {   // little room: the back shelf with soft bowls (no outlines: the back layer), low behind the box
+      g += `<rect x="0" y="${108 + dy}" width="${w}" height="5" fill="${S.shelf}"/>`;
+      for (const [x, c] of [[20, "#f3e2c8"], [38, "#e9a89c"], [w - 38, "#cfe0d6"], [w - 18, "#f3e2c8"]]) g += `<path d="M${x - 8} ${100 + dy} h16 q-1 8 -8 8 q-7 0 -8 -8z" fill="${c}"/>`;
     }
     // posts (or open blue shutters), then what hangs, then the ledge with its two things
     const [pc, pl, pd] = S.post;
     if (S.shutters) {
       for (const s of [0, 1]) { const x = s ? w - 2 : -24;
-        g += `<rect x="${x}" y="-6" width="26" height="${HB + 6}" rx="2" fill="${pc}" stroke="${O}" stroke-width="2"/><rect x="${x + 4}" y="0" width="18" height="${HB - 8}" rx="1.5" fill="none" stroke="${pd}" stroke-width="2"/>`;
-        for (let y = 10; y < HB - 10; y += 10) g += `<path d="M${x + 6} ${y} h14" stroke="${pl}" stroke-width="2.4"/>`; }
+        g += `<rect x="${x}" y="-6" width="26" height="${h + 6}" rx="2" fill="${pc}" stroke="${O}" stroke-width="2"/><rect x="${x + 4}" y="0" width="18" height="${h - 8}" rx="1.5" fill="none" stroke="${pd}" stroke-width="2"/>`;
+        for (let y = 10; y < h - 10; y += 10) g += `<path d="M${x + 6} ${y} h14" stroke="${pl}" stroke-width="2.4"/>`; }
     } else {
-      const post = (x) => `<rect x="${x - 7}" y="-6" width="14" height="${HB + 12}" fill="${pc}" stroke="${O}" stroke-width="2"/>` +
-        `<rect x="${x - 5}" y="-4" width="3" height="${HB + 8}" fill="${pl}"/><rect x="${x + 3}" y="-4" width="3" height="${HB + 8}" fill="${pd}"/>`;
+      const post = (x) => `<rect x="${x - 7}" y="-6" width="14" height="${h + 12}" fill="${pc}" stroke="${O}" stroke-width="2"/>` +
+        `<rect x="${x - 5}" y="-4" width="3" height="${h + 8}" fill="${pl}"/><rect x="${x + 3}" y="-4" width="3" height="${h + 8}" fill="${pd}"/>`;
       g += post(0) + post(w);
     }
     if (S.hang === "noren") g += `<rect x="-2" y="-10" width="${w + 4}" height="12" rx="3" fill="${S.rod}" stroke="${O}" stroke-width="2"/><path d="M4 -6.5 H${w - 4}" stroke="#d8a878" stroke-width="1.8"/>`;
-    g += hanger(S.hang, w);
+    g += hanger(S.hang, w, nLen);
     const [lc, ld] = S.ledge;
-    g += `<rect x="-6" y="${HB - 4}" width="${w + 12}" height="10" rx="2" fill="${lc}" stroke="${O}" stroke-width="2"/><rect x="-4" y="${HB + 3}" width="${w + 8}" height="3" fill="${ld}"/>`;
-    g += LEDGE[S.ends[0]](26, HB - 4) + LEDGE[S.ends[1]](w - 26, HB - 4);
+    g += `<rect x="-6" y="${h - 4}" width="${w + 12}" height="10" rx="2" fill="${lc}" stroke="${O}" stroke-width="2"/><rect x="-4" y="${h + 3}" width="${w + 8}" height="3" fill="${ld}"/>`;
+    g += LEDGE[S.ends[0]](26, h - 4) + LEDGE[S.ends[1]](w - 26, h - 4);
     return g;
   }
 
@@ -417,14 +573,19 @@ window.SETTING = (() => {
     const g = $("game"), ui = ["#tray", ".controls", "#hint"].map((q) => docRect(g.querySelector(q))).filter(Boolean);
     const hintR = docRect($("hint")), hintText = hintR && [Math.max(hintR[0], W / 2 - 200), hintR[1], Math.min(hintR[2], W / 2 + 200), hintR[3]];
     const holes = [docRect(g.querySelector(".controls")), hintText, docRect($("board"))].filter(Boolean).map((r) => [r[0] - 10, r[1] - tableY - 8, r[2] + 10, r[3] - tableY + 8]);
-    // the backdrop: from just above the box down to the table, as wide as the screen allows round the box
+    // the backdrop (2026-12-31): the game sits at the bottom of the screen now, so the lunch's scene runs from just
+    // under the title (and the photo string, where it shows) all the way down to the table, as wide as the screen
     let html = "";
-    const strip = docRect(g.querySelector(".strip")), pT0 = Math.max(board[1] - 16, strip ? strip[3] + 16 : 0), pB = tableY - 18;
+    const wide = W >= 700 && innerHeight >= 600;
+    const head = [docRect(document.querySelector(".hf")), docRect($("photos"))].filter(Boolean), pT0 = Math.max(0, ...head.map((r) => r[3])) + (wide ? 14 : 0), pB = tableY - 18;
+    // what shows of the scene: down to the friend's line or the box's name, whichever is higher
+    const over = [docRect(g.querySelector(".strip")), docRect($("boxline"))].filter(Boolean), visY = Math.min(pB, ...over.map((r) => r[1]));
     if (pB - pT0 >= 60) {
-      const s = Math.max(.6, Math.min(1.3, (pB - pT0) / HB)), pT = pB - HB * s, cx = (board[0] + board[2]) / 2;
-      const half = Math.min(W / 2 - 14, (board[2] - board[0]) / 2 + 150), pL = cx - half, pw = 2 * half / s;
+      const s0 = wide ? 1.3 : Math.max(.88, Math.min(1, W / 400));
+      const s = (pB - pT0) / s0 >= HB ? s0 : Math.max(.6, (pB - pT0) / HB), ph = Math.max(HB, (pB - pT0) / s), pT = pB - ph * s, cx = (board[0] + board[2]) / 2;
+      const half = wide ? W / 2 - 14 : Math.min(W / 2 - 14, (board[2] - board[0]) / 2 + 150), pL = cx - half, pw = 2 * half / s;
       html += `<svg class="scene" width="${W}" height="${f1(pB + 12)}" viewBox="0 0 ${W} ${f1(pB + 12)}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="position:absolute;left:0;top:0;overflow:visible">` +
-        `<g transform="translate(${f1(pL)} ${f1(pT)}) scale(${f1(s * 1000) / 1000})" stroke-linejoin="round" stroke-linecap="round">${sceneSvg(pack, pw)}</g></svg>`;
+        `<g transform="translate(${f1(pL)} ${f1(pT)}) scale(${f1(s * 1000) / 1000})" stroke-linejoin="round" stroke-linecap="round">${sceneSvg(pack, pw, ph, (visY - pT) / s, wide ? [(board[0] - 8 - pL) / s, (board[2] + 8 - pL) / s] : null)}</g></svg>`;
     }
     // the cloth under the box, and the box's own flat shadow on it
     const bxs = $("board").querySelector(".bx svg"), bh = bxs && +bxs.getAttribute("data-bh"), vb = bxs && (bxs.getAttribute("viewBox") || "").split(/\s+/).map(Number);

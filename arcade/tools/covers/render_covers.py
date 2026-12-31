@@ -24,12 +24,13 @@ LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "b
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
-    # Cookie Box (glow-up 2026-12-31): the folded bakery box on a Hard order, five cookies packed (hints), over the glass
-    # display case with the rest; the order card and friend are set aside so the box and case fit the phone together
-    "cookie-box": ("cookie-box/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); document.querySelector('#opts [data-opt="hard"]').click(); await w(900);
+    # Cookie Box (glow-up 2026-12-31; re-take the same day, Jaime: fuller and bigger): the folded bakery box on a Hard
+    # order, seven of nine cookies packed (hints), two doilies still to fill; cut tight round the box so it fills the cover
+    # (the order card, friend and display case are set aside for the picture; a fixed order: Math.random held)
+    "cookie-box": ("cookie-box/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); let q = 7; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; document.querySelector('#opts [data-opt="hard"]').click(); await w(900);
       document.getElementById('card').style.display = 'none'; document.getElementById('counter').style.display = 'none'; await w(500);
-      for (let i = 0; i < 5; i++) { document.getElementById('hint-btn').click(); await w(700); } await w(800); document.getElementById('hint').textContent = ''; return true; })()""",
-     """(() => { const a = document.getElementById('box').getBoundingClientRect(), s = document.getElementById('shelf').getBoundingClientRect(); return [s.left, a.top - 12, s.width, s.bottom - a.top + 18]; })()"""),
+      for (let i = 0; i < 7; i++) { document.getElementById('hint-btn').click(); await w(700); } await w(800); document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const a = document.getElementById('box').getBoundingClientRect(); return [a.left - 10, a.top - 10, a.width + 20, a.height + 20]; })()"""),
     # Cake Stacks (glow-up 2026-12-31): the oak display table, piped edge to pink valance, a Medium 4x4 nine cakes in
     "cake-stacks": ("cake-stacks/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); let q = 7; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
       document.querySelector('#sizes [data-n="4"]').click(); await w(400); document.querySelector('#diffs [data-d="medium"]').click(); await w(400);

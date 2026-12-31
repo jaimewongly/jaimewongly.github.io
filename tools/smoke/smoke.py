@@ -613,6 +613,7 @@ def main():
     snapdir = tempfile.mkdtemp(prefix="cozy-smoke-src-") if a.ref else None
     # every checkout is served (games borrow from each other, e.g. the dress-up closet); the ones under test may be snapshots
     for name, d in folders.items():
+        if os.path.isdir(os.path.join(REPO, name)): continue   # this repo's own folder wins (the old frozen arcade checkout lacks today's files)
         roots[name] = d
     for g in games:
         p = g["path"]
