@@ -319,3 +319,16 @@ body { background: #f8e29a; }
   #board { width: max(min(calc(100% - 20px), calc(100dvh - 378px - env(safe-area-inset-top) - env(safe-area-inset-bottom))), min(calc(100% - 20px), 268px)); }
 }
 @media (max-width: 360px) and (max-height: 700px) { .status:not(:empty) { font-size: 13px; } }
+
+/* the smallest short phones (320x568, iPhone SE 1st gen): the page fits with no scroll. The pills, buttons and spacing
+   draw in a little more and the board may go down to 232px; every other size is unchanged */
+@media (max-width: 360px) and (max-height: 600px) {
+  .opts { margin: 3px auto 2px; gap: 4px; }
+  .opts .tab, .opts .new-btn { min-height: 36px; }
+  .status { margin: 2px 0 3px; }
+  .tools { gap: 5px 6px; }
+  .tool { min-height: 38px; }
+  .mode { padding: 2px; }
+  .mode button { min-height: 33px; }
+  #board { width: max(min(calc(100% - 20px), calc(100dvh - 338px - env(safe-area-inset-top) - env(safe-area-inset-bottom))), min(calc(100% - 20px), 232px)); }
+}
