@@ -108,7 +108,7 @@
   function persist() { if (!g) return; S.games[gkey] = { g, ms: Math.round(ms) }; save(); }
 
   /* ---------- layout: card size from the table's width and height ---------- */
-  let cw = 60, gap = 7, x0 = 0, top0 = 0, H = 400, side = false, sideStep = 0, pk = 0.7;   // pk: a home spot's size, as a share of a card
+  let cw = 60, gap = 7, x0 = 0, top0 = 0, H = 400, side = false, sideStep = 0, pk = 0.7, tall = false;   // pk: a home spot's size, as a share of a card; tall: an upright iPad table (the columns fan deeper)
   function layout() {
     // the table's inside (clientWidth/Height leave out its border), where the cards are placed,
     // so the ten columns sit centred and the last one never runs under the right-hand frame
@@ -116,6 +116,8 @@
     // a wide, short table (a phone held sideways) has width to spare and no height:
     // there the eight spots stand in a strip left of the columns and the stock right of them
     side = homeRow && m.width / m.height > 3;
+    // (iPad sweep 2026-12-31) an upright iPad: the ten columns already use the whole width, so the cards fan deeper instead (phones untouched)
+    tall = m.width >= 700 && m.height >= 700 && m.height > m.width * 0.9;
     document.documentElement.classList.toggle('home-side', side);
     // narrow screens (phones, Split View) spend less on gaps so the cards themselves get the room
     // (2026-12-20: slimmer gaps and edges on tablets too, so the cards get every pixel the ten columns allow)
@@ -170,7 +172,7 @@
   function steps(col) {
     const nd = col.filter((c) => !c.up).length, nu = col.length - nd;
     // a generous peek so the backs show and a deep fan so each face shows more; both squeeze to fit long columns
-    let d = cw * 0.24, u = cw * 0.5;
+    let d = cw * (tall ? 0.3 : 0.24), u = cw * (tall ? 0.62 : 0.5);
     const room = H - top0 - 8 - cw * 1.4;
     if (nd * d + Math.max(0, nu - 1) * u > room) {
       u = Math.max(cw * 0.2, (room - nd * d) / Math.max(1, nu - 1));

@@ -301,7 +301,7 @@
       `.fringe { display: none; }`,
       `.page svg.scale + svg.scale { border-top: 2.5px dotted #e2cc9c; }`,
       `.weigh-card { position: relative; background: #fbf3e4; border: 8px solid #c9935a; outline: 2.5px solid var(--ink); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 #8a5a34; margin-top: 14px; padding-top: 4px; }`,
-      `.wc-title { display: inline-block; background: #d3d6dc; color: #2f7a52; font-style: normal; font-size: 0.95rem; padding: 1px 16px 2px; line-height: 1.25; margin-top: -21px; border: 2px solid var(--ink); border-radius: 7px; box-shadow: 0 2px 0 #9aa0a8; }`,
+      `.wc-title { position: relative; z-index: 1; display: inline-block; background: #d3d6dc; color: #2f7a52; font-style: normal; font-size: 0.95rem; padding: 1px 16px 2px; line-height: 1.25; margin-top: -21px; border: 2px solid var(--ink); border-radius: 7px; box-shadow: 0 2px 0 #9aa0a8; }`,
       `.wi.sel .slot { border: 3px solid #cf5a54; background: #fbf3e4; box-shadow: 0 0 0 3px #f6c3c3; }`,
       `.pad button.used { background: #e6dcc6; color: #ab9878; border-color: #ab9878; }`,
       `.how-pic .felt { background: #f6ead0; border-color: #c9935a; }`,

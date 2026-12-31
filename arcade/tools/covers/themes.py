@@ -26,7 +26,7 @@ T = {
   "hamster-tubes":   (198, 'lay("seed", "flower")', (60, 85), None),
   "little-lagoons":  (172, 'lay("lily", "bubble")', (44, 82), (42, 80)),
   "toy-box":         (104, 'lay("leaf", "flower")', (24, 80), (32, 80)),
-  "cookie-box":      (345, 'lay("cookie", "heart")', (70, 89), (62, 86)),
+  "cookie-box":      (345, 'lay("cookie", "heart")', {"w": "#f6e5cc", "i": "#eeadb0"}, (62, 86)),   # round 2 (pick R): the game's warm cream wallpaper with its pink hearts, so the cherry box isn't red on pink
   "circuit-trace": (168, 'lay("chip", "pad")', (36, 84), (40, 80)),
   "fish-tanks":      (196, 'lay("fish", "bubble")', (58, 84), None),
   "hive-five":       (46,  '[["flower", 36, 38, 0, .9], ["spark", 110, 34, 0, .8], ["dot", 74, 76], ["flower", 108, 108, 20, .8], ["spark", 38, 114, 0, .7]]', {"w": "#f7e3a8", "i": "#efd087", "T": 150}, (85, 80)),

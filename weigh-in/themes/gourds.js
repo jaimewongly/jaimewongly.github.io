@@ -558,5 +558,14 @@
     icon: PUMPKIN.src,
     load, wall, orn, win, scarecrow,
     prize: (x, y, k) => rosette(x, y, 17 * k),
+    // the win card's picture: the champion with its rosette pinned on, as in the show (PIN, scaled to the card)
+    cardPic(champ) {
+      const S = 112, x0 = 19, y0 = 2, big = (BY[champ.src] && BY[champ.src].big) || champ.src;
+      const [pu, pv, pr, prot, ptl] = PIN[(BY[champ.src] || {}).id] || PIN_ANY, r = Math.max(11, (pr * S) / 168), rk = r / 16;
+      const rx = x0 + (pu * S) / 100, ry = y0 + (pv * S) / 100;
+      return `<ellipse cx="75" cy="111" rx="48" ry="7" fill="#e6dccb"/><image href="${big}" x="${x0}" y="${y0}" width="${S}" height="${S}"/>` +
+        `<g transform="translate(${f(rx)} ${f(ry)})"><circle cx="1.2" cy="1.8" r="${f(r * 1.02)}" fill="#3a2418" opacity="0.28"/>${rosette(0, 0, r, "small", prot, ptl)}` +
+        `<circle cx="${f(Math.sin((prot * Math.PI) / 180) * 14.8 * rk)}" cy="${f(-Math.cos((prot * Math.PI) / 180) * 14.8 * rk)}" r="${f(2.3 * Math.max(0.8, rk))}" fill="#f6c84c" stroke="${OL}" stroke-width="1.1"/></g>`;
+    },
   };
 })();
