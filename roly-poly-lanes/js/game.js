@@ -43,14 +43,16 @@
   window.HOUSE_KIT && HOUSE_KIT.tapSound(() => SND.tap());
   // trick lanes (trick.js): the game itself since 2026-12-30. The old ten-frame game is kept for now behind ?classic=1
   // (no menu link). SAVE.trick = { at: world id, last: lane,
-  // best: { <world>: [fewest balls per lane, 0 = not cleared] }, done: { <world>: true once every lane is cleared } }.
+  // best: { <world>: [fewest balls per lane, 0 = not cleared] }, done: { <world>: true once every lane is cleared },
+  // reach: { <world>: the furthest lane opened } }. After three balls a Move on button opens the next lane anyway.
   // The ten-frame saves (best, games, game) are left exactly as they are.
   const TK = window.TRICK, TRICK_ON = !!TK && !/[?&]classic=1(&|$)/.test(location.search);
   let TG = null;   // the trick lane being played: { w, i, C (its course), balls, mask, seed, T (the lane's clock), stars, was }
   if (TRICK_ON) {
     const t = SAVE.trick && typeof SAVE.trick === 'object' && !Array.isArray(SAVE.trick) ? SAVE.trick : {};
     SAVE.trick = { at: TK.WORLDS.some((w) => w.id === t.at) ? t.at : TK.WORLDS[0].id, last: Number.isInteger(t.last) ? t.last : 0,
-      best: t.best && typeof t.best === 'object' && !Array.isArray(t.best) ? t.best : {}, done: t.done && typeof t.done === 'object' && !Array.isArray(t.done) ? t.done : {} };
+      best: t.best && typeof t.best === 'object' && !Array.isArray(t.best) ? t.best : {}, done: t.done && typeof t.done === 'object' && !Array.isArray(t.done) ? t.done : {},
+      reach: t.reach && typeof t.reach === 'object' && !Array.isArray(t.reach) ? t.reach : {} };
   }
 
   // ---------------- friends ----------------
@@ -598,7 +600,7 @@
     const ball = phase === 'roll' ? S.ball : (phase === 'aim' || phase === 'pal' || phase === 'menu') ? aim : null;
     let monitor = { top: 'Roly Poly', big: 'Lanes' };
     if (G) { const p = phase === 'end' ? 0 : G.turn, fr = Math.min(10, doneFrames(G.rolls[p]) + 1); monitor = { top: phase === 'end' ? 'All done!' : `${p === 0 ? 'You' : nameOf(G.friend)} · frame ${fr}`, big: String(score(G.rolls[p])) }; }
-    else if (TRICK_ON) monitor = TG ? { top: `Trick lane ${TG.i + 1}`, big: TG.mask === 0 ? 'Clear!' : `Ball ${TG.balls + 1}` } : { top: 'Roly Poly', big: 'Tricks' };
+    else if (TRICK_ON) monitor = TG ? { top: `Trick lane ${TG.i + 1}`, big: TG.mask === 0 ? 'Clear!' : ballNow() > BALLS ? 'Extra' : `Ball ${ballNow()}` } : { top: 'Roly Poly', big: 'Tricks' };
     const course = TG ? TG.C : null, T = !TG ? 0 : phase === 'roll' ? S.t0 + S.t : TG.T;
     A.draw(ctx, W, H, { camY, look: LOOK, pins: S ? S.pins : [], ball, design, sweep, t: reduced() ? undefined : clock, monitor, course, T });
     if (phase === 'aim') drawGuide();
@@ -646,7 +648,11 @@
   const tcleared = (wid) => tbest(wid).filter((n) => n > 0).length;
   const tstarsOf = (balls) => (balls > 0 ? Math.max(1, 4 - balls) : 0);
   const TW = () => TK.world(SAVE.trick.at);
-  const opened = (wid, i) => i <= tcleared(wid);
+  const treach = (wid) => { const r = SAVE.trick.reach[wid]; return Number.isInteger(r) && r >= 0 && r <= 99 ? r : 0; };
+  const opened = (wid, i) => i <= Math.max(tcleared(wid), treach(wid));
+  const reachTo = (wid, i) => { if (i > treach(wid)) SAVE.trick.reach[wid] = Math.min(i, TK.world(wid).lanes.length - 1); };
+  const BALLS = 3;   // after this many balls, Move on appears (the pins never reset; she can keep rolling)
+  const ballNow = () => TG.balls + (TG.mask === 0 ? 0 : 1);
   const STAR_SVG = (on, px = 16) => `<svg class="tstar${on ? ' on' : ''}" viewBox="0 0 24 24" width="${px}" height="${px}" aria-hidden="true"><path d="${(() => { let d = ''; for (let i = 0; i < 10; i++) { const a = -Math.PI / 2 + i * Math.PI / 5, q = i % 2 ? 4.5 : 9.6; d += (i ? 'L' : 'M') + (12 + q * Math.cos(a)).toFixed(2) + ' ' + (12.8 + q * Math.sin(a)).toFixed(2); } return d + 'Z'; })()}" stroke-linejoin="round"/></svg>`;
   const TICK_SVG = `<svg class="ttick" viewBox="0 0 24 24" width="15" height="15" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M7.4 12.4l3.1 3.1 6.1-6.6"/></svg>`;
   const ballsWord = (n) => `${n} ${n === 1 ? 'ball' : 'balls'}`;
@@ -654,7 +660,7 @@
     const w = TW(), done = tcleared(w.id);
     $('board').innerHTML = `<div class="trow" role="row"><span class="tl" role="cell">${TG ? `Lane ${TG.i + 1}` : 'Trick Lanes'}</span>` +
       `<span class="tn" role="cell">${TG ? esc(TG.C.name) : esc(w.name)}</span>` +
-      (TG ? `<span class="tball-n" role="cell">Ball ${TG.balls + (TG.mask === 0 ? 0 : 1)}</span>` : '') +
+      (TG ? `<span class="tball-n" role="cell">${ballNow() > BALLS ? 'Extra ball' : `Ball ${ballNow()} of ${BALLS}`}</span>` : '') +
       `<span class="tsum" role="cell" aria-label="${done} of ${w.lanes.length} lanes cleared">${TICK_SVG}${done}/${w.lanes.length}</span></div>`;
   }
   function drawLanes() {
@@ -662,25 +668,42 @@
     $('trickWorld').textContent = w.name;
     $('laneGrid').innerHTML = w.lanes.map((C, i) => {
       const open = opened(w.id, i), n = best[i];
-      const note = !open ? '' : !n ? '' : SHOW_STARS ? [0, 1, 2].map((k) => STAR_SVG(k < tstarsOf(n), 13)).join('') : `${TICK_SVG}<span>in ${n}</span>`;
-      return `<button class="lane-tile${open ? '' : ' locked'}${n ? ' done' : ''}" data-i="${i}"${open ? '' : ' disabled'} aria-label="Lane ${i + 1}, ${esc(C.name)}, ${open ? (n ? 'cleared in ' + ballsWord(n) : 'not cleared yet') : 'not open yet'}">` +
+      const note = !open ? '' : !n ? '' : SHOW_STARS ? [0, 1, 2].map((k) => STAR_SVG(k < tstarsOf(n), 13)).join('') : TICK_SVG;
+      return `<button class="lane-tile${open ? '' : ' locked'}${n ? ' done' : ''}" data-i="${i}"${open ? '' : ' disabled'} aria-label="Lane ${i + 1}, ${esc(C.name)}, ${open ? (n ? 'cleared' : 'not cleared yet') : 'not open yet'}">` +
         `<b>${i + 1}</b><span class="lt-name">${open ? esc(C.name) : 'Opens soon'}</span><span class="lt-note">${note}</span></button>`;
     }).join('');
     const done = tcleared(w.id);
-    $('trickSum').textContent = done ? `${done} of ${w.lanes.length} lanes cleared.` : 'Knock every pin down, in as many balls as it takes.';
+    $('trickSum').textContent = done ? `${done} of ${w.lanes.length} lanes cleared.` : 'Knock every pin down. After three balls, you can move on.';
   }
   $('laneGrid').addEventListener('click', (e) => { const b = e.target.closest('.lane-tile'); if (!b || b.disabled) return; startLane(+b.dataset.i); });
+  // Cheese stands on top of the lane menu. The card is placed (and Cheese sized) so both fit inside the lane: he is
+  // never cut off at the top, whatever the phone. Runs again whenever the lane or the card changes size (fonts, banner).
+  function fitCheeseCard() {
+    const c = $('trickCard'); if (!c || c.hidden) return;
+    const ch = c.querySelector('.cheese'), sh = $('stage').clientHeight, pad = 8, FOOT = 15;
+    c.classList.remove('tight'); c.style.top = ''; c.style.maxHeight = ''; c.style.overflowY = '';
+    let h = c.offsetHeight;
+    if (sh - h - 2 * pad < 130) { c.classList.add('tight'); h = c.offsetHeight; }
+    const s = Math.min(190, sh - h - 2 * pad + FOOT), on = s >= 110;
+    ch.style.display = on ? 'block' : 'none';
+    if (on) { ch.style.width = ch.style.height = s + 'px'; ch.style.marginLeft = (-s / 2) + 'px'; }
+    if (!on && h > sh - 2 * pad) { c.style.maxHeight = (sh - 2 * pad) + 'px'; c.style.overflowY = 'auto'; h = sh - 2 * pad; }
+    const above = on ? s - FOOT : 0, top = Math.max(pad, (sh - above - h) / 2) + above;
+    c.style.top = (top + h / 2) + 'px';   // the card is centred on its top (translate -50%), so this is its middle
+  }
+  if (window.ResizeObserver) { const ro = new ResizeObserver(() => fitCheeseCard()); ro.observe($('stage')); ro.observe($('trickCard')); }
+  if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitCheeseCard);
   function trickMenu() {
     phase = 'menu'; G = null; TG = null; S = L.world(L.ALL, null, 7); camTo = CAM_START; show = null; sweep = null; timers = []; hurry = false;
     aim.x = 0; unAdmire(); $('startCard').hidden = true; $('endCard').hidden = true; $('laneCard').hidden = true; $('skip').classList.remove('on');
-    $('trickCard').hidden = false; drawLanes(); drawFriend();
+    $('trickCard').hidden = false; $('moveOnBtn').hidden = true; drawLanes(); drawFriend(); fitCheeseCard();
     say('Trick lanes: each one is a little puzzle. Pick a lane.');
   }
   function startLane(i) {
     const w = TW(); i = clamp(i | 0, 0, w.lanes.length - 1);
     TG = { w, i, C: w.lanes[i], balls: 0, mask: w.lanes[i].all, seed: (Math.random() * 1e9) | 0, T: 0, stars: 0, was: 0 };
     SAVE.trick.last = i; persist();
-    unAdmire(); $('trickCard').hidden = true; $('laneCard').hidden = true; $('startCard').hidden = true; $('endCard').hidden = true;
+    unAdmire(); $('trickCard').hidden = true; $('moveOnBtn').hidden = true; $('laneCard').hidden = true; $('startCard').hidden = true; $('endCard').hidden = true;
     show = null; timers = []; hurry = false; $('skip').classList.remove('on');
     nextBall(); say(`Lane ${i + 1}. ${TG.C.hint}`);
   }
@@ -702,34 +725,48 @@
     TG.balls++; TG.mask = now; TG.seed = (TG.seed + 7919) | 0;
     phase = 'react';
     if (now === 0) return laneCleared();
+    if (TG.balls === BALLS) offerMoveOn();
     const left = L.count(now);
     const what = n > 0 ? `${n} down.` : S.dropped ? 'Down the hole.' : S.gutter ? 'Into the gutter.' : 'Missed them.';
     say(`${what} ${left} to go.`);
     after(S.gutter || S.dropped ? 0.7 : 0.9, () => { phase = 'tidy'; after(0.5, nextBall); });
   }
   function laneCleared() {
+    $('moveOnBtn').hidden = true;
     const wid = TG.w.id, arr = tbest(wid), was = arr[TG.i], before = tcleared(wid);
     TG.was = was; TG.stars = tstarsOf(TG.balls);
     arr[TG.i] = was ? Math.min(was, TG.balls) : TG.balls; SAVE.trick.best[wid] = arr;
     const done = arr.filter((n) => n > 0).length, firstAll = !SAVE.trick.done[wid] && done === arr.length;
     if (firstAll) SAVE.trick.done[wid] = true;
-    TG.firstAll = firstAll;
+    TG.firstAll = firstAll; reachTo(wid, TG.i + 1);
     persist(); drawTrickBoard();
     // for the friends' letters: how many lanes of the world are cleared (higher is better), and the whole world cleared
     if (window.HOUSE_BESTS && done > before) {
       HOUSE_BESTS.record('roly-poly-lanes', 'cleared:' + wid, 'score', done, TG.w.name);
       if (firstAll) HOUSE_BESTS.record('roly-poly-lanes', 'world:' + wid, 'event', 1, TG.w.name);
     }
-    say(TG.balls === 1 ? 'Every pin, one ball.' : `Cleared in ${ballsWord(TG.balls)}.`);
+    say(TG.balls === 1 ? 'Every pin, one ball.' : 'Every pin down.');
     startShow(firstAll ? 'world' : 'clear');
   }
+  // three balls rolled and pins still up: a Move on button opens the next lane anyway (the pins never reset, and she
+  // can keep rolling to finish this one). A lane moved on from stays unchecked and can be played again any time.
+  function offerMoveOn() {
+    reachTo(TG.w.id, TG.i + 1); persist(); drawTrickBoard();
+    $('moveOnBtn').textContent = TG.i < TG.w.lanes.length - 1 ? 'Move on' : 'Back to the lanes';
+    $('moveOnBtn').hidden = false;
+  }
+  $('moveOnBtn').addEventListener('click', (e) => {
+    e.stopPropagation(); if (!TG || phase === 'roll' || show) return;
+    const i = TG.i; $('moveOnBtn').hidden = true;
+    if (i < TG.w.lanes.length - 1) startLane(i + 1); else trickMenu();
+  });
   function laneCard() {
     phase = 'card';
     const w = TG.w, i = TG.i, last = i === w.lanes.length - 1;
-    $('laneTitle').textContent = TG.firstAll ? `${w.name}: all clear!` : `Lane ${i + 1} cleared!`;
+    $('laneTitle').textContent = TG.firstAll ? `${w.name}: all clear!` : 'Cleared!';
     $('laneStars').innerHTML = SHOW_STARS ? [0, 1, 2].map((k) => STAR_SVG(k < TG.stars, 34)).join('') : '';
     $('laneStars').hidden = !SHOW_STARS;
-    $('laneSub').textContent = TG.firstAll ? `Every lane in ${w.name} cleared.` : `Cleared in ${ballsWord(TG.balls)}.` + (TG.was && TG.balls < TG.was ? ` Fewer than last time (${TG.was}).` : '');
+    $('laneSub').textContent = TG.firstAll ? `Every lane in ${w.name} cleared.` : TG.balls === 1 ? `Lane ${i + 1}, in one ball!` : `Lane ${i + 1}, every pin down.`;
     let nx = -1;
     for (let k = 1; k <= w.lanes.length; k++) { const j = (i + k) % w.lanes.length; if (j !== i && opened(w.id, j) && (j > i || !tbest(w.id)[j])) { nx = j; break; } }
     TG.next = nx;
@@ -750,18 +787,20 @@
   // Trick lanes have only 'clear' and 'world'; the ten-frame shows ('strike', 'spare', 'end') belong to ?classic=1
   // (a strike show in trick mode used to end in tidy() with no ten-frame game, and crash).
   window.__bowl.showNow = (kind = 'strike') => {
+    if (kind === 'moveon' && TRICK_ON) { if (show) return false; if (!TG) startLane(0); TG.balls = BALLS; offerMoveOn(); return true; }
     if (show || !SHOWS[kind]) return false;
     if (TRICK_ON) { if (kind !== 'clear' && kind !== 'world') return false; if (!TG) startLane(0); if (kind === 'clear' || kind === 'world') { TG.balls = 1; TG.stars = 3; TG.mask = 0; TG.firstAll = kind === 'world'; } startShow(kind); return true; }
     if (!G) newGame(false); startShow(kind); return true;
   };
   // trick lanes, for the lane robot and the picture sheet (tools/trick_bench.py)
-  if (TRICK_ON) Object.assign(window.__bowl, {
+  // (defineProperties, not Object.assign: assign would copy the TG getter's value once, null, instead of the getter)
+  if (TRICK_ON) Object.defineProperties(window.__bowl, Object.getOwnPropertyDescriptors({
     trickLane: true, get TG() { return TG; }, artReady: () => A.ready(),
     lane(i) { startLane(i); },
     // start lane i and roll at once: the same shot a swipe makes (the ball in the middle, a wide aim curves back)
     play(i, ang, speed, t0 = 0) { if (!TG || TG.i !== i || phase !== 'aim') startLane(i); TG.T = t0; roll({ x: 0, ang, speed, spin: -Math.sign(ang) * Math.min(SWIPE.spinMax, Math.max(0, Math.abs(ang) - SWIPE.spinDead) * SWIPE.spinGain) }); },
     shotOf(i, y = 4.6) { if ($('help').open) $('help').close(); startLane(i); manual = true; aim.slide = 0; aim.x = 0; aim.y = L.START_Y; camY = camTo = y; render(); },
-  });
+  }));
 
   menu();
   if (!SAVE.seenHelp) { SAVE.seenHelp = true; persist(); openHelp(); }

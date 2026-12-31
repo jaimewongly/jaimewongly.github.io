@@ -914,7 +914,7 @@ window.ARCADE_GAMES = [
     // trick lanes: lanes cleared in the first world (trick.best.alley holds fewest balls per lane, 0 = not yet). Old
     // ten-frame saves (best, game) are simply not shown; ?classic=1 still reads them.
     read: (s) => { const d = s.json("roly-poly-lanes.v1"), t = d && d.trick && typeof d.trick === "object" && d.trick.best && typeof d.trick.best === "object" ? d.trick.best.alley : null,
-        n = Array.isArray(t) ? t.filter((x) => typeof x === "number" && x > 0).length : 0, all = Array.isArray(t) ? Math.max(t.length, 8) : 8;
+        n = Array.isArray(t) ? t.filter((x) => typeof x === "number" && x > 0).length : 0, all = Array.isArray(t) ? Math.max(t.length, 9) : 9;
       return { stats: [n > 0 && `${n} of ${all} lanes cleared`] }; } },
   // Teeny Golf (launched 2026-12-24). Cover buddy: Capy in his golf-ball hat with a putter. Saves in teeny-golf.v1: worlds[id] = { at: next hole, best: lowest total, cur: the ball mid-hole }, nine holes a world.
   { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", saves: ["teeny-golf."], blurb: "Pull back to aim and let go to putt, round twenty-two cozy worlds with a friend to hold the flag.", color: "#c2e0b8", tags: ["cozy", "action"],
