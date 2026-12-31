@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "raindrop-run-v";
-const CACHE = PREFIX + "9";
+const CACHE = PREFIX + "10";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "js/rain.js", "js/worker.js", "js/art.js", "js/app.js", "js/sound.js", "js/winsound.js", "../house/js/house-clock.js", "../house/css/house-status.css", "../house/js/house-icons.js", "../house/js/house-kit.js", "../house/js/winfx.js", "../house/js/trees.js", "../house/js/props.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
