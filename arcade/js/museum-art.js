@@ -347,9 +347,11 @@
   // wall (js/museum-patisserie.js draws it, in these same units, the counter top at y 962), you come in at the counter
   // and the page scrolls UP to its crown. The cupcakes sit in a glass-fronted counter, the MENUS on an easel on the
   // floor. dyC / dyF: how far the counter and the floor moved down from the short café's (counter 404, floor 490).
-  const CAFE_T = (() => { const ct = 962, ft = ct + 192, h = ft + 232, dyC = ct - 404, dyF = ft - 490, lift = 30;
+  // (12-31 polish: the case is 22 taller, so every cupcake, the birthday one's candle too, stands at the one size;
+  // Rosie sits a teacup lower, lift 14; her joke bubble sits up by her over the vitrine's foot, jokeX / jokeY)
+  const CAFE_T = (() => { const ct = 962, ft = ct + 214, h = ft + 232, dyC = ct - 404, dyF = ft - 490, lift = 14;
     return { w: 390, h, ct, ft, dyC, dyF, tall: true, bunting: 6, table: [262, 640 + dyF, 1.12], guest: [316, 676 + dyF, 160], server: [324, 432 + dyC - lift, 150],
-      caseFor: () => [18, ct + 31, 354, 118, 6, 2], jar: [250, 352 + dyC], land: ct - 8, tip: [326, 318 + dyC - lift], joke: ct + 18,
+      caseFor: () => [18, ct + 25, 354, 140, 6, 2], jar: [250, 352 + dyC], land: ct - 8, tip: [326, 318 + dyC - lift], joke: ct - 4, jokeR: 286, cupH: .88, shelf: 750,
       toys: [["menus", 111, ft + 38, 1], ["bell", 180, 384 + dyC, 1], ["cup", 300, 606 + dyF, 1], ["food", 238, 612 + dyF, 1], ["jar", 274, 352 + dyC, 1]] }; })();
   function cafeRoom(o) {
     const [tx, ty, tk] = CAFE.table, [cx, cy, cw, ch, , rows] = o.box || CAFE.caseFor(12);
@@ -436,6 +438,12 @@
       : `<g transform="translate(62 ${CY})"><path d="M-5,0 V-6 H5 V0 Z" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-6" rx="33" ry="5.500" fill="${CREAM}" ${S(2.4)}/>
         <g id="muDomeCake"><path d="M-19,-8 V-22 C-19,-28 19,-28 19,-22 V-8 Z" fill="#f9e3c4" ${S(2.2)}/><path d="M-19,-21 C-19,-28 19,-28 19,-21 C13,-16 9,-21 3,-17 C-3,-21 -9,-16 -19,-21 Z" fill="#ffd6e0" ${S(1.8)}/><circle cx="0" cy="-29" r="3" fill="#ff8a9a" ${S(1.4)}/></g>
         <path d="M-29,-8 C-29,-70 29,-70 29,-8" fill="#eef8f8" fill-opacity=".4" ${S(2.4)}/><circle cx="0" cy="-57" r="3.200" fill="${GOLD}" ${S(2)}/><path d="M-21,-26 C-20,-38 -14,-47 -6,-51" fill="none" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    // the bell and the cookie jar (both tappable), shared by the short café's counter and the tall one's
+    const bell = (x) => `<g transform="translate(${x} ${CY})" data-play="bell" class="mu-play"><circle cx="0" cy="-8" r="20" fill="transparent"/><path class="mu-bell" d="M-9,0 C-9,-10 9,-10 9,0 Z" fill="${GOLD}" ${S(2.2)}/><circle cx="0" cy="-9.5" r="2.2" fill="${GOLD}" ${S(1.6)}/><path d="M-11,0 H11" ${S(2.4)}/></g>`;
+    const jar = (x) => `<g transform="translate(${x} ${CY})" data-play="jar" class="mu-play"><rect x="-23" y="-46" width="46" height="46" rx="10" fill="#f4fbfb" ${S(2.4)}/>
+        <g id="muJar">${cookie(-10, -9, 7)}${cookie(8, -10, 7)}${cookie(-2, -21, 7)}${cookie(-11, -32, 6.500)}${cookie(9, -33, 6.500)}</g>
+        <rect x="-23" y="-46" width="46" height="46" rx="10" fill="none" ${S(2.4)}/><path d="M-17,-36 V-14" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
+        <g id="muJarLid"><rect x="-19" y="-52" width="38" height="8" rx="3.500" fill="${GOLD}" ${S(2.2)}/><circle cx="0" cy="-54.500" r="3" fill="${GOLD}" ${S(2)}/></g></g>`;
     const plaque = `<rect x="147" y="${CY + 50}" width="96" height="22" rx="5" fill="${BRASS}" ${S(2)}/><rect x="150" y="${CY + 53}" width="90" height="16" rx="3" fill="none" stroke="${BRASS2}" stroke-width="1.2"/>${txt(195, CY + 65.400, "THE CAFÉ", 10.500, { ls: "1.6" })}`;
     const counter = `<g>
       <rect x="-4" y="${CY + 12}" width="398" height="86" fill="${WOOD}"/><path d="M-4,${CY + 24} H394" stroke="${BRASS}" stroke-width="2.6"/>
@@ -444,14 +452,11 @@
       ${dome}
       <g transform="translate(132 ${CY})"><rect x="-22" y="-22" width="44" height="22" rx="4" fill="#f39a8b" ${S(2.4)}/><path d="M-18,-22 L-12,-40 H12 L18,-22 Z" fill="#f6b3a6" ${S(2.4)}/><rect x="-9" y="-36" width="18" height="9" rx="2" fill="#fff1dc" ${S(1.8)}/>
         <g fill="${CREAM}" stroke="${INK}" stroke-width="1.4"><circle cx="-12" cy="-15" r="2.6"/><circle cx="-4" cy="-15" r="2.6"/><circle cx="4" cy="-15" r="2.6"/><circle cx="12" cy="-15" r="2.6"/><circle cx="-12" cy="-7.5" r="2.6"/><circle cx="-4" cy="-7.5" r="2.6"/><circle cx="4" cy="-7.5" r="2.6"/></g><rect x="8.5" y="-10" width="8" height="5" rx="1.5" fill="${GOLD}" ${S(1.4)}/><path d="M22,-12 h5 v-8" fill="none" ${S(2.2)}/><circle cx="27" cy="-22" r="2.8" fill="${GOLD}" ${S(1.6)}/></g>
-      <g transform="translate(182 ${CY})" data-play="bell" class="mu-play"><circle cx="0" cy="-8" r="20" fill="transparent"/><path class="mu-bell" d="M-9,0 C-9,-10 9,-10 9,0 Z" fill="${GOLD}" ${S(2.2)}/><circle cx="0" cy="-9.5" r="2.2" fill="${GOLD}" ${S(1.6)}/><path d="M-11,0 H11" ${S(2.4)}/></g>
+      ${bell(182)}
       <g transform="translate(276 ${CY})">${cup(0, 0, CREAM)}${cup(0, -9, CREAM)}</g>
       <g transform="translate(366 ${CY}) scale(.8)"><path d="M-2,-3 V-12 M2,-3 V-12" stroke="${INK}" stroke-width="2"/><ellipse cx="0" cy="-2" rx="16" ry="4" fill="${CREAM}" ${S(2.2)}/><ellipse cx="0" cy="-13" rx="24" ry="5" fill="${CREAM}" ${S(2.2)}/>
         <path d="M-15,-15 C-15,-24 -4,-24 -4,-15 Z" fill="#8a5c40" ${S(2)}/><path d="M-3,-15 C-3,-25 9,-25 9,-15 Z" fill="${CH}" ${S(2)}/><path d="M10,-15 C10,-23 19,-23 19,-15 Z" fill="#ffe08a" ${S(2)}/><circle cx="3" cy="-23.5" r="2" fill="#e8604e" ${S(1.2)}/></g>
-      <g transform="translate(228 ${CY})" data-play="jar" class="mu-play"><rect x="-23" y="-46" width="46" height="46" rx="10" fill="#f4fbfb" ${S(2.4)}/>
-        <g id="muJar">${cookie(-10, -9, 7)}${cookie(8, -10, 7)}${cookie(-2, -21, 7)}${cookie(-11, -32, 6.500)}${cookie(9, -33, 6.500)}</g>
-        <rect x="-23" y="-46" width="46" height="46" rx="10" fill="none" ${S(2.4)}/><path d="M-17,-36 V-14" stroke="${CREAM}" stroke-width="2.4" stroke-linecap="round" opacity=".8"/>
-        <g id="muJarLid"><rect x="-19" y="-52" width="38" height="8" rx="3.500" fill="${GOLD}" ${S(2.2)}/><circle cx="0" cy="-54.500" r="3" fill="${GOLD}" ${S(2)}/></g></g>
+      ${jar(228)}
     </g>`;
     // the pastry trolley
     const trolley = `<g transform="translate(132 664)">
@@ -466,7 +471,7 @@
     const plant = `<g transform="translate(30 592)">
       ${[[-32, -74, -24], [30, -78, 26], [-12, -96, -8], [14, -98, 10], [-40, -44, -50], [34, -46, 48]].map(([x, y, r]) => `<path d="M0,-18 Q${x * .4},${y * .6} ${x},${y}" fill="none" ${S(2.2)}/><path transform="translate(${x} ${y}) rotate(${r})" d="M0,10 C-12,2 -12,-18 0,-26 C12,-18 12,2 0,10 Z" fill="${Math.abs(r) > 20 ? "#7cc884" : "#8fcf8a"}" ${S(2.2)}/><path transform="translate(${x} ${y}) rotate(${r})" d="M0,8 V-22" stroke="#5fa870" stroke-width="1.8" stroke-linecap="round"/>`).join("")}
       <path d="M-18,-20 H18 L14,10 H-14 Z" fill="#f6c46a" ${S(2.4)}/><rect x="-21" y="-25" width="42" height="9" rx="3.5" fill="#f6c46a" ${S(2.4)}/><path d="M-13,-4 H13" stroke="#dba63c" stroke-width="2.4" stroke-linecap="round"/></g>`;
-    if (o.tall != null) return cafeTall(o, { flags: got >= CAFE.bunting ? flags : "", menu, plaque, trolley, chair, tops: counter.slice(counter.indexOf(dome)).replace(/<\/g>\s*$/, "") });
+    if (o.tall != null) return cafeTall(o, { flags: got >= CAFE.bunting ? flags : "", menu, plaque, trolley, chair, bell, jar, full });
     return `<svg class="mu-bg" viewBox="0 0 390 700" font-family='${FONT}' aria-hidden="true">
       <rect width="390" height="700" fill="#f2d9b6"/>
       <path d="M0,344 H390" stroke="#ecd0a8" stroke-width="3"/>
@@ -526,23 +531,65 @@
     // the glass-fronted counter, the cupcakes inside on two glass shelves
     const glint = (x, y) => `<path d="M${x},${y + 18} L${x + 14},${y + 4} M${x + 1},${y + 28} L${x + 8},${y + 21}" stroke="#fbf6ec" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
     const counter = `<rect x="-4" y="${CT + 12}" width="398" height="${FT - CT - 12}" fill="${WOOD}"/>
-      <rect x="10" y="${CT + 24}" width="370" height="132" rx="6" fill="${WOOD2}" ${S(2.4)}/>
-      <rect x="16" y="${CT + 30}" width="358" height="120" rx="3" fill="#fdfaf2" ${S(2.2)}/>
-      <path d="M17,${CT + 90} h356" stroke="${BRASS2}" stroke-width="5"/><path d="M17,${CT + 87.5} h356" stroke="${INK}" stroke-width="1.4"/>
-      ${glint(26, CT + 36)}${glint(330, CT + 96)}
-      ${[16, 374].map((x) => `<circle cx="${x}" cy="${CT + 30}" r="3.2" fill="${GOLD}" ${S(1.4)}/><circle cx="${x}" cy="${CT + 150}" r="3.2" fill="${GOLD}" ${S(1.4)}/>`).join("")}
-      <path d="M-4,${CT + 160} H394" stroke="${BRASS}" stroke-width="2.6"/>
+      <rect x="10" y="${CT + 18}" width="370" height="158" rx="6" fill="${WOOD2}" ${S(2.4)}/>
+      <rect x="16" y="${CT + 24}" width="358" height="146" rx="3" fill="#fdfaf2" ${S(2.2)}/>
+      <path d="M17,${CT + 97} h356" stroke="${BRASS2}" stroke-width="5"/><path d="M17,${CT + 94.5} h356" stroke="${INK}" stroke-width="1.4"/>
+      ${glint(26, CT + 30)}${glint(330, CT + 106)}
+      ${[16, 374].map((x) => `<circle cx="${x}" cy="${CT + 24}" r="3.2" fill="${GOLD}" ${S(1.4)}/><circle cx="${x}" cy="${CT + 170}" r="3.2" fill="${GOLD}" ${S(1.4)}/>`).join("")}
+      <path d="M-4,${CT + 182} H394" stroke="${BRASS}" stroke-width="2.6"/>
       <rect x="-6" y="${CT}" width="402" height="14" rx="4" fill="${MARBLE}" ${S(2.6)}/>${veins(-6, CT, 402, 14, 3, { clip: `<rect x="-6" y="${CT}" width="402" height="14" rx="4"/>`, every: 80 })}<rect x="-6" y="${CT}" width="402" height="14" rx="4" fill="none" ${S(2.6)}/>`;
-    // the counter top's things, a little rearranged so the vitrine's count plate shows between the bell and the jar
-    const tops = k.tops.replace("translate(62 404)", "translate(54 404)").replace("translate(132 404)", "translate(122 404)").replace("translate(182 404)", "translate(166 404)")
-      .replace("translate(276 404)", "translate(290 404)").replace("translate(228 404)", "translate(250 404)");
+    // the counter top's things (12-31 polish: quiet cream, walnut and gold, so the cakes and cupcakes stay the stars).
+    // Left to right: a footed cake stand under a glass cloche (a three-tier stand once every cupcake is found), a brass
+    // register, the bell, the cookie jar, a rose-sprig teacup on two saucers and a little plate of petits fours.
+    const CHI = "#f5ecd6", CHS = "#e2d3b4", CHL = "#fffaf0", TRIM = "#c9a050", BRL = "#e2c27a", BRD = "#a47c34", WOODS = "#62402a";
+    const In = (c, w) => `fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"`;
+    // a footed china cake stand: foot, gold stem, a plate with a gold band under its rim (its top at y -h)
+    const footed = (rx, h) => `<ellipse cx="0" cy="-2.6" rx="${rx * .42}" ry="2.6" fill="${CHS}" ${S(1.8)}/><path d="M-3,-3 L-2,${-h + 3} H2 L3,-3 Z" fill="${GOLD}" ${S(1.6)}/>
+      <ellipse cx="0" cy="${-h + 2.2}" rx="${rx}" ry="3.4" fill="${CHS}" ${S(1.8)}/><ellipse cx="0" cy="${-h}" rx="${rx}" ry="3.4" fill="${CHI}" ${S(1.8)}/><path d="M${-rx + 2.4},${-h + 1.6} C${-rx * .5},${-h + 4} ${rx * .5},${-h + 4} ${rx - 2.4},${-h + 1.6}" ${In(TRIM, 1.1)}/>`;
+    // a petit four: a little iced cube with a drip edge and a gold or berry dot (quiet colours)
+    const pf = (x, y, c, cs, top) => `<g transform="translate(${x} ${y})"><path d="M-5,0 V-7 H5 V0 Z" fill="${c}" ${S(1.4)}/><path d="M-5,-7 H5 V-4.6 C3.6,-3.6 2.6,-5.4 1.4,-4.4 C.2,-3.4 -1,-5.2 -2.4,-4.2 C-3.4,-3.6 -4.4,-4.4 -5,-4.6 Z" fill="${cs}"/><path d="M-5,-7 H5" ${S(1.4)}/><circle cx="0" cy="-8.6" r="1.4" fill="${top}" ${S(.9)}/></g>`;
+    const cloche = k.full
+      ? `<g transform="translate(54 404)">${footed(16, 8)}<path d="M-2,-8 V-48 H2 V-8 Z" fill="${GOLD}" ${S(1.6)}/>
+          ${[[-22, 24], [-36, 18], [-50, 12]].map(([y, r]) => `<ellipse cx="0" cy="${y + 1.8}" rx="${r}" ry="${(r * .16).toFixed(1)}" fill="${CHS}" ${S(1.7)}/><ellipse cx="0" cy="${y}" rx="${r}" ry="${(r * .16).toFixed(1)}" fill="${CHI}" ${S(1.7)}/><path d="M${-r + 2},${y + 1} C${-r * .5},${y + 2.4} ${r * .5},${y + 2.4} ${r - 2},${y + 1}" ${In(TRIM, 1)}/>`).join("")}
+          ${pf(-15, -24, "#f3e3c4", "#fbf2de", "#c0564a")}${pf(0, -24, "#9a6440", "#b98256", GOLD)}${pf(15, -24, "#e0b47a", "#f0d3a2", "#c0564a")}${pf(-8, -38, "#b98256", "#d8b08a", GOLD)}${pf(8, -38, "#f3e3c4", "#fbf2de", GOLD)}${pf(0, -52, "#d6a35e", "#ecc98e", "#c0564a")}
+          <circle cx="0" cy="-58" r="2.6" fill="${GOLD}" ${S(1.4)}/></g>`
+      : `<g transform="translate(54 404)">${footed(30, 9)}
+          <g transform="translate(0 -2) scale(.86)"><g id="muDomeCake"><path d="M-19,-8 V-22 C-19,-28 19,-28 19,-22 V-8 Z" fill="#f9e3c4" ${S(2.2)}/><path d="M-19,-21 C-19,-28 19,-28 19,-21 C13,-16 9,-21 3,-17 C-3,-21 -9,-16 -19,-21 Z" fill="#fbf2de" ${S(1.8)}/><circle cx="0" cy="-29" r="3" fill="#c0564a" ${S(1.4)}/></g></g>
+          <path d="M-27,-10 C-28,-64 28,-64 27,-10" fill="#e3efea" fill-opacity=".35" ${S(2.2)}/><path d="M-27,-10 C-14,-7 14,-7 27,-10" ${In(INK, 1.6)}/>
+          <path d="M-20,-24 C-20,-36 -14,-45 -6,-49" ${In(CHL, 2.6)}/><circle cx="-21" cy="-17" r="1.6" fill="${CHL}"/><path d="M14,-46 C17,-44 19,-41 20,-38" ${In(CHL, 1.4)}/>
+          <path d="M-4,-52 C-4,-57 4,-57 4,-52 Z" fill="${GOLD}" ${S(1.4)}/><circle cx="0" cy="-58.4" r="3" fill="${GOLD}" ${S(1.6)}/><circle cx="-.9" cy="-59.4" r=".9" fill="${BRL}"/></g>`;
+    // the brass register: a walnut cash drawer with a brass pull, a sloped brass keyboard of cream keys, a framed
+    // read-out with a little "sale" flag, a crank at the side and a scroll engraved on the front
+    const keys = [[-29.5, [-9, -3, 3, 9]], [-23.5, [-11, -4, 3, 10]], [-17.5, [-13, -5, 3, 11]]].map(([y, xs], r) => xs.map((x, i) => `<circle cx="${x}" cy="${y}" r="${2.2 + r * .2}" fill="${r === 2 && i === 3 ? WOOD2 : "#f6ecd6"}" stroke="${INK}" stroke-width="1.1"/>`).join("")).join("");
+    const register = `<g transform="translate(122 404)">
+      <path d="M24,-21 H29.5 V-31" fill="none" ${S(2)}/><circle cx="29.5" cy="-32.5" r="2.6" fill="${WOOD2}" ${S(1.4)}/>
+      <rect x="-26" y="-12" width="52" height="12" rx="2.5" fill="${WOOD2}" ${S(2)}/><path d="M-22,-6 H22" stroke="${WOODS}" stroke-width="1.1"/><rect x="-5" y="-8" width="10" height="3.6" rx="1.6" fill="${GOLD}" ${S(1.1)}/>
+      <path d="M-24,-12 L-18,-35 H18 L24,-12 Z" fill="${GOLD}" ${S(2.2)}/><path d="M-20.4,-14.4 L-15.6,-32.6 H15.6 L20.4,-14.4" ${In(BRD, 1.1)}/>${keys}
+      <rect x="-12" y="-46" width="24" height="12" rx="2.5" fill="${GOLD}" ${S(1.9)}/><rect x="-8.6" y="-43.2" width="17.2" height="6.4" rx="1.2" fill="#f4ead2" stroke="${INK}" stroke-width="1"/>
+      <path d="M-5.6,-40 h2.4 M-1.2,-40 h2.4 M3.2,-40 h2.4" stroke="${WOODS}" stroke-width="1.3" stroke-linecap="round"/>
+      <path d="M-9,-46 C-9,-50 -4,-51 0,-51 C4,-51 9,-50 9,-46" fill="${GOLD}" ${S(1.6)}/><circle cx="0" cy="-48.4" r="1.2" fill="${BRL}"/></g>`;
+    // a china teacup (house/js/props.js "teacup", the rose sprig with a gold rim, adapted) on two stacked saucers
+    const rose = (x, y, r) => { let d = ""; for (let i = 0; i < 6; i++) { const a = i / 6 * Math.PI * 2 - Math.PI / 2, a2 = (i + 1) / 6 * Math.PI * 2 - Math.PI / 2, am = (a + a2) / 2, f = (n) => n.toFixed(2);
+        d += (i ? "" : `M${f(x + Math.cos(a) * r * .86)},${f(y + Math.sin(a) * r * .86)}`) + ` Q${f(x + Math.cos(am) * r * 1.22)},${f(y + Math.sin(am) * r * 1.22)} ${f(x + Math.cos(a2) * r * .86)},${f(y + Math.sin(a2) * r * .86)}`; }
+      return `<path d="M${x - r * 1.5},${y + r * .7} q${r * .6},-${r * .9} ${r * 1.2},-${r * .3}" ${In("#6e9a52", 1.2)}/><path d="${d}Z" fill="#c98478" stroke="${INK}" stroke-width=".7"/>`; };
+    const saucer = (y) => `<ellipse cx="0" cy="${y + .8}" rx="19" ry="3.6" fill="${CHS}" stroke="${INK}" stroke-width="1.4"/><ellipse cx="0" cy="${y}" rx="19" ry="3.9" fill="${CHI}" stroke="${INK}" stroke-width="1.4"/><path d="M-16.6,${y - .6} C-10,${y + 2.4} 10,${y + 2.4} 16.6,${y - .6}" ${In(TRIM, 1)}/>`;
+    const cupBody = "M-15,-27 C-15,-17 -10,-9.6 -5,-8.6 H1 C6,-9.6 11,-17 11,-27 Z", cupHandle = "M10.4,-23.6 C19.4,-25.4 19.6,-12.6 7.6,-13.6";
+    const teacup = `<g transform="translate(291 404) scale(.8)">${saucer(-3.2)}<g transform="translate(0 -3.4)">${saucer(-3.2)}
+      <ellipse cx="-1" cy="-4.8" rx="9.5" ry="2" fill="${CHS}"/><path d="M-6.4,-9 L-7.2,-5.4 H3.2 L2.4,-9 Z" fill="${CHS}" stroke="${INK}" stroke-width="1.2"/>
+      <path d="${cupHandle}" fill="none" stroke="${INK}" stroke-width="4.8" stroke-linecap="round"/><path d="${cupHandle}" fill="none" stroke="${CHI}" stroke-width="2" stroke-linecap="round"/>
+      <path d="${cupBody}" fill="${CHI}"/><path d="M11,-27 C11,-17 6,-9.6 1,-8.6 H-.6 C3.6,-10.4 7.4,-17 7.6,-25.6 Z" fill="${CHS}"/>${rose(-2.6, -17.4, 3.4)}${rose(6.2, -19.4, 1.9)}
+      <path d="M-14.6,-24.6 C-8,-22.2 4,-22.2 10.6,-24.6" ${In(TRIM, 1.3)}/><path d="M-12.6,-22.4 C-12.2,-18 -10.4,-14.2 -7.8,-11.8" ${In(CHL, 1.5)}/><path d="${cupBody}" fill="none" ${S(1.8)}/>
+      <ellipse cx="-2" cy="-27" rx="13" ry="3.2" fill="${CHL}" stroke="${INK}" stroke-width="1.4"/><ellipse cx="-2" cy="-26.5" rx="10.8" ry="2.3" fill="#a8642e"/><path d="M-8.6,-27.2 C-6,-28 -3,-28.1 -.6,-27.8" ${In("#c98a52", 1)}/></g></g>`;
+    // a little footed plate of petits fours, at the counter's end
+    const petits = `<g transform="translate(366 404)">${footed(19, 7)}${pf(-9, -8, "#f3e3c4", "#fbf2de", "#c0564a")}${pf(3, -8, "#9a6440", "#b98256", GOLD)}${pf(-3, -15.5, "#e0b47a", "#f0d3a2", GOLD)}</g>`;
+    const tops = cloche + register + k.bell(166) + teacup + petits + k.jar(250);
     const up = (x) => `<g transform="translate(${x} ${H - 700})"><circle r="8.5" cy="2" fill="${INK}"/><circle r="8.5" fill="${BRASS}" ${S(2)}/><path d="M-4.5,2 L0,-2.5 L4.5,2" fill="none" ${S(2.4)}/></g>`;
     return `<svg class="mu-bg" viewBox="0 0 390 ${H}" font-family='${FONT}' aria-hidden="true">
       ${wall}${k.flags}
       <g id="muPatWall">${o.tall}</g>
       <g class="mu-upcue">${up(11)}${up(379)}</g>
       <g id="muCafeServer"></g>
-      ${counter}<g transform="translate(0 ${dyC})">${tops}</g><g transform="translate(0 ${CT + 166 - 454})">${k.plaque}</g>
+      ${counter}<g transform="translate(0 ${dyC})">${tops}</g><g transform="translate(0 ${CT + 186 - 454})">${k.plaque}</g>
       ${floor}${rug}${easel}
       ${k.chair(tx + 60, ty + 14)}
       <g transform="translate(30 ${dyF})">${k.trolley}</g>

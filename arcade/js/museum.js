@@ -144,9 +144,10 @@
   // every cupcake stands by its paper cup: all the cups one width, every cup's foot on the shelf, toppings free to
   // rise. Each drawing is measured once (the lowest painted row is the cup's foot; the cup's width is read just above it).
   // A tall one (the birthday cupcake's candle) is shrunk to keep a little headroom under the shelf above: its drawn
-  // height is at most CUP_H of the compartment (the case sets --cell, a compartment's width over its height).
-  const CUP = [], CUP_W = .57, CUP_H = .86, CUP0 = { w: 1.36, drop: .13 };
-  const cupStyle = (i) => { const c = CUP[i] || CUP0; return `width:${c.h ? `min(${(100 * c.w).toFixed(1)}%, calc(${(100 * CUP_H / c.h).toFixed(1)}% / var(--cell, 1)))` : (100 * c.w).toFixed(1) + "%"};transform:translate(-50%,${(100 * c.drop).toFixed(1)}%)`; };
+  // height is at most CUP_H of the compartment (the case sets --cell, a compartment's width over its height). The tall
+  // café's compartments are tall enough (12-31) that none is shrunk: all eleven stand at the one cup width.
+  const CUP = [], CUP_W = .57, CUP0 = { w: 1.36, drop: .13 }, cupH = () => CF.cupH || .86;
+  const cupStyle = (i) => { const c = CUP[i] || CUP0; return `width:${c.h ? `min(${(100 * c.w).toFixed(1)}%, calc(${(100 * cupH() / c.h).toFixed(1)}% / var(--cell, 1)))` : (100 * c.w).toFixed(1) + "%"};transform:translate(-50%,${(100 * c.drop).toFixed(1)}%)`; };
   function measureCups(n) {
     for (let t = 0; t < n; t++) { const url = cakeUrl(t); if (!url || CUP[t] !== undefined) continue; CUP[t] = null;
       const im = new Image();
@@ -312,7 +313,12 @@
   let pat = null;   // { onScroll }
   function stopPat() { const ch = $("mu-chips"); if (ch && ch.getAttribute("aria-label") === "The café's sections") ch.setAttribute("aria-label", "The Dinosaur Hall's sections"); if (pat) { removeEventListener("scroll", pat.onScroll); removeEventListener("resize", pat.onScroll); pat = null; } }
   const patFoot = () => { const sc = $("mu-scene"); if (!sc) return 0; const b = sc.getBoundingClientRect(); return Math.max(0, Math.round(b.bottom + window.scrollY - innerHeight)); };   // the scroll that shows the counter
-  function patJump(up) { window.scrollTo({ top: up ? 0 : patFoot(), behavior: calm() ? "auto" : "smooth" }); }
+  // the café's home view: the counter at the screen's foot, or on a short screen (a 320 x 568 phone) a little higher, so
+  // the vitrine's bottom shelf of cakes still shows whole over the counter (CF.shelf: that shelf's top, less a margin)
+  const patHome = () => { const sc = $("mu-scene"), foot = patFoot(); if (!sc || !CF.shelf) return foot;
+    const bars = (document.querySelector(".mu-top") || {}).offsetHeight + ($("mu-chips") || {}).offsetHeight || 0, k = sc.getBoundingClientRect().width / CF.w;
+    return Math.max(0, Math.min(foot, Math.round(sc.getBoundingClientRect().top + window.scrollY + CF.shelf * k - bars))); };
+  function patJump(up) { window.scrollTo({ top: up ? 0 : patHome(), behavior: calm() ? "auto" : "smooth" }); }
   function startPat(sc) {
     PAT.fill(sc, CF.h);
     const chips = $("mu-chips"); chips.setAttribute("aria-label", "The café's sections");
@@ -321,13 +327,13 @@
     let low = 0;   // the lowest the page has been (the counter view); scrolled well above it, the cabinet is on show
     const onScroll = () => {
       if (!pat || !document.contains(sc)) return; chips.style.top = document.querySelector(".mu-top").offsetHeight + "px";
-      const foot = patFoot(); low = Math.max(low, Math.min(window.scrollY, foot)); const at = foot > 160 && window.scrollY < foot - 200 ? 1 : 0;
+      const foot = patHome(); low = Math.max(low, Math.min(window.scrollY, foot)); const at = foot > 160 && window.scrollY < foot - 200 ? 1 : 0;
       chips.querySelectorAll(".mu-chip").forEach((c, i) => { c.classList.toggle("on", i === at); if (i === at) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); });
       if (at && !isTried("cafe", "cabinet")) tried("cafe", "cabinet");
       sc.classList.toggle("up-seen", isTried("cafe", "cabinet") || foot < 40 || window.scrollY < foot - 90);   // the up-chevrons: until the cabinet has been seen once
     };
     pat = { onScroll }; addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
-    requestAnimationFrame(() => { if (!pat || !document.contains(sc)) return; window.scrollTo(0, patFoot()); onScroll(); });   // come in at the counter
+    requestAnimationFrame(() => { if (!pat || !document.contains(sc)) return; window.scrollTo(0, patHome()); onScroll(); });   // come in at the counter
   }
 
   // ---------- the Dinosaur Hall (js/museum-dino.js draws it; this places it and runs its wayfinding) ----------
@@ -664,7 +670,8 @@
       const b = document.createElement("button"); b.type = "button"; b.className = "mu-joke"; b.setAttribute("data-play", "joke");
       b.innerHTML = `<span class="mu-joke-q">${esc(j.q)}</span><span class="mu-joke-pill">Tell me!</span><span class="mu-joke-a" hidden>${esc(j.a)}</span>`;
       b.setAttribute("aria-label", `${server ? server.name : "The café"} has a joke: ${j.q} Tap for the answer.`);
-      if (CF.joke) b.style.top = (100 * CF.joke / CF.h).toFixed(2) + "%";   // the tall café: on the counter's glass, under Rosie
+      if (CF.jokeR) { b.classList.add("side"); b.style.top = "auto"; b.style.bottom = (100 * (CF.h - CF.joke) / CF.h).toFixed(2) + "%"; b.style.right = (100 * (CF.w - CF.jokeR) / CF.w).toFixed(2) + "%"; }   // the tall café: up by Rosie's spout, over the vitrine's foot, clear of the cupcakes
+      else if (CF.joke) b.style.top = (100 * CF.joke / CF.h).toFixed(2) + "%";
       sc.appendChild(b); joke.el = b;
     }, first ? HINT.tipAfter + HINT.tip + 900 : 900));
   }
