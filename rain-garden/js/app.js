@@ -399,10 +399,11 @@
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, clean: 0 });
     s.solved++; if (!game.hints) s.clean++;
     game.t = clock.stop();
+    const prevBest = store.bestTimes[game.key] || null;   // this size + difficulty's best before this win (the card's line)
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     persist();
-    pending = { hints: game.hints, solved: s.solved };
+    pending = { hints: game.hints, solved: s.solved, winT: game.t, prevBest };
     clearHint();
     updateStatus();
   }
@@ -477,9 +478,9 @@
 
   function win() {
     if (!game || !pending) return;
-    const { hints, solved } = pending; pending = null;
+    const { hints, solved, winT, prevBest } = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip("");
-    fillWinCard(hints, solved);
+    fillWinCard(hints, solved, winT, prevBest);
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -571,11 +572,12 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(hints, solved) {
+  function fillWinCard(hints, solved, winT, prevBest) {
     const p = game.puzzle;
     $("win-thumb").innerHTML = ART.thumb(p.beds[0][0]);
     $("win-info").textContent = `${plural(p.beds.length, "bed")} watered with ${plural(p.cans, "can")}` + (hints ? ` \u00b7 ${plural(hints, "hint")}` : "");
     $("win-best").textContent = `Gardens grown on ${DIFF_NAME[store.diff]} ${SIZE_NAME[store.size]}: ${solved}`;
+    HOUSE_CLOCK.bestLine($("win-best-t"), winT, prevBest);   // the house "New best time!" line, only on a real new best
   }
   // the win card sits over the middle of the board
   function cardOverBoard() {
