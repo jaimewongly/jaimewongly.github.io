@@ -321,5 +321,105 @@ window.MR_ART = (() => {
   const sparkle = (s = 1) => `<path transform="scale(${s})" d="M0 -7L1.8 -1.8L7 0L1.8 1.8L0 7L-1.8 1.8L-7 0L-1.8 -1.8Z" fill="#fff3b0" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`;
   const note = () => `<path d="M0 0V-12L7 -14V-3" fill="none" stroke="${O}" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-2.6" cy="0.6" rx="3.2" ry="2.5" fill="${O}"/><ellipse cx="4.4" cy="-1.6" rx="3.2" ry="2.5" fill="${O}"/>`;
 
-  return { O, ROOMS, room, fixed, plank, dispenser, bell, bellShape, lantern, garland, piece, icon, marble, MARBLES, jar, star, sparkle, note, screw };
+  // ---------------------------------------------------------------- the iPad workshop (iPad wave 1, 2026-12-31)
+  // On an iPad the level menu stands in a fuller workshop, drawn in screen px behind the page: oak floorboards, a
+  // workbench along the bottom (a half-built run on its stand, the marble jar, two loose marbles, a mallet, a pot plant,
+  // a crate of spare pieces on the low shelf) and, between the run and the jar, a pegboard of tools on the wall. Sideways
+  // the bookcase stands left of the menu, and a short bench (the run and the jar) and the grandfather clock right of it.
+  // Upright nothing is drawn higher than o.top (the menu's foot); everything stands on a surface.
+  // o: { land, top, left, right (the menu's edges), skins (the open marbles) }.
+  function workshop(W, H, o) {
+    const P = window.HOUSE_PROPS, land = !!o.land, floorY = H - (land ? 70 : 84), OAK = "#c48e58", OAK_D = "#a8743f", OAK_L = "#d8a874", WAL = "#8a5a3a";
+    const STEEL = "#b9c3c8", STEEL_D = "#97a3aa", LW = `stroke="${O}" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"`;
+    let s = "";
+    // the floor: oak boards with seams, a skirting board on the wall
+    s += `<rect x="-5" y="${floorY - 14}" width="${W + 10}" height="16" fill="#b07a4a" ${LW}/>`;
+    s += `<rect x="-5" y="${floorY}" width="${W + 10}" height="${H - floorY + 5}" fill="#d2a26c" ${LW}/>`;
+    for (let i = 0; i < 3; i++) { const y = floorY + 24 + i * 26; s += `<path d="M0 ${y}H${W}" stroke="#b9875a" stroke-width="2"/>`; for (let x = (i % 2) * 90 + 40; x < W; x += 180) s += `<path d="M${x} ${y - 26}V${y}" stroke="#b9875a" stroke-width="2"/>`; }
+    // where the bench goes: upright, right along the bottom under the menu; sideways, beside the menu on the right,
+    // with the bookcase on the left and the grandfather clock at the right-hand end
+    let x0, x1, bh, top;
+    if (land) {
+      // the tall furniture together on the left (the bookcase about 0.68 of its size wide, the clock about 66 px), the
+      // bench on the right; a narrow screen keeps the bookcase left and the clock right, with no bench
+      const L = o.left, R = W - o.right, both = L >= 200 && R >= 200;
+      if (P && both) {
+        const bs = Math.min(220, (L - 66 - 40) / 0.68), bw = bs * 0.68, gap = Math.max(12, (L - bw - 66) / 3);
+        s += P.svg("bookcase", { x: gap + bw / 2, y: floorY + 4, size: bs }) + P.svg("grandfather-clock", { x: gap * 2 + bw + 33, y: floorY + 4, size: 270 });
+      } else {
+        if (P && L >= 120) s += P.svg("bookcase", { x: L / 2, y: floorY + 4, size: Math.min(240, (L - 24) / 0.68) });
+        if (P && R >= 90) s += P.svg("grandfather-clock", { x: W - R / 2, y: floorY + 4, size: 270 });
+        return s;
+      }
+      x0 = o.right + 18; x1 = W - 22; bh = 104; top = 90;
+    } else {
+      x0 = 40; x1 = W - 40; top = o.top;
+      const room = floorY - top;
+      if (room < 120) return s;
+      bh = Math.round(Math.min(132, room * 0.44));
+    }
+    const bt = floorY - bh, up = bt - top - 10, span = x1 - x0;   // up: the height free above the bench top
+    // ---- the bench: legs and a low shelf, a crate of spare pieces on it, an apron, a thick oak top
+    const legW = 22, lx0 = x0 + 14, lx1 = x1 - 14 - legW, ap = bt + 16, sh = floorY - 34;
+    s += `<rect x="${lx0}" y="${ap}" width="${legW}" height="${floorY - ap + 2}" fill="${OAK_D}" ${LW}/><rect x="${lx1}" y="${ap}" width="${legW}" height="${floorY - ap + 2}" fill="${OAK_D}" ${LW}/>`;
+    s += `<path d="M${lx0 + 7} ${ap + 6}V${floorY - 4}M${lx1 + 7} ${ap + 6}V${floorY - 4}" stroke="${WAL}" stroke-width="2.4" opacity=".55"/>`;
+    const cw = Math.min(140, (lx1 - lx0 - legW) * (land ? 0.62 : 0.3)), cx = lx0 + legW + 14 + cw / 2, ch = Math.min(38, sh - ap - 48);
+    if (ch > 22) {
+      s += `<g transform="translate(${f1(cx - cw * 0.12)} ${f1(sh - ch)}) rotate(-22) scale(${f1(cw / 165)})">${piece("ramp")}</g><g transform="translate(${f1(cx + cw * 0.18)} ${f1(sh - ch - 2)}) rotate(14) scale(${f1(cw / 165)})">${piece("ramp")}</g>`;
+      s += `<rect x="${f1(cx - cw / 2)}" y="${f1(sh - ch)}" width="${f1(cw)}" height="${f1(ch)}" rx="3" fill="${OAK_L}" ${LW}/>`;
+      s += `<path d="M${f1(cx - cw / 2 + 4)} ${f1(sh - ch / 2)}H${f1(cx + cw / 2 - 4)}" stroke="${OAK_D}" stroke-width="2.4"/>`;
+      s += `<path d="M${f1(cx - cw / 2 + 10)} ${f1(sh - ch + 4)}V${f1(sh - 4)}M${f1(cx + cw / 2 - 10)} ${f1(sh - ch + 4)}V${f1(sh - 4)}" stroke="${OAK_D}" stroke-width="2.4"/>`;
+    }
+    s += `<rect x="${lx0 - 4}" y="${sh}" width="${lx1 - lx0 + legW + 8}" height="12" rx="3" fill="${OAK}" ${LW}/>`;
+    s += `<rect x="${x0 + 8}" y="${ap - 2}" width="${span - 16}" height="24" fill="${OAK_D}" ${LW}/>`;
+    (land ? [0.5] : [0.3, 0.7]).forEach((t) => { const dx = x0 + span * t, dw = Math.min(104, span * 0.5); s += `<rect x="${f1(dx - dw / 2)}" y="${ap + 2}" width="${f1(dw)}" height="15" rx="3" fill="${OAK}" stroke="${O}" stroke-width="2"/><circle cx="${f1(dx)}" cy="${ap + 9.5}" r="3.6" fill="${GOLD}" stroke="${O}" stroke-width="1.6"/>`; });
+    s += `<rect x="${x0}" y="${bt}" width="${span}" height="18" rx="4" fill="${OAK}" ${LW}/><path d="M${x0 + 6} ${bt + 5}H${x1 - 6}" stroke="${OAK_L}" stroke-width="3.4" stroke-linecap="round"/>`;
+    // ---- on the bench
+    // the half-built run: a walnut stand with two posts, a funnel on top and two honey ramps zig-zagging down, a marble on its way
+    const run = (bx, k) => `<g transform="translate(${f1(bx)} ${bt}) scale(${f1(k)})">` +
+      `<rect x="-62" y="-12" width="124" height="12" rx="3" fill="${WAL}" ${LW}/>` +
+      `<rect x="-50" y="-128" width="11" height="117" rx="3" fill="${WAL}" ${LW}/><rect x="40" y="-92" width="11" height="81" rx="3" fill="${WAL}" ${LW}/>` +
+      `<g transform="translate(0 -84) rotate(14) scale(.78)">${piece("ramp")}</g><g transform="translate(-6 -40) rotate(-14) scale(.78)">${piece("ramp")}</g>` +
+      [[-44, -118], [45, -82], [-44, -30]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="3.4" fill="${GOLD}" stroke="${O}" stroke-width="1.6"/>`).join("") +
+      `<g transform="translate(-44 -128) scale(.5)">${piece("funnel")}</g><g transform="translate(-26 -103)">${marble("red", 20, 9)}</g></g>`;
+    const jarAt = (jx, k) => `<g transform="translate(${f1(jx)} ${f1(bt - 23 * k)}) scale(${f1(k)})">${jar(o.skins && o.skins.length ? o.skins : ["red"])}</g>`;
+    const mallet = (mx) => `<g transform="translate(${f1(mx)} ${bt})"><rect x="-6" y="-11" width="66" height="9" rx="4" fill="${OAK_L}" ${LW}/><rect x="-34" y="-26" width="30" height="26" rx="5" fill="${OAK}" ${LW}/><path d="M-30 -20H-8" stroke="${OAK_L}" stroke-width="3" stroke-linecap="round"/></g>`;
+    const loose = (x) => `<g transform="translate(${f1(x)} ${bt - 10})">${marble("blueeye", 30, 10)}</g><g transform="translate(${f1(x + 24)} ${bt - 8})">${marble("sunset", 200, 8)}</g>`;
+    if (land) {
+      // a short bench: the run at the left, the jar at the right
+      const k = Math.min(0.9, (span - 20) / 210);
+      s += run(x0 + 14 + 62 * k, k) + jarAt(x1 - 14 - 20 * k * 1.6, k * 1.6);
+      return s;
+    }
+    const kr = Math.min(1.15, up / 140), kj = Math.min(2.3, (up - 4) / 47);
+    if (kr > 0.55) s += run(x0 + 26 + 62 * kr, kr);
+    const jx = x1 - span * 0.27;
+    if (kj > 1) s += jarAt(jx, kj) + loose(jx + 26 * kj + 16);
+    s += mallet(x0 + span * 0.47);
+    if (P && up > 90) s += P.svg("pot-plant", { x: x1 - 46, y: bt + 2, size: Math.min(112, up + 10) });
+    // ---- the pegboard on the wall over the middle of the bench, when there is room under the menu
+    const pt = top + 12, pb = bt - 40, pw = Math.min(310, span * 0.36), px = x0 + span * 0.47 - pw / 2, ph = Math.min(200, pb - pt);
+    if (ph >= 96) {
+      const py = pb - ph;
+      s += `<rect x="${f1(px)}" y="${f1(py)}" width="${f1(pw)}" height="${f1(ph)}" rx="8" fill="#e6cfa4" stroke="${O}" stroke-width="2.5"/>`;
+      s += `<rect x="${f1(px + 6)}" y="${f1(py + 6)}" width="${f1(pw - 12)}" height="${f1(ph - 12)}" rx="5" fill="none" stroke="#c9a46e" stroke-width="2"/>`;
+      for (let y = py + 20; y < py + ph - 12; y += 22) for (let x = px + 20; x < px + pw - 12; x += 22) s += `<circle cx="${f1(x)}" cy="${f1(y)}" r="2.3" fill="#c9a46e"/>`;
+      const peg = (x, y) => `<rect x="${f1(x - 3)}" y="${f1(y - 3)}" width="6" height="9" rx="2" fill="${WAL}" stroke="${O}" stroke-width="1.6"/>`;
+      const tk = Math.min(1.2, (ph - 26) / 84), cy = py + 15, step = (pw - 30) / 4;
+      const tools = [
+        // a hammer: an oak handle, a steel head
+        `<rect x="-5" y="8" width="10" height="66" rx="4" fill="${OAK_L}" ${LW}/><rect x="-20" y="-2" width="40" height="16" rx="4" fill="${STEEL}" ${LW}/><path d="M-15 3H15" stroke="#e1e7ea" stroke-width="3" stroke-linecap="round"/>`,
+        // a screwdriver: a teal handle and a steel shaft
+        `<rect x="-2.5" y="38" width="5" height="38" fill="${STEEL}" ${LW}/><rect x="-9" y="2" width="18" height="38" rx="7" fill="${TEAL}" ${LW}/><path d="M-3 9V33" stroke="${TEAL_D}" stroke-width="3" stroke-linecap="round"/>`,
+        // a spanner: an open jaw at the top, a ring at the foot
+        `<rect x="-5.5" y="14" width="11" height="50" rx="4" fill="${STEEL}" ${LW}/><path d="M-13 18Q-17 4 -9 -2V8H9V-2Q17 4 13 18Z" fill="${STEEL}" ${LW}/><circle cx="0" cy="68" r="10" fill="${STEEL}" ${LW}/><circle cx="0" cy="68" r="4.2" fill="#e6cfa4" stroke="${O}" stroke-width="2"/><path d="M0 22V54" stroke="${STEEL_D}" stroke-width="3" stroke-linecap="round"/>`,
+        // a set square
+        `<path d="M-14 0V72H36Z" fill="${HONEY}" ${LW}/><path d="M-6 28V64H18Z" fill="#e6cfa4" ${LW}/>`,
+      ];
+      tools.forEach((t, i) => { const tx = px + 15 + step * (i + 0.5) - (i === 3 ? 10 * tk : 0); s += `<g transform="translate(${f1(tx)} ${f1(cy + 2)}) scale(${f1(tk)})">${t}</g>` + peg(tx, cy); });
+    }
+    return s;
+  }
+
+  return { O, ROOMS, room, fixed, plank, dispenser, bell, bellShape, lantern, garland, piece, icon, marble, MARBLES, jar, star, sparkle, note, screw, workshop };
 })();
