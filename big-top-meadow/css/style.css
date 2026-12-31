@@ -162,8 +162,7 @@ button { font: inherit; color: inherit; }
 
 /* ---------- buttons ---------- */
 .controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; transition: opacity .3s; }
-.controls.hide, .controls.hide ~ .foot .hint { opacity: 0; pointer-events: none; }
-.hint { transition: opacity .3s; }
+.controls.hide { opacity: 0; pointer-events: none; }
 .btn { background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px; padding: 5px 13px; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 #e3cdb4; }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3cdb4; }
 .btn.round { width: 40px; padding: 5px 0; display: grid; place-items: center; }
@@ -178,12 +177,7 @@ button { font: inherit; color: inherit; }
 .btn:disabled svg { opacity: .5; }
 
 .foot { width: 100%; display: flex; align-items: flex-end; gap: 10px; padding: 2px 4px 0; }
-/* Pip stands on a little circus stand (glow-up 2026-12-29); the stand stays when he hops out of the train's way */
 .foot { position: relative; }
-.podium { position: absolute; left: -1px; bottom: 0; width: 60px; height: 18px; pointer-events: none; }
-.pip-spot { margin-bottom: 9px; }
-@media (max-width: 480px) { .podium { width: 50px; height: 15px; left: -1px; } .pip-spot { margin-bottom: 7px; } }
-@media (min-width: 700px) and (min-height: 700px) { .podium { width: 74px; height: 22px; left: -2px; } .pip-spot { margin-bottom: 11px; } }
 /* the rails under the win parade: two brown rails on wooden ties. They're laid left to right ahead of the train
    (fix 2026-12-30: they used to blink in and out), taken up behind its last wagon as it chugs off (game.js).
    Fix 2 (2026-12-30): they sit before the train in the lane (no negative z-index) on their own layer, like the
@@ -195,30 +189,15 @@ button { font: inherit; color: inherit; }
 /* leaving the scene without the drive-off (Next show, Restart...): the train and its track fade away together */
 .lane > * { transition: opacity .45s ease-out; }
 .lane.fading > * { opacity: 0; }
-.pip { width: 54px; height: 62px; flex: none; animation: bob 2.6s ease-in-out infinite; transform-origin: 50% 100%; }
-.pip svg { width: 100%; height: 100%; display: block; }
-.pip.cheer { animation: hop .45s ease-in-out 5; }
-/* on a win Pip hops out of the train's way (JS sets --px/--py), waves, and hops back for the next show */
-.pip-spot { flex: none; position: relative; z-index: 26; transition: transform .6s cubic-bezier(.3,1.4,.5,1), opacity .4s; }
-.pip-spot.aside { transform: translate(var(--px, 0), var(--py, 0)); }
-.pip-spot.gone { opacity: 0; }
-.pip.waving { animation: wave-hi .5s ease-in-out infinite alternate; }
-@keyframes wave-hi { from { transform: rotate(-7deg); } to { transform: rotate(7deg) translateY(-2px); } }
-.foot.won .hint { opacity: 0; pointer-events: none; }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(-2deg); } 50% { transform: translateY(-4px) rotate(2deg); } }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-12px); } }
-/* the tip: a cream speech bubble from Pip, so it reads over the meadow */
-.hint { margin: 0 0 12px; font-size: 14px; color: var(--soft); background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px;
-  padding: 6px 11px; position: relative; box-shadow: 0 3px 0 #e3cdb4; line-height: 1.3; }
-.hint::before { content: ""; position: absolute; left: -9px; bottom: 10px; width: 12px; height: 12px; background: var(--cream);
-  border-left: 2.5px solid var(--o); border-bottom: 2.5px solid var(--o); transform: rotate(45deg); border-radius: 0 0 0 3px; }
 
 /* ---------- modals ---------- */
 .modal { position: fixed; inset: 0; background: rgba(90, 60, 40, .28); display: grid; place-items: center; z-index: 20; padding: 14px;
   /* cards stay inside the safe area, clear of the notch and the home bar (B3, 2026-12-23) */
   padding-top: max(14px, calc(env(safe-area-inset-top) + 8px)); padding-bottom: max(14px, calc(env(safe-area-inset-bottom) + 8px)); }
 .modal[hidden] { display: none; }
-#help, #settings { z-index: 40; } /* above Pip (26) and the parked train (25), which only need to sit above the win card */
+#help, #settings { z-index: 40; } /* above the parked train (25), which only needs to sit above the win card */
 .sheet { background: var(--cream); border: 3px solid var(--o); border-radius: 22px; padding: 16px 18px; max-width: 720px; width: 100%;
   max-height: calc(100dvh - max(14px, calc(env(safe-area-inset-top) + 8px)) - max(14px, calc(env(safe-area-inset-bottom) + 8px))); overflow: auto; overscroll-behavior: contain; box-shadow: 0 5px 0 #e3cdb4; display: flex; flex-direction: column; gap: 12px; align-items: stretch; }
 .sheet h2 { margin: 0; color: var(--title); font-weight: 600; font-size: 26px; text-align: center; }
@@ -266,7 +245,6 @@ button { font: inherit; color: inherit; }
   .btn { font-size: 15px; padding: 5px 8px; }
   .btn.round { width: 34px; }
   .controls { gap: 5px; }
-  .pip { width: 44px; height: 51px; }
 }
 
 @media (max-width: 370px) {
@@ -293,8 +271,6 @@ button { font: inherit; color: inherit; }
   .btn.round { width: 50px; padding: 8px 0; }
   .btn.round svg { width: 25px; height: 25px; }
   .controls { gap: 10px; }
-  .hint { font-size: 17px; }
-  .pip { width: 66px; height: 76px; }
   .wincard { width: 350px; padding: 18px 20px; }
   .win-bear { width: 110px; height: 110px; }
   .wincard .big { font-size: 43px; }

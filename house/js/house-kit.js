@@ -28,6 +28,9 @@
 //  6. Sound care (iPhone): sound is "ambient", the first tap after coming back plays a tiny silent <audio>,
 //     a stuck context gets a suspend-then-resume kick, and ?sounddebug=1 shows a small sound label.
 //     The town loads this kit too (data-wake-hint="off" data-insets="off" data-kick="off") for the same sound care.
+//  7. No selecting on a press (2026-12-31): with house-base.css's no-select rule, a long press or a drag never
+//     starts a text selection or opens the long-press menu, except in text fields and contenteditable.
+//     A game's own contextmenu handlers (right-click actions) still run; only the browser's menu is stopped.
 // Load it first, before the game's own scripts, so it sees every audio context the game makes.
 (function () {
   "use strict";
@@ -309,6 +312,11 @@ a[data-arcade] { text-decoration: none; display: inline-grid; place-items: cente
     corner(); arcadeLinks(); soundDebug();
     new MutationObserver(() => arcadeLinks()).observe(document.body, { childList: true, subtree: true });
   }
+  // ---------- 7. no selecting on a press ----------
+  const typing = (e) => { const el = e.target && e.target.nodeType === 1 ? e.target : e.target && e.target.parentElement;
+    return !!(el && el.closest && el.closest("input, textarea, select, [contenteditable]:not([contenteditable='false'])")); };
+  document.addEventListener("selectstart", (e) => { if (!typing(e)) e.preventDefault(); });
+  document.addEventListener("contextmenu", (e) => { if (!typing(e)) e.preventDefault(); });
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", start); else start();
   // canvas games call this as their screens change: the corner button shows on the title screen only
   function showCorner(on) { const a = document.querySelector(".house-arcade-corner"); if (a) a.hidden = !on; else if (!on) cornerOff = true; }

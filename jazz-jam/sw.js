@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "jazz-jam-v";
-const CACHE = PREFIX + "32";
+const CACHE = PREFIX + "33";
 const SHELL = [ "./", "index.html", "css/style.css", "js/songs.js", "js/songs/jazz-club.js", "js/songs/ballads.js", "js/songs/latin.js", "js/songs/rockabilly.js", "js/songs/country.js", "js/songs/metal.js", "js/songs/emo.js", "js/songs/metalcore.js", "js/songs/pop.js", "js/songs/idol-pop.js", "js/songs/pop-punk.js", "js/songs/ska.js", "js/songs/funk-disco.js", "js/songs/lofi.js", "js/songs/chiptune.js", "js/songs/adventure.js", "js/music.js", "js/game.js", "img/stage.svg", "img/stage-ballad.svg", "img/stage-latin.svg", "img/stage-rockabilly.svg", "img/stage-country.svg", "img/stage-metal.svg", "img/stage-emo.svg", "img/stage-metalcore.svg", "img/stage-pop.svg", "img/stage-idol.svg", "img/stage-poppunk.svg", "img/stage-ska.svg", "img/stage-funk.svg", "img/stage-lofi.svg", "img/stage-chiptune.svg", "img/stage-adventure.svg", "../house/css/house-base.css", "../house/css/house-frame.css", "../house/js/house-icons.js", "../house/js/house-kit.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

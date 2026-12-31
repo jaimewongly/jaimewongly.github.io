@@ -1,16 +1,20 @@
-/* Weigh-In theme: Beetles, the summer fair. The beetle show on a sunny Sunville meadow: bunting, the striped-roof show
- * tent at the edge of the field, green and gold. The beetles are the real Beetle Match drawings
- * (../beetle-match/img/beetles/ and beetles.json, the same ones the museum's Beetle Hall shows), a fresh mix of the
- * 100 every puzzle. Win: the beetles march onto one long judging beam, lightest first, and it creaks a little lower
- * with each; the champ climbs the winner's block, a blue rosette swings on, and leaf confetti drifts down.
+/* Weigh-In theme: Beetles, the summer fair (Jaime's pick 2026-12-31: the sunny meadow show tent). High summer in a
+ * Sunville meadow: a blue sky with the house sun and Wobble Rock's clouds, far hills with the house trees, bunting, and
+ * the green-and-cream show tent along the top. The scales stand on a cream linen cloth on a honey-wood bench, so the
+ * dark shiny beetles pop; the entries are on a clipboard. The beetles are the real Beetle Match drawings
+ * (../beetle-match/img/beetles/ and beetles.json, the same ones the museum's Beetle Hall shows), a fresh mix every
+ * puzzle. Win: the beetles hop onto a stepped winners' podium, lightest first (the lowest steps), and the champion
+ * jumps onto the top step, puffs up proud with a happy bounce and a glint of shine, and the red 1st-prize rosette is
+ * pinned on. No numbers on the podium.
  *
  * Every theme file adds one entry to window.WEIGH_THEMES with the same fields (themes/gourds.js has them too):
- *   id, label, name, tag, cardTitle, one, many, winTitle, nextWord, help { intro, looks }, colours, icon,
+ *   id, label, name, tag, cardTitle, one, many, winTitle, nextWord, help { intro, looks }, colours, scale, css, icon,
  *   load() -> Promise of [{ id, name, src }]   every item, drawn in a square, nose or stalk up
  *   wall(w, h, R) -> SVG for the page wall       R: a seeded random 0..1
  *   orn -> the title plate ornament (SVG)
  *   win(stage, items, at, motion) -> the theme's own win show (see "the win show" below)
  *   prize(x, y, k) -> the prize drawn on the win card
+ *   scale -> the balance scale's metal, pan and tag colours (js/art.js)
  * No friends or hosts appear in the game (Jaime, 2026-12-31). */
 (function () {
   "use strict";
@@ -25,160 +29,242 @@
     list.catch(() => { list = null; });
     return list;
   }
-  const leaf = (x, y, r, rot, c) => `<path d="M${x} ${y}q${r} ${-r * 0.9} ${r * 2} 0q${-r} ${r * 0.9} ${-r * 2} 0z" fill="${c}" stroke="${OL}" stroke-width="1.5" transform="rotate(${rot} ${x} ${y})"/>`;
+  const f = (n) => Math.round(n * 10) / 10;
+  const shp = (d, c, w = 2) => `<path d="${d}" fill="${c}" stroke="${OL}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"/>`;
+  const ln = (d, c, w = 1.6) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const fl = (d, c) => `<path d="${d}" fill="${c}"/>`;
+  const PAL = { sky: "#bfe3ec", skyL: "#d3edf2", hillFar: "#b6dc9c", hill: "#a6d488", field: "#9fd07f", fieldD: "#8cc46e", green: "#4f9a5a", greenD: "#3f8a4e",
+    canvas: "#f6ecd0", gold: "#f2c94c", red: "#cf5a54", cloud: "#f6faf6", cloudU: "#dcecf0" };
+  const leaf = (x, y, r, rot, c) => `<path d="M${f(x)} ${f(y)}q${f(r)} ${f(-r * 0.9)} ${f(r * 2)} 0q${f(-r)} ${f(r * 0.9)} ${f(-r * 2)} 0z" fill="${c}" stroke="${OL}" stroke-width="1.5" transform="rotate(${f(rot)} ${f(x)} ${f(y)})"/>`;
   const daisy = (x, y, r) => {
     let s = "";
-    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; s += `<circle cx="${(x + Math.cos(a) * r).toFixed(1)}" cy="${(y + Math.sin(a) * r).toFixed(1)}" r="${(r * 0.62).toFixed(1)}" fill="#fbf3e4"/>`; }
-    return s + `<circle cx="${x}" cy="${y}" r="${(r * 0.6).toFixed(1)}" fill="#f2c94c"/>`;
+    for (let i = 0; i < 6; i++) { const a = (i / 6) * Math.PI * 2; s += `<circle cx="${f(x + Math.cos(a) * r)}" cy="${f(y + Math.sin(a) * r)}" r="${f(r * 0.62)}" fill="#fbf3e4"/>`; }
+    return s + `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.6)}" fill="#f2c94c"/>`;
   };
-  // the fair tent along the top of the page, behind the title: a peaked roof of canvas panels (the tent's own panels,
-  // not a page background), a scalloped valance and a flag on the pole
-  function topTent(w, panels, valance, flag) {
-    const W = Math.min(w * 0.94, 470), cx = w / 2, peak = 2, eave = 64, n = 8, seg = W / n, L = cx - W / 2;
-    let s = `<path d="M${cx} ${peak + 4}V${peak - 20}" stroke="${OL}" stroke-width="2.4"/>`;
-    for (let i = 0; i < n; i++) {
-      const a = L + i * seg;
-      s += `<path d="M${cx} ${peak}L${a.toFixed(1)} ${eave}H${(a + seg).toFixed(1)}Z" fill="${panels[i % panels.length]}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+  // the house sun (Noon & Moon's shape, from house-icons.js), drawn size px wide with its middle at (x, y)
+  const sun = (x, y, size) => window.HOUSE_ICONS ? HOUSE_ICONS.svg("sun").replace("<svg ", `<svg x="${f(x - size / 2)}" y="${f(y - size / 2)}" width="${size}" height="${size}" `) : "";
+  // Wobble Rock's cloud: one bumpy top, a flat bottom, a light underline
+  const cloud = (x, y, k) => `<g transform="translate(${f(x)} ${f(y)}) scale(${k})"><path d="M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z" fill="${PAL.cloud}" stroke="${OL}" stroke-width="${f(2 / k)}" stroke-linejoin="round"/><path d="M-22 -4H18" stroke="${PAL.cloudU}" stroke-width="3" stroke-linecap="round"/></g>`;
+  const tree = (kind, x, y, s, look) => window.HOUSE_TREES ? HOUSE_TREES.svg(kind, x, y, s, look) : "";
+  // a tuft of grass
+  const tuft = (x, y, c, k = 1) => shp(`M${f(x - 8 * k)} ${f(y)}Q${f(x - 7 * k)} ${f(y - 9 * k)} ${f(x - 9 * k)} ${f(y - 14 * k)}Q${f(x - 3 * k)} ${f(y - 9 * k)} ${f(x - 2 * k)} ${f(y - 4 * k)}Q${f(x)} ${f(y - 13 * k)} ${f(x + 2 * k)} ${f(y - 18 * k)}Q${f(x + 4 * k)} ${f(y - 10 * k)} ${f(x + 3 * k)} ${f(y - 4 * k)}Q${f(x + 6 * k)} ${f(y - 9 * k)} ${f(x + 10 * k)} ${f(y - 12 * k)}Q${f(x + 8 * k)} ${f(y - 5 * k)} ${f(x + 8 * k)} ${f(y)}Z`, c, 1.4);
+  const flowers = (x, y, size, v) => window.HOUSE_PROPS ? HOUSE_PROPS.svg("wildflowers", { x, y, size, variant: v }) : "";
+  function caterpillar(x, y) {
+    let s = "";
+    for (let i = 0; i < 5; i++) s += `<circle cx="${x + i * 7}" cy="${y - (i % 2) * 2}" r="5" fill="${i % 2 ? "#7fb84e" : "#9cd06a"}" stroke="${OL}" stroke-width="1.4"/>`;
+    return s + `<circle cx="${x + 36}" cy="${y - 4}" r="6" fill="#9cd06a" stroke="${OL}" stroke-width="1.5"/><circle cx="${x + 38}" cy="${y - 5}" r="1.2" fill="${OL}"/>` + ln(`M${x + 36} ${y - 10}l-1 -4M${x + 40} ${y - 9}l2 -4`, OL, 1.2);
+  }
+  // bunting along a curve: little triangle flags
+  function bunting(x0, y0, cx, cy, x1, y1, n, cols, size = 12) {
+    let s = ln(`M${f(x0)} ${f(y0)}Q${f(cx)} ${f(cy)} ${f(x1)} ${f(y1)}`, OL, 1.5);
+    for (let i = 1; i < n; i++) {
+      const t = i / n, u = 1 - t, x = u * u * x0 + 2 * u * t * cx + t * t * x1, y = u * u * y0 + 2 * u * t * cy + t * t * y1;
+      s += `<path d="M${f(x - size * 0.55)} ${f(y)}L${f(x + size * 0.55)} ${f(y)}L${f(x)} ${f(y + size)}Z" fill="${cols[i % cols.length]}" stroke="${OL}" stroke-width="1.4" stroke-linejoin="round"/>`;
     }
-    let v = `M${L} ${eave}H${L + W}V${eave + 6}`;
-    for (let i = 0; i < n; i++) { const x = L + W - i * seg; v += `Q${(x - seg / 2).toFixed(1)} ${eave + 22} ${(x - seg).toFixed(1)} ${eave + 6}`; }
-    s += `<path d="${v}Z" fill="${valance}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
-    s += `<circle cx="${cx}" cy="${peak + 2}" r="5" fill="${valance}" stroke="${OL}" stroke-width="1.8"/>`;
     return s;
   }
-  // the page wall: a sunny meadow, the green-and-cream show tent along the top with bunting, daisies and clover
+  // the show tent along the top of the page, behind the title: bowed green-and-cream canvas panels, a gold trim with
+  // studs, a scalloped valance with red tassels, a finial and pennant, and bunting strung out to the edges
+  function topTent(w) {
+    const W = Math.min(w * 0.96, 480), cx = w / 2, peak = -6, eave = 60, n = 8, seg = W / n, L = cx - W / 2;
+    let s = ln(`M${cx} ${peak + 6}V${peak - 30}`, OL, 2.4) + shp(`M${cx} ${peak - 30}L${cx + 18} ${peak - 25}L${cx} ${peak - 20}Z`, PAL.red, 1.6);
+    const cols = ["#cf5a54", "#f2c94c", "#5b8fd6", "#f0a060", "#7fb86a"];
+    [-1, 1].forEach((d) => {
+      const x0 = cx + (d * W) / 2, x1 = d < 0 ? -10 : w + 10;
+      s += bunting(x0, eave - 4, (x0 + x1) / 2, eave + 30, x1, eave - 20, 6, d < 0 ? cols : cols.slice().reverse());
+    });
+    for (let i = 0; i < n; i++) {
+      const a = L + i * seg, b = a + seg, mx = (a + b) / 2;
+      s += `<path d="M${cx} ${peak}L${f(a)} ${eave}Q${f(mx)} ${eave + 5} ${f(b)} ${eave}Z" fill="${i % 2 ? PAL.canvas : PAL.green}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+      if (i % 2 === 0) s += ln(`M${f(cx + (a - cx) * 0.25 + 2)} ${f(peak + (eave - peak) * 0.25)}L${f(a + 6)} ${eave - 2}`, PAL.greenD, 1.6);
+    }
+    s += `<path d="M${f(L - 4)} ${eave - 1}H${f(L + W + 4)}V${eave + 8}H${f(L - 4)}Z" fill="${PAL.gold}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+    for (let i = 0; i <= n * 2; i++) s += `<circle cx="${f(L + (i * W) / (n * 2))}" cy="${eave + 3.5}" r="1.9" fill="${PAL.red}" stroke="${OL}" stroke-width="0.9"/>`;
+    for (let i = 0; i < n * 2; i++) {
+      const x0 = L + (i * W) / (n * 2), x1 = x0 + W / (n * 2), m = (x0 + x1) / 2;
+      s += `<path d="M${f(x0)} ${eave + 8}Q${f(m)} ${eave + 26} ${f(x1)} ${eave + 8}Z" fill="${i % 2 ? PAL.canvas : PAL.green}" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`;
+      if (i) s += ln(`M${f(x0)} ${eave + 8}V${eave + 16}`, OL, 1.2) + `<path d="M${f(x0 - 2.2)} ${eave + 16}h4.4l-0.8 6h-2.8Z" fill="${PAL.red}" stroke="${OL}" stroke-width="1"/>`;
+    }
+    s += `<circle cx="${cx}" cy="${peak + 2}" r="5.5" fill="${PAL.gold}" stroke="${OL}" stroke-width="1.8"/>`;
+    return s;
+  }
+  const horizonY = (w) => (w < 700 ? 164 : 214);
+  // the page wall: sky, sun and clouds; far hills with the house trees; the meadow with daisies and clover; the tent
+  // and bunting along the top; at the bottom a grassy bank with wildflowers and a caterpillar
   function wall(w, h, R) {
-    let s = `<rect width="${w}" height="${h}" fill="#d3e6c1"/>`;
-    s += `<circle cx="${w - 36}" cy="100" r="22" fill="#f6dc7a"/>`;
-    for (let y = 70; y < h - 60; y += 72) for (let x = 0; x < w + 60; x += 86) {
+    const HZ = horizonY(w);
+    let s = `<rect width="${w}" height="${h}" fill="${PAL.field}"/><rect width="${w}" height="${HZ}" fill="${PAL.sky}"/>`;
+    s += fl(`M0 ${f(HZ * 0.55)}Q${f(w * 0.3)} ${f(HZ * 0.5)} ${f(w * 0.6)} ${f(HZ * 0.56)}T${w} ${f(HZ * 0.54)}V${HZ}H0Z`, PAL.skyL);
+    s += w < 700 ? sun(w - 30, HZ * 0.5, 52) + cloud(34, HZ * 0.66, 0.6) : sun(w - 66, 56, 84) + cloud(66, 74, 0.95) + cloud(w - 60, 150, 0.6);
+    // far hills, then the house trees on them, then a nearer hill
+    s += fl(`M0 ${HZ - 18}Q${f(w * 0.15)} ${HZ - 40} ${f(w * 0.34)} ${HZ - 22}T${f(w * 0.68)} ${HZ - 26}T${w} ${HZ - 30}V${HZ + 30}H0Z`, PAL.hillFar);
+    const ts = w < 700 ? 1.25 : 1.7, kinds = [["oak", 0.2], ["poplar", 0.4], ["apple", 0.7], ["oak", 0.9], ["birch", 0.3], ["pine", 0.6]];
+    const spots = w < 700 ? [16, 46, w - 46, w - 16] : [24, 70, 112, w - 112, w - 70, w - 24];
+    spots.forEach((x, i) => { const [k, look] = kinds[i % kinds.length]; s += tree(k, x, HZ - 8 + (i % 2) * 6, ts * (i % 2 ? 0.9 : 1), look); });
+    s += fl(`M0 ${HZ - 4}Q${f(w * 0.3)} ${HZ - 16} ${f(w * 0.55)} ${HZ - 6}T${w} ${HZ - 8}V${HZ + 20}H0Z`, PAL.hill);
+    s += fl(`M0 ${HZ + 4}Q${f(w * 0.25)} ${HZ - 2} ${f(w * 0.5)} ${HZ + 4}T${w} ${HZ + 3}V${h}H0Z`, PAL.field);
+    for (let y = HZ + 40; y < h - 70; y += 72) for (let x = 0; x < w + 60; x += 86) {
       const jx = x + (R() - 0.5) * 40 + ((y / 72) % 2 ? 43 : 0), jy = y + (R() - 0.5) * 30, r = R();
       if (r < 0.4) s += leaf(jx, jy, 5 + R() * 2, R() * 360, R() < 0.5 ? "#b9d79c" : "#c4dda9");
-      else if (r < 0.7) s += `<g transform="translate(${jx.toFixed(0)} ${jy.toFixed(0)})" fill="#bdd8a3"><circle cx="0" cy="-3" r="3"/><circle cx="-3" cy="1.5" r="3"/><circle cx="3" cy="1.5" r="3"/></g>`;
+      else if (r < 0.7) s += `<g transform="translate(${f(jx)} ${f(jy)})" fill="#bdd8a3"><circle cx="0" cy="-3" r="3"/><circle cx="-3" cy="1.5" r="3"/><circle cx="3" cy="1.5" r="3"/></g>`;
       else s += daisy(jx, jy, 3.2);
     }
-    s += `<path d="M0 ${h - 56}Q${w * 0.18} ${h - 78} ${w * 0.36} ${h - 60}T${w * 0.7} ${h - 62}T${w} ${h - 70}V${h}H0Z" fill="#b5d699"/>`;
-    s += `<path d="M0 ${h - 28}Q${w * 0.3} ${h - 44} ${w * 0.55} ${h - 30}T${w} ${h - 34}V${h}H0Z" fill="#a3ca85"/>`;
-    for (let i = 0; i < 7; i++) s += daisy(20 + R() * (w - 40), h - 14 - R() * 10, 3.4);
-    s += topTent(w, ["#4f9a5a", "#fbf3e4"], "#f2c94c");
-    const cols = ["#e86a5a", "#f2c94c", "#6fb3d9", "#8cc56a", "#c98bd6"];
-    s += `<path d="M-10 4Q${w / 2} 30 ${w + 10} 4" fill="none" stroke="${OL}" stroke-width="2"/>`;
-    const nf = Math.ceil(w / 37) + 1;
-    for (let i = 0; i < nf; i++) {
-      const x = 8 + i * 37, t = (x - w / 2) / (w / 2 + 10), yy = 4 + 24 * (1 - t * t) * 0.98;
-      s += `<path d="M${x - 12} ${yy - 1}L${x + 12} ${yy - 1}L${x} ${yy + 19}Z" fill="${cols[i % cols.length]}" stroke="${OL}" stroke-width="1.8" stroke-linejoin="round"/>`;
-    }
+    // the grassy bank along the bottom
+    s += fl(`M0 ${h - 60}Q${f(w * 0.2)} ${h - 74} ${f(w * 0.42)} ${h - 62}T${f(w * 0.8)} ${h - 64}T${w} ${h - 66}V${h}H0Z`, PAL.fieldD);
+    const fk = w < 700 ? 34 : 46;
+    [[0.06, 0], [0.22, 1], [0.5, 2], [0.78, 0], [0.94, 1]].forEach(([a, v], i) => { s += flowers(w * a, h - 14 - (i % 2) * 18, fk, v); });
+    s += tuft(w * 0.36, h - 20, "#6fae55") + tuft(w * 0.66, h - 34, "#6fae55", 0.9) + caterpillar(w * 0.58, h - 12);
+    s += topTent(w);
     return s;
   }
-  // the blue rosette (flat, two tails)
-  function rosette(x, y, r, c1 = "#5b8fd6", c2 = "#f2c94c") {
-    const k = r / 17;
-    let s = `<path d="M${x - 8 * k} ${y + r * 0.6}L${x - 15 * k} ${y + r + 26 * k}L${x - 7 * k} ${y + r + 21 * k}L${x - 2 * k} ${y + r + 30 * k}L${x + 2 * k} ${y + r * 0.6}Z" fill="${c1}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>` +
-      `<path d="M${x + 8 * k} ${y + r * 0.6}L${x + 15 * k} ${y + r + 26 * k}L${x + 7 * k} ${y + r + 21 * k}L${x + 2 * k} ${y + r + 30 * k}L${x - 2 * k} ${y + r * 0.6}Z" fill="${c1}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
-    let p = "";
-    for (let i = 0; i < 24; i++) { const a = (i * Math.PI) / 12, rr = i % 2 ? r : r * 0.86; p += (i ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); }
-    return s + `<path d="${p}Z" fill="${c1}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/><circle cx="${x}" cy="${y}" r="${r * 0.6}" fill="${c2}" stroke="${OL}" stroke-width="2"/>` +
-      `<circle cx="${x}" cy="${y}" r="${r * 0.32}" fill="none" stroke="#c98a1e" stroke-width="1.6"/>`;
+  // the prize: a RED rosette with gold "1st" lettering (Sunville's first prize is red, a nod to Canadian fairs)
+  function rosette(x, y, r, label = true) {
+    const k = r / 17, red = "#d23f3a", redD = "#a92e2e", gold = "#f6c84c";
+    const tail = (sg) => `<path d="M${f(x + sg * 3 * k)} ${f(y + r * 0.4)}L${f(x + sg * 15 * k)} ${f(y + r + 28 * k)}L${f(x + sg * 8 * k)} ${f(y + r + 23 * k)}L${f(x + sg * 2 * k)} ${f(y + r + 31 * k)}L${f(x - sg * 4 * k)} ${f(y + r * 0.4)}Z" fill="${sg < 0 ? red : redD}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+    let s = tail(-1) + tail(1), p = "";
+    for (let i = 0; i < 28; i++) { const a = (i * Math.PI) / 14, rr = i % 2 ? r : r * 0.86; p += (i ? "L" : "M") + f(x + Math.cos(a) * rr) + " " + f(y + Math.sin(a) * rr); }
+    s += `<path d="${p}Z" fill="${red}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.7)}" fill="${redD}" stroke="${OL}" stroke-width="1.5"/>`;
+    s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.56)}" fill="${red}" stroke="${gold}" stroke-width="${f(Math.max(1.3, r * 0.07))}"/>`;
+    if (label && r >= 14) s += `<text x="${f(x)}" y="${f(y + r * 0.2)}" text-anchor="middle" font-size="${f(r * 0.56)}" font-weight="700" fill="${gold}" stroke="${OL}" stroke-width="${f(Math.max(0.6, r * 0.035))}" paint-order="stroke">1st</text>`;
+    return s;
   }
   const orn = `<svg viewBox="0 0 40 40"><image href="${BASE}beetles/golden.svg" x="0" y="0" width="40" height="40"/></svg>`;
+  // a little glint of shine (the house sparkle, never a star)
+  const glint = (x, y, size) => window.HOUSE_ICONS ? HOUSE_ICONS.svg("sparkle").replace("<svg ", `<svg x="${f(x - size / 2)}" y="${f(y - size / 2)}" width="${size}" height="${size}" `) : "";
 
-  /* ---------- the win show: the judging beam ----------
+  /* ---------- the win show: the winners' podium ----------
    * stage: an SVG <g> drawn in a 360 x 300 box; items: [{ src, name, w }] lightest first; at(sec, fn) schedules a step;
    * motion: false under reduced motion. Returns { end, beats, champAt, prizeAt, finish() }: the length, the moments
    * the sound follows, and the final picture (for a skip). Every piece is built once here, each parked where it ends
-   * up inside a wrapper that keeps its place (never at 0,0); the steps only show and move them. */
+   * up inside a wrapper that keeps its place (never at 0,0); the steps only show and move them.
+   * The podium is stepped: 1st in the middle on the top step, 2nd to its left, 3rd to its right, then 4th, 5th and 6th
+   * on the lower steps further out. No numbers on it; the steps' colours say gold, silver and bronze. */
   function win(stage, items, at, motion) {
-    const n = items.length, W = 360, beamY = 200, x0 = 40, x1 = 262, gap = (x1 - x0) / Math.max(1, n - 1);
-    const size = Math.min(58, gap * 0.95), bx = 318;
-    let s = `<rect x="-300" y="-300" width="${W + 600}" height="900" fill="#d3e6c1"/>`;   // past the viewBox, so a tall table is filled too
-    s += `<path d="M0 262Q90 248 180 260T360 256V300H0Z" fill="#b5d699"/><rect x="-300" y="290" width="${W + 600}" height="600" fill="#b5d699"/>`;
-    s += `<g><path d="M60 20H300L290 37L300 54H60L70 37Z" fill="#f2c94c" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` +
-      `<text x="180" y="43" text-anchor="middle" font-size="17" font-weight="600" fill="#5a3a26">Heavyweight Class</text></g>`;
-    // the judging beam on two trestles, a weight tag under every spot (it creaks lower as the beetles arrive)
-    const leg = `M60 ${beamY + 10}L46 290M60 ${beamY + 10}L74 290M244 ${beamY + 10}L230 290M244 ${beamY + 10}L258 290`;
-    s += `<path d="${leg}" stroke="${OL}" stroke-width="7" stroke-linecap="round"/><path d="${leg}" stroke="#c99a66" stroke-width="3" stroke-linecap="round"/>`;
-    s += `<g class="wv-beam"><rect x="16" y="${beamY}" width="270" height="14" rx="5" fill="#e0b47a" stroke="${OL}" stroke-width="2.5"/>`;
-    for (let i = 0; i < n; i++) {
-      const cx = x0 + i * gap;
-      s += `<g class="wv-tag" visibility="hidden"><rect x="${cx - 12}" y="${beamY + 20}" width="24" height="22" rx="6" fill="#fbf3e4" stroke="${OL}" stroke-width="2"/>` +
-        `<text x="${cx}" y="${beamY + 36.5}" text-anchor="middle" font-size="14" font-weight="600" fill="#5a3a26">${items[i].w}</text></g>`;
-    }
+    const n = items.length, W = 360, ground = 270;
+    let s = `<rect x="-300" y="-300" width="${W + 600}" height="900" fill="${PAL.sky}"/>`;   // past the viewBox, so a tall table is filled too
+    s += fl(`M-300 150Q60 140 180 150T660 148V600H-300Z`, PAL.skyL);
+    s += sun(312, 98, 60) + cloud(58, 112, 0.75) + cloud(236, 140, 0.5);
+    s += fl(`M-300 196Q40 172 120 188T300 184T660 186V600H-300Z`, PAL.hillFar);
+    s += tree("oak", 22, 198, 1.2, 0.2) + tree("poplar", 340, 196, 1.1, 0.4) + tree("apple", 62, 204, 0.9, 0.7);
+    s += fl(`M-300 206Q80 196 180 206T660 204V900H-300Z`, PAL.hill) + fl(`M-300 222Q100 214 200 222T660 220V900H-300Z`, PAL.field);
+    s += fl(`M-300 ${ground + 6}Q90 ${ground - 2} 180 ${ground + 6}T660 ${ground + 4}V900H-300Z`, PAL.fieldD);
+    s += bunting(-10, 8, 180, 50, 370, 8, 12, ["#cf5a54", "#f2c94c", "#5b8fd6", "#f0a060", "#7fb86a"], 13);
+    s += `<g><path d="M66 58H294L284 75L294 92H66L76 75Z" fill="${PAL.gold}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<text x="180" y="81" text-anchor="middle" font-size="17" font-weight="600" fill="#5a3a26">Heavyweight Class</text></g>`;
+    // the steps: ranks laid out 6 4 2 1 3 5 (as many as there are beetles)
+    const order = [1]; for (let r = 2; r <= n; r++) { if (r % 2 === 0) order.unshift(r); else order.push(r); }
+    const H = { 1: 96, 2: 74, 3: 60, 4: 46, 5: 36, 6: 28 };
+    const bw = Math.min(58, 324 / n), bw1 = bw + 10, total = bw * (n - 1) + bw1;
+    let x = 180 - total / 2;
+    const place = {};
+    const COL = { 1: ["#f2c94c", "#f8dc7a", "#c99a2a"], 2: ["#d6dbe0", "#e8ecef", "#a9b0b8"], 3: ["#e0a46a", "#ecbc88", "#b57a44"] };
+    let steps = "";
+    order.forEach((rank) => {
+      const w = rank === 1 ? bw1 : bw, h = H[rank], top = ground - h, c = COL[rank] || ["#c9935a", "#dcae78", "#a5733f"];
+      steps += `<rect x="${f(x)}" y="${f(top)}" width="${f(w)}" height="${f(h + 8)}" fill="${c[0]}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;
+      steps += `<rect x="${f(x - 2)}" y="${f(top - 6)}" width="${f(w + 4)}" height="8" rx="3" fill="${c[1]}" stroke="${OL}" stroke-width="2.2"/>`;
+      if (h > 34) steps += `<rect x="${f(x + 7)}" y="${f(top + 10)}" width="${f(w - 14)}" height="${f(h - 18)}" rx="5" fill="none" stroke="${c[2]}" stroke-width="2"/>`;
+      if (rank === 1) steps += [0, 1, 2].map((i) => `<path d="M${f(x + w * (0.22 + i * 0.28) - 5)} ${f(top + 2)}L${f(x + w * (0.22 + i * 0.28) + 5)} ${f(top + 2)}L${f(x + w * (0.22 + i * 0.28))} ${f(top + 12)}Z" fill="${["#cf5a54", "#5b8fd6", "#cf5a54"][i]}" stroke="${OL}" stroke-width="1.3" stroke-linejoin="round"/>`).join("");
+      place[rank] = { x: x + w / 2, top: top - 6, side: x + w / 2 < 180 ? -1 : 1 };
+      x += w;
+    });
+    s += `<g class="wv-block">${steps}</g>`;
+    // the beetles: each parked on its step (lightest = lowest rank); the champion is bigger
+    const size = Math.min(50, bw * 0.95), cS = 72;
     for (let i = 0; i < n - 1; i++) {
-      const cx = x0 + i * gap;
-      s += `<g class="wv-b" transform="translate(${cx} ${beamY + 2})"><g class="wv-in" style="opacity:0"><image href="${items[i].src}" x="${-size / 2}" y="${-size}" width="${size}" height="${size}"/></g></g>`;
+      const p = place[n - i];
+      s += `<g transform="translate(${f(p.x)} ${f(p.top + 2)})"><g class="wv-in" style="opacity:0"><image href="${items[i].src}" x="${f(-size / 2)}" y="${f(-size)}" width="${f(size)}" height="${f(size)}"/></g></g>`;
     }
-    s += `</g>`;
-    // the winner's block, with the champ on top
-    s += `<g class="wv-block" visibility="hidden"><rect x="${bx - 28}" y="196" width="56" height="94" rx="6" fill="#c99a66" stroke="${OL}" stroke-width="2.5"/>` +
-      `<rect x="${bx - 33}" y="186" width="66" height="14" rx="5" fill="#e0b47a" stroke="${OL}" stroke-width="2.5"/>` +
-      `<text x="${bx}" y="252" text-anchor="middle" font-size="30" font-weight="700" fill="#fbf3e4">1</text></g>`;
-    const cS = 74, last = items[n - 1];
-    s += `<g class="wv-b" transform="translate(${bx} 188)"><g class="wv-champ" style="opacity:0"><image href="${last.src}" x="${-cS / 2}" y="${-cS}" width="${cS}" height="${cS}"/></g></g>`;
-    s += `<g class="wv-tag" visibility="hidden"><rect x="${bx - 14}" y="206" width="28" height="24" rx="7" fill="#fbf3e4" stroke="${OL}" stroke-width="2"/>` +
-      `<text x="${bx}" y="223.5" text-anchor="middle" font-size="15" font-weight="600" fill="#5a3a26">${last.w}</text></g>`;
-    // the rosette swings on beside the champ
-    s += `<g transform="translate(${bx - 40} 92)"><g class="wv-ros" style="opacity:0">${rosette(0, 0, 20)}</g></g>`;
+    const p1 = place[1], last = items[n - 1];
+    s += `<g transform="translate(${f(p1.x)} ${f(p1.top + 3)})"><g class="wv-champ" style="opacity:0"><g class="wv-proud"><image href="${last.src}" x="${-cS / 2}" y="${-cS}" width="${cS}" height="${cS}"/></g></g></g>`;
+    // glints of shine round the champion, then the rosette pinned on its side
+    [[-34, -58, 16], [36, -70, 12], [30, -24, 10], [-30, -18, 9]].forEach(([dx, dy, z], i) => {
+      s += `<g class="wv-glint" style="animation-delay:${(i * 0.12).toFixed(2)}s">${glint(p1.x + dx, p1.top + dy, z)}</g>`;
+    });
+    s += `<g transform="translate(${f(p1.x + 30)} ${f(p1.top - 52)})"><g class="wv-ros" style="opacity:0">${rosette(0, 0, 16)}</g></g>`;
     // leaf confetti: a fixed pool
     const cols = ["#8cc56a", "#b9d79c", "#f2c94c", "#e86a5a", "#6fb3d9"];
     for (let i = 0; i < 16; i++) {
-      const x = 12 + ((i * 53) % 336), d = (i % 5) * 0.23;
-      s += `<g transform="translate(${x} -14)"><g class="wv-leaf" style="animation-delay:${d}s">${leaf(-6, 0, 6, (i * 47) % 360, cols[i % cols.length])}</g></g>`;
+      const lx = 12 + ((i * 53) % 336), d = (i % 5) * 0.23;
+      s += `<g transform="translate(${lx} -14)"><g class="wv-leaf" style="animation-delay:${d}s">${leaf(-6, 0, 6, (i * 47) % 360, cols[i % cols.length])}</g></g>`;
     }
     stage.innerHTML = s;
     const q = (sel) => [...stage.querySelectorAll(sel)];
-    const bs = q(".wv-in"), tags = q(".wv-tag"), beam = stage.querySelector(".wv-beam"), block = stage.querySelector(".wv-block");
-    const champ = stage.querySelector(".wv-champ"), ros = stage.querySelector(".wv-ros");
-    const sag = (k) => { beam.style.transition = "transform 0.35s cubic-bezier(.3,1.6,.5,1)"; beam.style.transform = `translateY(${(k * 1.3).toFixed(1)}px)`; };
-    // the line-up: the beetles march in from the left, one by one, lightest first (more beetles march a little faster)
+    const bs = q(".wv-in"), champ = stage.querySelector(".wv-champ"), proud = stage.querySelector(".wv-proud"), ros = stage.querySelector(".wv-ros"), glints = q(".wv-glint");
+    // the line-up: the beetles hop onto their steps from the nearer side, lightest first (more beetles hop a little faster)
     const step = 3.2 / n, beats = [];
     for (let i = 0; i < n - 1; i++) {
-      const t = 0.35 + i * step, el = bs[i];
-      beats.push(t + 0.55);
+      const t = 0.35 + i * step, el = bs[i], p = place[n - i];
+      beats.push(t + 0.5);
       at(t, () => {
         el.style.opacity = "1";
-        if (motion) el.animate([{ transform: `translateX(${-(x0 + i * gap) - 60}px)` }, { transform: "translateX(-6px) translateY(-4px)", offset: 0.85 }, { transform: "translateX(0)" }], { duration: 640, easing: "cubic-bezier(.3,.8,.4,1)" });
+        if (motion) {
+          const dx = p.side < 0 ? -(p.x + 50) : W - p.x + 50;
+          el.animate([{ transform: `translate(${dx}px, ${ground - p.top}px)` }, { transform: `translate(${dx * 0.3}px, -46px)`, offset: 0.62 },
+            { transform: "translate(0, 4px) scale(1.1, 0.88)", offset: 0.86 }, { transform: "translate(0, 0)" }], { duration: 620, easing: "cubic-bezier(.3,.7,.4,1)" });
+        }
       });
-      at(t + 0.6, () => { tags[i].setAttribute("visibility", "visible"); sag(i + 1); });
     }
-    const tBlock = 0.35 + (n - 1) * step + 0.25, tHop = tBlock + 0.5, tRos = tHop + 0.85, tLeaves = tRos + 0.3, end = tLeaves + 1.9;
-    beats.push(tHop + 0.4);
-    at(tBlock, () => block.setAttribute("visibility", "visible"));
+    const tHop = 0.35 + (n - 1) * step + 0.3, tProud = tHop + 0.85, tRos = tProud + 0.95, tLeaves = tRos + 0.3, end = tLeaves + 1.9;
+    beats.push(tHop + 0.45);
+    // the champion: a big hop onto the top step...
     at(tHop, () => {
       champ.style.opacity = "1";
-      if (motion) champ.animate([{ transform: "translate(-80px, 30px) scale(0.8)" }, { transform: "translate(-30px, -50px) scale(1.05)", offset: 0.55 }, { transform: "translate(0, 6px) scale(1.08, 0.92)", offset: 0.82 }, { transform: "translate(0, 0)" }], { duration: 760, easing: "ease-out" });
+      if (motion) champ.animate([{ transform: `translate(0, ${ground - p1.top + 30}px) scale(0.8)` }, { transform: "translate(0, -70px) scale(1.04)", offset: 0.55 },
+        { transform: "translate(0, 6px) scale(1.12, 0.88)", offset: 0.82 }, { transform: "translate(0, 0)" }], { duration: 760, easing: "ease-out" });
     });
-    at(tHop + 0.75, () => tags[n - 1].setAttribute("visibility", "visible"));
-    at(tRos, () => { ros.style.opacity = "1"; if (motion) ros.classList.add("swing"); });
+    // ...then it puffs up proud with a happy bounce, and glints of shine pop round it
+    at(tProud, () => {
+      proud.style.transformOrigin = "0px 0px";
+      if (motion) proud.classList.add("puff"); else proud.style.transform = "scale(1.08)";
+      glints.forEach((g) => g.classList.add("on"));
+    });
+    // ...and the rosette is pinned on
+    at(tRos, () => {
+      ros.style.opacity = "1";
+      if (motion) ros.animate([{ transform: "translate(40px, -150px) rotate(30deg) scale(0.6)" }, { transform: "translate(0, 6px) rotate(-8deg) scale(1.12)", offset: 0.7 }, { transform: "none" }], { duration: 620, easing: "ease-out" });
+    });
     at(tLeaves, () => { if (motion) q(".wv-leaf").forEach((l) => l.classList.add("fall")); });
     function finish() {
       bs.forEach((el) => { el.getAnimations().forEach((a) => a.cancel()); el.style.opacity = "1"; });
-      champ.getAnimations().forEach((a) => a.cancel()); champ.style.opacity = "1";
-      tags.forEach((t) => t.setAttribute("visibility", "visible")); sag(n);
-      block.setAttribute("visibility", "visible");
-      ros.style.opacity = "1"; ros.classList.remove("swing");
+      [champ, ros].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+      champ.style.opacity = "1"; ros.style.opacity = "1";
+      proud.classList.remove("puff"); proud.style.transformOrigin = "0px 0px"; proud.style.transform = "scale(1.08)";
+      glints.forEach((g) => { g.classList.remove("on"); g.classList.add("shown"); });
       q(".wv-leaf").forEach((l) => l.classList.remove("fall"));
     }
     return { end, beats, champAt: tHop, prizeAt: tRos, finish };
   }
 
+  // the linen cloth: a sprig of leaves and a pink flower embroidered in each corner
+  const sprig = (rot) => encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="30" height="30" viewBox="0 0 30 30"><g transform="rotate(${rot} 15 15)">` +
+    `<path d="M6 22q5 -6 12 -6q-5 6 -12 6z" fill="#9cc98a" stroke="#7a4e32" stroke-width="1.2" stroke-linejoin="round"/><path d="M8 13q5 -1 8 3q-5 2 -8 -3z" fill="#b5d99f" stroke="#7a4e32" stroke-width="1.1" stroke-linejoin="round"/>` +
+    [0, 72, 144, 216, 288].map((a) => `<circle cx="${(20 + Math.cos(((a - 90) * Math.PI) / 180) * 3).toFixed(1)}" cy="${(9 + Math.sin(((a - 90) * Math.PI) / 180) * 3).toFixed(1)}" r="2.3" fill="#f0a0b4" stroke="#7a4e32" stroke-width="0.9"/>`).join("") +
+    `<circle cx="20" cy="9" r="1.7" fill="#f2c94c"/></g></svg>`);
   T.beetles = {
-    id: "beetles", label: "Beetles", name: "Beetle Weigh-In", tag: "a weighing puzzle", cardTitle: "Heavyweight Class",
+    id: "beetles", label: "Beetles", name: "Beetle Weigh-In", tag: "a weighing puzzle", cardTitle: "Entry List",
     one: "beetle", many: "beetles", winTitle: "Heavyweight champ", nextWord: "Next show",
     help: {
       intro: "It's the summer beetle show at the Sunville fair. Every beetle has a secret weight, and the balance scales are the only way to tell.",
       looks: "Looks don't tell: a big beetle can be all puffed-up wing cases, and a tiny one can be the heavyweight.",
     },
-    colours: { felt: "#3f8a5e", rail: "#b9824f", line: "#2f6e4a", wall: "#d3e6c1", title: "#3f7d4a", shadow: "#bcd7a8", tagc: "#5e7b45", shelf: "#e9c98e", shelfIn: "#f5e1b6", panel: "#fbf3e4",
-      accent: "#f2c94c", accentLedge: "#b9902a", strip: "#3f6b3f", stripPaper: "#eef4e6", stripLine: "#86a873", cardTitle: "#3f7d4a" },
-    // the theme's own touches on the page (js/app.js puts them in a <style>): the felt's fringe, the card's look
+    colours: { felt: "#f6ead0", rail: "#c9935a", line: "#e2cc9c", wall: PAL.sky, title: "#2f7a52", shadow: "#bcd7a8", tagc: "#5e7b45", panel: "#fbf3e4",
+      accent: "#f2c94c", accentLedge: "#b9902a", strip: "#3f6b3f", stripPaper: "#eef4e6", stripLine: "#86a873", cardTitle: "#2f7a52", pager: "#f2c94c", pagerLedge: "#b9902a" },
+    scale: { brass: "#e0ae48", brassD: "#b07f2a", brassL: "#f4d07e", pan: "#ecc060", panD: "#c9962e", chain: OL, shadow: "#e2cfa6",
+      tag: "#fbf3e4", chip: "#f2c94c", chipEmpty: "#fbf3e4", ring: "#ffe7a0", ringLine: "#cf5a54" },
     css: [
-      `.fringe { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='42' height='22'%3E%3Cpath d='M0 1Q21 14 42 1V0H0Z' fill='%233f8a5e' stroke='%237a4e32' stroke-width='2'/%3E%3Cpath d='M21 7.6v5' stroke='%237a4e32' stroke-width='1.6'/%3E%3Cpath d='M17 21L21 11L25 21Z' fill='%23f2c94c' stroke='%237a4e32' stroke-width='1.5' stroke-linejoin='round'/%3E%3C/svg%3E"); }`,
-      `.weigh-card { background: #3e5a4c; border: 7px solid #b9824f; outline: 2.5px solid var(--ink); outline-offset: -1px; box-shadow: 0 4px 0 #8a5a34; border-radius: 14px; }`,
-      `.wc-title { color: #f1ead6; font-style: normal; }`,
-      `.wc-sub { color: #c9d3c4; }`,
-      `.wi .slot { border-color: #f1ead6; color: #f1ead6; }`,
-      `.wi.has .slot { background: transparent; box-shadow: none; border-style: solid; }`,
-      `.wi.sel .slot { border: 3px solid #f2c94c; background: #4d6b5b; box-shadow: none; }`,
-      `.wi.done .slot { border-color: #b9dca0; color: #b9dca0; }`,
+      `#shelf { background-color: #f6ead0; background-image: url("data:image/svg+xml,${sprig(270)}"), url("data:image/svg+xml,${sprig(180)}");` +
+        ` background-repeat: no-repeat; background-position: left 6px bottom 6px, right 6px bottom 6px; background-size: 26px 26px; padding-bottom: 10px;` +
+        ` border: 8px solid #c9935a; outline: 2.5px solid var(--ink); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 #8a5a34; }`,
+      `#shelf::before { content: ""; position: absolute; inset: 6px; border: 1.8px dashed #d9b97a; border-radius: 8px; pointer-events: none; }`,
+      `.fringe { display: none; }`,
+      `.page svg.scale + svg.scale { border-top: 2.5px dotted #e2cc9c; }`,
+      `.weigh-card { position: relative; background: #fbf3e4; border: 8px solid #c9935a; outline: 2.5px solid var(--ink); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 #8a5a34; margin-top: 14px; padding-top: 4px; }`,
+      `.wc-title { display: inline-block; background: #d3d6dc; color: #2f7a52; font-style: normal; font-size: 0.95rem; padding: 1px 16px 2px; line-height: 1.25; margin-top: -21px; border: 2px solid var(--ink); border-radius: 7px; box-shadow: 0 2px 0 #9aa0a8; }`,
+      `.wi.sel .slot { border: 3px solid #cf5a54; background: #fbf3e4; box-shadow: 0 0 0 3px #f6c3c3; }`,
+      `.pad button.used { background: #e6dcc6; color: #ab9878; border-color: #ab9878; }`,
+      `.how-pic .felt { background: #f6ead0; border-color: #c9935a; }`,
     ].join("\n"),
     icon: BASE + "beetles/ladybird.svg",
     load, wall, orn, win,

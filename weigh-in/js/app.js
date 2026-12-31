@@ -111,7 +111,7 @@
     }
     drawScales();
     if (settle && !reduceMotion()) pages.querySelectorAll(".scale").forEach((s) => {
-      const k = +s.dataset.k; s.style.setProperty("--from", `${sc[k].tip * 7}deg`); s.classList.remove("settle"); void s.getBoundingClientRect(); s.classList.add("settle");
+      const k = +s.dataset.k; s.style.setProperty("--from", `${sc[k].tip * ART.TILT}deg`); s.classList.remove("settle"); void s.getBoundingClientRect(); s.classList.add("settle");
     });
     pages.scrollLeft = 0;
     const tabs = $("tabs"); tabs.innerHTML = "";
