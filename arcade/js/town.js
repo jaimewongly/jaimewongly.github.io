@@ -439,9 +439,8 @@
     const n = favGames().length;
     $("favn").textContent = n; $("favn").hidden = !n;
   }
-  // the "Notice board" pill beside the bar's chip (Jaime, 2026-12-25): a drawn pin; a tap glides the town down to the
-  // town notice board (#square), instantly with reduced motion
-  const BOARD_PILL = `<button type="button" class="chip sqgo" id="bar-board" aria-label="Go to the town notice board"><svg viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><path d="M10,13 V22" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/><path d="M5,3 H15 L13.5,8 C16.5,9 17,11 17,13 H3 C3,11 3.5,9 6.5,8 Z" fill="#f0745c" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M8,6 L7.4,8.6" stroke="#ffb3a6" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sqgo-l">Notice board</span><span class="sqgo-s">Board</span><span class="sqgo-mail" aria-hidden="true"><svg viewBox="0 0 26 20" width="25" height="19"><rect x="1.6" y="2.4" width="22.8" height="15.6" rx="3" fill="#fdf4e2" stroke="#7a4e32" stroke-width="2.2"/><path d="M2.6,3.6 L13,11.6 L23.4,3.6" fill="none" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="11.4" r="3.6" fill="#e8705e" stroke="#7a4e32" stroke-width="1.6"/></svg></span></button>`;
+  // the Notices button (town.html, top row since 2026-12-30; it was a pill in the bottom bar, 2026-12-25): a tap glides
+  // the town down to the town notice board (#square), instantly with reduced motion
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#bar-board")) return;
     const sq = $("square"); if (!sq) return;
@@ -461,12 +460,13 @@
     const byTop = top - view.top, byBottom = bottom - low;   // how far to scroll for each
     sc.scrollBy({ top: Math.max(byTop, byBottom), behavior: how });
   });
+  addEventListener("cozy:townname", () => bar());   // the hint names the town (js/town-name.js)
   function bar() {
     const last = lastPlayed();
     if (last) {
-      $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}">${last.speedway ? `<span class="kimg" aria-hidden="true">${T.icon("speedway", pick.speedway, 34, 34)}</span>` : `<img src="${last.img}" alt="">`}<span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` + BOARD_PILL;
+      $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}">${last.speedway ? `<span class="kimg" aria-hidden="true">${T.icon("speedway", pick.speedway, 34, 34)}</span>` : `<img src="${last.img}" alt="">`}<span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
     } else {
-      $("bar").innerHTML = `<div class="chip keep hello"><span><b>Tap a place to see its games</b><small>Every game in the arcade lives somewhere in town</small></span></div>` + BOARD_PILL;
+      $("bar").innerHTML = `<div class="chip keep hello"><span><b>Tap a place to see its games</b><small>Every game lives in ${esc(window.COZY_TOWN ? window.COZY_TOWN.get() : "Sunville")}</small></span></div>`;
     }
   }
   const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
