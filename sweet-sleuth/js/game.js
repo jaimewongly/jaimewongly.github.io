@@ -315,7 +315,7 @@
   let cardDue = null;   // the box whose win card is on its way
   function celebrate() {
     hop();
-    say(`You got it in ${st.guesses.length}! That's exactly my box. Hooray!`);
+    say(`That's exactly my box. Hooray!`);
     S.sfx.win();
     if (!reduced.matches) rain();
     // the card waits a moment for the rain; a new box or another tab in that moment means no card (it was for the old box)
