@@ -9,6 +9,8 @@ html { overflow-x: hidden; }
 body {
   overflow-x: clip;
   background-color: var(--page); color: var(--text);
+  /* the fairground at dusk all round the booth (G3 glow-up 2026-12-31): img/ui/fairground.svg, the middle kept calm */
+  background-image: url(../img/ui/fairground.svg?v=1); background-position: center bottom; background-size: cover; background-repeat: no-repeat;
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   overscroll-behavior: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
