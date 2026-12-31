@@ -178,6 +178,29 @@
       }
     }
 
+    // Logic only (2026-12-31): make only forced moves, from either end of any yarn (the one move that passes the
+    // checks above), never choosing. true when that alone joins every pair and fills the board: then there is
+    // always a sure next square for the player (and only one answer).
+    api.logic = () => {
+      if (!check()) return false;
+      const tmp = [];
+      for (let moved = true; moved;) {
+        moved = false;
+        for (let c = 0; c < K; c++) for (let side = 0; side < 2 && !done[c]; side++) {
+          if (side) { const t = head[c]; head[c] = tgt[c]; tgt[c] = t; }
+          goodMoves(c, tmp);
+          if (!tmp.length) return false;
+          if (tmp.length === 1) {
+            const y = tmp[0];
+            if (y === tgt[c]) done[c] = 1; else { col[y] = c; head[c] = y; }
+            moved = true;
+          }
+        }
+      }
+      for (let c = 0; c < K; c++) if (!done[c]) return false;
+      return !emptyLeft();
+    };
+
     api.run = (limit = 2, budget = 40000) => {
       if (check()) search(limit, budget);
       return api;
@@ -190,6 +213,9 @@
     const s = makeSolver(n, puzzle).run(limit, budget);
     return { solutions: s.solutions, solution: s.first, branches: s.branches, nodes: s.nodes, overBudget: s.overBudget };
   }
+
+  // can it be solved by forced moves alone (no guessing)?
+  const logicSolves = (n, puzzle) => makeSolver(n, puzzle).logic();
 
   /* ---------------- generator ---------------- */
 
@@ -358,20 +384,26 @@
     return { puzzle, solution, branches: r.branches, colours: paths.length, tier, ...st };
   }
 
-  /* Keep trying until a board of the wanted tier turns up. Deterministic for a given seed. */
-  function generate(n, diff, seed, maxTries = 4000) {
-    const rand = rng(seed);
+  /* Keep trying until a board of the wanted tier turns up. Every board handed out must also fall out by forced moves
+     alone (logicSolves, 2026-12-31: no guessing at any size). Big boards of the wanted tier can be rare, so after
+     `ms` the first logic-only board of this size's plan (fewer, longer yarns for harder) is taken instead. */
+  function generate(n, diff, seed, maxTries = 4000, ms = 1500) {
+    const rand = rng(seed), t0 = Date.now();
     const stats = {};
+    let spare = null;
     for (let t = 0; t < maxTries; t++) {
       const a = attempt(n, diff, rand);
       if (a.fail) { stats[a.fail] = (stats[a.fail] || 0) + 1; continue; }
-      if (!fits(n, diff, a.branches)) { stats['tier-' + a.tier] = (stats['tier-' + a.tier] || 0) + 1; continue; }
+      if (a.tier === 'too-hard' || !logicSolves(n, a.puzzle)) { stats.guess = (stats.guess || 0) + 1; continue; }
       a.tries = t + 1; a.stats = stats; a.n = n; a.diff = diff;
-      return a;
+      if (fits(n, diff, a.branches)) return a;
+      stats['tier-' + a.tier] = (stats['tier-' + a.tier] || 0) + 1;
+      if (!spare && (diff === 'easy' || a.tier !== 'easy' || n >= 9)) spare = a;
+      if (spare && Date.now() - t0 > ms) return spare;
     }
-    return null;
+    return spare;
   }
 
-  const api = { LETTERS, MAX_COLOURS, TIERS, rng, neighbours, solve, generate, attempt, plan, tierOf, fits, shapeStats, selfTouches, layPaths };
+  const api = { LETTERS, MAX_COLOURS, TIERS, rng, neighbours, solve, logicSolves, generate, attempt, plan, tierOf, fits, shapeStats, selfTouches, layPaths };
   root.YarnEngine = api;
 })(typeof self !== 'undefined' ? self : this);
