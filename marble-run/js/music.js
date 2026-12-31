@@ -1,4 +1,4 @@
-/* Marble Run: the background music. An original light workshop tune played live by the browser's synthesizer (no
+/* Marble Machine: the background music. The game plays the "clock" voices (a music box, then a marimba). An original light workshop tune played live by the browser's synthesizer (no
  * audio files), made the same way as Trail Ride's and Four's Company's bands.
  *
  * The band: a round plucked bass on 1 and 3, soft marimba chords on 2 and 4, a clockwork tick-tock woodblock on every

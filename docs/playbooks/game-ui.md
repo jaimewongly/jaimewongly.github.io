@@ -55,7 +55,7 @@ Top to bottom: header, **pickers**, **status strip**, board, tip line, **tool ro
   always the first thing in the difficulty row (only one picker row: the first thing in it). Always the word
   "New", never "New puzzle / trellis / window...". Plus only at 360px wide and under (house-status.css). It asks
   first in the game's own house box only when the board has progress. Win cards keep their own "Next ..." button.
-  Hand-made puzzle sets (crosswords, Pixel Pals, Four's Company, Marble Run) keep their Next puzzle flow.
+  Hand-made puzzle sets (crosswords, Pixel Pals, Four's Company, Marble Machine) keep their Next puzzle flow.
 - **Status strip**: counters and the clock are info chips, NOT buttons: `HOUSE_STATUS.chip(el, [["Steps", 12], ["Par", 14]])`
   inside `<div class="hs-strip"><div class="hs-left">...chips</div><span class="hs-chip hs-clock" id="clock"></span></div>`
   (`house/css/house-status.css`, loaded before the game's stylesheet, and `house/js/house-clock.js`). Progress on the

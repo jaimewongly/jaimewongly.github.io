@@ -24,6 +24,10 @@ LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "b
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Marble Machine (2026-12-31): machine 10 on the Caramel Floor, two of three gaps fixed, the jars part full, the marbles streaming to the glowing
+    # gap; the whole machine with its jars on the slim ledge
+    "marble-run": ("marble-run/?machine=10", """(() => { MARBLE.fakeDone(9); MARBLE.demoMid(10, 2, 7); document.getElementById('helpBack').hidden = true; document.getElementById('hintLine').textContent = ''; return true; })()""",
+     """(() => { const r = document.getElementById('bg').getBoundingClientRect(); return [r.x - 4, r.y - 4, r.width + 8, r.height + 8]; })()"""),
     # Cookie Box (glow-up 2026-12-31; re-take the same day, Jaime: fuller and bigger): the folded bakery box on a Hard
     # order, seven of nine cookies packed (hints), two doilies still to fill; cut tight round the box so it fills the cover
     # (the order card, friend and display case are set aside for the picture; a fixed order: Math.random held)

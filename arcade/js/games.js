@@ -164,7 +164,7 @@ window.ARCADE_KIND = {
   "trail-ride": "Word ladder",   // TRAIL RIDE
   "hanagrams": "Letter swap",   // HANAGRAMS
   "garden-strands": "Word strands",   // GARDEN STRANDS
-  "marble-run": "Contraption puzzle",   // MARBLE RUN
+  "marble-run": "Tap-to-turn machine",   // MARBLE MACHINE
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // MOON DIALS
   "clockwork-workshop": "Gear train logic",   // CLOCKWORK WORKSHOP
@@ -207,7 +207,7 @@ window.ARCADE_PLACE = {
   "hanagrams": "booknook",   // HANAGRAMS: Han's letter-swap flowers, with the other word games
   "sliding-vines": "booknook",   // HEDGE SLIDE: with the other word games (garden-themed: the hub may move it to the windmill)
   "word-square": "booknook",   // WORD SQUARE GARDEN: with the other word games, beside Comfy Clues
-  "marble-run": "cottage",   // MARBLE RUN: a toy-shelf contraption puzzle, with the other cottage toys
+  "marble-run": "cottage",   // MARBLE MACHINE: a toy-shelf marble machine, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
   "clockwork-workshop": "castle",   // CLOCKWORK WORKSHOP: the castle's clockmaker's room, beside the windows
   "orbit-cipher": "observatory",   // MOON DIALS: the observatory's own painted ceiling
@@ -296,7 +296,7 @@ window.ARCADE_ORDER = [
   "galaxies",
   "patchwork-sums",
   "picross",
-  "music-box",   // MUSIC BOX: beside Marble Run on the cottage shelf
+  "music-box",   // MUSIC BOX: beside Marble Machine on the cottage shelf
   "seating-plan",   // SEATING PLAN: with the other cottage games
   "stained-glass",   // STAINED GLASS
   "clockwork-workshop",   // CLOCKWORK WORKSHOP: beside Stained Glass, the other castle puzzle
@@ -312,7 +312,7 @@ window.ARCADE_ORDER = [
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
   "strata",   // STRATA: next to Hoodoo Digs, the other fossil game (before it: its warm wall sits clear of Pixel Pals' paper)
-  "marble-run",   // MARBLE RUN
+  "marble-run",   // MARBLE MACHINE
   "slitherlink",
   "shunting-yard",   // SHUNTING YARD: beside Choo-Choo Circuit, Baba's other train game
   "crossroads",
@@ -500,12 +500,13 @@ window.ARCADE_GAMES = [
       return { stats: [won && `${won} solved`], cont: going };
     },
   },
-  // MARBLE RUN (2026-12-28): build-then-watch contraption puzzles, 24 levels in 3 rooms. Saves in marblerun.v1:
-  // done = { levelId: { bonus } } (bonus = the old few-pieces star, no longer shown since 2026-12-30), builds = the pieces left on each board.
-  { id: "marble-run", name: "Marble Run", url: "/marble-run/", img: "img/marble-run.jpg", saves: ["marblerun."], blurb: "Set ramps, springs, fans and seesaws, press Go, and watch one marble ring every bell.", color: "#e0cae7", tags: ["puzzle"],
-    read: (s) => { const d = s.json("marblerun.v1"), done = d && d.done && typeof d.done === "object" ? Object.values(d.done) : [];
-      const n = done.length;
-      return { stats: [n && `${n} of 24 levels`], cont: false }; } },
+  // MARBLE MACHINE (was Marble Run; reworked 2026-12-31): fix the sweet factory's marble machine by tapping the gap
+  // parts to turn them; the player's own marbles stream through into the jars. 24 machines on 3 floors. Saves in
+  // marblerun.v1 (v: 3): mm.done = { m1: 1, ... }, owned = the marbles kept from the old Marble Run levels (now gone).
+  { id: "marble-run", name: "Marble Machine", url: "/marble-run/", img: "img/marble-run.jpg", saves: ["marblerun."], blurb: "Tap the glowing parts of the sweet factory's marble machine to turn them, until your marbles stream into the jars.", color: "#e0cae7", tags: ["puzzle"], aka: "Marble Run",
+    read: (s) => { const d = s.json("marblerun.v1"), mm = d && d.v === 3 && d.mm && d.mm.done && typeof d.mm.done === "object" ? Object.keys(d.mm.done) : [];
+      const n = mm.length;
+      return { stats: [n && `${n} of 24 machines`], cont: false }; } },
   // SHUNTING YARD (2026-12-29): fetch freight cars from dead-end sidings and leave others behind until Baba's train
   // matches the station board, then it leaves for town. Endless. Saves in shunting-yard-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = on par, the fewest moves; no longer shown since 2026-12-30, no scoring), games = the
