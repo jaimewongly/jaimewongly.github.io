@@ -10,8 +10,8 @@
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" }, SIZE_NAME = { petite: "Petite", grand: "Grand" };
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test pages never save
-  const W = 390, H = 350, CX = 195, CY = 174, ROOM = 172;
-  const SCALE = { petite: 1.06, grand: 1.14 }, WIN_K = { petite: 1.2, grand: 1.23 }, WIN_CY = 180, SQ = ART.SQ;
+  const W = 390, H = 372, CX = 195, CY = 196, ROOM = 194;   // the room is 22 taller than the old 350 board: more of the painted wall shows
+  const SCALE = { petite: 1.06, grand: 1.14 }, WIN_K = { petite: 1.2, grand: 1.23 }, WIN_CY = 202, SQ = ART.SQ;
   const OL = ART.OL, f2 = ICING.f2;
   document.title = ICING.NAME; $("hf-name").textContent = ICING.NAME; $("hf-tag").textContent = ICING.TAG;
 
@@ -362,7 +362,7 @@
       return Object.assign(o, { w, inner, sc });
     });
     S.order = S.tops.slice().sort((a, b) => a.i - b.i);
-    const cream = ART.flav(p).P.pipe, gold = ART.shop().accent;
+    const cream = ART.flav(p).P.pipe, gold = ART.shop().sparkle || ART.shop().accent;
     S.sparks = SPARKS.map(([x, y, r, c]) => { const w = el("g", { visibility: "hidden" }, g); w.innerHTML = ART.sparkle(r, c ? "#f6efe3" : gold); return { x, y: WIN_CY + y - 46, w }; });
     S.cream = cream;
   }
@@ -512,6 +512,8 @@
     svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
     svg.innerHTML = ART.backdrop(w, h);
   }
+  // the shop's own page colours (buttons, tray, wall) come from the swappable shop palette
+  Object.entries(ART.shop().css || {}).forEach(([k, v]) => document.documentElement.style.setProperty(k, v));
   drawWall();
   $("orn").innerHTML = ART.ornament();
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(fitBoard);

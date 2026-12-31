@@ -9,7 +9,8 @@
  *   `layers` is an entremet with its layers showing on the side), P (the cake's own colours), tex (the textures on
  *   its fills), sugars (the puzzle's colours), likes (stencil kinds that suit it), tops (the win's finishing toppings). */
 (function () {
-  // THE SHOP: one palette object, swappable (Jaime is still choosing; SHOPS.lime is the approved round-2 look).
+  // THE SHOP: one palette object, swappable. SHOPS.walnut is Jaime's pick (shop round 2, option 2, 2026-12-31);
+  // SHOPS.lime is the earlier limestone look, kept so it can be swapped back. style "walnut" draws the panelled room.
   // Every colour of the shop room, the counter, the tray and the buttons comes from here.
   const SHOPS = {
     lime: {
@@ -20,6 +21,26 @@
       wood: "#d4ae7a", woodD: "#b98f5c", woodL: "#e2c294", glass: "#eef0e2", leaf: "#c3c493", leafD: "#adb07c",
       sun: "#fff3c4", sunDisc: "#fbe39a", row: "#f3ecdf", card: "#f8f1e4", cardUsed: "#e2d8c8", cardRule: "#eadfcc",
       valance: "#f2d673", text: "#7a4e32", textSoft: "#8a6a4a",
+    },
+    // walnut wainscot under warm ivory panelling, an ivory cornice, a honey-oak herringbone floor, the same gold-veined
+    // marble, and buttons and tray in deep walnut and butter
+    walnut: {
+      name: "Walnut wainscot, warm ivory wall", style: "walnut",
+      wall: "#f2e7d1", block: "#e2d6c2", stone: "#e6dccb", stoneL: "#ece4d6", stoneEdge: "#d9ccb6",
+      vein: "#ddd2c1", veinD: "#cbbda7", veinGold: "#d0aa52",
+      trim: "#f6eddc", trimD: "#d9c9a8",
+      ivory: { base: "#f2e7d1", panel: "#f0e4cc", rail: "#f8efdd", shade: "#dccdae", bead: "#e0d0b2" },
+      walnut: { base: "#7e5236", panel: "#8a5c3c", rail: "#9c6c48", shade: "#62402a", bead: "#62402a", grain: "#774d32" },
+      frame: "#9c6c48", shelf: "#9c6c48", floor: ["#dcb27a", "#d0a56c", "#e3bd88", "#b98f5c"],
+      accent: "#e8c873", accentD: "#6b4630", cardLine: "#e8c873", sparkle: "#e2c27a",
+      brass: "#c49a48", brassD: "#a47c34", brassL: "#e2c27a",
+      wood: "#c49a48", woodD: "#a47c34", woodL: "#e2c27a", glass: "#eef0e2", leaf: "#c3c493", leafD: "#adb07c",
+      sun: "#fff3c4", sunDisc: "#fbe39a", row: "#f3ecdf", card: "#f8f1e4", cardUsed: "#e2d8c8", cardRule: "#eadfcc",
+      valance: "#f6eddc", text: "#7a4e32", textSoft: "#8a6a4a",
+      // the page's own colours (css custom properties), set by js/app.js
+      css: { "--wall": "#f2e7d1", "--accent": "#e8c873", "--accent-text": "#4a2f1e", "--accent-ledge": "#b48d3e",
+        "--primary": "#6b4630", "--primary-text": "#f8efdd", "--primary-ledge": "#4a2f1e",
+        "--tray": "#c9a27a", "--tray-line": "#7e5236", "--ledge": "#c2a684" },
     },
   };
   const STAND = { stand: "#efe7da", standD: "#d6cbbb", standLace: "#f6f0e5" };
@@ -143,7 +164,7 @@
   ];
 
   window.ICING_THEME = {
-    SHOPS, shop: SHOPS.lime, FLAVOURS,
+    SHOPS, shop: SHOPS.walnut, FLAVOURS,
     paint: { ink: "#7a4e32", text: "#5a4636", paper: "#fbf6ec", cream: "#f6efe3", gold: "#c49a48", goldL: "#e2c27a", goldD: "#a47c34", glare: "#fbf8f0" },
   };
 })();
