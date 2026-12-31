@@ -58,11 +58,11 @@ Do all of these. Missing one has happened before (no notice paper, no portfolio 
 | 11 | Smoke the game and the arcade; check the town at phone and iPad size (`town.html?board=demo&n=4&news=1` shows the board) | [testing.md](testing.md) |
 | 12 | Push; load the live page; run the robot against the live site | |
 | 13 | **Portfolio card**, first in its kind group, counts bumped | [covers-og-portfolio.md](covers-og-portfolio.md) |
-| 14 | **Friend postcard**: every new game gets one (see "Friend postcards" below) | `arcade/js/letters-postcards.js`, `arcade/tools/letters/game_shots.py` |
+| 14 | ~~Friend postcard~~: RETIRED 2026-12-30 (Jaime: the pictures came out too plain); skip this step | `arcade/js/letters-postcards.js`, `arcade/tools/letters/game_shots.py` |
 | 15 | Handbook: add the game to `games.md` (and `cast.md` if a buddy changed) | `arcade-handbook` |
 | 16 | Tell Jaime it's live in one short message with the link; say once if something needs her own ears or eyes | |
 
-## Friend postcards: every new game gets one
+## Friend postcards: RETIRED 2026-12-30, kept for reference only
 
 Jaime, 2026-12-30: "we should have a postcard for every game". Every game has a postcard in the town mailbox, from a
 friend who is there, sent only once she has played that game. A new game gets its postcard at launch:
