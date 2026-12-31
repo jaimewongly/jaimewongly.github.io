@@ -206,7 +206,7 @@ const CTHEME = {
   "carrot-patch": { w: "#cae5bd", i: "#aede96", m: lay("carrot", "clover") },   // card #c5e1b7
   "kakuro": { w: "#a8452f", i: "#bc5940", g: "#e3ab5c", T: 136, m: lay("dumpling", "leaf") },   // card #e7c5b6  DARK
   "double-bubble-frosting": { w: "#f5d0de", i: "#f2a6c2", m: lay("cupcake", "heart") },   // card #f1c6d6
-  "marble-run": { w: "#e4d1eb", i: "#d4ace2", m: lay("gear", "marble", "bell") },   // card #e0cae7
+  "marble-run": { w: "#2f2140", i: "#46325a", g: "#e2b65c", T: 136, m: lay("marble", "bonbon") },   // card #e0cae7  DARK
   "stained-glass": { w: "#cfd5ed", i: "#a9b5e5", m: lay("pane", "gem") },   // card #c8cfea
   "jazz-jam": { w: "#2a345e", i: "#3b467a", T: 136, m: [["notes", 34, 38, -8, 1.05], ["note", 104, 30, 10, .95], ["notes", 100, 100, 12, .9], ["note", 36, 104, -6, .9], ["dot", 70, 70]] },   // card #c7cde6  DARK
   "trail-ride": { w: "#f6d2b6", i: "#f3c19b", m: lay("shoe", "cactus", "spark") },   // card #edcdb6
@@ -625,7 +625,7 @@ if (C === "hive-five") {
 // NEWER-FIVE-BEGIN (2026-12-29): Marble Run, Stained Glass, Jazz Jam, Trail Ride and Ducks Ahoy! used to have their own
 // tools/tile.html pages; they are recipes here now, so every cover comes from the one theme table, wall, shelf and buddy
 // code. Their boards keep the sizes and places Jaime approved (data-keep: the blueprint leaves them be).
-//   marble-run     boards/marble-run.png: The Clock Tower, level 4, part way through the run (MARBLE.demoMid('c4', 1.6)), 330 high at x 270
+//   marble-run     boards/marble-run.png: Marble Machine, machine 10 part way, the marbles streaming (render_covers.py GAME_BOARDS), 372 high at x 290
 //   stained-glass  boards/stained-glass.png: a 7x8 Hard window (seed 23) from ?demo=mid in its gold frame, 3 of 4 lanterns lit, 330 high
 //   jazz-jam       boards/jazz-jam.png: Spotlight Swing on Hard at groove 4 (JAZZ.autoplay + JAZZ.groove(4, true)), 392 high at x 318
 //   trail-ride     boards/trail-ride.png: from trail-ride/tools/cover-board.html (the game's own cliff, COLD to WARM), 330 high at x 290
@@ -650,7 +650,7 @@ if (C === "hive-five") {
 //   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Best in Show summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
 //   icing-on-top   boards/icing-on-top.png: from arcade/tools/covers/icing-on-top-board.html (Pudding & Co., the walnut-and-ivory patisserie, a finished Grand Berry & Vanilla Cream cake on its stand as the win shows it), 318 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
-const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
+const NEWER = { "marble-run": [372, 290, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
   "music-box": [330, 292, 24, "shaped"],
   "rain-garden": [330, 285, 28],
