@@ -41,6 +41,7 @@
   const L = window.MUSEUM_LOUNGE;
   // the café's patisserie, Pudding & Co. (js/museum-patisserie.js): Icing on Top's cakes, through the café's archway
   const PAT = window.MUSEUM_PAT, patOn = () => !!(PAT && PAT.on());
+  let CF = A.CAFE;   // the café's layout in use: A.CAFE (short, with the window) or A.CAFE_T (tall, the vitrine on the back wall)
 
   // Two by Two's own cupcake drawings (its stickers.js). If that file is missing, the cupcakes simply have no picture.
   const CAKE_URL = [];
@@ -91,12 +92,12 @@
     return [box.x + (m[0] + 50) * k, box.y + (m[1] + 40) * k];
   }
   function seatGuest() {
-    const c = $("muCafeGuest"); if (c) c.innerHTML = friendSvg(guest, A.stand(...A.CAFE.guest));
-    const b = $("muCafeServer"); if (b) b.innerHTML = friendSvg(server, A.stand(...A.CAFE.server));
-    const d = $("muCafeDrink"); if (d) { d.classList.toggle("mu-sip", !!guest); const m = guest && mouthOf(guest.id, A.stand(...A.CAFE.guest));
+    const c = $("muCafeGuest"); if (c) c.innerHTML = friendSvg(guest, A.stand(...CF.guest));
+    const b = $("muCafeServer"); if (b) b.innerHTML = friendSvg(server, A.stand(...CF.server));
+    const d = $("muCafeDrink"); if (d) { d.classList.toggle("mu-sip", !!guest); const m = guest && mouthOf(guest.id, A.stand(...CF.guest));
       // the drink's sip point (its straw tip, or the rim on the guest's side) is carried to the guest's mouth, and the
       // drink tips towards them about that point. Units: the table's own (the drink sits at 21,-4 on it, at .7 size).
-      if (m && drink && drink.sip) { const [tx, ty, k] = A.CAFE.table, ax = 21 + .7 * drink.sip[0], ay = -4 + .7 * drink.sip[1];
+      if (m && drink && drink.sip) { const [tx, ty, k] = CF.table, ax = 21 + .7 * drink.sip[0], ay = -4 + .7 * drink.sip[1];
         d.style.transformBox = "view-box"; d.style.transformOrigin = `${ax.toFixed(1)}px ${ay.toFixed(1)}px`;
         d.style.setProperty("--sx", ((m[0] - tx) / k - ax).toFixed(1) + "px"); d.style.setProperty("--sy", ((m[1] - ty) / k - ay).toFixed(1) + "px"); d.style.setProperty("--sr", drink.sip[2] + "deg"); } }
     const sc = $("mu-scene"); if (sc && route.room === "cafe" && guest) sc.setAttribute("aria-label", `The café. ${guest.name} is in today, with ${drink.name} and ${treat.name}.${server ? ` ${server.name} is behind the counter.` : ""}`);
@@ -142,8 +143,10 @@
 
   // every cupcake stands by its paper cup: all the cups one width, every cup's foot on the shelf, toppings free to
   // rise. Each drawing is measured once (the lowest painted row is the cup's foot; the cup's width is read just above it).
-  const CUP = [], CUP_W = .57, CUP0 = { w: 1.36, drop: .13 };
-  const cupStyle = (i) => { const c = CUP[i] || CUP0; return `width:${(100 * c.w).toFixed(1)}%;transform:translate(-50%,${(100 * c.drop).toFixed(1)}%)`; };
+  // A tall one (the birthday cupcake's candle) is shrunk to keep a little headroom under the shelf above: its drawn
+  // height is at most CUP_H of the compartment (the case sets --cell, a compartment's width over its height).
+  const CUP = [], CUP_W = .57, CUP_H = .86, CUP0 = { w: 1.36, drop: .13 };
+  const cupStyle = (i) => { const c = CUP[i] || CUP0; return `width:${c.h ? `min(${(100 * c.w).toFixed(1)}%, calc(${(100 * CUP_H / c.h).toFixed(1)}% / var(--cell, 1)))` : (100 * c.w).toFixed(1) + "%"};transform:translate(-50%,${(100 * c.drop).toFixed(1)}%)`; };
   function measureCups(n) {
     for (let t = 0; t < n; t++) { const url = cakeUrl(t); if (!url || CUP[t] !== undefined) continue; CUP[t] = null;
       const im = new Image();
@@ -154,7 +157,8 @@
         if (foot < 20) return;
         let a = N, b = -1; for (let x = 0; x < N; x++) if (on(x, foot - 8)) { if (x < a) a = x; b = x; }
         if (b <= a) return;
-        CUP[t] = { w: CUP_W / (((b - a + 1) / N) * 25 / 18), drop: (N - 1 - foot) / N };
+        let top = 0; for (let y = 0; y < foot && !top; y++) for (let x = 0; x < N; x++) if (on(x, y)) { top = y || 1; break; }
+        CUP[t] = { w: CUP_W / (((b - a + 1) / N) * 25 / 18), drop: (N - 1 - foot) / N, h: (foot - top + 1) / N };
         document.querySelectorAll(`.mu-case .mv[data-tier="${t}"]`).forEach((m) => { m.style.cssText = cupStyle(t); });
       } catch (e) { /* the usual size stays */ } };
       im.src = url; }
@@ -274,7 +278,7 @@
     $("mu-room").className = "mu-view mu-room-" + id;
     const cvColl = id === "conservatory" && D.collection && D.collection();
     $("mu-all").innerHTML = cvColl ? `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.of} plants<i> in the Conservatory's own collection</i></small></span><span class="go">See all${A.ICON.next}</span>` : `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${dc.of ? `${c.got} of ${c.of}<i> in ${esc(R.game)}</i> · ${dc.got} of ${dc.of}<i> in Trench Lights</i>` : id === "dinohall" ? `${c.got} of ${c.of} creatures<i> from Hoodoo Digs and Strata</i>` : (R.kind === "plant" ? `${c.got} of ${c.of} grown<i> from the plant games</i>` : `${c.got} of ${c.of} found<i> in ${esc(R.game)}</i>`)}</small></span><span class="go">See all${A.ICON.next}</span>`;
-    $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : id === "cafe" && patOn() ? "Tap a cupcake or a cake for its plaque. Try the bell, the jar, the cup, the plate and the archway." : R.hint;
+    $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : id === "cafe" && patOn() ? "Tap a cupcake or a cake for its plaque, all the way up the cabinet. Try the bell, the jar, the cup and the plate." : R.hint;
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
     if (id === "dinohall") { drawDinoHall(sc, c, D.creatures ? D.creatures().pieces : c); return; }
     if (id === "conservatory" && CV) { CV.draw(sc, { list, collection: !!cvColl, api: { isTried, tried, ICON: A.ICON, openCard: (i) => openCard({ type: "item", i }) } }); return; }
@@ -282,10 +286,10 @@
     if (id === "aquarium") {   // the dive (js/museum-aqua-life.js)
       tank = AQL ? AQL.start(sc, { list, calm, tried, isTried, store, isCard: () => !!card, fillGems, ICON: A.ICON }) : null;
     } else if (id === "cafe") {
-      const C = A.CAFE, box = C.caseFor(list.length), [x, y, w, h, cols, rows] = box; sc.style.setProperty("--ar", C.w / C.h);
+      const C = CF = patOn() ? A.CAFE_T : A.CAFE, box = C.caseFor(list.length), [x, y, w, h, cols, rows] = box; sc.style.setProperty("--ar", C.w / C.h);
       const cells = list.map((it, i) => `<button type="button" class="mu-it${it.found ? "" : " locked"}" data-i="${i}" aria-label="${esc(it.found ? it.name : "Not found yet")}"><span class="mv" data-tier="${it.tier - 1}" style="${cupStyle(it.tier - 1)}">${it.found ? artOf("cupcake", it) : shape("cupcake", it, SHADE.cupcake)}</span></button>`).join("");
-      sc.innerHTML = A.cafeRoom({ box, drink, treat, got: c.got, of: c.of, arch: patOn() }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
-      measureCups(15); seatGuest(); fillTreats(); startMeal(sc); if (patOn()) startPat(sc);
+      sc.innerHTML = A.cafeRoom({ box, drink, treat, got: c.got, of: c.of, tall: C.tall ? PAT.vitrine() : null }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
+      sc.querySelector(".mu-case").style.setProperty("--cell", ((w / cols) / (h / rows)).toFixed(3)); measureCups(15); seatGuest(); fillTreats(); startMeal(sc); if (patOn()) startPat(sc);
     } else {
       const Z = A.ZOO; sc.style.removeProperty("--ar");
       const bugs = list.map((it, i) => { const p = Z.spots[i % Z.spots.length], walk = p[3] === 2, dur = walk ? 24 + (i % 5) * 2 : 5 + (i % 4);
@@ -301,25 +305,29 @@
   }
 
   // ---------- the café's patisserie (js/museum-patisserie.js draws it) ----------
-  // Under the café, through its archway: Pudding & Co.'s vitrine. Two chips under the top bar ("Café", "Cake cabinet")
-  // follow the scroll and jump; the yellow "Scroll down for more" pill bobs at the bottom until the cabinet has been
-  // seen once (cozy.museum.found cafe: "cabinet"). A tap on the archway walks down to it.
+  // The tall café: Pudding & Co.'s vitrine fills the back wall behind the counter. The page opens at the counter
+  // (the scene's foot at the screen's foot) and scrolls UP through the cakes to the carved crown. Two chips under the
+  // top bar ("Café", "Cake cabinet") follow the scroll and jump; two brass up-chevrons by the walls show on arrival and
+  // go once the cabinet has been scrolled into (cozy.museum.found cafe: "cabinet" the first time).
   let pat = null;   // { onScroll }
-  function stopPat() { const ch = $("mu-chips"); if (ch && ch.getAttribute("aria-label") === "The café's sections") ch.setAttribute("aria-label", "The Dinosaur Hall's sections"); if (pat) { removeEventListener("scroll", pat.onScroll); removeEventListener("resize", pat.onScroll); pat = null; } if (PAT) PAT.unmount(); }
-  function patJump() { const y = PAT ? PAT.top() : 0, bar = $("mu-chips").getBoundingClientRect().bottom; if (y) window.scrollTo({ top: Math.max(0, y - bar + 4), behavior: calm() ? "auto" : "smooth" }); }
+  function stopPat() { const ch = $("mu-chips"); if (ch && ch.getAttribute("aria-label") === "The café's sections") ch.setAttribute("aria-label", "The Dinosaur Hall's sections"); if (pat) { removeEventListener("scroll", pat.onScroll); removeEventListener("resize", pat.onScroll); pat = null; } }
+  const patFoot = () => { const sc = $("mu-scene"); if (!sc) return 0; const b = sc.getBoundingClientRect(); return Math.max(0, Math.round(b.bottom + window.scrollY - innerHeight)); };   // the scroll that shows the counter
+  function patJump(up) { window.scrollTo({ top: up ? 0 : patFoot(), behavior: calm() ? "auto" : "smooth" }); }
   function startPat(sc) {
-    PAT.mount(sc);
+    PAT.fill(sc, CF.h);
     const chips = $("mu-chips"); chips.setAttribute("aria-label", "The café's sections");
-    chips.innerHTML = `<button type="button" class="mu-chip on" data-pat="0" aria-current="true">Café</button><button type="button" class="mu-chip" data-pat="1">Cake cabinet</button>`;
-    const more = $("mu-more"); more.hidden = isTried("cafe", "cabinet");
+    chips.innerHTML = `<button type="button" class="mu-chip on" data-pat="0" aria-current="true">Café</button><button type="button" class="mu-chip" data-pat="1">Cake cabinet<svg class="mu-chip-up" viewBox="0 0 12 10" aria-hidden="true"><path d="M1.5,7.5 L6,2.5 L10.5,7.5"/></svg></button>`;
+    $("mu-more").hidden = true;
+    let low = 0;   // the lowest the page has been (the counter view); scrolled well above it, the cabinet is on show
     const onScroll = () => {
-      if (!pat) return; chips.style.top = document.querySelector(".mu-top").offsetHeight + "px";
-      const y = PAT.top(), bar = chips.getBoundingClientRect().bottom, at = y && y - window.scrollY < bar + 260 ? 1 : 0;
+      if (!pat || !document.contains(sc)) return; chips.style.top = document.querySelector(".mu-top").offsetHeight + "px";
+      const foot = patFoot(); low = Math.max(low, Math.min(window.scrollY, foot)); const at = foot > 160 && window.scrollY < foot - 200 ? 1 : 0;
       chips.querySelectorAll(".mu-chip").forEach((c, i) => { c.classList.toggle("on", i === at); if (i === at) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); });
       if (at && !isTried("cafe", "cabinet")) tried("cafe", "cabinet");
-      if (at || window.scrollY > 120) more.hidden = true;
+      sc.classList.toggle("up-seen", isTried("cafe", "cabinet") || foot < 40 || window.scrollY < foot - 90);   // the up-chevrons: until the cabinet has been seen once
     };
-    pat = { onScroll }; addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
+    pat = { onScroll }; addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
+    requestAnimationFrame(() => { if (!pat || !document.contains(sc)) return; window.scrollTo(0, patFoot()); onScroll(); });   // come in at the counter
   }
 
   // ---------- the Dinosaur Hall (js/museum-dino.js draws it; this places it and runs its wayfinding) ----------
@@ -596,7 +604,7 @@
   function stopHints() { if (hints) { hints.t.forEach(clearTimeout); hints.i.forEach(clearInterval); hints = null; } }
   function startHints(room, sc) {
     stopHints();
-    const toys = room === "cafe" && patOn() ? TOYS.cafe.filter((t) => t[0] !== "window").concat([["arch", 330, 236, 0]]) : TOYS[room], W = { aquarium: AQD, cafe: A.CAFE, bugzoo: A.ZOO }[room], still = calm(); let n = 0;
+    const toys = room === "cafe" && CF.toys ? CF.toys : TOYS[room], W = { aquarium: AQD, cafe: CF, bugzoo: A.ZOO }[room], still = calm(); let n = 0;
     const left = (own) => toys.filter((t) => !isTried(room, t[0]) && (!own || t[3]));
     const quiet = () => card || document.hidden || !document.contains(sc);
     const wiggle = () => { if (quiet() || still) return; const l = left(true); if (!l.length) return; flash(sc, "hint-" + l[n++ % l.length][0], 1300); };
@@ -607,7 +615,7 @@
     hints = { t: [], i: [setInterval(wiggle, HINT.wiggle)] };
     hints.t.push(setTimeout(() => { if (hints) hints.i.push(setInterval(twinkle, HINT.twinkle)); twinkle(); }, HINT.offset));
     const seen = store("cozy.museum.tips"), tips = Array.isArray(seen) ? seen : [];
-    if (tips.indexOf(room) < 0) hints.t.push(setTimeout(() => { if (quiet()) return; const [x, y] = TIP_AT[room], b = document.createElement("p");
+    if (tips.indexOf(room) < 0) hints.t.push(setTimeout(() => { if (quiet()) return; const [x, y] = room === "cafe" && CF.tip ? CF.tip : TIP_AT[room], b = document.createElement("p");
       b.className = "mu-tip"; b.textContent = HINT.say; b.style.left = (100 * x / W.w).toFixed(2) + "%"; b.style.top = (100 * y / W.h).toFixed(2) + "%"; sc.appendChild(b);
       store("cozy.museum.tips", tips.concat(room)); hints.t.push(setTimeout(() => b.classList.add("bye"), HINT.tip), setTimeout(() => b.remove(), HINT.tip + 500)); }, HINT.tipAfter));
   }
@@ -624,7 +632,6 @@
     else if (what === "food") gobble(sc);
     else if (what === "cup") { if (!guest || (meal && meal.busy) || !ready("cup", 3500)) return; blip("sip"); flash(sc, "sip", 3400); }
     else if (what === "jar") { if (!ready("jar", 3600)) return; blip("pop"); flash(sc, "jar", 3100); cookieShower(sc); }
-    else if (what === "arch") { blip("tap"); patJump(); return; }
     else if (what === "window") { if (!ready("window", 5500)) return; blip("gull"); setTimeout(() => blip("gull"), 320); flash(sc, "gull", 5000); }
   }
   // Rosie's jokes (js/museum-jokes.js, MUSEUM_JOKES: { q, a }): on each visit to the café her bubble has a new setup
@@ -657,6 +664,7 @@
       const b = document.createElement("button"); b.type = "button"; b.className = "mu-joke"; b.setAttribute("data-play", "joke");
       b.innerHTML = `<span class="mu-joke-q">${esc(j.q)}</span><span class="mu-joke-pill">Tell me!</span><span class="mu-joke-a" hidden>${esc(j.a)}</span>`;
       b.setAttribute("aria-label", `${server ? server.name : "The café"} has a joke: ${j.q} Tap for the answer.`);
+      if (CF.joke) b.style.top = (100 * CF.joke / CF.h).toFixed(2) + "%";   // the tall café: on the counter's glass, under Rosie
       sc.appendChild(b); joke.el = b;
     }, first ? HINT.tipAfter + HINT.tip + 900 : 900));
   }
@@ -698,8 +706,8 @@
     if (meal.n >= MEAL.bites) f.classList.add("gone");
     if (calm()) return;
     const who = $("muCafeGuest"); [f, who].forEach((el) => { if (el) { el.classList.remove("chomp"); void el.getBoundingClientRect(); el.classList.add("chomp"); } });
-    const [tx, ty, k] = A.CAFE.table, cr = document.createElement("i"); cr.className = "mu-crumb"; cr.setAttribute("aria-hidden", "true");
-    cr.style.left = (100 * (tx + k * (-22 + .7 * (cx - 15))) / A.CAFE.w).toFixed(2) + "%"; cr.style.top = (100 * (ty + k * (-2 + .7 * cy)) / A.CAFE.h).toFixed(2) + "%";
+    const [tx, ty, k] = CF.table, cr = document.createElement("i"); cr.className = "mu-crumb"; cr.setAttribute("aria-hidden", "true");
+    cr.style.left = (100 * (tx + k * (-22 + .7 * (cx - 15))) / CF.w).toFixed(2) + "%"; cr.style.top = (100 * (ty + k * (-2 + .7 * cy)) / CF.h).toFixed(2) + "%";
     sc.appendChild(cr); setTimeout(() => cr.remove(), 600);
   }
   // the empty plate, a short pause, then the cloud, and the food is whole again
@@ -726,12 +734,12 @@
   const POOF = `<svg viewBox="-20 -20 40 40">${[[-8, 2, 8], [8, 3, 8.5], [0, -6, 10]].map(([x, y, r], n) => `<circle cx="${x}" cy="${y}" r="${r}" fill="#fffaf0" stroke="#7a4e32" stroke-width="2.6" style="animation-delay:${n * .03}s"/>`).join("")}</svg>`;
   function cookieShower(sc) {
     if (calm()) { setTimeout(() => blip("ding"), 1100); return; }
-    const C = A.CAFE, K = sc.getBoundingClientRect().width / C.w, N = 16, x0 = 228, y0 = 352, pics = treats.shower || [];
+    const C = CF, K = sc.getBoundingClientRect().width / C.w, N = 16, [x0, y0] = C.jar || [228, 352], L0 = C.land || 396, pics = treats.shower || [];
     for (let i = 0; i < N; i++) {
       const el = document.createElement("i"); el.className = "mu-ck"; el.setAttribute("aria-hidden", "true"); el.innerHTML = pics.length ? pics[i % pics.length] : "";
       // they fan out wide and high over the café, and every one comes down onto the counter top (never the floor);
       // every point of the path is kept inside the scene, which also clips, so the page never grows
-      const side = i % 2 ? 1 : -1, dx = side * (14 + ((i * 53) % 190)), top = Math.min(y0 - 26, 120 + ((i * 67) % 190)), land = 396 + ((i * 13) % 4), spin = side * (200 + (i * 47) % 260);
+      const side = i % 2 ? 1 : -1, dx = side * (14 + ((i * 53) % 190)), top = Math.min(y0 - 26, 120 + ((i * 67) % 190)), land = L0 + ((i * 13) % 4), spin = side * (200 + (i * 47) % 260);
       const X = Math.max(14, Math.min(C.w - 14, x0 + dx)) - x0, at = (fx, y, r, o = 1) => ({ transform: `translate(${(fx * X * K).toFixed(1)}px, ${((y - y0) * K).toFixed(1)}px) translate(-50%, -50%) rotate(${r.toFixed(0)}deg)`, opacity: o });
       el.style.left = (100 * x0 / C.w).toFixed(2) + "%"; el.style.top = (100 * y0 / C.h).toFixed(2) + "%"; sc.appendChild(el);
       // up and out, down, a clear bounce and a little one, then a good rest on the counter before it fades
@@ -1035,8 +1043,7 @@
     const room = el.closest("[data-room]"); if (room) { buzz("select"); go(room.dataset.room); return; }
     if (route.room === "bugzoo" && !route.all && BZ && BZ.on && BZ.click(e, el)) return;   // the giant tree's beetles, chips and playthings
     if (route.room === "conservatory" && !route.all && CV && CV.on && CV.click(e, el)) return;   // the Conservatory's plants, chips and playthings   // the giant tree's beetles, chips and playthings
-    const ps = route.room === "cafe" ? el.closest("[data-pat]") : null; if (ps) { buzz("select"); if (+ps.dataset.pat) patJump(); else window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }); return; }
-    if (route.room === "cafe" && el.closest("#mu-more")) { buzz("select"); patJump(); return; }
+    const ps = route.room === "cafe" ? el.closest("[data-pat]") : null; if (ps) { buzz("select"); patJump(+ps.dataset.pat === 1); return; }
     const ck = route.room === "cafe" && !route.all ? el.closest("[data-cake]") : null; if (ck) { buzz("select"); blip("tap", true); openCard({ type: "cake", i: +ck.dataset.cake }); return; }
     const sec = el.closest("[data-sec]"); if (sec) { buzz("select"); dinoJump(+sec.dataset.sec); return; }
     if (el.closest("#mu-more")) { buzz("select"); dinoJump(1); return; }

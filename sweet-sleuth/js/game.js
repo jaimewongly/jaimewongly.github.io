@@ -104,26 +104,50 @@
     }
     return s + "</svg>";
   }
-  // each spot is a fluted paper cup in three-quarter view (glow-up 2026-12-25): the back (its pleated rim and the gold-foil
-  // base inside) sits behind the chocolate, and its front wall in front of it, so a placed chocolate sits down in the cup
+  // each spot is a fluted paper cup in three-quarter view (round 3, 2026-12-31: wider and deeper): the back (its frilled rim and
+  // the inside of the cup) sits behind the chocolate, and its pleated front wall in front of it, so a placed chocolate sits down in
+  // the cup. The inside is drawn as a well (the far wall in shade, pleats running down to a small floor) so an empty cup reads as a
+  // deep cup, not a saucer, even in the short phone rows. viewBox 46 x 24.8 (Jaime 12-31: about a quarter shallower than the mock, so more of each chocolate shows).
   function cup() {
+    const NS = 'vector-effect="non-scaling-stroke"';
+    const cx = 23, cy = 7.6, rx = 21.6, ry = 6.4, bx = 16.6, by = 22.4;
+    const fr = (t) => 1 + 0.04 * Math.abs(Math.cos(t * 13));
+    const pt = (t, k = 1) => (cx + Math.cos(t) * rx * k * fr(t)).toFixed(2) + " " + (cy + Math.sin(t) * ry * k * fr(t)).toFixed(2);
     let rim = "";
-    for (let i = 0; i <= 120; i++) { const t = (i / 120) * Math.PI * 2, r = 1 + 0.045 * Math.abs(Math.cos(t * 11)); rim += (i ? "L" : "M") + (23 + Math.cos(t) * 21.2 * r).toFixed(1) + " " + (8 + Math.sin(t) * 6.6 * r).toFixed(1); }
-    const back = `<svg class="cup" viewBox="0 0 46 22" preserveAspectRatio="none"><path class="rim" d="${rim}Z" fill="#fff4e2" stroke="${O}" stroke-width="1.6" vector-effect="non-scaling-stroke"/>` +
-      // the inside is the same paper as the cup (Jaime: not a lemon tart), a shade deeper where the far wall shadows it, with its pleats
-      `<ellipse cx="23" cy="8.6" rx="16" ry="4.3" fill="#f4e2c2" stroke="#dcc29a" stroke-width="1.1" vector-effect="non-scaling-stroke"/>` +
-      `<path d="M8.4 7.6 C11 5.4 17 4.4 23 4.4 C29 4.4 35 5.4 37.6 7.6 C33 6.6 28 6.2 23 6.2 C18 6.2 13 6.6 8.4 7.6 Z" fill="#ead3ad"/>` +
-      `<path d="M12.5 6.2 L14.6 10.6 M17.6 5.2 L18.8 11.8 M23 4.9 V12.6 M28.4 5.2 L27.2 11.8 M33.5 6.2 L31.4 10.6" stroke="#e3caa1" stroke-width="1" stroke-linecap="round" vector-effect="non-scaling-stroke"/></svg>`;
-    // the front wall: the rim's front edge down to a smaller base, pleated
-    let pleats = "";
+    for (let i = 0; i <= 156; i++) rim += (i ? "L" : "M") + pt((i / 156) * Math.PI * 2);
+    // the front half of the frilled rim, left to right
+    let front = "";
+    for (let i = 0; i <= 78; i++) front += (i ? "L" : "M") + pt(Math.PI - (i / 78) * Math.PI);
+    // the inside: the opening, the far wall in shade, a small floor low down, pleats running from the rim down to the floor
+    const ix = rx - 2.2, iy = ry - 1.1, fx = 8.4, fy = 1.6, fcy = cy + 3.2;
+    let inPleats = "";
     for (let i = 1; i < 12; i++) {
-      const u = i / 12, a = Math.PI * (1 - u), xt = 23 + Math.cos(a) * 21.2, yt = 8 + Math.sin(a) * 6.6, xb = 23 + Math.cos(a) * 17.6, yb = 15.6 + Math.sin(a) * 4;
-      pleats += `M${xt.toFixed(1)} ${(yt + 0.6).toFixed(1)} L${xb.toFixed(1)} ${(yb - 0.4).toFixed(1)} `;
+      const a = Math.PI + (i / 12) * Math.PI;
+      inPleats += `M${(cx + Math.cos(a) * ix * 0.96).toFixed(2)} ${(cy + Math.sin(a) * iy * 0.96).toFixed(2)} L${(cx + Math.cos(a) * fx).toFixed(2)} ${(fcy + Math.sin(a) * fy * 0.6).toFixed(2)} `;
     }
-    const front = `<svg class="cupf" viewBox="0 0 46 22" preserveAspectRatio="none" aria-hidden="true"><path d="M1.8 8 Q23 21.2 44.2 8 L40.6 15.6 Q23 23.6 5.4 15.6 Z" fill="#f7e4c4" stroke="${O}" stroke-width="1.6" stroke-linejoin="round" vector-effect="non-scaling-stroke"/>` +
-      `<path d="${pleats}" stroke="#d8b689" stroke-width="1.1" stroke-linecap="round" vector-effect="non-scaling-stroke"/>` +
-      `<path d="M1.8 8 Q23 21.2 44.2 8" fill="none" stroke="${O}" stroke-width="1.6" vector-effect="non-scaling-stroke"/></svg>`;
-    return [back, front];
+    const back = `<svg class="cup" viewBox="0 0 46 24.8" preserveAspectRatio="none" aria-hidden="true">` +
+      `<path class="rim" d="${rim}Z" fill="#fff4e2" stroke="${O}" stroke-width="1.6" ${NS}/>` +
+      `<ellipse cx="${cx}" cy="${cy}" rx="${ix}" ry="${iy}" fill="#e6cda3" stroke="#c9a677" stroke-width="1" ${NS}/>` +
+      // the far wall's deep shade just under the back rim
+      `<path d="M${cx - ix + 0.6} ${cy - 0.2} C${cx - 13} ${cy - iy - 0.6} ${cx + 13} ${cy - iy - 0.6} ${cx + ix - 0.6} ${cy - 0.2} C${cx + 12} ${cy - 3} ${cx - 12} ${cy - 3} ${cx - ix + 0.6} ${cy - 0.2} Z" fill="#d4b285"/>` +
+      `<path d="${inPleats}" stroke="#cfac7e" stroke-width="1" stroke-linecap="round" ${NS}/>` +
+      // the floor of the cup, small and low: the depth
+      `<ellipse cx="${cx}" cy="${fcy}" rx="${fx}" ry="${fy}" fill="#f2dfbd" stroke="#d2b083" stroke-width="1" ${NS}/></svg>`;
+    // the wall: front rim down to a narrower base, pleats fanning down
+    let pleats = "";
+    for (let i = 1; i < 14; i++) {
+      const a = Math.PI * (1 - i / 14), xt = cx + Math.cos(a) * rx, yt = cy + Math.sin(a) * ry, xb = cx + Math.cos(a) * bx, yb = by - 2.2 + Math.sin(a) * 2.2;
+      pleats += `M${xt.toFixed(2)} ${(yt + 0.8).toFixed(2)} L${xb.toFixed(2)} ${(yb - 0.3).toFixed(2)} `;
+    }
+    const wall = `${front}L${cx + bx} ${by - 2.2}Q${cx} ${by + 2.2} ${cx - bx} ${by - 2.2}Z`;
+    const fw = `<svg class="cupf" viewBox="0 0 46 24.8" preserveAspectRatio="none" aria-hidden="true">` +
+      `<path d="${wall}" fill="#f6e2c0" stroke="${O}" stroke-width="1.6" stroke-linejoin="round" ${NS}/>` +
+      // a flat shade on the right of the wall, where the paper turns away
+      `<path d="M${cx + rx * 0.62} ${cy + ry * 0.8} L${cx + rx} ${cy + 0.4} L${cx + bx} ${by - 2.2} L${cx + bx * 0.6} ${by - 0.6} Z" fill="#ecd1a6"/>` +
+      `<path d="${pleats}" stroke="#d6b385" stroke-width="1.1" stroke-linecap="round" ${NS}/>` +
+      `<path d="M${cx - rx + 1.6} ${cy + 2.6} Q${cx} ${cy + ry + 5.4} ${cx + rx - 1.6} ${cy + 2.6}" fill="none" stroke="#fff4e2" stroke-width="1.2" stroke-linecap="round" ${NS}/>` +
+      `<path d="${wall}" fill="none" stroke="${O}" stroke-width="1.6" stroke-linejoin="round" ${NS}/></svg>`;
+    return [back, fw];
   }
   const [CUP, CUPF] = cup();
 
@@ -136,8 +160,9 @@
         `<rect x="6.5" y="16.5" width="107" height="35" rx="5" style="fill: var(--liner-base)" stroke="#9c6236" stroke-width="1.6"/>`;
       st.secret.forEach((k, i) => {
         const cx = 6 + i * cw + cw / 2;
-        s += `<ellipse cx="${cx}" cy="44.5" rx="${Math.min(13, cw / 2 - 1)}" ry="4.6" fill="#fff4e2" stroke="${O}" stroke-width="1.3"/>`;
-        s += `<g transform="translate(${6 + i * cw + (cw - 32) / 2} 16) scale(${32 / 60})">${T.inner(k, true)}</g>`;
+        // the same deep paper cup as the box rows: its back, the chocolate, then its front wall
+        const w = Math.min(28, cw - 2), h = w * 0.5, at = (c) => c.replace("<svg ", `<svg x="${(cx - w / 2).toFixed(2)}" y="${(51 - h).toFixed(2)}" width="${w.toFixed(2)}" height="${h.toFixed(2)}" `);
+        s += at(CUP) + `<g transform="translate(${6 + i * cw + (cw - 32) / 2} 15) scale(${32 / 60})">${T.inner(k, true)}</g>` + at(CUPF);
       });
       return s + "</svg>";
     }
