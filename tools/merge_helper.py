@@ -337,9 +337,16 @@ def main():
     say(f"  PUSHED {sha} to main" + (f", arcade-v{ver}; next free v{ver + 1}" if ver else ""))
 
     if not a.keep:
-        run(main_repo, "worktree", "remove", "--force", "--force", wt)
-        run(main_repo, "branch", "-D", branch)
-        say(f"  removed worktree and branch {branch}")
+        r = run(main_repo, "worktree", "remove", "--force", "--force", wt, check=False)
+        if r.returncode == 0 or not os.path.isdir(os.path.join(wt, ".git")) and not os.path.isfile(os.path.join(wt, ".git")):
+            run(main_repo, "worktree", "prune")
+            if run(main_repo, "branch", "-D", branch, check=False).returncode == 0:
+                say(f"  removed worktree and branch {branch}")
+            if os.path.isdir(wt):
+                say(f"  NOTE: empty folder left (in use?): {wt}")
+        else:
+            say(f"  NOTE: couldn't remove the worktree (a shell or app is inside it?): {wt}\n"
+                f"        later: git worktree remove --force --force \"{wt}\" && git branch -D {branch}")
     if out(main_repo, "rev-parse", "--abbrev-ref", "HEAD") == "main" and not out(main_repo, "status", "--porcelain", "--untracked-files=no"):
         run(main_repo, "fetch", "-q", "origin")
         if run(main_repo, "merge", "--ff-only", "-q", "origin/main", check=False).returncode == 0:
