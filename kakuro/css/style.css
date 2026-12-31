@@ -251,7 +251,7 @@ button { font-family: inherit; color: inherit; cursor: pointer; }
 /* upright: a big board with the keypad under it, both the same width */
 @media (min-width: 700px) and (min-height: 900px) and (orientation: portrait) {
   /* the keypad grows with the board, so the height left for the board is what's left after the header, tip and panel */
-  .play-area { --tab: min(calc(100vw - 40px), 880px, calc((100dvh - 530px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.1)); gap: 12px; }
+  .play-area { --tab: min(calc(100vw - 40px), 880px, calc((100dvh - 590px - env(safe-area-inset-top) - env(safe-area-inset-bottom)) / 1.1)); gap: 12px; }   /* 590: measured so 1024x1366 fits with no scroll (2026-12-31) */
   .board-wrap { --size: var(--tab); padding: 3px; border-radius: 14px; }
   .board { border-radius: 11px; gap: 1.5px; }
   .tip { max-width: var(--tab); font-size: 1.05rem; }
