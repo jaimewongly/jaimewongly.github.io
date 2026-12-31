@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#d3e6c1">
+  <title>Weigh-In</title>
+  <meta name="description" content="Weigh-In: every beetle (or prize gourd) has a secret weight. Read the balance scales and write each one on the judge's card. Endless puzzles, Easy to Hard.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Weigh-In">
+  <meta property="og:description" content="Read the balance scales and work out what every beetle or prize gourd weighs, then crown the heavyweight champ.">
+  <meta property="og:url" content="https://jaimewongly.github.io/weigh-in/">
+  <meta property="og:image" content="https://jaimewongly.github.io/weigh-in/og-image.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Weigh-In">
+  <meta name="twitter:description" content="Read the balance scales and work out what every beetle or prize gourd weighs, then crown the heavyweight champ.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/weigh-in/og-image.jpg">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230cons">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    /* Weigh-In: the theme's title colour on the cream plate; its little ornament (a beetle or a pumpkin) rocks on the corner */
+    .hf { --hf-title: var(--t-title, #3f7d4a); --hf-shadow: var(--t-shadow, #bcd7a8); --hf-tag: var(--t-tagc, #5e7b45); }
+    .hf .hf-orn { right: -14px; top: -20px; width: 34px; height: 34px; left: auto; }
+    @media (max-width: 380px) { .hf .hf-orn { right: -10px; top: -17px; width: 28px; height: 28px; } }
+    .hf-plate { overflow: visible; }
+    .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M8 12H32' stroke='%237a4e32' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M20 8V34M13 34H27' stroke='%237a4e32' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M3 22H15Q9 29 3 22ZM25 22H37Q31 29 25 22Z' fill='%23e2b04f' stroke='%237a4e32' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M8 12L4 22M8 12L14 22M32 12L26 22M32 12L36 22' stroke='%237a4e32' stroke-width='1.4'/%3E%3C/svg%3E">
+</head>
+<body>
+  <svg class="page-wall" id="page-wall" aria-hidden="true"></svg>
+  <div id="app">
+    <section id="play-screen" class="screen">
+      <header class="top">
+        <div class="hf">
+          <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
+          <h1 class="hf-plate"><span class="hf-name" id="game-name">Beetle Weigh-In</span><span class="hf-tag" id="game-tag">a weighing puzzle</span><span class="hf-orn" aria-hidden="true" id="orn"></span></h1>
+          <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
+            <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+          </button></div>
+        </div>
+        <!-- house rule: one picker row with New first, then the status strip. The small two-way switch picks the fair:
+             Beetles (summer) or Gourds (autumn). -->
+        <div class="pickers">
+          <button class="tool primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+          <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+            <button data-diff="easy" role="radio">Easy</button>
+            <button data-diff="medium" role="radio">Medium</button>
+            <button data-diff="hard" role="radio">Hard</button>
+          </div>
+          <div class="seg theme-seg" id="theme-seg" role="radiogroup" aria-label="Which fair">
+            <button data-theme="beetles" role="radio" aria-label="Beetles, the summer fair" title="Beetles"><img alt="" id="ti-beetles"></button>
+            <button data-theme="gourds" role="radio" aria-label="Gourds, the autumn fair" title="Gourds"><img alt="" id="ti-gourds"></button>
+          </div>
+        </div>
+        <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="prog"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
+      </header>
+
+      <main id="shelf" aria-label="The balance scales">
+        <div class="pages" id="pages"></div>
+        <div class="shelf-nav" id="shelf-nav">
+          <button class="nav-arrow" id="prev-btn" aria-label="Show the scales before"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7l7 7"/></svg></button>
+          <div class="nav-mid"><span class="shelf-label" id="shelf-label">Scales 1 &amp; 2</span><span class="dots" id="tabs" role="tablist" aria-label="Pages of scales"></span></div>
+          <button class="nav-arrow" id="next-sc-btn" aria-label="Show the next scales"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7l-7 7"/></svg></button>
+        </div>
+        <div class="fringe" aria-hidden="true"></div>
+        <svg class="stage" id="stage" viewBox="0 0 360 300" hidden aria-hidden="true"><g id="stage-g"></g></svg>
+        <div class="after" id="after" hidden><button class="tool" id="card-btn">See the card</button><button class="tool primary" id="next2-btn">Next show</button></div>
+      </main>
+      <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
+
+      <section class="weigh-card" id="weigh-card" aria-label="The judge's card">
+        <div class="wc-head"><span class="wc-title" id="card-title">Heavyweight Class</span><span class="wc-sub" id="card-sub">each weighs 1 to 6, no two the same</span></div>
+        <div class="wc-items" id="items"></div>
+      </section>
+      <div class="pad" id="pad" role="group" aria-label="Weights"></div>
+
+      <nav class="tools">
+        <button class="tool" id="undo-btn"><i data-hi="undo"></i> Undo</button>
+        <button class="tool" id="hint-btn"><i data-hi="hint"></i> Hint</button>
+        <button class="tool" id="restart-btn"><i data-hi="restart"></i> Restart</button>
+      </nav>
+    </section>
+  </div>
+
+  <!-- ============ pop-ups ============ -->
+  <div class="modal" id="finish-modal" hidden>
+    <div class="card finish-card" role="dialog" aria-labelledby="finish-title">
+      <div class="finish-pic" id="finish-pic"></div>
+      <h2 id="finish-title">Heavyweight champ</h2>
+      <p id="finish-line"></p>
+      <p class="finish-best" id="finish-best"></p>
+      <div class="card-btns">
+        <button class="tool" id="admire-btn">Admire it</button>
+        <button class="tool primary" id="next-btn">Next show</button>
+      </div>
+    </div>
+  </div>
+
+  <div class="modal" id="how-modal" hidden>
+    <div class="card how" role="dialog" aria-labelledby="how-title">
+      <h2 id="how-title">How to play</h2>
+      <p class="how-intro" id="how-intro"></p>
+      <div class="how-pic" id="how-pic"></div>
+      <ul>
+        <li>Each <b>balance scale</b> tips toward the heavier pan, or sits level when both pans weigh the same. A pan can hold more than one: then their weights add up.</li>
+        <li>Every one weighs a <b>whole number</b>, and <b>no two weigh the same</b>. The card says which numbers to use.</li>
+        <li id="how-looks"></li>
+        <li><b>Tap a spot on the card</b>, then a <b>number</b> to write it in. Tap a number that's already used to move it. A scale gets a tick when your numbers agree with it.</li>
+        <li>On a phone, <b>swipe the scales</b> sideways (or tap the numbers above them) to see the rest. There is always exactly one answer, and you never need to guess.</li>
+      </ul>
+      <h3>Help</h3>
+      <ul>
+        <li><b>Hint</b> takes off a weight that doesn't fit, or writes in the next one and says which scales show it.</li>
+        <li><b>Undo</b> takes back a move, so trying things out is free.</li>
+      </ul>
+      <div class="card-btns how-btns"><div class="how-sws" id="how-sws"></div><button class="tool primary" id="how-close">Got it</button></div>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261229care"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230bestsc"></script>
+  <script src="js/logic.js?v=1"></script>
+  <script src="themes/beetles.js?v=1"></script>
+  <script src="themes/gourds.js?v=1"></script>
+  <script src="js/art.js?v=1"></script>
+  <script src="../house/js/winfx.js?v=20261224"></script>
+  <script src="js/winsound.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/app.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

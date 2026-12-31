@@ -25,6 +25,8 @@
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
 // ICING ON TOP (icing branch, 2026-12-31): hidden until the hub launches it (art direction, cover buddy, share picture, portfolio card). Delete this line to reveal it.
 window.ARCADE_HIDDEN.push("icing-on-top");
+// WEIGH-IN (weighin branch, 2026-12-31): hidden until the hub launches it (cover buddy, share picture, portfolio card). Delete this line to reveal it.
+window.ARCADE_HIDDEN.push("weigh-in");
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
@@ -173,6 +175,7 @@ window.ARCADE_KIND = {
   "vine-weaver": "Vine path puzzle",   // VINE WEAVER
   "snail-mail": "Tilt maze",   // SNAIL MAIL
   "seating-plan": "Seating logic",   // SEATING PLAN
+  "weigh-in": "Weighing logic",   // WEIGH-IN
   "icing-on-top": "Stencil layering",   // ICING ON TOP
   "music-box": "Melody logic",   // MUSIC BOX
   "raindrop-run": "Water routing",   // RAINDROP RUN
@@ -220,6 +223,7 @@ window.ARCADE_PLACE = {
   "tide-pools": "harbour",   // TIDE POOLS: the rock pools by the harbour
   "paper-plane-post": "harbour",   // PAPER PLANE POST: the town's post goes out by paper plane from the harbour
   "trench-lights": "harbour",   // TRENCH LIGHTS: the deep sea trench past the harbour, where the lantern lights glow
+  "weigh-in": "fair",   // WEIGH-IN: the beetle show and the giant gourd weigh-in are fairground contests
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
@@ -280,6 +284,7 @@ window.ARCADE_ORDER = [
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
+  "weigh-in",   // WEIGH-IN: with the Fairground games
   "bonk-a-clown",
   "sock-drawer",
   "double-bubble",
@@ -572,6 +577,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("icing-on-top-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "cake" : "cakes"} iced`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.layers) && g.layers.length > 0) }; } },
+  // WEIGH-IN (2026-12-31): balance scales tip left, right or balance; work out every entrant's weight (all different).
+  // Two fairs: Beetles (summer, the default) and Gourds (autumn). Endless, generated, one answer each.
+  // Saves in weigh-in-v1: stats = { "<theme>-<diff>": { solved } }, bestTimes, games = the card in play for each.
+  { id: "weigh-in", name: "Weigh-In", url: "/weigh-in/", img: "img/weigh-in.jpg", saves: ["weigh-in-"], blurb: "Read the balance scales and work out what every prize beetle or giant gourd weighs.", color: "#d3e6c1", tags: ["puzzle"],
+    read: (s) => { const d = s.json("weigh-in-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} weighed in`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.vals) && g.vals.some((v) => v > 0)) }; } },
   // SEATING PLAN (2026-12-30): friends come to dinner, each with a wish (next to, not next to, across from, by the window,
   // by the door, at an end); set out the place cards so every wish comes true. Endless, generated, one answer each.
   // Saves in seating-plan-v1: stats = { "<shape>-<diff>": { solved } }, bestTimes, games = the dinner in play for each.

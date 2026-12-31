@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Weigh-In: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Weigh-In: puzzle check</h1>
+<p>Makes puzzles for every difficulty and proves each one with a second, separate check: it tries every way to give
+the things different weights (no shortcuts) and exactly one must agree with every scale, the maker's own. It also
+checks that no scale could be dropped, and that the step-by-step solve (the rater) finishes with the difficulty's
+limit on how many scales one step may need. <code>?n=300</code> sets how many per difficulty.</p>
+<pre id="out">running...</pre>
+<script src="../js/logic.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 200;
+  const out = document.getElementById("out"), lines = [];
+  // every weighting, plainly: n nested choices of 1..hi, all different
+  function brute(n, hi, scales) {
+    let count = 0, which = null;
+    const w = [];
+    const ok = () => scales.every((s) => { const a = s.l.reduce((x, i) => x + w[i], 0), b = s.r.reduce((x, i) => x + w[i], 0); return (a > b ? 1 : a < b ? -1 : 0) === s.tip; });
+    (function rec() {
+      if (w.length === n) { if (ok()) { count++; which = w.slice(); } return; }
+      for (let v = 1; v <= hi; v++) if (!w.includes(v)) { w.push(v); rec(); w.pop(); }
+    })();
+    return { count, which };
+  }
+  let bad = 0;
+  const results = {};
+  for (const diff of WEIGH.DIFFS) {
+    const S = WEIGH.SPEC[diff], t0 = performance.now();
+    let worst = 0, fails = 0;
+    const need = {}, nsc = {}, stacked = {};
+    for (let i = 0; i < N; i++) {
+      const seed = (i * 2654435761 + diff.length * 977 + 13) >>> 0, t1 = performance.now();
+      let p;
+      try { p = WEIGH.make(diff, seed); } catch (e) { fails++; lines.push(`FAIL ${diff} seed ${seed}: ${e.message}`); continue; }
+      worst = Math.max(worst, performance.now() - t1);
+      const b = brute(p.n, p.hi, p.scales);
+      let ok = b.count === 1 && b.which.every((v, k) => v === p.w[k]) && WEIGH.valid(p);
+      // every scale is needed
+      p.scales.forEach((s, k) => { if (brute(p.n, p.hi, p.scales.filter((_, j) => j !== k)).count === 1) { ok = false; lines.push(`SPARE ${diff} seed ${seed}: scale ${k + 1} isn't needed`); } });
+      if (p.need > S.maxK || p.need < S.minK) ok = false;
+      if (!ok) { bad++; lines.push(`BAD ${diff} seed ${seed}: ${b.count} answers, needs ${p.need}`); }
+      need[p.need] = (need[p.need] || 0) + 1; nsc[p.scales.length] = (nsc[p.scales.length] || 0) + 1;
+      const st = p.scales.filter((s) => s.l.length + s.r.length > 2).length; stacked[st] = (stacked[st] || 0) + 1;
+    }
+    lines.unshift(`${diff}: ${N} puzzles (${S.n} things, 1 to ${S.hi}), ${fails} failed to make, avg ${((performance.now() - t0) / N).toFixed(1)} ms each (with the proof), slowest make ${worst.toFixed(0)} ms\n` +
+      `   scales per puzzle ${JSON.stringify(nsc)}, scales one step needs ${JSON.stringify(need)}, stacked scales ${JSON.stringify(stacked)}`);
+    results[diff] = { made: N - fails, fails, need, nsc };
+  }
+  lines.unshift(bad ? `${bad} BAD` : "ALL GOOD: every puzzle has exactly one answer, the maker's own, and no spare scale");
+  out.textContent = lines.join("\n");
+  window.__check = { bad, results, text: out.textContent };
+})();
+</script>
+</body>
+</html>
