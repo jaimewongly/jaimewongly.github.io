@@ -4,7 +4,7 @@
 <style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
 <body>
 <h1>Dim Sums: puzzle check</h1>
-<p>Makes puzzles at every size and difficulty, exactly as the game does, and proves each one: a full search finds exactly one answer, the stored one, and the logic solver needs exactly the difficulty's technique to reach it.</p>
+<p>Makes puzzles at every size and difficulty, exactly as the game does, and proves each one: a full search finds exactly one answer, the stored one, and the logic solver (no guessing) needs exactly the difficulty's techniques to reach it.</p>
 <p>Serve the repo (<code>python -m http.server 8000 --bind 127.0.0.1</code>) and open
 <code>http://127.0.0.1:8000/kakuro/tools/check.html?n=200</code>: <code>n</code> puzzles per size and difficulty,
 <code>workers</code> (default 6) at once, <code>only</code> a size, a difficulty or both (<code>8-hard</code>). The title turns
@@ -20,15 +20,16 @@ const CHECK = {
   job(size, diff, seed) {
     const K = self.Kakuro, t0 = Date.now();
     let g = null, s = seed >>> 0;
-    for (let t = 0; !g && t < 60; t++, s = (s + 7919) >>> 0) { K.DBG.deadline = Date.now() + 15000; g = K.generate(size, diff, s); }
+    for (let t = 0; !g && t < 60; t++, s = (s + 7919) >>> 0) { K.DBG.deadline = Date.now() + 6000; g = K.generate(size, diff, s, Date.now() - t0 > 12000); }
     const ms = Date.now() - t0;
     if (!g) return { ok: false, made: false, ms, note: "not made" };
     const P = K.parse(size, g.text), cand = new Uint16Array(size * size);
     for (const i of P.white) cand[i] = K.ALL;
     const sols = K.search(P, cand, 2, 0);
     const same = sols.length === 1 && P.white.every((i) => sols[0][i] === P.sol[i]);
-    const r = K.solve(P, K.CFG[diff].level), logic = r.status === "solved" && r.level === K.CFG[diff].level;
-    return { ok: same && logic, ms, note: `answers ${sols.length}, logic ${r.status} at level ${r.level}` };
+    // logic only (no guessing level since 2026-12-31): Easy needs level 1, Medium level 2, Hard level 2 or 3
+    const L = K.CFG[diff].level, r = K.solve(P, L), logic = r.status === "solved" && (L < 3 ? r.level === L : r.level >= 2);
+    return { ok: same && logic, ms, info: diff === "hard" ? `block sums ${r.level === 3 ? "used" : "not needed"}` : "", note: `answers ${sols.length}, logic ${r.status} at level ${r.level}` };
   },
 };
 </script>

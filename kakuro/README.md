@@ -35,10 +35,15 @@ Board sizes count the clue row and column (a 6 × 6 board has 5 × 5 squares to 
 3. A logic solver tries to solve it with the techniques the difficulty allows:
    - **Easy:** combinations only (a run may only use digits from the sets that make its total).
    - **Medium:** also every way to fill a run (hidden singles and pairs inside a run).
-   - **Hard:** also "what if" checks (a digit that would break a nearby sum goes).
-   Reaching a full board this way proves there is exactly one answer.
+   - **Hard:** also block sums (take a rectangle: its whole across sums minus its whole down sums is the total of the
+     few squares left over), and it must need plenty of the Medium steps or a block sum.
+   Reaching a full board this way proves there is exactly one answer, and that there is always a certain next move.
+   Since 2026-12-31 there is no "what if" (guessing) level: Jaime found Hard too hard exactly when no move was certain.
+   Kept Hard puzzles from before that logic can't finish are let go unless started (`logicOK` in `game.js`).
 4. If it gets stuck, a search looks for a second answer and changes one square where the two differ,
-   choosing the digit that leaves the fewest number sets. Repeat until it's unique and needs exactly the wanted techniques.
+   choosing the digit that leaves the fewest number sets; if it's unique but still stuck (it would need a guess), it
+   changes a square logic couldn't reach. Repeat until it's unique and needs exactly the wanted techniques.
+   Each try gets 6 s in the worker; after 12 s Hard takes any logic-only puzzle past Easy (never a guessy one).
 
 This runs in a Web Worker (`js/worker.js`), and one puzzle is kept ready for each size and difficulty you use.
 `tools/check.html?n=200` (served over http) makes `n` puzzles per size and difficulty and proves each one has exactly

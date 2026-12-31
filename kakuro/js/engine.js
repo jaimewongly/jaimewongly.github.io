@@ -198,7 +198,9 @@
 
   // Solve by logic up to maxLevel. Every step only removes digits that can't be right, so reaching a
   // full board proves the answer is the only one. Returns { status, level, steps, cand }.
-  //   level 1 = combinations only (Easy), 2 = ways to fill a run (Medium), 3 = "what if" checks (Hard)
+  //   level 1 = combinations only (Easy), 2 = ways to fill a run (Medium), 3 = block sums (Hard may use it).
+  //   Since 2026-12-31 there is no guessing level: every puzzle made is solved by these three alone, so there is
+  //   always a certain next move. (Jaime: Hard was too hard exactly when no move was certain.)
   function solve(P, maxLevel, start) {
     const cand = start ? start.slice() : new Uint16Array(P.n * P.n);
     if (!start) for (const i of P.white) cand[i] = ALL;
@@ -211,13 +213,79 @@
       for (const run of P.runs) { const r = runL2(cand, run); if (r < 0) return { status: "bad", cand }; if (r) any = true; }
       if (any) { level = Math.max(level, 2); steps2++; continue; }
       if (maxLevel < 3) break;
-      if (whatIf(P, cand)) { level = 3; steps3++; continue; }
+      if (blockStep(P, cand)) { level = 3; steps3++; continue; }
       break;
     }
     return { status: "stuck", level, steps2, steps3, cand };
   }
 
-  // Technique 3: put a digit in a square and follow techniques 1-2; if that breaks a sum, the digit goes.
+  // Technique 3 (block sums, 2026-12-31): take any rectangle of the board. The across sums that sit wholly inside it
+  // add up to a known total, and so do the down sums wholly inside it. Their difference is the total of the few
+  // squares in one set and not the other ("left over" squares), so: plus squares - minus squares = a known number.
+  // Squares already worked out are taken off; if one square is left it is that number, and with two or three left a
+  // digit that can't make the total with the others' remaining digits goes. Pure adding up: never a guess.
+  // The blocks only depend on the board's shape, so they're found once per shape (P.blocks).
+  function blocks(P) {
+    if (P.blocks) return P.blocks;
+    const n = P.n, out = [], seen = new Set();
+    const box = P.runs.map((run) => {
+      const r0 = Math.floor(run.cells[0] / n), c0 = run.cells[0] % n, last = run.cells[run.cells.length - 1];
+      return [r0, c0, Math.floor(last / n), last % n];
+    });
+    const mark = new Int8Array(n * n);
+    for (let r1 = 1; r1 < n; r1++) for (let r2 = r1; r2 < n; r2++) for (let c1 = 1; c1 < n; c1++) for (let c2 = c1; c2 < n; c2++) {
+      const plus = [], minus = [];
+      for (let k = 0; k < P.runs.length; k++) {
+        const b = box[k];
+        if (b[0] >= r1 && b[2] <= r2 && b[1] >= c1 && b[3] <= c2) (P.runs[k].dir === "a" ? plus : minus).push(k);
+      }
+      if (!plus.length || !minus.length) continue;
+      const touched = [];
+      for (const k of plus) for (const c of P.runs[k].cells) { mark[c]++; touched.push(c); }
+      for (const k of minus) for (const c of P.runs[k].cells) { mark[c]--; touched.push(c); }
+      const cells = [], sign = [];
+      for (const c of touched) if (mark[c]) { cells.push(c); sign.push(mark[c]); mark[c] = 0; }
+      for (const c of touched) mark[c] = 0;
+      if (!cells.length || cells.length > 6) continue;
+      const key = cells.map((c, j) => sign[j] * (c + 1)).sort((a, b) => a - b).join(",");
+      if (seen.has(key)) continue;
+      seen.add(key);
+      out.push({ plus, minus, cells, sign, r1, r2, c1, c2 });
+    }
+    P.blocks = out;
+    return out;
+  }
+  // one block-sum step: true if it removed a digit somewhere. `got` (optional) gets the block used.
+  function blockStep(P, cand, got) {
+    for (const B of blocks(P)) {
+      let T = 0;
+      for (const k of B.plus) T += P.runs[k].sum;
+      for (const k of B.minus) T -= P.runs[k].sum;
+      const open = [], os = [];
+      for (let j = 0; j < B.cells.length; j++) {
+        const m = cand[B.cells[j]];
+        if (POP[m] === 1) T -= B.sign[j] * LOW[m];
+        else { open.push(B.cells[j]); os.push(B.sign[j]); }
+      }
+      if (!open.length || open.length > 3) continue;
+      // which digits of each open square can make the total with some digit of the others
+      const ok = new Uint16Array(open.length), pick = new Int8Array(open.length);
+      (function go(j, t) {
+        if (j === open.length) { if (t === T) for (let x = 0; x < open.length; x++) ok[x] |= 1 << pick[x]; return; }
+        let m = cand[open[j]];
+        while (m) { const b = m & -m; m ^= b; pick[j] = LOW[b]; go(j + 1, t + os[j] * pick[j]); }
+      })(0, 0);
+      let changed = false;
+      for (let x = 0; x < open.length; x++) {
+        if (ok[x] !== cand[open[x]]) { cand[open[x]] = ok[x]; changed = true; }
+      }
+      if (changed) { if (got) got.block = B; return true; }
+    }
+    return false;
+  }
+
+  // Old technique 3, kept only for hints in puzzles made before 2026-12-31: put a digit in a square and follow
+  // techniques 1-2; if that breaks a sum, the digit goes. New puzzles never need it (no trial and error).
   function whatIf(P, cand) {
     const order = P.white.filter((i) => POP[cand[i]] > 1).sort((a, b) => POP[cand[a]] - POP[cand[b]]);
     for (const i of order) {
@@ -257,7 +325,7 @@
   const CFG = {
     easy: { level: 1, maxRun: 4, p: 0.3 },
     medium: { level: 2, maxRun: 5, p: 0.26 },
-    hard: { level: 3, maxRun: 6, p: 0.22 },
+    hard: { level: 3, maxRun: 6, p: 0.22, minSteps: 4 },
   };
 
   // a shape with 180-degree symmetry: every white square in an across and a down run of 2 or more
@@ -360,9 +428,20 @@
     return true;
   }
 
+  // is a puzzle the logic solved the right difficulty? Easy: combinations alone. Medium: needs ways to fill, no
+  // block sums. Hard: needs ways to fill at least minSteps times, or block sums, with enough work either way
+  // (relaxed after a long wait: anything past Easy).
+  function fits(cfg, res, relax, n) {
+    if (cfg.level < 3) return res.level === cfg.level;
+    if (res.level < 2) return false;
+    if (relax) return true;
+    return res.steps2 + 2 * res.steps3 >= (n <= 6 ? cfg.minSteps - 1 : cfg.minSteps);   // a 6 x 6 board has room for less
+  }
+
   // Make one puzzle: the same seed always makes the same puzzle (Daily relies on it).
-  // Returns { n, diff, text, level, steps2, steps3 } or null.
-  function generate(n, diff, seed) {
+  // Returns { n, diff, text, level, steps2, steps3, gen } or null (gen 2: made by the no-guessing maker of 2026-12-31).
+  // relax (2026-12-31): after a long wait the worker asks for any logic-only Hard puzzle, not a long one; never a guessy one.
+  function generate(n, diff, seed, relax) {
     const cfg = CFG[diff] || CFG.medium;
     const R = rng(seed);
     const maxRun = Math.min(cfg.maxRun, n - 1);
@@ -378,30 +457,23 @@
         DBG.steps++;
         if (DBG.deadline && Date.now() > DBG.deadline) return null;
         setSums(P, sol);
-        // the cheap techniques first; the "what if" checks only once the answer is known to be the only one
-        let res = solve(P, Math.min(cfg.level, 2));
+        // logic only, every level: block sums (level 3) are cheap adding up, so Hard tries them straight away
+        const res = solve(P, cfg.level);
         if (res.status === "solved") {
-          if (res.level === cfg.level) return { n, diff, text: pack(P, sol), level: res.level, steps2: res.steps2, steps3: res.steps3 };
+          if (fits(cfg, res, relax, n)) return { n, diff, text: pack(P, sol), level: res.level, steps2: res.steps2, steps3: res.steps3, gen: 2 };
           if (++easyStreak > 6) break;            // too easy: try a fresh board
           nudge(P, sol, P.white[Math.floor(R() * P.white.length)], R, true);
           continue;
         }
-        // stuck: is there a second answer? Then change one square where the two differ
+        // stuck: is there a second answer? Then change one square where the two differ. Otherwise there's one
+        // answer, but it needs more than this level's logic (a guess): change one of the squares logic couldn't reach
         let open = null;
         const sols = search(P, res.cand, 2, 1200);
-        if (sols.gaveUp) open = P.white.filter((i) => POP[res.cand[i]] > 1);
-        else if (sols.length > 1) {
+        if (sols.length > 1 && !sols.gaveUp) {
           const other = sols.find((s) => P.white.some((i) => s[i] !== sol[i])) || sols[1];
           open = P.white.filter((i) => other[i] !== sol[i]);
         }
-        if (!open) {
-          if (cfg.level === 3) {
-            const deep = solve(P, 3, res.cand);
-            if (deep.status === "solved") return { n, diff, text: pack(P, sol), level: 3, steps2: res.steps2 + deep.steps2, steps3: deep.steps3 };
-            res = deep;
-          }
-          open = P.white.filter((i) => POP[res.cand[i]] > 1);   // one answer, but it needs more than this level's logic
-        }
+        if (!open || !open.length) open = P.white.filter((i) => POP[res.cand[i]] > 1);
         if (!open.length) break;
         let ok = false;
         for (let t = 0; t < 6 && !ok; t++) ok = nudge(P, sol, open[Math.floor(R() * open.length)], R);
@@ -460,11 +532,14 @@
       "",
       "Narrowing down the numbers each sum around here can use leaves only {d} for this square.",
       "Trying every way to fill the sums that cross here, only {d} ever fits this square.",
-      "If any other number went here, a nearby sum couldn't be made. So it's {d}.",
+      "Add up the across sums inside a block of the board around here, take away the down sums inside it, and only {d} is left for this square.",
+      "If any other number went here, a nearby sum couldn't be made. So it's {d}.",   // older puzzles only
     ];
-    for (let level = 1; level <= 3; level++) {
+    const single = (cand) => empties.some((i) => POP[cand[i]] === 1);
+    for (let level = 1; level <= 4; level++) {
       const cand = start.slice();
-      if (level === 3) { settle(P, cand, 2); while (!empties.some((i) => POP[cand[i]] === 1) && whatIf(P, cand)) settle(P, cand, 2); }
+      if (level === 3) { if (settle(P, cand, 2) < 0) break; while (!single(cand) && blockStep(P, cand)) if (settle(P, cand, 2) < 0) return null; }
+      else if (level === 4) { settle(P, cand, 2); while (!single(cand) && (blockStep(P, cand) || whatIf(P, cand))) settle(P, cand, 2); }
       else if (settle(P, cand, level) < 0) break;
       const got = empties.filter((i) => POP[cand[i]] === 1);
       if (got.length) {

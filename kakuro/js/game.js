@@ -25,6 +25,14 @@
     return m + ":" + String(r).padStart(2, "0");
   }
   const goodP = (p) => p && typeof p.text === "string" && p.text.length === p.n * p.n;
+  // 2026-12-31: Hard puzzles made before the no-guessing maker could need a guess. A kept one that logic alone
+  // can't finish is let go, unless she has started it (her save stays exactly as it was).
+  const logicMemo = {};
+  const logicOK = (p) => {
+    if (p.gen === 2 || p.diff !== "hard") return true;
+    if (!(p.text in logicMemo)) { try { logicMemo[p.text] = K.solve(K.parse(p.n, p.text), 3).status === "solved"; } catch (e) { logicMemo[p.text] = true; } }
+    return logicMemo[p.text];
+  };
 
   // ---------- making puzzles in the background ----------
   const pool = [], queue = [];
@@ -36,7 +44,7 @@
       if (!w) {
         if (pool.length >= 2) return;
         try {
-          w = new Worker("js/worker.js?v=20261221a");
+          w = new Worker("js/worker.js?v=20261231logic");
           w.onmessage = (e) => { const j = w.job; w.busy = false; w.job = null; j.res(e.data.puzzle); pump(); };
           w.onerror = () => { const j = w.job; w.busy = false; w.job = null; if (j) setTimeout(() => j.res(makeHere(j.msg)), 0); };
           pool.push(w);
@@ -54,7 +62,8 @@
   }
   function makeHere({ n, diff, seed }) {
     let g = null, s = seed >>> 0;
-    for (let t = 0; !g && t < 60; t++, s = (s + 7919) >>> 0) { K.DBG.deadline = Date.now() + 15000; g = K.generate(n, diff, s); }
+    const t0 = Date.now();   // the same time limits as worker.js
+    for (let t = 0; !g && t < 60; t++, s = (s + 7919) >>> 0) { K.DBG.deadline = Date.now() + 6000; g = K.generate(n, diff, s, Date.now() - t0 > 12000); }
     return g;
   }
 
@@ -80,7 +89,7 @@
     keys.forEach((k) => store.del(k.slice(7)));
   }
   const stashAll = () => store.get("stash", {}) || {};
-  const stash = (k) => { const l = stashAll()[k]; return Array.isArray(l) ? l.filter(goodP) : []; };
+  const stash = (k) => { const l = stashAll()[k]; return Array.isArray(l) ? l.filter((p) => goodP(p) && logicOK(p)) : []; };
   const setStash = (k, list) => { const s = stashAll(); s[k] = list; store.set("stash", s); };
   const making = {};
   let waitingFor = null;
@@ -133,7 +142,8 @@
     const e = E(k);
     if (fresh && cur && cur.ek === k && !won && vals && vals.some((v) => v)) firstTips.done(cur.text);   // New leaves this one unfinished
     if (k !== waitingFor) waitingFor = null;
-    if (fresh || !goodP(e.cur)) {
+    const untouched = () => { const sv = store.get("save-endless-" + k, null); return !(sv && Array.isArray(sv.v) && sv.v.some((v) => v)); };
+    if (fresh || !goodP(e.cur) || (!logicOK(e.cur) && untouched())) {
       const s = stash(k);
       if (!s.length) { waitingFor = k; showWaiting(); fillStash(k); return; }
       e.cur = s.shift(); setStash(k, s);
