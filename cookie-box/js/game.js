@@ -134,7 +134,7 @@
     else {
       const g = Object.keys(puz.givens).length, left = puz.cookies.length - g;
       setHint(g ? `${g === 1 ? "One cookie" : (g === 2 ? "Two cookies" : "Three cookies")} came already in the box, on a pink doily. The other ${left} are on the shelf.`
-        : "Drag a cookie from the shelf into the box, or tap a cookie and then tap a spot.");
+        : firstTips.on ? "Drag a cookie from the shelf into the box, or tap a cookie and then tap a spot." : "", false, !g);
     }
   }
 
@@ -420,7 +420,39 @@
     }
   }
 
-  function setHint(text, kind) { const h = $("hint"); h.textContent = text; h.classList.toggle("kind", !!kind); }
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("cookiebox:tips", "#hint.tipline");
+  // isTip: the opening how-to line (first 3 orders only); every other line is feedback
+  function setHint(text, kind, isTip) { const h = $("hint"); h.textContent = text; h.classList.toggle("kind", !!kind); h.classList.toggle("tipline", !!isTip); h.style.visibility = h.style.opacity = ""; }
 
   // ---------- moving cookies ----------
   // a "source" is { from: "shelf", j } or { from: "cell", i }
@@ -575,6 +607,7 @@
   });
   // New (in the difficulty row): an order with cookies packed asks first in the house sheet
   function newOrder() {
+    if (S.mode === "orders" && puz && !done && pos.some((p, i) => p >= 0 && puz.givens[i] === undefined)) firstTips.done(puz);   // an order left unfinished
     if (S.mode === "orders") S.order[S.diff]++;
     delete S.games[gameKey()];
     save(); loadGame(true);
@@ -771,6 +804,7 @@
   function win() {
     done = true; celebrating = true; sel = null; renderSel();
     S.served[S.diff]++;
+    firstTips.done(puz);
     { const t = clock.stop(), b = S.bestTimes[S.diff]; if (!b || t < b) S.bestTimes[S.diff] = t; clock.best = S.bestTimes[S.diff]; }
     persist(); renderAll();
     const F = cur();
