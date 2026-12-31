@@ -14,6 +14,8 @@ forgotten. `check_covers.py` proves it.
   shelf sit on top). No gradients, stripes or gingham. Light walls 78 to 88% lightness; at most about 6 dark walls,
   never side by side on the shelf.
 - The card colour (`color:` in `arcade/js/games.js`) is a muted version of the wall's hue.
+- No friend photos (the Carley/Han/Baba thanks portraits) on covers or share pictures: they live in the games only
+  (Jaime 2026-12-31).
 - House rules for motifs and buddies: no bugs except beetles, fireflies, caterpillars, snails and worms; no barns; no
   big wild animals; no emojis.
 
