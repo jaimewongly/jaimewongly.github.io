@@ -408,16 +408,20 @@
   const roomEl = document.createElement("div"); roomEl.id = "room"; roomEl.setAttribute("aria-hidden", "true"); document.body.prepend(roomEl);
   let roomKey = "";
   function drawRoom() {
-    if (!ATT() || !L) { roomEl.innerHTML = ""; roomKey = ""; return; }
+    if (!L || (!ATT() && !window.BEDROOM)) { roomEl.innerHTML = ""; roomKey = ""; return; }
     const r = stage.getBoundingClientRect(), k = scaleK(), sy = window.scrollY, w = document.documentElement.clientWidth;
     const h = Math.max(document.documentElement.scrollHeight, window.innerHeight);
     const g = { w, h, k, cx: Math.round(r.left + (W * k) / 2), top: Math.round(r.top + sy + L.cb * k), floor: Math.round(r.top + sy + (L.fb + 11) * k) };
     // phones: the floor between the trunk and the buttons gets a rug and a few sewing bits (js/attic.js rugArt)
+    if (!ATT()) { g.x0 = Math.round(r.left); g.x1 = Math.round(r.left + L.SW * k); g.side = !!L.SIDE; }   // the cute look's bedroom (js/bedroom.js) dresses the sides beside it
     const ctl = document.querySelector(".controls");
     if (!L.SIDE && ctl) g.rug = { k: Math.round(k * 1000) / 1000, x: Math.round(r.left), w: Math.round(W * k), y0: Math.round(r.top + sy + (L.binTop + L.binH) * k), y1: Math.round(ctl.getBoundingClientRect().top + sy) };
+    // the bedroom's rug lies under the message and the buttons (sideways iPads too: the bin stands beside the bookcase there)
+    if (!ATT() && ctl) { const cr = ctl.getBoundingClientRect(); g.rug = { k: Math.round(k * 1000) / 1000, x: Math.round(r.left), w: Math.round(L.SW * k),
+      y0: L.SIDE ? g.floor : Math.round(r.top + sy + (L.binTop + L.binH) * k), y1: Math.round(cr.top + sy), y2: Math.round(cr.bottom + sy) }; }
     const key = JSON.stringify(g);
     if (key === roomKey) return;
-    roomKey = key; roomEl.style.height = h + "px"; roomEl.innerHTML = ATTIC.room(g);
+    roomKey = key; roomEl.style.height = h + "px"; roomEl.innerHTML = ATT() ? ATTIC.room(g) : BEDROOM.room(g);
   }
   const inBin = (pt) => (L.SIDE ? pt.x > W + 2 : pt.y > L.binTop - 8);
   window.addEventListener("resize", () => {   // crossing between phone and desktop shapes moves the toy bin
