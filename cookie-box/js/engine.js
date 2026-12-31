@@ -247,6 +247,48 @@
     return filterAll(n, tests, limit).map((p) => orderAt(n, p));
   }
 
+  // ---------- logic only, no guessing (2026-12-31) ----------
+  // Works a puzzle out the way a person does, never guessing. Each cookie keeps the spots it could still be in:
+  // - one clue at a time: a spot is crossed off for a cookie when no way of putting the clue's other cookies in
+  //   spots they could still be in makes the clue true;
+  // - a cookie with one spot left takes it; a spot only one cookie can still take gets that cookie;
+  // - two cookies that can only be in the same two spots keep every other cookie out of them.
+  // A puzzle is only handed out when this finishes it, so there is always a sure next cookie (and one answer).
+  // `passes` stops early (for the hint). Returns { ok, cand } (cand[cookie] = bit mask of spots).
+  function logic(G, n, clues, givens, passes = Infinity) {
+    const FULL = (1 << n) - 1, cand = new Array(n).fill(FULL), lists = clues.map(cookieList), pos = new Array(n).fill(-1);
+    for (const [k, cell] of Object.entries(givens || {})) cand[+k] = 1 << cell;
+    const one = (m) => m && !(m & (m - 1));
+    const pop = (m) => { let c = 0; for (; m; m &= m - 1) c++; return c; };
+    for (let changed = true, pass = 0; changed && pass < passes; pass++) {
+      changed = false;
+      for (let k = 0; k < n; k++) if (one(cand[k])) for (let j = 0; j < n; j++) if (j !== k && cand[j] & cand[k]) { cand[j] &= ~cand[k]; changed = true; }
+      for (let s = 0; s < n; s++) {
+        let who = -1, cnt = 0;
+        for (let k = 0; k < n; k++) if ((cand[k] >> s) & 1) { who = k; cnt++; }
+        if (!cnt) return { ok: false, cand };
+        if (cnt === 1 && cand[who] !== 1 << s) { cand[who] = 1 << s; changed = true; }
+      }
+      for (let a = 0; a < n; a++) if (pop(cand[a]) === 2) for (let b = a + 1; b < n; b++) if (cand[b] === cand[a])
+        for (let j = 0; j < n; j++) if (j !== a && j !== b && cand[j] & cand[a]) { cand[j] &= ~cand[a]; changed = true; }
+      for (let q = 0; q < clues.length; q++) {
+        const ks = lists[q], m = ks.length, sup = new Array(m).fill(0);
+        let used = 0;
+        const rec = (j) => {
+          if (j === m) { if (holds(G, clues[q], pos)) for (let t = 0; t < m; t++) sup[t] |= 1 << pos[ks[t]]; return; }
+          const k = ks[j];
+          for (let s = 0; s < n; s++) if ((cand[k] >> s) & 1 && !((used >> s) & 1)) {
+            pos[k] = s; used |= 1 << s; rec(j + 1); used &= ~(1 << s); pos[k] = -1;
+          }
+        };
+        rec(0);
+        for (let t = 0; t < m; t++) { const k = ks[t], nw = cand[k] & sup[t]; if (!nw) return { ok: false, cand }; if (nw !== cand[k]) { cand[k] = nw; changed = true; } }
+      }
+      if (cand.some((x) => !x)) return { ok: false, cand };
+    }
+    return { ok: cand.every(one), cand };
+  }
+
   // ---------- the puzzle maker ----------
   const LEVEL = {
     easy:   { boxes: [[1, 3], [1, 4]], givens: [0, 0], min: [2, 3], max: [3, 4], kinds: ["at", "notat", "left", "next", "notnext", "justleft", "between"] },
@@ -312,8 +354,8 @@
       const { count: NP } = permTable(n);
       const cand = pool(G, cookies, sol, L.kinds);
       const chosen = [], tests = [];
+      const used = (x) => chosen.filter((y) => y.t === x.t).length;   // keep the card varied
       while ((alive ? alive.length : NP) > 1 && cand.length && chosen.length < L.max[bi] + (L.slack || 3)) {
-        const used = (x) => chosen.filter((y) => y.t === x.t).length;   // keep the card varied
         // draw a few clues (Hard draws three) and keep the one that rules out the most orders
         const before = alive ? alive.length : NP;
         let pick = null;
@@ -331,11 +373,28 @@
         alive = next; chosen.push(cl); tests.push(t);
       }
       if (!alive || alive.length !== 1) continue;
-      // trim clues that aren't needed: drop one if the rest still leave a single answer
+      // one answer is not enough: it must also be worked out without guessing (logic above). While the logic gets
+      // stuck, add the true clue (of a few drawn) that lets it get furthest.
+      const openSpots = (lg) => lg.cand.reduce((a, m) => { let c = 0; for (; m; m &= m - 1) c++; return a + c; }, 0);
+      let lg = logic(G, n, chosen, givens);
+      while (!lg.ok && cand.length && chosen.length < L.max[bi] + (L.slack || 3)) {
+        let pick = null;
+        for (let d = 0; d < (L.draw || 1) && cand.length; d++) {
+          const cl = pickW(cand, (x) => (WEIGHT[x.t] || 1) * ((L.boost || {})[x.t] || 1) / (1 + 2 * used(x)), R);
+          cand.splice(cand.indexOf(cl), 1);
+          const got = logic(G, n, chosen.concat([cl]), givens), sc = openSpots(got);
+          if (sc >= openSpots(lg)) continue;               // helps the logic none
+          if (!pick || sc < pick.sc) { if (pick) cand.push(pick.cl); pick = { cl, got, sc }; } else cand.push(cl);
+        }
+        if (!pick) continue;
+        chosen.push(pick.cl); tests.push(compile(G, pick.cl, n)); lg = pick.got;
+      }
+      if (!lg.ok) continue;
+      // trim clues that aren't needed: drop one if the rest can still be worked out by logic alone
       const keepIt = chosen.map(() => true);
       for (const i of shuffle([...chosen.keys()], R).sort((x, y) => (chosen[x].t === "at") - (chosen[y].t === "at")).reverse()) {
-        const rest = tests.filter((_, j) => j !== i && keepIt[j]);
-        if (filterAll(n, rest, 2).length === 1) keepIt[i] = false;
+        const rest = chosen.filter((_, j) => j !== i && keepIt[j]);
+        if (logic(G, n, rest, givens).ok) keepIt[i] = false;
       }
       const clues = chosen.filter((_, i) => keepIt[i]);
       const puz = { diff, r, c, cookies, sol, givens, clues: shuffle(clues, R), names: nameCookies(cookies, R) };
@@ -433,7 +492,7 @@
     return { r, c, size, rules, target };
   }
 
-  const API = { SHAPES, ICED_SHAPES, FINISHES, SHAPE_WORD, FIN_ADJ, FIN_NOUN, SPECIALS, ALL, isIced, nameOf, DESIGNS, FREE_BOXES, LEVEL, rng, hash, geo, regions, regCells, inReg, test, holds, words, solve, generate, cookieList, groups, freeTest, freeWords, makeFree };
+  const API = { SHAPES, ICED_SHAPES, FINISHES, SHAPE_WORD, FIN_ADJ, FIN_NOUN, SPECIALS, ALL, isIced, nameOf, DESIGNS, FREE_BOXES, LEVEL, rng, hash, geo, regions, regCells, inReg, test, holds, words, solve, logic, generate, cookieList, groups, freeTest, freeWords, makeFree };
   if (typeof module !== "undefined") module.exports = API;
   root.CookieEngine = API;
 })(typeof self !== "undefined" ? self : this);
