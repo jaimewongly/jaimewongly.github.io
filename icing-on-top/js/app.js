@@ -10,7 +10,9 @@
   const DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" }, SIZE_NAME = { petite: "Petite", grand: "Grand" };
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test pages never save
-  const W = 390, H = 372, CX = 195, CY = 196, ROOM = 194;   // the room is 22 taller than the old 350 board: more of the painted wall shows
+  const W = 390, H = 372, CX = 195, CY = 216, ROOM = 194;   // the room is 22 taller than the old 350 board: more of the painted wall shows
+  // the stand sits 20 lower (CY 196 -> 216) on a slightly shorter stem, so the order card above it can be bigger
+  const STEM = 19;
   const SCALE = { petite: 1.06, grand: 1.14 }, WIN_K = { petite: 1.2, grand: 1.23 }, WIN_CY = 202, SQ = ART.SQ;
   const OL = ART.OL, f2 = ICING.f2;
   document.title = ICING.NAME; $("hf-name").textContent = ICING.NAME; $("hf-tag").textContent = ICING.TAG;
@@ -97,7 +99,7 @@
   /* ---------- the board ---------- */
   const SVGNS = "http://www.w3.org/2000/svg";
   const el = (tag, attrs, parent) => { const n = document.createElementNS(SVGNS, tag); for (const a in attrs) n.setAttribute(a, attrs[a]); if (parent) parent.appendChild(n); return n; };
-  const ORDER_AT = [336, 20];   // the card hangs as big as it can: its lower left corner stays just clear of the biggest cake's back edge
+  const ORDER_AT = [322, 17];   // the card hangs as big as it can: its lower left corner stays just clear of the biggest cake's back edge
   let G = {}, TX = null;
   function buildBoard() {
     board.innerHTML = "";
@@ -105,7 +107,7 @@
     TX = ART.defs(P());
     G.defs = el("g", {}, board); G.defs.innerHTML = TX.svg;
     G.room = el("g", { id: "g-room" }, board);
-    G.room.innerHTML = ART.room(W, ROOM, [287, 385, 17]) + ART.counter(W, H, ROOM);
+    G.room.innerHTML = ART.room(W, ROOM, [262, 382, 14]) + ART.counter(W, H, ROOM);
     G.glow = el("ellipse", { cx: CX, cy: WIN_CY + 30, rx: 0, ry: 0, fill: "#fff6dc", opacity: 0.5, visibility: "hidden" }, board);
     G.stage = el("g", { id: "g-stage", transform: `translate(${CX} ${CY})` }, board);
     G.cake = el("g", { id: "g-cake" }, G.stage);
@@ -120,7 +122,7 @@
   }
   const orderAt = (a) => `translate(${ORDER_AT[0]} ${f2(ORDER_AT[1] - 170 * a)}) rotate(4)`;
   function drawCake(fresh) {
-    G.cake.innerHTML = ART.cake3q(P(), game.layers, { k: k(), ids: TX.ids });
+    G.cake.innerHTML = ART.cake3q(P(), game.layers, { k: k(), ids: TX.ids, stem: STEM });
     if (fresh != null) { const n = G.cake.querySelector(`.lay[data-n="${fresh}"]`); if (n) n.classList.add("lay-in"); }
   }
   // a quick sugar shimmer as the layer lands: a few grains of its sugar settle over where it goes (no tool over the cake)

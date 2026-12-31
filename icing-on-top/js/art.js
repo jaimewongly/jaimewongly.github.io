@@ -142,9 +142,10 @@ window.ART = (function () {
     const side = (tart ? 20 : 31.5) * s1, ext = Math.max(...pts.map((q) => Math.abs(q[0])));
     let s = "";
     // the stand: a foot and stem, a plate with a lace edge, at the same 3/4 tilt as the cake
-    const pr = ext + 18 * s1, pry = pr * SQ, py = side + 6 * s1;
-    s += `<path d="M${f2(-24 * s1)} ${f2(py + pry * 0.9)}Q${f2(-16 * s1)} ${f2(py + pry + 16 * s1)} ${f2(-38 * s1)} ${f2(py + pry + 24 * s1)}H${f2(38 * s1)}Q${f2(16 * s1)} ${f2(py + pry + 16 * s1)} ${f2(24 * s1)} ${f2(py + pry * 0.9)}Z" fill="${P.stand}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;
-    s += `<ellipse cy="${f2(py + pry + 24 * s1)}" rx="${f2(48 * s1)}" ry="${f2(8 * s1)}" fill="${P.standD}" stroke="${OL}" stroke-width="2.4"/>`;
+    // (o.stem: the stem's drop to the foot; the shop counter uses a slightly shorter one so the stand sits lower)
+    const pr = ext + 18 * s1, pry = pr * SQ, py = side + 6 * s1, sd = (o.stem || 24) * s1, sq = sd * (2 / 3);
+    s += `<path d="M${f2(-24 * s1)} ${f2(py + pry * 0.9)}Q${f2(-16 * s1)} ${f2(py + pry + sq)} ${f2(-38 * s1)} ${f2(py + pry + sd)}H${f2(38 * s1)}Q${f2(16 * s1)} ${f2(py + pry + sq)} ${f2(24 * s1)} ${f2(py + pry * 0.9)}Z" fill="${P.stand}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>`;
+    s += `<ellipse cy="${f2(py + pry + sd)}" rx="${f2(48 * s1)}" ry="${f2(8 * s1)}" fill="${P.standD}" stroke="${OL}" stroke-width="2.4"/>`;
     s += `<g transform="translate(0 ${f2(py)}) scale(1 ${SQ})"><path d="${lacePath(pr + 4 * s1, 40, 2.4 * s1)}" fill="${P.standLace}" stroke="${OL}" stroke-width="2.2" ${NS}/><circle r="${f2(pr)}" fill="${P.stand}" stroke="${OL}" stroke-width="2.4" ${NS}/></g>`;
     s += `<path d="M${f2(-pr)} ${f2(py)}A${f2(pr)} ${f2(pry)} 0 0 0 ${f2(pr)} ${f2(py)}V${f2(py + 7 * s1)}A${f2(pr)} ${f2(pry)} 0 0 1 ${f2(-pr)} ${f2(py + 7 * s1)}Z" fill="${P.standD}" stroke="${OL}" stroke-width="2.2"/>`;
     // the side: a fluted pastry shell, an entremet's layers, or an iced side with a ribbon band
@@ -356,9 +357,9 @@ window.ART = (function () {
     return s;
   }
   // the order card: the cake to make, flat from above, its flavour named, held by a brass clip (drawn from its top middle)
-  function orderCard(p, list, w = 100, h = 111) {
-    // the cake fills about 80% of the card's inner width (cakeTop is 200 across); the name sits in two lines under it
-    const S = shop(), F = flav(p), r = 38, k = r / 100;
+  function orderCard(p, list, w = 128, h = 133) {
+    // the cake fills about 83% of the card's inner width (cakeTop is 200 across); the name sits in two lines under it
+    const S = shop(), F = flav(p), r = Math.round((w - 8) * 0.415 * 10) / 10, k = r / 100;
     let s = `<rect x="${-w / 2}" y="3" width="${w}" height="${h}" rx="8" fill="#00000022"/><rect x="${-w / 2}" y="0" width="${w}" height="${h}" rx="8" fill="${S.card}" stroke="${OL}" stroke-width="2.2"/>`;
     s += `<rect x="${-w / 2 + 4}" y="4" width="${w - 8}" height="${h - 8}" rx="6" fill="none" stroke="${S.cardLine || S.accent}" stroke-width="1.6"/>`;
     s += `<g transform="translate(0 ${f2(7 + r)}) scale(${f2(k)})">${cakeTop(p, list, { edge: 4.5 })}</g>`;
