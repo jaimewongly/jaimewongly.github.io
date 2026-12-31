@@ -27,7 +27,7 @@ class ShopScene extends Phaser.Scene {
     // the Decor tab's before and after: the kitchen as it comes, and the same corner all done up
     const base = {}; DECOR.forEach(G => { base[G.id] = G.looks[0]; });
     const after = Object.assign({}, base);
-    [['floor', 'mint'], ['wall', 'rose'], ['rug', 'hearts'], ['cloth', 'tomato'], ['board', 'navy'], ['sign', 'slice'], ['plant', 'tulips'], ['bulbs', 'pastel'], ['cups', 'gold']]
+    [['floor', 'mint'], ['wall', 'rose'], ['rug', 'hearts'], ['cloth', 'tomato'], ['counter', 'walnut'], ['board', 'navy'], ['sign', 'slice'], ['plant', 'tulips'], ['bulbs', 'pastel'], ['cups', 'gold']]
       .forEach(([g, l]) => { after[g] = DECOR.find(q => q.id === g).looks.find(x => x.id === l); });
     [['corner-before', base], ['corner-after', after]].forEach(([key, looks]) => {
       if (this.textures.exists(key)) return;
