@@ -152,9 +152,11 @@
      shows while a hint explains itself. In the manor the board stands on the parlour floor in front of the hearth: the
      room (window, ghost portrait, clock, bookcase) fills the space between the status strip and the board, and its floor
      runs on down under the board and the buttons. When space is short the room shrinks before the board does; the board
-     keeps 7x7 squares of at least 42px, and only below that does the room give way to the plain wall. */
+     keeps 7x7 squares of at least 42px, and only below that does the room give way to the plain wall.
+     The day look (Jaime's option A "festival street", 2026-12-31, js/festscene.js) works the same way, but its board never
+     shrinks for the scene: the festival street takes only what the board leaves, down to a lantern garland on small phones. */
   let phoneRoom = null;
-  const ROOM_TALL = 160, ROOM_MIN = 64, ROOM_LEAST = 48, ROOM_OVER = 8, ROOM_GAP = 4, MIN_CELL = 42;
+  const ROOM_TALL = 160, ROOM_MIN = 64, ROOM_LEAST = 48, ROOM_OVER = 8, ROOM_GAP = 4, MIN_CELL = 42, FEST_LEAST = 24;
   function phoneLayout(W) {
     const vh = window.innerHeight, wrap = $('wrap'), app = $('app');
     wrap.style.marginTop = '';
@@ -163,11 +165,11 @@
     const below = gap + document.querySelector('.tools').offsetHeight + padB;   // the buttons and the floor under them
     const bwMax = Math.min(W - 16, 600), bwMin = Math.min(bwMax, Math.ceil(MIN_CELL * (7 + 2 * LanternBoard.PAD)));
     let bw = Math.max(bwMin, Math.min(bwMax, vh - (strip.bottom + sy) - gap - below)), Hv = 0;
+    const both = vh - (strip.bottom + sy) - ROOM_GAP + ROOM_OVER - below;   // the room (or the street) and the board share this
     if (Art.theme === 'manor') {
-      const both = vh - (strip.bottom + sy) - ROOM_GAP + ROOM_OVER - below;   // the room and the board share this
       if (both - bwMax >= ROOM_MIN) { bw = bwMax; Hv = Math.min(ROOM_TALL, both - bwMax); }
       else if (both - bwMin >= ROOM_LEAST) { bw = Math.max(bwMin, Math.min(bwMax, both - ROOM_MIN)); Hv = both - bw; }
-    }
+    } else if (window.FESTSCENE && both - Math.floor(bw) >= FEST_LEAST) Hv = Math.min(ROOM_TALL, both - Math.floor(bw));
     bw = Math.floor(bw); Hv = Math.floor(Hv);
     document.documentElement.style.setProperty('--bw', bw + 'px');
     document.documentElement.style.setProperty('--tip-y', Math.round(strip.bottom - app.getBoundingClientRect().top + 2) + 'px');
@@ -179,24 +181,26 @@
     drawRoom();
     return bw / (S.settings.size + 2 * LanternBoard.PAD);
   }
-  /* Lantern Manor's room (js/manor.js): on an iPad, fixed to the bottom of the screen in the space left under the game */
+  /* Lantern Manor's room (js/manor.js): on an iPad, fixed to the bottom of the screen in the space left under the game.
+     On phones, both looks: the manor's parlour or the festival street (js/festscene.js) behind the board. */
   let roomKey = '';
   function drawRoom() {
     const el = $('room');
-    if (Art.theme !== 'manor') { el.classList.remove('fits'); roomKey = ''; return; }
     const W = document.documentElement.clientWidth, H = window.innerHeight;
     if (!TABLET.matches) {
       if (!phoneRoom) { el.classList.remove('fits'); roomKey = ''; return; }
       const top = phoneRoom.top - window.scrollY, h = Math.max(H, document.documentElement.scrollHeight) - phoneRoom.top;
       el.classList.add('fits');
       el.style.top = top + 'px'; el.style.height = h + 'px';
-      const k = 'p' + W + 'x' + h + 'x' + phoneRoom.Hv;
+      const t = document.querySelector('.tools').getBoundingClientRect(), tools = { left: Math.round(t.left), right: Math.round(t.right), bottom: Math.round(t.bottom - top) };
+      const k = Art.theme + W + 'x' + h + 'x' + phoneRoom.Hv + (Art.theme === 'manor' ? '' : 'x' + tools.left + 'x' + tools.bottom);
       if (k === roomKey) return;
       roomKey = k;
       el.setAttribute('viewBox', `0 0 ${W} ${h}`);
-      el.innerHTML = MANOR.phoneRoom(W, h, phoneRoom.Hv);
+      el.innerHTML = Art.theme === 'manor' ? MANOR.phoneRoom(W, h, phoneRoom.Hv) : FESTSCENE.phoneScene(W, h, phoneRoom.Hv, tools);
       return;
     }
+    if (Art.theme !== 'manor') { el.classList.remove('fits'); roomKey = ''; return; }
     el.style.top = '';
     const free = H - $('app').getBoundingClientRect().bottom + 14;
     const h = Math.round(Math.min(TABLET.matches ? 210 : 170, free));
@@ -845,6 +849,7 @@
     L.setAttribute('viewBox', `0 0 ${w} 44`);
     L.innerHTML = Art.lightString(-10, 2, w + 10, 2, { sag: 6, gap: 26, r: 3.2, lanterns: 4 });
     L.querySelectorAll('.bk').forEach((c, k) => { c.classList.add('bulb'); c.style.animationDelay = (k * 0.74 % 2.8).toFixed(2) + 's'; });
+    drawRoom();
   }
   window.addEventListener('resize', decorate);
 

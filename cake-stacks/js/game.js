@@ -189,9 +189,23 @@
       const wainTop = Math.round(Math.min(padTop - 8, under + Math.max(10, (padTop - under) / 2)));
       o = { wainTop, floorTop: total - last >= 70 ? Math.max(wainTop + 60, total - 70) : total + 20 };
     }
+    // glow-up A: the tiles start under the pickers (the lowest tab above the board), or under the awning
+    const tabs = [...document.querySelectorAll(".tab")].map(e => e.getBoundingClientRect()).filter(r => r.height && r.bottom <= b.top);
+    o.tileTop = tabs.length ? Math.max(...tabs.map(r => r.bottom)) + sy + 8 : top;
     el.setAttribute("viewBox", `0 0 ${W} ${Math.round(total)}`);
     el.style.width = W + "px"; el.style.height = Math.round(total) + "px";
     el.innerHTML = ART.room(W, Math.round(total), Object.assign(o, { holes, top }));
+    paintTable(SIDEWAYS.matches ? o.floorTop : box(".pad").top + sy);
+  }
+  // glow-up A (2026-12-31): the counter is an oak display table (js/art.js table), drawn to measure under the cells,
+  // its legs reaching down to legB (page y): the number pad on phones, the floor on a sideways iPad
+  function paintTable(legB) {
+    const b = $("board"), ctr = b.querySelector(".counter"), cl = b.querySelector(".cloth");
+    if (!ctr || !cl || !ART.table) return;
+    const br = b.getBoundingClientRect(), c = ctr.getBoundingClientRect(), t = cl.getBoundingClientRect();
+    let lay = b.querySelector(".table");
+    if (!lay) { lay = document.createElement("div"); lay.className = "table"; lay.setAttribute("aria-hidden", "true"); b.insertBefore(lay, b.firstChild); }
+    lay.innerHTML = ART.table(br.width, br.height, c.left - br.left, c.top - br.top, c.width, c.height, t.left - br.left, t.top - br.top, t.width, t.height, legB - scrollY - br.top);
   }
   window.addEventListener("resize", fitBoard);
   window.addEventListener("load", fitBoard);
