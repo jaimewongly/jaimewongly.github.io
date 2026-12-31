@@ -171,7 +171,6 @@ h1 { margin: 0; font-size: clamp(28px, 6vw, 40px); font-weight: 600; color: var(
   display: flex; align-items: center; gap: 12px; padding: 10px 14px; }
 .win-card h2 { text-align: left; margin: 0; font-size: 22px; }
 .win-card p { margin: 0; color: var(--ink-soft); font-size: 15px; }
-.win-card .new-best { color: #3f8f3d; font-weight: 600; }
 .win-words { flex: 1; min-width: 0; }
 .win-card .sheet-btns { margin: 0; flex: none; }
 .win-card .btn { padding: 0 16px; }
