@@ -46,7 +46,9 @@
     return "day";
   }
   function hashStr(s) { let h = 2166136261; for (const c of s) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return ((h >>> 0) % 100000) / 100000; }
-  const now = new Date();
+  // (a holiday test, js/town-holiday.js ?hol= / ?holat=, moves the town to that date too)
+  const HOL = window.TOWN_HOLIDAY || {};
+  const now = HOL.clock || new Date();
   const SEASONS = ["spring", "summer", "autumn", "winter"], TIMES = ["day", "dusk", "night", "dawn"];
   const season = SEASONS.includes(q.get("season")) ? q.get("season") : seasonOf(now);
   // New Year's Eve (Jaime, 2026-12-30): all of Dec 31 to 2am on Jan 1 by the device's clock, the town sky is night for
@@ -481,7 +483,7 @@
     const spots = (SPOTS[layout] || SPOTS.phone)(L);
     // (the scarecrow keeps its own colours, only a little dimmed at night like the friends, so its smile still shows)
     const keepFace = (html) => (dark || time === "dusk" ? `<g class="sn-keep" style="filter:brightness(${dark ? .8 : .95}) saturate(${dark ? .85 : 1})">${html}</g>` : `<g class="sn-keep">${html}</g>`);
-    let ground = (spots[season] || []).map(([n, x, y, size, v]) => (n === "snowman" ? snowman(x, y, size) : n === "scarecrow" ? keepFace(prop(n, x, y, size, v || 0)) : prop(n, x, y, size, v || 0))).join("");
+    let ground = (spots[season] || []).filter(([n]) => !(n === "snowman" && HOL.noChristmas)).map(([n, x, y, size, v]) => (n === "snowman" ? snowman(x, y, size) : n === "scarecrow" ? keepFace(prop(n, x, y, size, v || 0)) : prop(n, x, y, size, v || 0))).join("");
     if (S.rain) ground += puddles(layout);
     if (ground && firstB) add(ground, firstB);
     // the Windmill Garden's carrots: little pumpkins in autumn, snowed under in winter; and the lawn's flower beds
@@ -523,11 +525,13 @@
 
     // 4. winter: snow caps on every building, lights on every building, the Christmas tree; night: the lighthouse beam
     if (S.winter) {
-      blds.forEach((b) => { snowCap(b, b.getAttribute("data-b") === "island" ? 2.6 : 4.2); xmasLights(b); });
-      const xt = spots.xtree; if (xt && firstB) add(xmasTree(xt[0], xt[1], xt[2]), firstB);
+      // (a holiday dresses the buildings with its own strings instead; Lunar New Year and the town's birthday put the
+      // Christmas tree and the snowman away too, js/town-holiday.js)
+      blds.forEach((b) => { snowCap(b, b.getAttribute("data-b") === "island" ? 2.6 : 4.2); if (!HOL.dressesBuildings) xmasLights(b); });
+      const xt = spots.xtree; if (xt && firstB && !HOL.noChristmas) add(xmasTree(xt[0], xt[1], xt[2]), firstB);
       // the snowy tops of the far-off balloon, blimp and boats stay as they are
     }
-    if (!S.winter) unlit.forEach((b) => xmasLights(b, true));
+    if (!S.winter && !HOL.dressesBuildings) unlit.forEach((b) => xmasLights(b, true));
     if (dark) blds.forEach((b) => { if (b.getAttribute("data-b") === "harbour" && /lighthouse/.test(b.getAttribute("data-v") || "")) beam(b); });
 
     // 5. the moving bits: below the signs, above everything else
@@ -543,6 +547,7 @@
     const town = svg.closest(".town");
     if (town) town.style.background = layout === "phone" && (time !== "day" || S.winter) ? tint(S.winter ? "#a9cde0" : "#a8dcf0") : "";
     if (q.get("seasondebug")) console.log("town season", S, "lit", lit);
+    if (HOL.id && HOL.apply) HOL.apply(svg, layout);   // the holiday's look, over the season's (js/town-holiday.js)
   }
 
   // ---------- shooting stars (Jaime, 2026-12-27: "at nighttime, probably we should see some shooting stars") ----------
@@ -574,5 +579,7 @@
 
   // test: one building group's winter-night dressing on its own (the variants contact sheet uses it)
   function dress(b) { const n = lightWindows(b) || lightDoor(b); if (S.winter) { snowCap(b, 4.2); xmasLights(b); } else if (!n) xmasLights(b, true); return n; }
-  window.TOWN_SEASON = { state: S, hooks: { tree }, apply, dress, shoot };
+    // where this season's ground pieces stand ([name, x, y, size]), so the holiday's pieces keep off them
+  function groundSpots(layout) { const T = window.TOWN_ART, L = T && T.LAYOUTS[layout]; if (!L) return []; const sp = (SPOTS[layout] || SPOTS.phone)(L); return (sp[season] || []).filter(([n]) => !(n === "snowman" && HOL.noChristmas)); }
+  window.TOWN_SEASON = { state: S, hooks: { tree }, apply, dress, shoot, tint, eaves, groundSpots };
 })();
