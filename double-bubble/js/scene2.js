@@ -143,6 +143,7 @@ ${side === "r" ? `        <svg y="15%" width="34" height="40" overflow="visible"
     if (!help) return;
     const S = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
     const ct = Math.round(Math.max(help.getBoundingClientRect().bottom + 64, H - 104)), gl = ct + 14, base = Math.max(gl + 44, Math.min(H - 26, gl + 74));   // never folds up on a short screen
+    if (ct >= H) { counter.innerHTML = ""; return; }   // a short screen: the counter would be off the bottom anyway
     let g = "";
     // on the counter: a strawberry cake on a stand, a roll cake on a plate, the teapot and a cup (spread out more on wide screens)
     const top = [["cake-stand", 0.17, 34, 76], ["cake-roll", 0.42, 26, 48], ["teapot", 0.64, 24, 50], ["teacup", 0.85, 20, 36]];
@@ -158,7 +159,7 @@ ${side === "r" ? `        <svg y="15%" width="34" height="40" overflow="visible"
     g += `<path d="M16 ${gl + 8} L34 ${gl + 26} M28 ${gl + 8} L36 ${gl + 16} M${W - 90} ${gl + 8} L${W - 72} ${gl + 26}" stroke="#fffdf8" stroke-width="3.2" stroke-linecap="round" opacity=".85"/>`;
     g += `<rect x="-4" y="${gl}" width="${W + 8}" height="5" fill="#f2c25e" ${S(1.8)}/>`;
     // the base: pastel mint tiles with grout, a brass kick rail
-    g += `<rect x="-4" y="${base}" width="${W + 8}" height="${H - base + 4}" fill="#bfe5d4" ${S(2.4)}/>`;
+    g += `<rect x="-4" y="${base}" width="${W + 8}" height="${Math.max(0, H - base + 4)}" fill="#bfe5d4" ${S(2.4)}/>`;
     for (let x = -8, k = 0; x < W; x += 26, k++) for (let y = base + 4, r = 0; y < H; y += 13, r++) g += `<rect x="${x + (r % 2) * 13}" y="${y}" width="24" height="11" rx="2" fill="${(k + r) % 3 ? "#cdeadc" : "#b3dcc9"}"/>`;
     g += `<rect x="-4" y="${base}" width="${W + 8}" height="4" fill="#f2c25e" ${S(1.6)}/>`;
     counter.setAttribute("viewBox", `0 0 ${W} ${H}`);
