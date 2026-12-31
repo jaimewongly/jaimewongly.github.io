@@ -175,7 +175,7 @@ def main():
         fails.append(f"stationery for {f} but no letters")
     # the seasonal cards and postcards (letters-cards.js): unique ids (never shared with a letter), known friends and
     # places, a proper season, their baked pictures in img/letters/, and the same no-! / no-closing-question rule
-    lc = read("letters-cards.js")
+    lc = read("letters-cards.js") + (read("letters-postcards.js") if os.path.exists(os.path.join(JS, "letters-postcards.js")) else "")   # + a postcard from every game
     pieces = re.findall(r'\{ id: "((?:card|post)-[^"]+)", f: "([^"]+)",(.*?)t: "((?:[^"\\]|\\.)*)"', lc, re.S)
     places = set(re.findall(r'": "(\w+)"', games[games.index("window.ARCADE_PLACE"):games.index("};", games.index("window.ARCADE_PLACE"))]))
     imgs = os.path.join(JS, "..", "img", "letters")

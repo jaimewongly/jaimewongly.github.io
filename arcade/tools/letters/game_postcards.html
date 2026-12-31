@@ -1,0 +1,47 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>A postcard from every game: contact sheet</title>
+<!-- The contact sheet of the game postcards (js/letters-postcards.js), drawn exactly as the town shows them. Serve the
+     repo root and open /arcade/tools/letters/game_postcards.html (?backs=1 adds the back of each one). Every game's
+     postcard is on it, labelled with the game and the sender, so none is left off a review. -->
+<link rel="stylesheet" href="../../css/town.css">
+<style>
+  body { margin: 0; padding: 24px 26px 30px; background: #f4ead8; width: 1500px; height: auto; overflow: visible; display: block; }
+  h1 { margin: 0 0 4px; font-size: 30px; font-weight: 900; }
+  .note { margin: 0 0 16px; font-size: 15px; font-weight: 700; }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px 12px; }
+  .grid figure { margin: 0; width: 237px; font-size: 12.5px; font-weight: 800; }
+  .grid figure figcaption { margin-top: 2px; line-height: 1.25; }
+  .grid figure figcaption small { display: block; font-weight: 700; opacity: .8; }
+</style>
+</head>
+<body>
+<h1>A postcard from every game</h1>
+<p class="note" id="n"></p>
+<div class="grid" id="all"></div>
+<script>window.LETTERS_CARDS_BASE = "../../img/letters/"; window.LETTERS_VISIT_SRC = "../../../dress-up/js/visit.js";</script>
+<script src="../../js/games.js"></script>
+<script src="../../js/letters-art.js"></script>
+<script src="../../js/letters-data.js"></script>
+<script src="../../../dress-up/js/visit.js"></script>
+<script src="../../js/letters-cards.js"></script>
+<script src="../../js/letters-postcards.js"></script>
+<script>
+(async function () {
+  const LC = window.LETTERS_CARDS, A = window.LETTERS_ART, backs = new URLSearchParams(location.search).get("backs");
+  await LC.ready();
+  const at = new Date(2026, 11, 30).getTime(), G = {};
+  (window.ARCADE_GAMES || []).forEach((g) => { G[g.id] = g.name; });
+  const mine = LC.posts.filter((p) => /^game:/.test(p.src || ""));
+  document.getElementById("n").textContent = `${mine.length} game postcards, each sent once the game has been played. Game, then sender and where.`;
+  const post = (h) => `<div class="lc-post"><div class="lc-face">${h}</div></div>`;
+  document.getElementById("all").innerHTML = mine.map((p) => { const r = Object.assign({ at }, p);
+    return `<figure>${post(LC.postFront(r))}${backs ? post(LC.postBack(r)) : ""}<figcaption>${G[p.g[0]] || p.g[0]}<small>${A.F[p.f].name}, ${p.where}</small></figcaption></figure>`; }).join("");
+  setTimeout(() => { document.body.dataset.ready = "1"; }, 600);
+})();
+</script>
+</body>
+</html>

@@ -58,8 +58,33 @@ Do all of these. Missing one has happened before (no notice paper, no portfolio 
 | 11 | Smoke the game and the arcade; check the town at phone and iPad size (`town.html?board=demo&n=4&news=1` shows the board) | [testing.md](testing.md) |
 | 12 | Push; load the live page; run the robot against the live site | |
 | 13 | **Portfolio card**, first in its kind group, counts bumped | [covers-og-portfolio.md](covers-og-portfolio.md) |
-| 14 | Handbook: add the game to `games.md` (and `cast.md` if a buddy changed) | `arcade-handbook` |
-| 15 | Tell Jaime it's live in one short message with the link; say once if something needs her own ears or eyes | |
+| 14 | ~~Friend postcard~~: RETIRED 2026-12-30 (Jaime: the pictures came out too plain); skip this step | `arcade/js/letters-postcards.js`, `arcade/tools/letters/game_shots.py` |
+| 15 | Handbook: add the game to `games.md` (and `cast.md` if a buddy changed) | `arcade-handbook` |
+| 16 | Tell Jaime it's live in one short message with the link; say once if something needs her own ears or eyes | |
+
+## Friend postcards: RETIRED 2026-12-30, kept for reference only
+
+Jaime, 2026-12-30: "we should have a postcard for every game". Every game has a postcard in the town mailbox, from a
+friend who is there, sent only once she has played that game. A new game gets its postcard at launch:
+
+1. **Who sends it.** The game's home friend, or its cover buddy; if that friend already has four game postcards,
+   another friend who fits the place. Every friend should send some (`cast.md` lists the 21).
+2. **The words.** One line in `arcade/js/letters-postcards.js`: `{ id: "post-<id>", f: "<friend>", g: ["<id>"],
+   src: "game:<id>", title, where, me, t }`. `title` is the plate on the picture (2 or 3 words), `where` sits under
+   the sender's name on the back ("at the tide pools"). `t`: about 30 words in that friend's own voice (their
+   section in `letters-data.js` says how they write: Baba's exact times, Pip's nose, the moles saying hello) about
+   being at or playing that place. No "!", no closing question, no guilt, nagging or streaks.
+3. **The picture.** A recipe line for the game in `arcade/tools/letters/game_shots.py`: the game's own scene
+   (the default; `keep` the board if it is plain HTML, `go` to press through its menus), or `compose` (its backdrop
+   with its mid-game cover board from `arcade/tools/covers/boards/`) when a fresh board would look empty. Then
+   `python arcade/tools/letters/make_letter_art.py --only post-<id>` bakes `arcade/img/letters/post-<id>.webp`.
+   `me` puts the tiny sender in the corner the picture keeps clear (`{ x: 96, ... }` lower left, `x: 584` lower right).
+4. **Look at it.** `arcade/tools/letters/game_postcards.html` (repo served) shows every game postcard as the town
+   draws it, labelled. Same review as all art: Mr. Picky plus an independent reviewer. An empty or weak picture
+   doesn't ship: fix the recipe first. House rules apply (flat colour, #7a4e32 outline, no stripe, gingham or
+   checker backgrounds, no barns, no bugs but beetles, fireflies, caterpillars and snails).
+5. **Check.** `python arcade/tools/letters/check_letters.py` (0 fail) and `python arcade/tools/letters/robot_cards.py`,
+   then bump `letters-postcards.js?v=` in `arcade/town.html` and the arcade `CACHE`.
 
 ## Notice-board notices: small cards, several to a page
 

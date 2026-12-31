@@ -13,6 +13,8 @@ Postcard pictures: each place's own art, taken from the game with one headless E
   room:<id>         a town room (arcade/room.html?b=<id>), its buttons and pills hidden
   museum:<room>     a museum room (arcade/museum.html#<room>), its header and chips hidden
   jazz:<look>       a Jazz Jam venue's stage drawing (jazz-jam/img/stage-<look>.svg), the solo tags hidden
+  game:<id>         a game's own postcard (js/letters-postcards.js): its scene, or its backdrop with its cover board
+                    (the recipes are in game_shots.py)
 SPOT below picks the band of each picture (top of the crop as a fraction of the scene's height, and how wide).
 Serves the repo itself on --port (127.0.0.1) and drives one Edge on --port+1 (tools/smoke/cdp.py).
 Re-run after a redraw of a place, then bump the town's ?v for letters-cards.js and the arcade CACHE."""
@@ -38,7 +40,8 @@ HIDE_MUSEUM = "header, .mu-top, .mu-chips, .mu-chip, .mu-floor, .mu-scroll, .mu-
 
 
 def posts():
-    src = open(os.path.join(ROOT, "arcade", "js", "letters-cards.js"), encoding="utf-8").read()
+    src = "".join(open(os.path.join(ROOT, "arcade", "js", n), encoding="utf-8").read() for n in ("letters-cards.js", "letters-postcards.js")
+                  if os.path.exists(os.path.join(ROOT, "arcade", "js", n)))
     return re.findall(r'\{ id: "(post-[^"]+)", f: "[^"]+",.*?src: "([^"]+)"', src)
 
 
@@ -89,6 +92,9 @@ def rect(b, sel):
 
 def shoot(b, base, src):
     kind, what = src.split(":")
+    if kind == "game":
+        import game_shots
+        return game_shots.shoot(b, base, what)
     if kind == "racer":
         page(b, f"{base}/racer/index.html?track={what}&demo&nosw", 800, 560, 2)
         wait(b, "window.__racer && __racer.state && __racer.state !== 'loading'", 400)
@@ -160,7 +166,7 @@ def main():
                 for i, t in enumerate([0.0, 0.15, 0.3, 0.45, 0.6]):
                     c = band(im, t, 1.0).resize((322, 206)); sheet.paste(c, (int(W * th / H) + 20 + i * 330, 20)); dr.text((int(W * th / H) + 20 + i * 330, 4), f"{t}", fill="#7a4e32")
                 sheet.save(os.path.join(a.survey, pid + ".jpg"), quality=80); print("survey", pid); continue
-            if src.startswith("racer:"): c = im
+            if src.startswith(("racer:", "game:")): c = im
             else: top, wf = SPOT.get(src, (0.3, 1.0)); c = band(im, top, wf)
             p = os.path.join(OUT, pid + ".webp"); c.resize((PW, PH), Image.LANCZOS).save(p, "WEBP", quality=82, method=6)
             print(f"{pid:<22} {src:<22} {os.path.getsize(p) // 1024} KB")
