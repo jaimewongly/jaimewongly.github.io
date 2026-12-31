@@ -1,0 +1,59 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Weigh-In: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=block" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; font-family: Fredoka, sans-serif; } #board { display: block; width: 520px; height: auto; }</style></head>
+<body data-theme="beetles">
+<!-- The arcade cover's board picture for Weigh-In (render_covers.py LIVE_BOARDS). It lives here, not in weigh-in/, and
+     draws with the game's own code: the Beetle Weigh-In summer fair wall (themes/beetles.js: the show tent, bunting, sky
+     and meadow) and two of its balance scales (js/art.js) on the linen show cloth, a Medium show part way (two weights
+     written in, one beetle picked). The beetles are Beetle Match's own drawings. ?seed= picks another show. -->
+<svg id="board" viewBox="0 -40 390 504"></svg>
+<script src="../../../house/js/house-icons.js"></script>
+<script src="../../../house/js/props.js"></script>
+<script src="../../../house/js/trees.js"></script>
+<script src="../../../weigh-in/js/logic.js"></script>
+<script src="../../../weigh-in/themes/beetles.js"></script>
+<script src="../../../weigh-in/js/art.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search), OL = "#7a4e32";
+  const B = "../../../beetle-match/img/";
+  const all = (await (await fetch(B + "beetles.json")).json()).filter((b) => b && b.id && b.svg);
+  const want = (q.get("ids") || "golden,ladybird,stag,rhino,jewel,rosalia").split(",");
+  let seed = +(q.get("seed") || 7), p = null;
+  // a Medium show whose first two scales have a stacked pan (so the cover shows a full pan)
+  for (let k = 0; k < 400 && !p; k++, seed++) {
+    const c = WEIGH.make("medium", seed);
+    if (c.scales.length >= 2 && c.scales.slice(0, 2).some((s) => s.l.length + s.r.length > 2) && c.scales.slice(0, 2).every((s) => s.tip !== 0)) p = c;
+  }
+  const pool = want.map((id) => all.find((b) => b.id === id)).filter(Boolean).concat(all.filter((b) => !want.includes(b.id)));
+  const items = pool.slice(0, p.n).map((b) => ({ id: b.id, name: b.name, src: B + b.svg }));
+  await Promise.all(items.map((it) => new Promise((ok) => { const i = new Image(); i.onload = i.onerror = ok; i.src = it.src; })));
+  // part way: two weights written in (the ones the first scale shows), the next beetle picked
+  const vals = new Array(p.n).fill(0), seen = [...p.scales[0].l, ...p.scales[0].r];
+  seen.slice(0, 2).forEach((i) => { vals[i] = p.w[i]; });
+  const sel = [...p.scales[1].l, ...p.scales[1].r].find((i) => !vals[i]);
+  const T = WEIGH_THEMES.beetles, H = 464;
+  let s = `<defs><clipPath id="bd"><rect x="0" y="-40" width="390" height="${H + 40}" rx="14"/></clipPath></defs><g clip-path="url(#bd)">`;
+  s += `<rect x="0" y="-40" width="390" height="60" fill="#bfe3ec"/><g transform="translate(0 6)">${T.wall(390, H, WEIGH.rng(5151))}</g>`;
+  // the linen show cloth on its honey-wood rail (the game's #shelf look)
+  const X = 14, Y = 120, W = 362, HH = 326;
+  s += `<rect x="${X}" y="${Y + 5}" width="${W}" height="${HH}" rx="16" fill="#8a5a34"/>`;
+  s += `<rect x="${X}" y="${Y}" width="${W}" height="${HH}" rx="16" fill="#c9935a" stroke="${OL}" stroke-width="2.5"/>`;
+  s += `<rect x="${X + 8}" y="${Y + 8}" width="${W - 16}" height="${HH - 16}" rx="10" fill="#f6ead0" stroke="${OL}" stroke-width="2"/>`;
+  s += `<rect x="${X + 14}" y="${Y + 14}" width="${W - 28}" height="${HH - 28}" rx="8" fill="none" stroke="#d9b97a" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  const k = (W - 24) / 360;
+  [0, 1].forEach((j) => {
+    const y = Y + 12 + j * 160 * k;
+    if (j) s += `<path d="M${X + 16} ${y}H${X + W - 16}" stroke="#e2cc9c" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+    s += `<g transform="translate(${X + 12} ${y}) scale(${k})">${ART.scale(p.scales[j], j + 1, items, vals, { sel: j === 1 ? sel : -1, agree: false })}</g>`;
+  });
+  s += `</g><rect x="0" y="-40" width="390" height="${H + 40}" rx="14" fill="none" stroke="${OL}" stroke-width="3"/>`;
+  document.getElementById("board").innerHTML = s;
+  await (document.fonts ? document.fonts.ready : Promise.resolve());
+  setTimeout(() => { document.title = "ready"; }, 400);
+})();
+</script>
+</body>
+</html>
