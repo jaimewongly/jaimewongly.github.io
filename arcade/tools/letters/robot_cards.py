@@ -13,7 +13,15 @@ Checks, on the real town page at phone size:
   - the loop: nothing repeats until every piece of its kind has come (letters: every one she can get right now); then
     from the beginning (cards season by season),
     saved in cozy.letters.v1; an older save still works; postcards are addressed to the town mailbox;
+  - the holiday cards (js/letters-holidays.js): each holiday's window (first day, the day itself, last day, and the
+    days just outside), early and late arrivals (3 days either side), the 20-hour gap, a holiday card going ahead of
+    the season's card, one per holiday per year, the season's card still coming once that season, the Halloween weekly
+    spread through October (no repeats until all eight have come), the loop, and the cards showing right (the April
+    Fools' front pretends, the inside lets the joke out; Arcade Day signed by everyone and naming the town, a renamed
+    town too; the year's animal filled in);
   - no page errors, and the words never spill out of a postcard's back.
+The page runs on a fixed clock (Dec 22, 2026, noon: winter, outside every holiday window), so the checks don't depend
+on the day they run.
 Exit 1 on any failure."""
 import argparse, functools, http.server, json, os, sys, threading, time
 HERE = os.path.dirname(os.path.abspath(__file__)); ROOT = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -24,6 +32,80 @@ fails = []
 def ok(cond, what):
     print(("PASS " if cond else "FAIL ") + what)
     if not cond: fails.append(what)
+
+
+HOL_JS = r"""
+const LC = LETTERS_CARDS, CL = COZY_LETTERS, S = CL.state(), DAY = 864e5, out = {};
+const at = (y, m, d, h = 12) => new Date(y, m - 1, d, h).getTime();
+const reset = () => { S.wait = null; S.next = 0; S.hol = {}; S.sent = { 'baba-rain-book': 1 }; delete S.loop; S.read = []; S.cardSeason = null; };
+const read = (t) => { if (S.wait) { S.read.push(Object.assign({}, S.wait, { r: t })); S.wait = null; S.next = t + 4 * DAY; } };
+const kind = () => S.wait ? (LC.BY[S.wait.id] && LC.BY[S.wait.id].hol ? 'hol:' + LC.BY[S.wait.id].s : CL.kindOf(S.wait) || 'letter') : null;
+localStorage.setItem('arcade.played', '{}');
+// 1. each holiday's window: open on the first day, the day itself and the last day; shut the day before and after
+const W = {
+  arcadeday: [[[2027, 12, 24], [2027, 12, 27], [2027, 12, 30]], [[2027, 12, 23], [2027, 12, 31]]],
+  newyear: [[[2027, 12, 29], [2028, 1, 1], [2028, 1, 4]], [[2027, 12, 28], [2028, 1, 5]]],
+  valentine: [[[2027, 2, 11], [2027, 2, 14], [2027, 2, 17]], [[2027, 2, 10], [2027, 2, 18]]],
+  fools: [[[2027, 3, 29], [2027, 4, 1], [2027, 4, 4]], [[2027, 3, 28], [2027, 4, 5]]],
+  earth: [[[2027, 4, 19], [2027, 4, 22], [2027, 4, 25]], [[2027, 4, 18], [2027, 4, 26]]],
+  lunar: [[[2027, 2, 3], [2027, 2, 6], [2027, 2, 12], [2028, 1, 23], [2028, 2, 1]], [[2027, 2, 2], [2027, 2, 13], [2028, 1, 22], [2028, 2, 2]]],
+  harvest: [[[2027, 10, 8], [2027, 10, 12], [2027, 10, 16]], [[2027, 10, 7], [2027, 10, 17]]],
+  halloween: [[[2027, 10, 1], [2027, 10, 15], [2027, 10, 31]], [[2027, 9, 30], [2027, 11, 1]]],
+};
+reset(); out.windows = [];
+for (const h of Object.keys(W)) { const c = LC.hols.find((x) => x.s === h);
+  W[h][0].forEach((d) => { if (!CL.eligible(c.id, at(...d))) out.windows.push(h + ' shut on ' + d.join('-')); });
+  W[h][1].forEach((d) => { if (CL.eligible(c.id, at(...d))) out.windows.push(h + ' open on ' + d.join('-')); }); }
+// 2. early and late: she read a letter recently, so the usual 3-5 day wait isn't over; in the window it comes anyway
+const arrive = (t, lastRead) => { reset(); S.read = [{ id: 'baba-rain-book', f: 'baba', at: lastRead - 1000, r: lastRead, t: 'x' }]; S.next = lastRead + 4 * DAY; CL.check(t); return kind(); };
+out.early = arrive(at(2027, 2, 11), at(2027, 2, 9)); out.late = arrive(at(2027, 2, 17), at(2027, 2, 15));
+out.after = arrive(at(2027, 2, 18), at(2027, 2, 16)); out.fresh10h = arrive(at(2027, 2, 14, 20), at(2027, 2, 14, 10)); out.fresh21h = arrive(at(2027, 2, 15, 9), at(2027, 2, 14, 10));
+out.foolsEarly = arrive(at(2027, 3, 29, 9), at(2027, 3, 27)); out.lunarLate = arrive(at(2028, 2, 1, 18), at(2028, 1, 30));
+// 3. ahead of everything: the season's card is due too (a new season); the holiday comes first, the season's card
+//    with the next mail, then neither again
+reset(); CL.check(at(2027, 4, 1)); out.first = kind();
+read(at(2027, 4, 1, 13)); S.next = 0; CL.check(at(2027, 4, 2)); out.second = kind();
+read(at(2027, 4, 2, 13)); S.next = 0; CL.check(at(2027, 4, 3)); out.third = kind();
+// 4. once per holiday per year; the other card next year; then the loop from the beginning
+reset(); const vals = [];
+for (const y of [2027, 2028, 2029]) { for (const d of [12, 13, 14, 15, 16]) { S.next = 0; S.cardSeason = LC.seasonKey(new Date(at(y, 2, d))); CL.check(at(y, 2, d)); if (S.wait && kind() === 'hol:valentine') vals.push(y + ':' + S.wait.id); read(at(y, 2, d, 14)); } }
+out.vals = vals;
+// 5. October: she visits every day and reads what came; one Halloween card a week, Harvest Thanks once
+const october = (y) => { const got = []; let harvest = 0; for (let d = 1; d <= 31; d++) { const t = at(y, 10, d); CL.check(t); const k = kind(); if (k === 'hol:halloween') got.push([d, S.wait.id]); if (k === 'hol:harvest') harvest++; read(t + 36e5); } return { got, harvest }; };
+reset(); S.cardSeason = 'x'; out.oct1 = october(2027); out.oct2 = october(2028);
+out.halloweenAll = LC.hols.filter((c) => c.s === 'halloween').map((c) => c.id);
+// 6. the cards show right
+reset(); CL.deliver('card-hol-fools-jingles'); out.foolsFront = LC.cardFront(S.wait).indexOf('Merry Christmas') >= 0; out.foolsInside = LC.cardInside(S.wait).indexOf("April Fools'") >= 0;
+reset(); __clock(at(2027, 2, 7)); CL.deliver('card-hol-lunar-lion'); out.lunarText = LC.fill(S.wait.t, new Date(S.wait.at)); out.lunarFront = /Year of the Goat/.test(LC.cardFront(S.wait));
+reset(); CL.deliver('card-hol-arcadeday-baba'); const ins = LC.cardInside(S.wait), nm = COZY_TOWN.get();
+out.bdaySeals = (ins.match(/<svg/g) || []).length; out.bdayName = nm === 'Sunville' && ins.indexOf(nm) >= 0 && LC.cardFront(S.wait).indexOf('Happy Birthday, ' + nm) >= 0;
+COZY_TOWN.set('Maple Hollow'); out.renamed = LC.cardFront(S.wait).indexOf('Happy Birthday, Maple Hollow') >= 0 && LC.cardInside(S.wait).indexOf('Sunville') < 0; COZY_TOWN.set('Sunville');
+__clock(at(2026, 12, 22)); reset();
+return JSON.stringify(out);
+"""
+
+
+def holidays(b, base, js, wait, ok):
+    b.cmd("Page.navigate", url=f"{base}/arcade/town.html?season=winter&time=day"); wait("window.COZY_LETTERS && window.LETTERS_CARDS && LETTERS_CARDS.hols.length && window.COZY_TOWN")
+    js("window.__ready = 0; LETTERS_CARDS.ready().then(() => { window.__ready = 1; }); 1"); wait("window.__ready", 150)
+    r = json.loads(js("(() => {" + HOL_JS + "})()", 90))
+    ok(not r["windows"], f"every holiday's window opens and shuts on the right days {r['windows']}")
+    ok(r["early"] == "hol:valentine" and r["late"] == "hol:valentine", f"a holiday card comes early (3 days before) and late (3 days after), skipping the wait; Valentine's before Lunar New Year ({r['early']}, {r['late']})")
+    ok(r["foolsEarly"] == "hol:fools" and r["lunarLate"] == "hol:lunar", f"April Fools' early and Lunar New Year late too ({r['foolsEarly']}, {r['lunarLate']})")
+    ok(r["after"] is None, f"after the window, the usual wait again ({r['after']})")
+    ok(r["fresh10h"] is None and r["fresh21h"] == "hol:valentine", f"never within 20 hours of the last mail read ({r['fresh10h']}, {r['fresh21h']})")
+    ok(r["first"] == "hol:fools" and r["second"] == "card" and r["third"] not in ("hol:fools", "card", None), f"the holiday goes ahead of the season's card, which comes next, once ({r['first']}, {r['second']}, {r['third']})")
+    v = r["vals"]; ids = [x.split(":", 1)[1] for x in v]
+    ok(len(v) == 3 and len(set(ids[:2])) == 2 and ids[2] == ids[0], f"one Valentine's card a year, the other next year, then the loop from the beginning ({v})")
+    for name, o in (("2027", r["oct1"]), ("2028", r["oct2"])):
+        weeks = [min(4, (d - 1) // 7) for d, _ in o["got"]]
+        ok(weeks == [0, 1, 2, 3, 4] and o["harvest"] == 1, f"October {name}: one Halloween card each week (Oct 1-7, 8-14, 15-21, 22-28, 29-31), Harvest Thanks once ({o['got']}, harvest {o['harvest']})")
+    all8, seen = r["halloweenAll"], [i for _, i in r["oct1"]["got"]] + [i for _, i in r["oct2"]["got"]]
+    ok(len(all8) == 8 and len(seen) >= 9 and set(seen[:8]) == set(all8) and seen[8] == seen[0], f"no Halloween card repeats until all eight have come, then from the beginning ({seen})")
+    ok(r["foolsFront"] and r["foolsInside"], "the April Fools' front pretends to be a Christmas card, and the inside lets the joke out")
+    ok("Goat" in r["lunarText"] and "{" not in r["lunarText"] and r["lunarFront"], f"the year's animal is filled in: {r['lunarText'][:90]}")
+    ok(r["bdaySeals"] >= 22 and r["bdayName"], f"Arcade Day is signed by everyone and names the town ({r['bdaySeals']} drawings)")
+    ok(r["renamed"], "a renamed town gets its own name on the Arcade Day card, even one already delivered")
 
 
 def main():
@@ -46,8 +128,13 @@ def main():
         return False
     try:
         b.cmd("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=2, mobile=True)
-        # a player who has had letters a while, played the rally and Jazz Jam, and is due a piece of mail (Dec 30: winter)
-        now = int(time.time() * 1000)
+        # the page's clock: fixed to Dec 22, 2026, noon (winter, no holiday window open), moved with __clock(ms)
+        now = int(time.mktime((2026, 12, 22, 12, 0, 0, 0, 0, -1)) * 1000)
+        b.cmd("Page.addScriptToEvaluateOnNewDocument", source="""(() => { const RD = Date; let off = %d - RD.now();
+          function FD(...a) { if (!(this instanceof FD)) return new RD(RD.now() + off).toString(); return a.length ? new RD(...a) : new RD(RD.now() + off); }
+          FD.prototype = RD.prototype; FD.now = () => RD.now() + off; FD.UTC = RD.UTC; FD.parse = RD.parse;
+          window.Date = FD; window.__clock = (t) => { off = t - RD.now(); }; })();""" % now)
+        # a player who has had letters a while, played the rally and Jazz Jam, and is due a piece of mail (winter)
         state = {"v": 1, "next": 0, "wait": None, "read": [{"id": "baba-rain-book", "f": "baba", "at": now - 9e8, "r": now - 8e8, "t": "x", "ps": ""}],
                  "sent": {"baba-rain-book": now - 9e8}, "hinted": 1}
         played = {"racer": now - 86400000, "jazz-jam": now - 86400000}
@@ -175,6 +262,7 @@ def main():
         ok(lz["count"] > 10 and lz["dupes"] == 0 and lz["first"] and lz["noBestPlay"], f"letters loop on what she can get now, oldest first, none twice in a round ({lz})")
         ok(lz["newPlay"], "a letter that newly fits comes ahead of any repeat")
         ok(lz["bests"] == 1, f"a new best brings one best letter, never a second for the same best ({lz['bests']})")
+        holidays(b, base, js, wait, ok)
         # an older save (no sent, no loop; or a broken loop) still works
         old = js("""(() => { localStorage.setItem('cozy.letters.v1', JSON.stringify({ v: 1, next: 0, wait: null, read: [], loop: 'x' })); return 1; })()""")
         b.cmd("Page.navigate", url=f"{base}/arcade/town.html?season=winter&time=day"); wait("window.COZY_LETTERS")
