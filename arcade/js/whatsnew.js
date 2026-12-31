@@ -6,6 +6,7 @@ window.ARCADE_WHATSNEW = [
   { date: "2026-12-31", items: [
     "A new puzzle at the Fairground: Weigh-In! Every prize beetle has a secret weight. Read the balance scales, tipped left, tipped right or perfectly level, and write each weight on the judge's card, then crown the heavyweight champ. Switch to Prize Gourds for the autumn giant gourd weigh-in, ribbons and all. Endless puzzles on Easy, Medium and Hard.",
     "A new puzzle at the Bakery: Icing on Top! At the Pudding & Co. patisserie, dust sugar through lace stencils, one layer over the next and in just the right order, until the cake matches the order card. Endless cakes on Easy, Medium and Hard, and a menu to browse every cake in the shop.",
+    "The museum café has a new archway through to a Pudding & Co. cake cabinet. Each new flavour you finish in Icing on Top takes its place on the shelves.",
   ] },
   { date: "2026-12-30", items: [
     "A new puzzle in the Cottage: Seating Plan! Friends are coming to dinner, and every one has a wish: next to a friend, right across from one, never beside another, by the window or by the kitchen door. Set out the place cards round a long table, a round one, a corner table or two tables until everyone is happy, and dinner is served. A fresh dinner every time, on Easy, Medium or Hard.",
