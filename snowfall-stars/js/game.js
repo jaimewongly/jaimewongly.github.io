@@ -173,12 +173,14 @@
     $('sizes').innerHTML = SIZES.map((s) => `<button data-size="${s}" aria-pressed="${s === S.settings.size}">${s}×${s}</button>`).join('');
     $('diffs').innerHTML = DIFFS.map((d) => `<button data-diff="${d}" aria-pressed="${d === S.settings.diff}">${DIFF_NAME[d]}</button>`).join('');
   }
-  const switchTo = (f) => { persist(); f(); start(); };
+  // a window left unfinished for another one counts as a game played (for the tips)
+  const leave = () => { if (!making && game && !game.solved && board && (board.stars.some(Boolean) || board.dots.some(Boolean))) firstTips.done(S.endless[sizeDiff()]); };
+  const switchTo = (f) => { persist(); leave(); f(); start(); };
   $('sizes').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; switchTo(() => (S.settings.size = +b.dataset.size)); });
   $('diffs').addEventListener('click', (e) => { const b = e.target.closest('button'); if (!b) return; switchTo(() => (S.settings.diff = b.dataset.diff)); });
   function nextWindow() {
     persist();
-    if (!making) start({ newPuzzle: true });
+    if (!making) { leave(); start({ newPuzzle: true }); }
   }
 
   const fmt = (ms) => { const s = Math.floor(ms / 1000); return Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0'); };
@@ -216,6 +218,37 @@
   ];
   const CONTROLS = 'Tap for a star · long-press or right-click for a “no star” dot';
   let tipMsg = null, tipMsgT = null, tipK = 0;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; }, 950);   // unless a line that isn't a tip came in meanwhile
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })('snowfall-stars.tips', '#tip.tipline');
   const unitName = (u) => (u < p.n ? 'row' : u < 2 * p.n ? 'column' : 'patch');
   const each = p => (p.k === 2 ? 'two' : 'one');
   function clash(r) {
@@ -227,12 +260,15 @@
   }
   function tipLine() {
     const t = $('tip'), r = board.res;
-    let text, cls = '';
+    let text, cls = '', tip = false;
     if (tipMsg) { text = tipMsg; cls = 'help'; }
     else if (S.settings.marks && !game.solved && clash(r)) { text = clash(r); cls = 'warn'; }
-    else text = S.wins > 0 ? TIPS[tipK % TIPS.length] : CONTROLS;
+    else { text = S.wins > 0 ? TIPS[tipK % TIPS.length] : CONTROLS; tip = true; }
+    // the controls and tips are tips (first 3 games only); a clash or a hint always shows
+    const off = tip && !firstTips.on;
     if (t.dataset.t !== text) { t.dataset.t = text; t.textContent = text; if (cls === 'help') t.insertAdjacentHTML('afterbegin', HOUSE_ICONS.svg('hint') + ' '); }
-    t.className = 'hint tip' + (cls ? ' ' + cls : '');
+    t.className = 'hint tip' + (cls ? ' ' + cls : '') + (tip ? ' tipline' : '');
+    t.style.visibility = off ? 'hidden' : ''; if (!off) t.style.opacity = '';
   }
   setInterval(() => { if (S.wins > 0 && !tipMsg && document.visibilityState === 'visible') { tipK++; if (board) tipLine(); } }, 9000);
   function say(msg) {
@@ -478,6 +514,7 @@
     S.wins = (S.wins || 0) + 1;   // read by the Arcade page
     S.endlessDone[sizeDiff()] = (S.endlessDone[sizeDiff()] || 0) + 1;
     persist(); renderPickers(); refresh();
+    firstTips.done(S.endless[sizeDiff()]);
     // haptics: medium on the solve (40 ms after the last move's tick), then the waltz's three downbeats as the
     // snowballs land, a light tap as the hat lands, and success once the card is up
     SND.buzz('medium', 0.04);

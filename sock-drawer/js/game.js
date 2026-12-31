@@ -137,7 +137,8 @@
     const v = [1, 3, 5].map((i) => parseInt(hex.slice(i, i + 2), 16)), mx = Math.max(...v);
     return "#" + v.map((x) => Math.round(x - (mx - x) * t - 3).toString(16).padStart(2, "0")).join("");
   }
-  const opener = () => ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!", "Tip: both socks of a pair go in the same drawer."][Math.floor(Math.random() * 4)];
+  const OPENERS = ["Tap a square for a sock. Tap again for a dot.", "Two socks in every drawer, please!", "Pairs side by side are fine. Pairs touching is a mix-up!", "Tip: both socks of a pair go in the same drawer."];
+  const opener = () => OPENERS[Math.floor(Math.random() * OPENERS.length)];
   function persist() {
     if (!cur) return;
     save.slots[cur.slot] = { r: cur.packed.r, st: cur.st.join(""), ms: msNow(), hints: cur.hints, won: cur.won, packed: cur.packed, kind: cur.kind, label: `${cur.n}×${cur.n} · ${TIER_NAMES[cur.tier]}`, n: cur.n, tier: cur.tier };
@@ -319,8 +320,42 @@
   window.addEventListener("resize", () => { sizeBoard(); if (cur) drawLine(cur.prev || analyse()); });
 
   // ---------- Tumble's speech ----------
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.matches(SEL)) el.style.visibility = "hidden"; }, 950);   // unless a line that isn't a tip came in meanwhile
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("sockdrawer.tips", "#bub.tipline");
   function say(text, mood = "idle") {
     const b = $("bub"); b.textContent = text;
+    // the opening lines are tips (first 3 games only); Tumble's other lines always show
+    const tip = OPENERS.includes(text), off = tip && !firstTips.on;
+    b.classList.toggle("tipline", tip); b.style.visibility = off ? "hidden" : ""; if (!off) b.style.opacity = "";
     b.classList.remove("pop"); void b.offsetWidth; b.classList.add("pop");
     $("msgTumble").innerHTML = tumbleSvg(mood, { basket: true });
   }
@@ -490,6 +525,7 @@
     if (!prevBest || t < prevBest) clock.won(t / 1000); clock.best = save.best[bk] / 1000;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     save.ends = save.ends || {}; const e = save.ends[bk] || [0, 0]; save.ends[bk] = [e[0] + 1, e[1] + t];
     save.wins = (save.wins || 0) + 1;   // every drawer ever sorted (read by the Arcade page)
+    firstTips.done(cur.packed.r);
     persist(); delete save.slots[cur.slot]; store();
     // every sock smiles
     const info = analyse();
@@ -654,6 +690,7 @@
   let req = 0;   // the latest puzzle asked for; a fresh puzzle that arrives after she has moved on waits for next time
   async function playEndless(n, tier, fresh) {
     const my = ++req, k = slotOf(n, tier), s = save.slots[k];
+    if (cur && !cur.won && cur.st.some(Boolean) && (fresh || k !== cur.slot)) firstTips.done(cur.packed.r);   // a puzzle left unfinished for another
     save.size = n; save.tier = tier; store(); syncPills();
     if (!fresh && s && !s.won) return startGame({ slot: k, kind: "endless", packed: s.packed, n, tier });
     const p = takeAhead(n, tier);
