@@ -16,7 +16,7 @@
  * Flat house style: flat shapes, no gradients or blur; at night the lights and lanterns are drawn lit (a lighter fill
  * and a plain halo ring), everything else takes the season's night tint. Every piece on the ground is placed by a
  * free-spot finder (clear of every building version, sign, friend, scenery tree, road and the railway), so swaps never
- * end up under a pumpkin. Drifting hearts and balloons are at most 12 small HTML pieces over the map with CSS transform
+ * end up under a pumpkin. Drifting hearts and balloons are at most 20 small HTML pieces over the map with CSS transform
  * animations (composited, no script loop), paused while the page is hidden, a sheet is open or the map is scrolled
  * away; reduced motion gets a few still ones instead. Outside a holiday this file does nothing at all.
  *
@@ -162,6 +162,45 @@
   }
   const confetti = (x, y, i, cols) => `<rect x="${f(x - 1.2)}" y="${f(y - .7)}" width="2.6" height="1.5" rx=".4" transform="rotate(${(i * 47) % 180} ${f(x)} ${f(y)})" fill="${cols[i % cols.length]}"/>`;
 
+  // ---------- the holiday blimps (no banners: Jaime 2026-12-30), in the blimp's own units (town-art.js blimp()) ----------
+  const ropes = `<path d="M-8,13 v4 M8,13 v4" stroke="${INK}" stroke-width="1.5"/>`;
+  const gondola = (c, win) => ropes + `<rect x="-11" y="16" width="22" height="8" rx="3" fill="${c}" ${S}/>` + [-5, 0, 5].map((x) => `<circle cx="${x}" cy="20" r="1.6" fill="${win}" stroke="${INK}" stroke-width=".6"/>`).join("");
+  const BLIMP = {
+    // a flying pumpkin: ribs, a curly stem, a leaf for a tail and a jack-o'-lantern grin (lit after dark)
+    pumpkin: (dark) => `<path d="M-29,-1 Q-36,-13 -45,-9 Q-40,-2 -45,6 Q-36,10 -29,3Z" fill="#7d9a55" ${S}/><path d="M-31,1 L-42,-2" stroke="#5f7d40" stroke-width="1"/>` +
+      `<path d="M3,-14 q.4,-5 5,-7.4" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="M3,-14 q.4,-5 5,-7.4" fill="none" stroke="#7d9a55" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<path d="M8,-21.4 q4,-1 5,2.6" fill="none" stroke="#7d9a55" stroke-width="1.1" stroke-linecap="round"/>` +
+      `<path d="M0,-15 C-20,-17 -34,-10 -33,0 C-34,10 -20,17 0,15 C20,17 34,10 33,0 C34,-10 20,-17 0,-15Z" fill="#f08a3a" ${S}/>` +
+      `<path d="M-20,-14 Q-27,0 -20,14 M20,-14 Q27,0 20,14 M-9,-15 Q-12,0 -9,15 M9,-15 Q12,0 9,15" fill="none" stroke="#c96a26" stroke-width="1.2"/>` +
+      `<g${dark ? ' class="hol-lit"' : ""} fill="${dark ? "#ffd86a" : INK}"><path d="M-12,-2 L-8,-9 L-4,-2Z M4,-2 L8,-9 L12,-2Z M-1.4,1.4 L0,-1.6 L1.4,1.4Z"/>` +
+      `<path d="M-14,3 L-10,5 L-7.5,3.2 L-4,6 L0,3.6 L4,6 L7.5,3.2 L10,5 L14,3 Q8,13 0,12.4 Q-8,13 -14,3Z"/></g>` + gondola("#8a64c0", dark ? "#ffd86a" : "#ffe9a8"),
+    // pink with a red sash, hearts all over and a heart for a tail
+    hearts: () => `<path transform="translate(-38 0) rotate(-90)" d="${heartD(0, 0, 3)}" fill="#e5483a" ${S}/>` +
+      `<ellipse cx="0" cy="0" rx="32" ry="14" fill="#ffb3c6" ${S}/><path d="M-30,1 Q0,8 30,1" fill="none" stroke="#e5483a" stroke-width="3.4"/>` +
+      heart(1, -5, 2.4, "#e5483a", 1) + heart(-15, -3, 1.6, "#ff7f9c", .9) + heart(16, -4, 1.6, "#ff7f9c", .9) + heart(-7, 7, 1.1, "#e5483a", .8) + heart(10, 8, 1.1, "#e5483a", .8) + heart(-24, 3, 1, "#e5483a", .8) + heart(25, 3, 1, "#e5483a", .8) +
+      gondola("#e5483a", "#ffe1e6"),
+    // red and gold: gold rings and nose, a lucky coin and a gold tassel from the tail
+    lunar: () => `<path d="M-30,-2 L-40,-12 V10Z" fill="#e5483a" ${S}/><path d="M-36,-8 V6" stroke="#e8b33a" stroke-width="2"/>` +
+      `<path d="M-27,8 V17" stroke="#e8b33a" stroke-width="1.4"/><circle cx="-27" cy="17.6" r="1.8" fill="#e8b33a" stroke="${INK}" stroke-width=".7"/><path d="M-29,19 L-25,19 L-24,28 L-30,28Z" fill="#e8b33a" stroke="${INK}" stroke-width=".8" stroke-linejoin="round"/><path d="M-27,20 V27.4 M-28.6,21 V27.4 M-25.4,21 V27.4" stroke="#c9903a" stroke-width=".6"/>` +
+      `<ellipse cx="0" cy="0" rx="32" ry="14" fill="#e5483a" ${S}/>` +
+      [-20, 20].map((x) => `<path d="M${x},-10.7 Q${x < 0 ? x - 3.4 : x + 3.4},0 ${x},10.7" fill="none" stroke="${INK}" stroke-width="4.4"/><path d="M${x},-10.7 Q${x < 0 ? x - 3.4 : x + 3.4},0 ${x},10.7" fill="none" stroke="#e8b33a" stroke-width="2.4"/>`).join("") +
+      `<path d="M27,-7.6 Q31,0 27,7.6 Q32.6,5 32,0 Q32.6,-5 27,-7.6Z" fill="#e8b33a" ${S}/>` +
+      `<circle cx="0" cy="-1" r="6" fill="#e8b33a" ${S}/><circle cx="0" cy="-1" r="4.2" fill="none" stroke="#c9903a" stroke-width=".8"/><rect x="-1.6" y="-2.6" width="3.2" height="3.2" fill="#b8322a" stroke="${INK}" stroke-width=".6"/>` +
+      [[-10, -8], [10, -8], [-12, 6], [12, 6]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="#ffd36a"/>`).join("") + gondola("#e8b33a", "#ffe6d6"),
+    // party colours: confetti dots, a party hat and a bunch of balloons tied to the tail
+    party: () => {
+      const cols = ["#ff7f9c", "#8fd0f2", "#9fe0b8", "#c7a6ef", "#ffad5c"];
+      const bl = [[-52, -14, 0], [-45, -21, 1], [-59, -5, 3], [-50, -2, 2]];
+      return bl.map(([x, y]) => `<path d="M${x},${y + 6} Q${x + 3},${y + 10} -39,-3" fill="none" stroke="${INK}" stroke-width=".8"/>`).join("") +
+        bl.map(([x, y, i]) => `<ellipse cx="${x}" cy="${y}" rx="5" ry="6.2" fill="${cols[i]}" ${S}/><path d="M${x - 1.3},${y + 7.6} L${x},${y + 6.2} L${x + 1.3},${y + 7.6}Z" fill="${cols[i]}" stroke="${INK}" stroke-width=".7"/><ellipse cx="${x - 1.8}" cy="${y - 2.4}" rx="1" ry="1.6" fill="#fff3e0" opacity=".8"/>`).join("") +
+        `<path d="M-30,-2 L-40,-12 V10Z" fill="#ff7f9c" ${S}/><ellipse cx="0" cy="0" rx="32" ry="14" fill="#ffd166" ${S}/><path d="M-30,1 Q0,8 30,1" fill="none" stroke="#c7a6ef" stroke-width="3.2"/>` +
+        [[-22, -4], [-14, -9], [-6, -3], [6, -9], [14, -3], [22, -7], [-18, 6], [-6, 9], [8, 10], [20, 6], [27, -1], [-27, 2]].map(([x, y], i) => `<circle cx="${x}" cy="${y}" r="1.7" fill="${cols[i % 5]}" stroke="${INK}" stroke-width=".5"/>`).join("") +
+        `<path d="M-6,-13.2 L3,-29 L10,-12.4 Q2,-11 -6,-13.2Z" fill="#8fd0f2" ${S}/>` + [[0, -16.6, "#ff7f9c"], [5, -20.4, "#ffd166"], [2.6, -24.6, "#c7a6ef"], [6, -15.4, "#9fe0b8"]].map(([x, y, c]) => `<circle cx="${x}" cy="${y}" r="1.3" fill="${c}" stroke="${INK}" stroke-width=".4"/>`).join("") +
+        `<circle cx="3" cy="-30" r="2.8" fill="#ff7f9c" ${S}/>` + gondola("#ff7f9c", "#fff1c4");
+    },
+  };
+  const BLIMP_OF = { halloween: "pumpkin", "halloween-light": "pumpkin", valentine: "hearts", lunar: "lunar", birthday: "party" };
+
   // ---------- where things may go ----------
   // the scenery trees of each layout (town-art.js back()): [x, y, size]
   const TREES = {
@@ -271,7 +310,7 @@
     if (!sr.width || !ctm) return;
     const left = Math.max(0, sr.left - wr.left), top = sr.top - wr.top, W = Math.min(wr.width, sr.width), H = Math.min(sr.height, Math.max(wr.height, 400));
     const u = ctm.a;   // px per town unit
-    const n = Math.min(12, W > 900 ? 12 : 10), R = rng(kind === "hearts" ? 11 : 23);
+    const n = kind === "hearts" ? (W > 900 ? 16 : 14) : (W > 900 ? 20 : 18), R = rng(kind === "hearts" ? 11 : 23);
     const cols = kind === "hearts" ? ["#ff7f9c", "#e5483a", "#ffb3c6", "#ff7f9c"] : ["#ff7f9c", "#ffd166", "#8fd0f2", "#9fe0b8", "#c7a6ef", "#ffad5c"];
     const rise = Math.round(H + 80);
     let html = `<style>@keyframes hol-rise-${rise}{from{transform:translate3d(0,0,0)}to{transform:translate3d(0,-${rise}px,0)}}@keyframes hol-sway{from{transform:translate3d(-7px,0,0) rotate(-6deg)}to{transform:translate3d(7px,0,0) rotate(6deg)}}` +
@@ -297,6 +336,12 @@
     const T = window.TOWN_ART, SEASON = window.TOWN_SEASON; if (!svg || !T || !T.LAYOUTS[layout]) return;
     const st = (SEASON && SEASON.state) || {}, dark = !!(st.night || st.dusk), night = !!st.night;
     const tint = (SEASON && SEASON.tint) || ((c) => c);
+    // the blimp dresses up too, a little bigger so it reads on a phone (before the spot finder measures it)
+    const bk = BLIMP_OF[id], bg = bk && svg.querySelector(".mv-float > g[transform]");
+    if (bg) {
+      bg.innerHTML = BLIMP[bk](dark); bg.setAttribute("transform", bg.getAttribute("transform").replace(/scale\([^)]*\)/, "scale(.82)"));
+      bg.querySelectorAll("[fill],[stroke]").forEach((el) => { if (el.closest(".hol-lit")) return; ["fill", "stroke"].forEach((a) => { const v = el.getAttribute(a); if (v && v[0] === "#") el.setAttribute(a, tint(v)); }); });
+    }
     const G = geometry(svg, layout), { wide, D, K } = G;
     const top = (el) => { while (el && el.parentNode !== svg) el = el.parentNode; return el; };
     const firstSign = top(svg.querySelector(".lb"));
@@ -349,14 +394,14 @@
       eavesAll(HB, 7, 2.2, true);
       if (night) svg.querySelectorAll(".sn-lit").forEach((e) => { if (e.getAttribute("fill")) e.setAttribute("fill", "#ffad4a"); });
       // jack-o'-lanterns by the doors, more out on the lawn; hay bales with a pumpkin
-      P(steps, full ? 14 : 10, 14 * Z, 14 * Z).forEach(([x, y]) => { front += lit(jack(x, y, 1.15 * Z, true, dark)); });
-      P(lawn(7), full ? 12 : 6, 16 * Z, 14 * Z, { m: 3 }).forEach(([x, y], i) => { front += i % 3 === 0 ? hay(x, y) + lit(jack(x - 3, y - 7, .75, true, dark)) : lit(jack(x, y, (.95 + (i % 2) * .2) * Z, true, dark)); });
+      P(steps, full ? 20 : 16, 14 * Z, 14 * Z).forEach(([x, y]) => { front += lit(jack(x, y, 1.15 * Z, true, dark)); });
+      P(lawn(7), full ? 20 : 14, 16 * Z, 14 * Z, { m: 2 }).forEach(([x, y], i) => { front += i % 3 === 0 ? hay(x, y) + lit(jack(x - 3, y - 7, .75, true, dark)) : lit(jack(x, y, (.95 + (i % 2) * .2) * Z, true, dark)); });
       if (full) {
         P(lawn(19), 1, 22, 14, { m: 4 }).forEach(([x, y]) => { front += cauldron(x, y); });
-        P(lawn(23), wide ? 4 : 3, 20 * Z, 24 * Z, { m: 3 }).forEach(([x, y], i) => { front += lit(ghost(x, y - 8 * Z, 1.25 * Z, i % 2 ? -.6 : .6, dark)); });
+        P(lawn(23), wide ? 7 : 5, 20 * Z, 24 * Z, { m: 3 }).forEach(([x, y], i) => { front += lit(ghost(x, y - 8 * Z, 1.25 * Z, i % 2 ? -.6 : .6, dark)); });
         const skyG = wide ? [[40, 52], [1060, 44], [620, 22], [250, 30]] : [[22, 40], [60, 20], [258, 24], [14, 90]];
         P(skyG.map(([x, y]) => [x, y + 10]), wide ? 4 : 3, 22 * Z, 26 * Z, { sky: true }).forEach(([x, y], i) => { html += lit(ghost(x, y - 10, 1.15 * Z, i % 2 ? -.6 : .6, dark)); });
-        const bats = wide ? [[240, 18, 1], [380, 54, .8], [150, 14, .9], [880, 40, .8], [1000, 16, .9], [60, 16, .7], [560, 14, .8], [760, 52, .7]] : [[240, 14, 1], [302, 50, .8], [148, 12, .9], [90, 46, .8], [372, 20, .9], [60, 14, .7]];
+        const bats = wide ? [[240, 18, 1], [380, 54, .8], [150, 14, .9], [880, 40, .8], [1000, 16, .9], [60, 16, .7], [560, 14, .8], [760, 52, .7], [470, 70, .8], [830, 80, .7], [1080, 70, .8], [20, 80, .7]] : [[240, 14, 1], [302, 50, .8], [148, 12, .9], [90, 46, .8], [372, 20, .9], [60, 14, .7], [200, 52, .8], [340, 64, .7], [120, 70, .7], [380, 96, .8]];
         bats.forEach(([x, y, k]) => { html += lit(bat(x, y, k * (wide ? 1.1 : 1))); });
         // the witch hat only on the classic castle, on its pointy right turret
         const cb = G.blds.find((b) => b.id === "castle");
@@ -370,22 +415,24 @@
       html += strings(HH, 5);
       eavesAll(HH, 9, 2.4);
       // rose bushes and flower boxes by the doors, tulips all over the lawn, heart balloons
-      P(steps, 14, 22 * Z, 15 * Z).forEach(([x, y], i) => { front += i % 3 === 2 ? flowerBox(x, y, 1.1 * Z) : roseBush(x, y, 1.05 * Z, i % 2 ? "#ff7f9c" : "#e5483a"); });
-      P(lawn(5), wide ? 30 : 22, 16 * Z, 16 * Z, { m: 1 }).forEach(([x, y], i) => { front += prop("tulips", x, y, (17 + (i % 3) * 2) * Z, i % 2); });
-      P(lawn(13), wide ? 9 : 7, 20 * Z, 46 * Z, { m: 3 }).forEach(([x, y], i) => { front += bunch(x, y, i % 2 ? ["#ff7f9c", "#e5483a", "#ffb3c6"] : ["#e5483a", "#ffb3c6", "#ff7f9c", "#e5483a"], Z, "heart"); });
+      P(steps, 20, 22 * Z, 15 * Z).forEach(([x, y], i) => { front += i % 3 === 2 ? flowerBox(x, y, 1.1 * Z) : roseBush(x, y, 1.05 * Z, i % 2 ? "#ff7f9c" : "#e5483a"); });
+      P(lawn(5), wide ? 44 : 32, 16 * Z, 16 * Z, { m: 1 }).forEach(([x, y], i) => { front += prop("tulips", x, y, (17 + (i % 3) * 2) * Z, i % 2); });
+      P(lawn(13), wide ? 14 : 10, 20 * Z, 46 * Z, { m: 2 }).forEach(([x, y], i) => { front += bunch(x, y, i % 2 ? ["#ff7f9c", "#e5483a", "#ffb3c6"] : ["#e5483a", "#ffb3c6", "#ff7f9c", "#e5483a"], Z, "heart"); });
       const petal = (x, y, r, c) => `<path transform="translate(${f(x)} ${f(y)}) rotate(${r})" d="M0,-3.6 C3.3,-3 3.6,2.1 0,3.6 C-3.6,2.1 -3.3,-3 0,-3.6Z" fill="${c}" stroke="${INK}" stroke-width=".8"/>`;
-      P(lawn(29), 10, 8, 8, { m: 0 }).forEach(([x, y], i) => { front += petal(x, y - 3, (i * 53) % 180, i % 2 ? "#e5483a" : "#ff7f9c"); });
+      P(lawn(29), wide ? 34 : 22, 8, 8, { m: 0 }).forEach(([x, y], i) => { front += petal(x, y - 3, (i * 53) % 180, i % 2 ? "#e5483a" : "#ff7f9c"); });
       if (still()) (wide ? [[140, 80], [380, 40], [620, 90], [960, 60], [1040, 110]] : [[40, 80], [120, 40], [290, 140], [366, 120]]).forEach(([x, y], i) => { html += heart(x, y, 1.6, pinks[i % 4], .9); });
     }
 
     if (id === "lunar") {
       const LT = (k) => (x, y) => lantern(x, y, k, dark);
-      html += lit(strings(LT(1.25), 3, 5));
-      eavesAll(LT(.85), 20, 2, true);
+      html += lit(strings(LT(1.3), 4, 5));
+      eavesAll(LT(.9), 14, 2, true);
       // lantern posts on the lawn and by the doors, tangerines by the doors
-      P(steps, 6, 24 * Z, 34 * Z, { m: 2 }).forEach(([x, y]) => { front += lit(lanternPost(x, y, Z, dark)); });
-      P(lawn(3), wide ? 12 : 9, 24 * Z, 34 * Z, { m: 3 }).forEach(([x, y]) => { front += lit(lanternPost(x, y, Z, dark)); });
-      P(steps, 10, 14, 12).forEach(([x, y]) => { front += tang(x, y); });
+      P(steps, 10, 24 * Z, 34 * Z, { m: 2 }).forEach(([x, y]) => { front += lit(lanternPost(x, y, Z, dark)); });
+      P(lawn(3), wide ? 18 : 13, 24 * Z, 34 * Z, { m: 2 }).forEach(([x, y]) => { front += lit(lanternPost(x, y, Z, dark)); });
+      P(steps, 16, 14, 12).forEach(([x, y]) => { front += tang(x, y); });
+      // sky lanterns floating over the town (flat, still)
+      (wide ? [[60, 70, .9], [190, 40, 1.1], [470, 30, .9], [560, 84, 1], [870, 60, 1.1], [1060, 40, .9]] : [[20, 60, .9], [62, 92, 1], [190, 56, 1.1], [330, 70, .9], [372, 30, 1]]).forEach(([x, y, k]) => { html += lit(lantern(x, y, k * 1.45 * Z, dark)); });
       // and one hung from a branch of every scenery tree
       G.trees.forEach(([x, y, k], i) => { const lx = x + (i % 2 ? 7 : -7) * k, ly = y - 27 * k; front += `<path d="M${f(lx)},${f(ly - 5 * k)} V${f(ly)}" stroke="${INK}" stroke-width=".8"/>` + lit(lantern(lx, ly, .8 * k, dark)); });
     }
@@ -397,10 +444,10 @@
       // the cake in the Town Square, balloon bunches by the doors, confetti all over
       const clock = G.L.pos.clock;
       P([[clock[0] + 39 * cK, clock[1] + 2 * cK], [clock[0] - 39 * cK, clock[1] + 2 * cK], [clock[0] + 44 * cK, clock[1] + 14 * cK], [clock[0], clock[1] + 30 * cK]], 1, 30 * cK, 24 * cK, { m: 0, road: true }).forEach(([x, y]) => { front += cake(x, y, 1.15 * cK); });
-      P(steps, 10, 20 * Z, 46 * Z).forEach(([x, y], i) => { front += bunch(x, y, [cols[i % 6], cols[(i + 2) % 6], cols[(i + 4) % 6], cols[(i + 1) % 6]].slice(0, 3 + (i % 2)), Z); });
-      P(lawn(17), wide ? 7 : 5, 20 * Z, 46 * Z, { m: 3 }).forEach(([x, y], i) => { front += bunch(x, y, [cols[(i + 3) % 6], cols[(i + 5) % 6], cols[i % 6]], Z); });
-      P(lawn(31), wide ? 70 : 40, 4, 4, { m: 0 }).forEach(([x, y], i) => { front += confetti(x, y - 2, i, cols); });
-      if (still()) (wide ? [[140, 80], [380, 40], [620, 90], [960, 60], [1040, 110]] : [[40, 80], [120, 40], [290, 140], [366, 120]]).forEach(([x, y], i) => { html += balloon(x, y, cols[i % 6], 1.1, 14); });
+      P(steps, 18, 20 * Z, 46 * Z).forEach(([x, y], i) => { front += bunch(x, y, [cols[i % 6], cols[(i + 2) % 6], cols[(i + 4) % 6], cols[(i + 1) % 6]].slice(0, 3 + (i % 2)), Z); });
+      P(lawn(17), wide ? 16 : 12, 20 * Z, 46 * Z, { m: 2 }).forEach(([x, y], i) => { front += bunch(x, y, [cols[(i + 3) % 6], cols[(i + 5) % 6], cols[i % 6]], Z); });
+      P(lawn(31), wide ? 110 : 70, 4, 4, { m: 0 }).forEach(([x, y], i) => { front += confetti(x, y - 2, i, cols); });
+      if (still()) (wide ? [[140, 80], [380, 40], [620, 90], [960, 60], [1040, 110], [480, 100], [820, 30], [40, 120]] : [[40, 80], [120, 40], [290, 140], [366, 120], [200, 90], [330, 60], [16, 140]]).forEach(([x, y], i) => { html += balloon(x, y, cols[i % 6], 1.1, 14); });
     }
 
     if (id === "fools") {
@@ -422,9 +469,9 @@
       if (eaves) G.blds.forEach(({ id: bid, el }, i) => {
         if (bid === "island" || bid === "speedway") return;
         const w = eaves(el); if (!w || w.width < 24) return;
-        const cx = w.x + w.width / 2, cy = w.y + Math.min(9, Math.max(6, w.height * .22)), r = Math.min(5.2, w.width * .1), a = i * 1.7;
-        const eye = (x) => `<circle cx="${f(x)}" cy="${f(cy)}" r="${f(r)}" fill="#fffaf0" stroke="${INK}" stroke-width="1.2"/><circle cx="${f(x + Math.cos(a) * r * .45)}" cy="${f(cy + Math.sin(a) * r * .45)}" r="${f(r * .48)}" fill="#3f3a52"/>`;
-        const g = document.createElementNS(NS, "g"); g.setAttribute("class", "hol hol-lit"); g.setAttribute("aria-hidden", "true"); g.innerHTML = eye(cx - r * 1.15) + eye(cx + r * 1.15); el.appendChild(g);
+        const r = Math.min(10, Math.max(5.5, w.width * .17), w.height * .4), cx = w.x + w.width / 2, cy = w.y + r + 1.5, a = i * 1.7;
+        const eye = (x) => `<circle cx="${f(x)}" cy="${f(cy)}" r="${f(r)}" fill="#fffaf0" stroke="${INK}" stroke-width="1.5"/><circle cx="${f(x + Math.cos(a) * r * .42)}" cy="${f(cy + Math.sin(a) * r * .42)}" r="${f(r * .52)}" fill="#3f3a52"/><circle cx="${f(x + Math.cos(a) * r * .42 - r * .18)}" cy="${f(cy + Math.sin(a) * r * .42 - r * .18)}" r="${f(r * .14)}" fill="#fffaf0"/>`;
+        const g = document.createElementNS(NS, "g"); g.setAttribute("class", "hol hol-lit"); g.setAttribute("aria-hidden", "true"); g.innerHTML = eye(cx - r * 1.08) + eye(cx + r * 1.08); el.appendChild(g);
       });
       // a little flock of rubber ducks in the sea
       (wide ? [[700, 598, 1.9], [760, 640, 1.4], [440, 640, 1.5], [120, 650, 1.4]] : [[250, 590 + D, 1.9], [300, 636 + D, 1.4], [150, 646 + D, 1.5]]).forEach(([dx, dy, dk]) => {
