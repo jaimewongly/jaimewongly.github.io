@@ -10,10 +10,10 @@ window.MR_ART = (() => {
   "use strict";
   const O = "#7a4e32", CREAM = "#fffaf3";
   const C = {
-    board: "#4a3457", boardLine: "#5d4470", wall: "#2f2140", wallLow: "#281b37",
-    brass: "#e2b65c", brassD: "#b48a38", brassL: "#f3d792",
+    board: "#563f68", boardLine: "#6a5080", wall: "#2f2140", wallLow: "#281b37",
+    brass: "#ecc163", brassD: "#bf9440", brassL: "#f8e0a0",
     red: "#e0566a", redD: "#bd3f53", rose: "#f4a7b3", cream: CREAM, caramel: "#f2b84b", caramelD: "#d4972d",
-    glass: "#eef6f7", glassD: "#d6e8ea", wrap: "#f6e2c8", wrapD: "#d9b98f", socket: "#5b4268", socketLine: "#f4c7d0",
+    glass: "#eef6f7", glassD: "#d6e8ea", wrap: "#f6e2c8", wrapD: "#d9b98f", socket: "#6a5078", socketLine: "#f7d2da",
   };
   const f1 = (n) => Math.round(n * 10) / 10;
   const PY = 10;   // the height of a side door (the marble's centre)
@@ -162,7 +162,7 @@ window.MR_ART = (() => {
     const h = u / 2 - 3;
     let s = "";
     if (glow) s += `<rect class="glow" x="${f1(x - h - 6)}" y="${f1(y - h - 6)}" width="${f1(2 * h + 12)}" height="${f1(2 * h + 12)}" rx="20" fill="none" stroke="#ffd27a" stroke-width="10" opacity=".4"/><rect class="glow" x="${f1(x - h - 4)}" y="${f1(y - h - 4)}" width="${f1(2 * h + 8)}" height="${f1(2 * h + 8)}" rx="18" fill="none" stroke="#ffd27a" stroke-width="3.4"/>`;
-    return s + `<rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="${C.socket}" stroke="${C.socketLine}" stroke-width="2.2" stroke-dasharray="8 6"/>`;
+    return s + `<rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="${C.socket}" stroke="${C.socketLine}" stroke-width="2.6" stroke-dasharray="8 6"/>`;
   }
   // the little turn badge on a gap's corner
   const badge = (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})">${Ci(0, 0, 10, CREAM, 2.2)}<path d="M-4.8 1.7A5.2 5.2 0 1 1 1 5.2" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round"/><path d="M-7.3 -1.2L-4.8 2.7L-1.5 0" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>`;

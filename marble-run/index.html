@@ -49,7 +49,7 @@
   <main id="play" class="screen" hidden>
     <div class="board-wrap" id="boardWrap">
       <svg id="board" viewBox="0 0 336 456" role="img" aria-label="The machine">
-        <g id="bg"></g><g id="parts"></g><g id="marbles"></g><g id="jarMarbles"></g><g id="jarFront"></g><g id="ui"></g><g id="hintFx"></g><g id="fx"></g>
+        <defs><filter id="partShadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="5" stdDeviation="0" flood-color="#1a1126" flood-opacity=".75"/></filter></defs><g id="bg"></g><g id="parts" filter="url(#partShadow)"></g><g id="marbles"></g><g id="jarMarbles"></g><g id="jarFront"></g><g id="ui"></g><g id="hintFx"></g><g id="fx"></g>
       </svg>
       <p class="skip-note" id="skipNote" hidden>Tap to skip</p>
     </div>
