@@ -342,16 +342,32 @@ window.ART = (function () {
     return s;
   }
   // the underground pool: still teal water with ripples, a few flat stones and pale crystals standing at each end
+  // a cluster of three cut crystals on a rock at the pool's end (m: 1 leans right, -1 left): each a six-sided prism
+  // with a pointed top, its left faces lit and its right faces in shade, standing in a little rock base
+  const CRYS = [["#8fe8f2", "#c9f5fa", "#5fbfd6"], ["#c8b6f2", "#e6dcfa", "#9f8ad6"], ["#f4a6d0", "#fbd2e8", "#d67fae"]];
+  function crystal(x, y, hh, wd, rot, c) {
+    const [b, l, d] = c, t = -hh, s = -hh + wd * 1.1;
+    return `<g transform="translate(${f1(x)} ${f1(y)}) rotate(${rot})">` +
+      `<path d="M${-wd} 0V${f1(s)}L0 ${t}L${wd} ${f1(s)}V0Z" fill="${b}" ${ol(2)}/>` +
+      `<path d="M${-wd} 0V${f1(s)}L0 ${t}L${f1(-wd * 0.25)} ${f1(s + 2)}V0Z" fill="${l}"/>` +
+      `<path d="M${wd} 0V${f1(s)}L0 ${t}L${f1(wd * 0.35)} ${f1(s + 3)}V0Z" fill="${d}"/>` +
+      `<path d="M${f1(-wd * 0.25)} ${f1(s + 2)}L0 ${t}L${f1(wd * 0.35)} ${f1(s + 3)}" fill="none" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>` +
+      `<path d="M${f1(-wd * 0.6)} ${f1(s + 4)}V${f1(-3)}" stroke="#fffaf3" stroke-width="1.8" stroke-linecap="round" opacity=".7"/>` +
+      `<path d="M${-wd} 0V${f1(s)}L0 ${t}L${wd} ${f1(s)}V0Z" fill="none" ${ol(2)}/></g>`;
+  }
+  function crystals(x, y, m, k = 1.45) { return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${k}) translate(${f1(-x)} ${f1(-y)})">${crystals0(x, y, m)}</g>`; }
+  function crystals0(x, y, m) {
+    let s = crystal(x - m * 9, y - 3, 17, 5, -m * 18, CRYS[1]) + crystal(x + m * 10, y - 3, 14, 4.5, m * 22, CRYS[2]) + crystal(x, y - 4, 26, 6.5, m * 4, CRYS[0]);
+    s += `<path d="M${f1(x - 18)} ${f1(y + 1)}Q${f1(x - 16)} ${f1(y - 8)} ${f1(x - 6)} ${f1(y - 6)}Q${x} ${f1(y - 10)} ${f1(x + 7)} ${f1(y - 6)}Q${f1(x + 17)} ${f1(y - 7)} ${f1(x + 18)} ${f1(y + 1)}Z" fill="#6f86b6" ${ol(2.2)}/>`;
+    return s + `<path d="M${f1(x - 12)} ${f1(y - 4)}q5 -3 10 -1" fill="none" stroke="#97abd6" stroke-width="2" stroke-linecap="round"/>`;
+  }
   function pond(p) {
     const W = p.w * U, H = p.h * U, y = H + 12, h = POND - 4;
     let s = `<path d="M-6 ${y + 8}C${W * 0.2} ${y} ${W * 0.35} ${y + 10} ${W / 2} ${y + 6}C${W * 0.65} ${y + 2} ${W * 0.8} ${y + 10} ${W + 6} ${y + 6}V${y + h - 8}Q${W + 6} ${y + h} ${W - 4} ${y + h}H4Q-6 ${y + h} -6 ${y + h - 8}Z" fill="#2f8fa8" ${ol(3)}/>`;
     for (let k = 0; k < p.w; k++) s += `<path class="ripple" d="M${k * U + 32} ${y + 26}q9 -5 18 0" fill="none" stroke="#7fd8ea" stroke-width="3" stroke-linecap="round"/>`;
     // flat stepping stones in the water
     [[W * 0.26, y + 34, 15], [W * 0.55, y + 38, 11], [W * 0.78, y + 33, 13]].forEach(([x, py, rr]) => { s += `<ellipse cx="${f1(x)}" cy="${f1(py)}" rx="${rr}" ry="${f1(rr * 0.45)}" fill="#6f7fa6" ${ol(2.2)}/><path d="M${f1(x - rr * 0.5)} ${f1(py - 1)}h${f1(rr * 0.5)}" stroke="#8d9cc2" stroke-width="2.2" stroke-linecap="round"/>`; });
-    // a cluster of crystals at each end
-    const cluster = (x, m) => [[0, 22, "#8fe8f2"], [m * 8, 15, "#c8b6f2"], [m * -7, 12, "#f4a6d0"]].map(([dx, hh, c]) =>
-      `<path d="M${f1(x + dx - 5)} ${y + h - 6}L${f1(x + dx - 4)} ${y + h - 6 - hh}L${f1(x + dx)} ${y + h - 12 - hh}L${f1(x + dx + 4)} ${y + h - 6 - hh}L${f1(x + dx + 5)} ${y + h - 6}Z" fill="${c}" ${ol(2)}/>`).join("");
-    s += cluster(16, 1) + cluster(W - 16, -1);
+    s += crystals(22, y + h - 6, 1) + crystals(W - 22, y + h - 6, -1);
     return s;
   }
 
