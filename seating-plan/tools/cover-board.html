@@ -21,13 +21,16 @@
   let s = `<defs><clipPath id="room"><rect x="0" y="${ART.VIEW.y}" width="390" height="${ART.VIEW.h}" rx="12"/></clipPath></defs><g clip-path="url(#room)">` + ART.room(P);
   P.seats.forEach((st) => { s += ART.plate(st.x, st.y); });
   P.candles.forEach(([x, y]) => { s += ART.candle(x, y, false); });
-  const seated = p.n - 2, wait = [];
+  const seated = p.n - 2, wait = [], front = [];
   for (let f = 0; f < p.n; f++) {
     const st = P.seats[p.sol[f]], id = p.ids[f];
-    if (f < seated) s += `<g transform="translate(${st.x + st.ox * P.cardOut} ${st.y + st.oy * P.cardOut - 2})">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), f)}</g>`;
+    if (f < seated) front.push([st.y + st.oy * P.cardOut, `<g transform="translate(${st.x + st.ox * P.cardOut} ${st.y + st.oy * P.cardOut - 2}) scale(1.1)">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), f)}</g>`]);
     else wait.push(f);
   }
-  wait.forEach((f, k) => { const id = p.ids[f]; s += `<g transform="translate(${195 + (k - (wait.length - 1) / 2) * 60} ${ART.TRAY.y + 35}) scale(1.3)">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), 20 + f)}</g>`; });
+  front.sort((a, b) => a[0] - b[0]).forEach((c) => { s += c[1]; });   // back (top) to front, as the game draws them
+  // sized and packed the way the game stands them (app.js cardSpot: seated 1.1, waiting up to 1.34)
+  const wk = Math.min(1.34, 368 / (Math.max(1, wait.length) * 42)), T = ART.TRAY;
+  wait.forEach((f, k) => { const id = p.ids[f]; s += `<g transform="translate(${T.x + T.w / 2 + (k - (wait.length - 1) / 2) * 42 * wk} ${T.y + 35}) scale(${wk})">${ART.card(id, SEAT.NAME[id], PHOTOS.get(id), 20 + f)}</g>`; });
   s += `</g><rect x="0" y="${ART.VIEW.y}" width="390" height="${ART.VIEW.h}" rx="12" fill="none" stroke="#7a4e32" stroke-width="3"/>`;
   document.getElementById("board").innerHTML = s;
   await (document.fonts ? document.fonts.ready : Promise.resolve());
