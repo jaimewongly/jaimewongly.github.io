@@ -39,9 +39,15 @@ def main():
                 (0, eval)(src); return window.LETTERS_DATA.L.map(l => [l.id, l.k]); }})""")
             plain = {i: 1 for i, k in ids if k != "best"}
 
+            # this season's card already came (js/letters-cards.js seasonKey), so a season's card never takes the slot
+            def season_key():
+                t = time.localtime(); md = t.tm_mon * 100 + t.tm_mday
+                sn = "spring" if 320 <= md <= 620 else "summer" if 621 <= md <= 921 else "autumn" if 922 <= md <= 1220 else "winter"
+                return f"{t.tm_year - (1 if sn == 'winter' and t.tm_mon < 4 else 0)}-{sn}"
+
             def run(bests, sent_extra=None, state=None):
                 now = int(time.time() * 1000)
-                st = state or {"v": 1, "next": 0, "wait": None, "read": [], "sent": dict(plain, **(sent_extra or {}))}
+                st = state or {"v": 1, "next": 0, "wait": None, "read": [], "sent": dict(plain, **(sent_extra or {})), "cardSeason": season_key()}
                 setup = "localStorage.clear();" + f"localStorage.setItem('cozy.letters.v1', {json.dumps(json.dumps(st))});"
                 if bests is not None:
                     bb = {k: dict(v, at=now - v.pop("ago", 0)) for k, v in bests.items()}
