@@ -219,6 +219,8 @@
     // a bell for each wish that has just come true
     let k = 0;
     st.forEach((v, i) => { if (v === "ok" && lastOk[i] !== "ok") Sfx.wish(st.filter((x) => x === "ok").length - 1 + k, 0.12 + 0.12 * k++); });
+    // a soft low note if a wish that was true is broken now
+    if (k === 0 && kind !== "pick" && st.some((v, i) => v !== "ok" && lastOk[i] === "ok")) Sfx.broken(0.1);
     lastOk = st;
     if (isSolved(game.puzzle, game.seat)) { record(); win(); }
     else if (game.seat.every((x) => x >= 0)) tip("All seated, but some wishes aren't happy yet.", 3200);

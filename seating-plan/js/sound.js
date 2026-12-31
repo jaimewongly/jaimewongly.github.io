@@ -173,6 +173,20 @@
   // loudness of each Sound Lab sound, matched to the sound it replaced
   const LAB_LEVEL = { remove: 3.85, chime: 1.51, starDone: 1.46, boop: 4.84, tap: 6.5 };
 
+  // A soft felt-piano note: a round sine with two faint harmonics, a muffled hammer, a gentle fade.
+  function felt(v, f, at, vol, len = 1, lp = 2400) {
+    v.tone({ at, f, dur: 1.5 * len, vol, attack: 0.007, lp, wet: 0.1 });
+    v.tone({ at, f: f * 2.002, dur: 0.7 * len, vol: vol * 0.25, attack: 0.006, lp, wet: 0.1 });
+    v.tone({ at, f: f * 3.004, dur: 0.3 * len, vol: vol * 0.07, attack: 0.005, lp });
+    v.noise({ at, f: Math.min(f * 2, 1400), filter: 'lowpass', dur: 0.025, vol: vol * 0.2, q: 0.7, attack: 0.002 });
+  }
+  // A tiny crystal-glass tink: a high sine, a twin a few hertz off for shimmer, a faint upper partial, a quick decay.
+  function tink(v, f, at, vol) {
+    v.tone({ at, f, dur: 0.5, vol, attack: 0.002, wet: 0.08 });
+    v.tone({ at, f: f + 5, dur: 0.45, vol: vol * 0.7, attack: 0.002, wet: 0.08 });
+    v.tone({ at, f: f * 2.32, dur: 0.12, vol: vol * 0.25, attack: 0.002 });
+  }
+
   // the win (js/winsound.js) goes through js/winfx.js into the master volume, so the sound switch and limiter apply
   const WIN_GAIN = 3.84;
 
@@ -191,36 +205,39 @@
     setEnabled(on) { enabled = !!on; if (on) ensure(); else if (ctx && ctx.state === 'running') ctx.suspend(); },
     get enabled() { return enabled; },
 
-    // a place card is picked up: a soft paper lift
+    // a place card is picked up: a light card lift and a tiny crystal tink
     pick() {
       buzz('select');
-      lab(LAB_LEVEL.remove, (v) => v.noise({ f: 2400, to: 3400, glide: 0.06, dur: 0.07, vol: 0.05, q: 1.2, attack: 0.004 }));
-      lab(LAB_LEVEL.tap, (v) => v.tone({ f: 980, dur: 0.04, vol: 0.06, type: 'triangle', lp: 3000, attack: 0.002 }));
+      lab(LAB_LEVEL.remove, (v) => v.noise({ f: 2600, to: 3200, glide: 0.04, dur: 0.045, vol: 0.04, q: 0.9, attack: 0.003 }));
+      lab(LAB_LEVEL.chime, (v) => tink(v, LN.E7, 0.012, 0.016));
     },
-    // a card is set down at a seat: a little brass-on-linen clack
+    // a card is set down at a seat: a soft card tap on linen and a tiny crystal tink
     place() {
       buzz('select');
-      lab(LAB_LEVEL.boop, (v) => { v.tone({ f: 520, to: 430, glide: 0.05, dur: 0.1, vol: 0.08, type: 'triangle', lp: 1800, attack: 0.002 });
-        v.noise({ f: 1500, dur: 0.04, vol: 0.035, q: 1, attack: 0.002 }); });
+      lab(LAB_LEVEL.remove, (v) => { v.noise({ f: 1700, dur: 0.04, vol: 0.05, q: 0.8, attack: 0.002 });
+        v.noise({ f: 520, filter: 'lowpass', dur: 0.035, vol: 0.05, q: 0.7, attack: 0.002 }); });
+      lab(LAB_LEVEL.chime, (v) => tink(v, LN.B6, 0.018, 0.016));
     },
-    // two cards swap seats: the clack twice, quickly
-    swap() { this.place(); lab(LAB_LEVEL.boop, (v) => v.tone({ at: 0.09, f: 600, to: 500, glide: 0.05, dur: 0.1, vol: 0.07, type: 'triangle', lp: 1800, attack: 0.002 })); },
-    // a card goes back to the sideboard: a soft low slide
-    unseat() { buzz('light'); lab(LAB_LEVEL.remove, (v) => v.noise({ f: 1400, to: 700, glide: 0.12, dur: 0.14, vol: 0.04, q: 0.9, attack: 0.01 })); },
-    // a wish comes true: one soft bell, climbing with how many are happy (i: 0, 1, 2...)
+    // two cards swap seats: the tap twice, quickly
+    swap() { this.place(); lab(LAB_LEVEL.remove, (v) => v.noise({ at: 0.09, f: 1900, dur: 0.04, vol: 0.04, q: 0.8, attack: 0.002 })); },
+    // a card goes back to the sideboard: a soft card slide
+    unseat() { buzz('light'); lab(LAB_LEVEL.remove, (v) => v.noise({ f: 1500, to: 900, glide: 0.12, dur: 0.14, vol: 0.035, q: 0.8, attack: 0.012 })); },
+    // a wish comes true: one soft felt-piano note, rising with how many are happy (i: 0, 1, 2...)
     wish(i = 0, at = 0) {
       buzz('light', at);
-      const f = [LN.E5, LN.G5, LN.A5, LN.C6, LN.D6, LN.E6, LN.G6, LN.A6][i % 8];
-      lab(LAB_LEVEL.chime, (v) => v.bell({ at, f, vol: 0.07, parts: LINST.chime, len: 0.9, wet: 0.45 }));
+      const f = [LN.C5, LN.D5, LN.E5, LN.G5, LN.A5, LN.C6, LN.D6, LN.E6][i % 8];
+      lab(LAB_LEVEL.chime, (v) => felt(v, f, at, 0.075, 1));
     },
-    // a tap on a wish: a tiny glassy ping
-    look() { buzz('select'); lab(LAB_LEVEL.chime, (v) => v.bell({ f: LN.B5, vol: 0.045, parts: LINST.celesta, len: 0.6, wet: 0.35 })); },
+    // a wish that was true is broken: a soft low felt note
+    broken(at = 0) { lab(LAB_LEVEL.boop, (v) => felt(v, LN.D3, at, 0.05, 0.8, 1000)); },
+    // a tap on a wish: a tiny crystal tink
+    look() { buzz('select'); lab(LAB_LEVEL.chime, (v) => tink(v, LN.D7, 0, 0.03)); },
     // a button with no sound of its own: the house Soft Tick
     tap() { buzz('select'); lab(LAB_LEVEL.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: 'triangle', lp: 3200, attack: 0.002 })); },
-    undo() { buzz('light'); lab(LAB_LEVEL.boop, (v) => v.tone({ f: 360, to: 260, glide: 0.07, dur: 0.13, vol: 0.08, type: 'triangle', lp: 1100, attack: 0.004 })); },
+    undo() { buzz('light'); lab(LAB_LEVEL.boop, (v) => felt(v, LN.A3, 0, 0.05, 0.7, 1000)); },
     hint() {
       buzz('light');
-      lab(LAB_LEVEL.chime, (v) => [[LN.E6, 0], [LN.A5, 0.13]].forEach(([f, at]) => v.bell({ at, f, vol: 0.08, parts: LINST.celesta, len: 1.2, wet: 0.45 })));
+      lab(LAB_LEVEL.chime, (v) => { felt(v, LN.E5, 0, 0.06, 1); felt(v, LN.A5, 0.14, 0.06, 1.2); tink(v, LN.E7, 0.14, 0.012); });
     },
     // the win sound, timed to the show (js/winsound.js); a skip or a new dinner stops it (a quick fade)
     win(plan) {
@@ -231,10 +248,10 @@
       winH = window.WinSound.play(c, master, WIN_GAIN, plan);
     },
     stopWin() { winBuzz.forEach(clearTimeout); winBuzz = []; if (winH) { winH.stop(); winH = null; } },
-    // the "Dinner is served" card: three soft bells, and the last buzz of the show
+    // the "Dinner is served" card: three soft felt-piano notes, and the last buzz of the show
     chime() {
       buzz('success');
-      lab(LAB_LEVEL.chime, (v) => [[LN.G5, 0], [LN.D6, 0.1], [LN.G6, 0.2]].forEach(([f, at]) => v.bell({ at, f, vol: 0.12, parts: LINST.chime, wet: 0.4 })));
+      lab(LAB_LEVEL.chime, (v) => [[LN.G4, 0], [LN.D5, 0.11], [LN.G5, 0.22]].forEach(([f, at]) => felt(v, f, at, 0.08, 1.3)));
     },
   };
   window.Sfx = Sfx;
