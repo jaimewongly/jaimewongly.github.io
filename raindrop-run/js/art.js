@@ -363,11 +363,19 @@ window.ART = (function () {
   }
   function pond(p) {
     const W = p.w * U, H = p.h * U, y = H + 12, h = POND - 4;
-    let s = `<path d="M-6 ${y + 8}C${W * 0.2} ${y} ${W * 0.35} ${y + 10} ${W / 2} ${y + 6}C${W * 0.65} ${y + 2} ${W * 0.8} ${y + 10} ${W + 6} ${y + 6}V${y + h - 8}Q${W + 6} ${y + h} ${W - 4} ${y + h}H4Q-6 ${y + h} -6 ${y + h - 8}Z" fill="#2f8fa8" ${ol(3)}/>`;
+    // (2026-12-31: a proper stone basin sunk in the cave floor: a rim of lit stones with rounded corners, the water
+    // inside it, a paler band where the light catches its surface)
+    const yb = y + h + 4, ri = 8;
+    let s = `<path d="M-19 ${y - 12}H${W + 19}V${yb - 20}Q${W + 19} ${yb} ${W - 1} ${yb}H-1Q-19 ${yb} -19 ${yb - 20}Z" fill="#6f86b6" ${ol(3)}/>`;
+    for (let x = 30; x < W; x += 58) s += `<path d="M${x} ${yb - ri}V${yb}" stroke="#55699a" stroke-width="2"/>`;
+    s += `<path d="M-19 ${yb - 14}V${y + 4}M${W + 19} ${yb - 14}V${y + 4}" stroke="#8ea3cf" stroke-width="3" stroke-linecap="round" opacity="0"/>`;
+    s += `<path d="M${-19 + ri} ${y - 12}H${W + 19 - ri}V${yb - ri - 14}Q${W + 19 - ri} ${yb - ri} ${W + 5 - ri} ${yb - ri}H${-5 + ri}Q${-19 + ri} ${yb - ri} ${-19 + ri} ${yb - ri - 14}Z" fill="#2f8fa8" ${ol(2.4)}/>`;
+    s += `<rect x="${-19 + ri + 2}" y="${y + 2}" width="${W + 38 - 2 * ri - 4}" height="7" rx="3.5" fill="#46aac2"/>`;
+    s += `<path d="M${-12} ${yb - 3}H${W * 0.3}M${W * 0.55} ${yb - 3}H${W + 10}" stroke="#8ea3cf" stroke-width="2.4" stroke-linecap="round"/>`;
     for (let k = 0; k < p.w; k++) s += `<path class="ripple" d="M${k * U + 32} ${y + 26}q9 -5 18 0" fill="none" stroke="#7fd8ea" stroke-width="3" stroke-linecap="round"/>`;
     // flat stepping stones in the water
-    [[W * 0.26, y + 34, 15], [W * 0.55, y + 38, 11], [W * 0.78, y + 33, 13]].forEach(([x, py, rr]) => { s += `<ellipse cx="${f1(x)}" cy="${f1(py)}" rx="${rr}" ry="${f1(rr * 0.45)}" fill="#6f7fa6" ${ol(2.2)}/><path d="M${f1(x - rr * 0.5)} ${f1(py - 1)}h${f1(rr * 0.5)}" stroke="#8d9cc2" stroke-width="2.2" stroke-linecap="round"/>`; });
-    s += crystals(22, y + h - 6, 1) + crystals(W - 22, y + h - 6, -1);
+    [[W * 0.28, y + 32, 15], [W * 0.52, y + 38, 11], [W * 0.74, y + 31, 13]].forEach(([x, py, rr]) => { s += `<ellipse cx="${f1(x)}" cy="${f1(py)}" rx="${rr}" ry="${f1(rr * 0.45)}" fill="#6f7fa6" ${ol(2.2)}/><path d="M${f1(x - rr * 0.5)} ${f1(py - 1)}h${f1(rr * 0.5)}" stroke="#8d9cc2" stroke-width="2.2" stroke-linecap="round"/>`; });
+    s += crystals(24, yb - ri - 4, 1) + crystals(W - 24, yb - ri - 4, -1);
     return s;
   }
 

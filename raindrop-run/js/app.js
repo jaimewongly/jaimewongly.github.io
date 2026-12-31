@@ -942,7 +942,8 @@
     wallKey = key;
     const r = Rain.rng(7373 + Math.round(w) * 7 + Math.round(h));
     const side = br.width && br.right > w * 0.55 && br.left > w * 0.3;   // the garden on the right (phones sideways, big iPads)
-    const hz = Math.round(br.height ? Math.min(h - 40, br.bottom - (side ? 0 : 6)) : h * 0.75);   // the lawn's edge
+    const vb0 = geo ? geo.vb.split(" ").map(Number) : null, sink = vb0 && br.width ? 34 * br.width / vb0[2] : 6;   // the pool sits sunk in the floor: its edge runs behind the pool's middle
+    const hz = Math.round(br.height ? Math.min(h - 40, br.bottom - sink) : h * 0.75);   // the floor's edge
     const hitIn = (list) => (x0, y0, x1, y1, pad = 8) => x0 < 10 || y0 < 6 || x1 > w - 10 || y1 > h - 10 || list.some((b) => x0 < b.right + pad && x1 > b.left - pad && y0 < b.bottom + pad && y1 > b.top - pad);
     // tall things (trees, flowers, clouds) keep clear of everything, the tip's slot included; the lawn's own low
     // detail (tufts, stepping stones) may lie in the empty slot but never under a tip that is showing (the scene is
