@@ -589,11 +589,12 @@
     const n = game.tries, perfect = n <= 1;
     s.solved++; if (perfect) s.perfect++;
     game.t = clock.stop();
+    const prevBest = store.bestTimes[game.key] || null;   // this board's best before this win (the card's line)
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     if (lessonOf(game.puzzle) != null && lessonOf(game.puzzle) >= store.learn) store.learn = lessonOf(game.puzzle) + 1;
     persist();
-    pending = { n, perfect };
+    pending = { n, perfect, winT: game.t, prevBest };
   }
   function stopShow() {
     if (!show) return;
@@ -639,9 +640,9 @@
   }
   function win() {
     if (!game || !pending) return;
-    const { n, perfect } = pending; pending = null;
+    const { n, perfect, winT, prevBest } = pending; pending = null;
     stopShow(); Sfx.stopWin(); tip("");
-    fillWinCard(n, perfect);
+    fillWinCard(winT, prevBest);
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
@@ -730,9 +731,10 @@
     document.addEventListener("keydown", skip, true);
   }
   // no stars or scores here (2026-12-30, Jaime: more fun to just play and experiment): the card only says the garden is happy
-  function fillWinCard() {
+  function fillWinCard(winT, prevBest) {
     $("win-thumb").innerHTML = ART.thumb();
     $("win-info").textContent = "Every flower got its drink, and the lanterns stayed dry.";
+    HOUSE_CLOCK.bestLine($("win-best-t"), winT, prevBest);   // the house "New best time!" line, only on a real new best
   }
   // the win card sits over the middle of the garden
   function cardOverBoard() {
