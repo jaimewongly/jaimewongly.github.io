@@ -23,6 +23,8 @@
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
+// ICING ON TOP (icing branch, 2026-12-31): hidden until the hub launches it (art direction, cover buddy, share picture, portfolio card). Delete this line to reveal it.
+window.ARCADE_HIDDEN.push("icing-on-top");
 
 
 // ADDED: the day each game joined the arcade (YYYY-MM-DD), for the town's "New games!" notice board (Jaime, 2026-12-24).
@@ -171,6 +173,7 @@ window.ARCADE_KIND = {
   "vine-weaver": "Vine path puzzle",   // VINE WEAVER
   "snail-mail": "Tilt maze",   // SNAIL MAIL
   "seating-plan": "Seating logic",   // SEATING PLAN
+  "icing-on-top": "Stencil layering",   // ICING ON TOP
   "music-box": "Melody logic",   // MUSIC BOX
   "raindrop-run": "Water routing",   // RAINDROP RUN
   "tide-pools": "Tide route planning",   // TIDE POOLS
@@ -211,6 +214,7 @@ window.ARCADE_PLACE = {
   "vine-weaver": "windmill",   // VINE WEAVER: a garden trellis on a brick wall, with the other garden games by the windmill
   "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
   "seating-plan": "cottage",   // SEATING PLAN: a dinner party in the cottage dining room (friends round the table at home; the Bakery is for shops and baking)
+  "icing-on-top": "bakery",   // ICING ON TOP: a boutique bakery counter, sugar stencils on cakes
   "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
   "tide-pools": "harbour",   // TIDE POOLS: the rock pools by the harbour
@@ -294,6 +298,7 @@ window.ARCADE_ORDER = [
   "raindrop-run",   // RAINDROP RUN: a rainy blue between Little Pinball's red and Parcel Post's caramel
   "parcel-post",
   "cake-stacks",
+  "icing-on-top",   // ICING ON TOP: beside Cake Stacks, the other cake puzzle
   "masyu",
   "tide-pools",   // TIDE POOLS: its warm sand between Masyu's blue and Stuffy Sort's night teal
   "stuffy-sort",
@@ -560,6 +565,13 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("snail-mail-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
+  // ICING ON TOP (2026-12-31): dust sugar through stencils, in the right order, until the cake matches the order card.
+  // Endless, generated, one answer each. Saves in icing-on-top-v1: stats = { "<size>-<diff>": { solved } }, bestTimes,
+  // games = the cake in play for each size and difficulty (layers = the press order).
+  { id: "icing-on-top", name: "Icing on Top", url: "/icing-on-top/", img: "img/icing-on-top.jpg", saves: ["icing-on-top-"], blurb: "Dust sugar through lace stencils, one layer over the next, until the cake matches the order card.", color: "#f1d6d2", tags: ["puzzle"],
+    read: (s) => { const d = s.json("icing-on-top-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
+      return { stats: [n && `${n} ${n === 1 ? "cake" : "cakes"} iced`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.layers) && g.layers.length > 0) }; } },
   // SEATING PLAN (2026-12-30): friends come to dinner, each with a wish (next to, not next to, across from, by the window,
   // by the door, at an end); set out the place cards so every wish comes true. Endless, generated, one answer each.
   // Saves in seating-plan-v1: stats = { "<shape>-<diff>": { solved } }, bestTimes, games = the dinner in play for each.

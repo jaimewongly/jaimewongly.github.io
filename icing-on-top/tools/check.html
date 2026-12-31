@@ -1,0 +1,61 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Icing on Top: puzzle check</title>
+<style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
+<body>
+<h1>Icing on Top: puzzle check</h1>
+<p>Makes cakes for every size and difficulty and proves each one with a second, separate solver: it presses every
+order of every set of stencils (no shortcuts, bottom layer first) and counts the answers whose cake looks the same as
+the order card. Exactly one answer must be left, counting same-colour swaps as one, and it must be the maker's own.
+<code>?n=20</code> sets how many per size and difficulty.</p>
+<pre id="out">running...</pre>
+<script src="../js/theme.js"></script>
+<script src="../js/cake.js"></script>
+<script>
+(function () {
+  const q = new URLSearchParams(location.search), N = +q.get("n") || 12, G = ICING.G;
+  const out = document.getElementById("out"), lines = [];
+  function brute(p) {
+    const M = ICING.masks(p), target = ICING.compose(M, p.ans), n = p.st.length, keys = new Set();
+    let count = 0;
+    const rec = (img, used, list) => {
+      if (list.length) {
+        let raw = 0; for (let i = 0; i < img.length; i++) if (img[i] !== target[i]) raw++;
+        if (raw < 3000 && ICING.solidDiff(img, target) < p.T) { count++; keys.add(ICING.keyOf(M, list)); }
+      }
+      for (let s = 0; s < n; s++) {
+        if (used & (1 << s)) continue;
+        const next = img.slice(), m = M.st[s];
+        for (let k = 0; k < m.pix.length; k++) next[m.pix[k]] = m.col;
+        list.push(s); rec(next, used | (1 << s), list); list.pop();
+      }
+    };
+    rec(new Int8Array(G * G), 0, []);
+    return { count, keys: [...keys], mine: ICING.keyOf(M, p.ans) };
+  }
+  let bad = 0, k = 0;
+  const jobs = [];
+  for (const diff of ICING.DIFFS) for (const size of ICING.SIZES) jobs.push([diff, size]);
+  function next() {
+    if (k >= jobs.length) {
+      lines.unshift(bad ? `${bad} BAD` : "ALL GOOD: every cake has exactly one answer, the maker's own");
+      out.textContent = lines.join("\n"); window.__check = { bad, text: out.textContent }; return;
+    }
+    const [diff, size] = jobs[k++];
+    let tries = 0, worst = 0, t0 = performance.now(), cakes = {}, fails = 0;
+    for (let i = 0; i < N; i++) {
+      const seed = (i * 2654435761 + diff.length * 977 + size.length * 31) >>> 0, t1 = performance.now();
+      let p; try { p = ICING.make(size, diff, seed); } catch (e) { fails++; lines.push(`FAIL ${diff} ${size} seed ${seed}`); continue; }
+      worst = Math.max(worst, performance.now() - t1); tries += p.tries; cakes[p.cake] = (cakes[p.cake] || 0) + 1;
+      const b = brute(p);
+      if (b.keys.length !== 1 || b.keys[0] !== b.mine || !ICING.valid(p)) { bad++; lines.push(`BAD ${diff} ${size} seed ${seed}: ${b.keys.length} answers`); }
+    }
+    lines.push(`${diff} ${size}: ${N} cakes, ${fails} failed, avg ${(tries / N).toFixed(0)} tries, slowest make ${worst.toFixed(0)} ms, ${((performance.now() - t0) / N).toFixed(0)} ms each with the proof, ${JSON.stringify(cakes)}`);
+    out.textContent = lines.join("\n") + "\n...";
+    setTimeout(next, 0);
+  }
+  setTimeout(next, 0);
+})();
+</script>
+</body>
+</html>
