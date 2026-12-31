@@ -301,11 +301,11 @@ body[data-theme="manor"] .howdots i.on { background: #2c5a6a; }
 body[data-theme="manor"] .room.fits { display: block; }
 body[data-theme="manor"] .app { position: relative; z-index: 1; }
 .room .mhalo { opacity: 0; transition: opacity .8s ease; }
-.room .mfan { transition: fill .8s ease; }
+.room .mglow { opacity: 0; transition: opacity .8s ease; }
 .room .mface { transition: fill .8s ease; }
 .room .mflame { opacity: 0; transition: opacity .4s ease; }
 .room.glow .mhalo { opacity: .5; }
-.room.glow .mfan { fill: #f4d79c; }
+.room.glow .mglow { opacity: .92; }
 .room.glow .mface { fill: #fbe6b4; }
 .room.glow .mflame { opacity: 1; }
 .room .mpend { transform-box: view-box; transform-origin: 36px 43px; animation: pend 2.4s ease-in-out infinite alternate; }

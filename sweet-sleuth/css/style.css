@@ -31,7 +31,13 @@ body {
 }
 html { overflow-x: hidden; overscroll-behavior: none; }
 body { overflow-x: clip; }
-/* the page wallpaper (Jaime is choosing): the awning stripes stay unless a class on <html> picks another. wall-beans, wall-truffles, wall-damask */
+/* the page wallpaper: the awning stripes stay unless a class on <html> picks another. wall-beans, wall-truffles, wall-damask,
+   wall-cocoa (Jaime's pick 2026-12-31: a warm cocoa wall with gold fleurs, "super immersed in the chocolate world") */
+html.wall-cocoa body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='88' height='88'%3E%3Cg transform='translate%2822 24%29 scale%281.75%29' fill='%23c0945a'%3E%3Cpath d='M0 -6 C2.2 -3 2.2 -1 0 1.2 C-2.2 -1 -2.2 -3 0 -6 Z'/%3E%3Cpath d='M0 1.2 C3 -1 5.6 0 5.2 2.8 C3.8 1.8 2 2 0 1.2 Z M0 1.2 C-3 -1 -5.6 0 -5.2 2.8 C-3.8 1.8 -2 2 0 1.2 Z'/%3E%3Ccircle cy='4.4' r='1.1'/%3E%3C/g%3E%3Cg transform='translate%2866 68%29 scale%281.75%29' fill='%23c0945a'%3E%3Cpath d='M0 -6 C2.2 -3 2.2 -1 0 1.2 C-2.2 -1 -2.2 -3 0 -6 Z'/%3E%3Cpath d='M0 1.2 C3 -1 5.6 0 5.2 2.8 C3.8 1.8 2 2 0 1.2 Z M0 1.2 C-3 -1 -5.6 0 -5.2 2.8 C-3.8 1.8 -2 2 0 1.2 Z'/%3E%3Ccircle cy='4.4' r='1.1'/%3E%3C/g%3E%3Ccircle cx='66' cy='22' r='2' fill='%23a07a48'/%3E%3Ccircle cx='22' cy='66' r='2' fill='%23a07a48'/%3E%3C/svg%3E") 0 0 / 88px 88px, #6a4632; }
+/* on the cocoa wall: the legend sits on a paper label, and a not-ready Serve is plain paper, not a muddy see-through green */
+html.wall-cocoa .legend { width: max-content; max-width: calc(100% - 20px); margin: 2px auto 0; padding: 0 12px; background: var(--paper); border: 2px solid var(--ink); border-radius: 12px; }
+@media (max-width: 360px) { html.wall-cocoa .legend { font-size: 11px; gap: 8px; padding: 0 8px; white-space: nowrap; } html.wall-cocoa .legend svg { width: 14px; height: 14px; } }
+html.wall-cocoa .btn:disabled { opacity: 1; background: #eadcc4; color: #9c8269; box-shadow: 0 3px 0 #c9b190; }
 html.wall-beans body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='64' height='64'%3E%3Cg transform='translate(14 14) rotate(-25)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(46 24) rotate(30)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(24 48) rotate(70)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(56 56) rotate(-10)'%3E%3Cellipse rx='5.2' ry='3.6' fill='%23e6cba8'/%3E%3Cpath d='M-4 .4 C-1.6 -1.4 1.6 1.6 4 -.4' fill='none' stroke='%23d2b088' stroke-width='1.2' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 64px 64px, #fbefdc; }
 html.wall-truffles body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='72' height='72'%3E%3Cg transform='translate(16 18)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23dcbf9c'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23ecd7ba' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(52 50)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23e7d0b0'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23f3e3cc' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(54 14)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23efdcc0'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23e2c6a2' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3Cg transform='translate(20 56)'%3E%3Cpath d='M-6 1 L6 1 L4.6 6 L-4.6 6 Z' fill='%23f1dcbd'/%3E%3Ccircle cy='-1' r='5.2' fill='%23d8b994'/%3E%3Cpath d='M-3.4 -3.6 C-1.6 -5.4 1.6 -5.4 3.4 -3.6' fill='none' stroke='%23e9d2b1' stroke-width='1.3' stroke-linecap='round'/%3E%3C/g%3E%3C/svg%3E") 0 0 / 72px 72px, #fbefdc; }
 html.wall-damask body { background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='60' height='76'%3E%3Cg fill='%23f1dfc5'%3E%3Cpath d='M30 10 C35 18 40 22 40 30 C40 36 35 40 30 46 C25 40 20 36 20 30 C20 22 25 18 30 10 Z'/%3E%3Cpath d='M30 46 C34 52 36 56 33 62 C32 58 30 56 30 56 C30 56 28 58 27 62 C24 56 26 52 30 46 Z'/%3E%3Cpath d='M20 30 C14 26 9 28 8 33 C12 31 15 32 17 35 Z M40 30 C46 26 51 28 52 33 C48 31 45 32 43 35 Z'/%3E%3Ccircle cx='0' cy='0' r='4'/%3E%3Ccircle cx='60' cy='0' r='4'/%3E%3Ccircle cx='0' cy='76' r='4'/%3E%3Ccircle cx='60' cy='76' r='4'/%3E%3C/g%3E%3Cpath d='M30 18 C32.6 22 34.6 25 34.6 30 C34.6 33.5 32.6 36 30 39 C27.4 36 25.4 33.5 25.4 30 C25.4 25 27.4 22 30 18 Z' fill='%23e8d0ae'/%3E%3C/svg%3E") 0 0 / 60px 76px, #fbefdc; }
@@ -60,18 +66,19 @@ dialog#how .hs-sw { display: flex; margin: 8px auto 4px; }
 .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ledge); }
 
 /* the counter: Pudding, his speech bubble and the customer's closed box */
-.counter { display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; height: 78px; flex: none;
+.counter { display: flex; align-items: flex-end; gap: 6px; padding: 0 10px; height: 84px; flex: none;
   /* glow-up (2026-12-25): the chocolate shop's shelf behind the counter, jars and truffle boxes peeking out under the bubble */
-  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='30' viewBox='0 0 300 30'%3E%3Crect x='92' y='8' width='22' height='19' rx='5' fill='%23f3f6ee' stroke='%237a4e32' stroke-width='1.8'/%3E%3Ccircle cx='98.5' cy='21' r='3.6' fill='%235e3624'/%3E%3Ccircle cx='107' cy='21.5' r='3.6' fill='%23b97c4b'/%3E%3Ccircle cx='103' cy='15.5' r='3.4' fill='%23fbf0d9' stroke='%23d9c59f' stroke-width='1'/%3E%3Crect x='90' y='4.5' width='26' height='5' rx='2' fill='%23d9443c' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M95.5 11.5 V17' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Crect x='122' y='13' width='26' height='14' rx='3' fill='%23f2a7b4' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='132' y='13' width='6' height='14' fill='%23fffaf3' stroke='%237a4e32' stroke-width='1.4'/%3E%3Cpath d='M135 13 C130 7 125 9 129 12.5 Z M135 13 C140 7 145 9 141 12.5 Z' fill='%23fffaf3' stroke='%237a4e32' stroke-width='1.4' stroke-linejoin='round'/%3E%3Crect x='156' y='5' width='17' height='22' rx='4' fill='%23f3f6ee' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='159' y='16' width='5' height='5' rx='1.5' fill='%23f2b552' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='165' y='19' width='5' height='5' rx='1.5' fill='%23f2b552' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='161' y='22' width='5' height='4' rx='1.5' fill='%23b97c4b' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='154.5' y='2' width='20' height='4.5' rx='2' fill='%238fbf6a' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M159.5 9 V14' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M182 27 H204 M193 27 V23' stroke='%237a4e32' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M181 23 H205' stroke='%237a4e32' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M183 22 C183 10 203 10 203 22 Z' fill='%23eef4f2' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='193' cy='9.8' r='1.8' fill='%23eef4f2' stroke='%237a4e32' stroke-width='1.3'/%3E%3Ccircle cx='193' cy='18' r='4.5' fill='%235e3624'/%3E%3Cpath d='M190 15.5 L193 14 L196 15.5 L194.5 17 Z' fill='%23f4c443'/%3E%3Cpath d='M186.5 19 C186.5 16 188 14 190 13' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='212' y='16' width='22' height='11' rx='2' fill='%23c98d55' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='215' y='8' width='16' height='9' rx='2' fill='%23e9a24e' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M223 8 V17 M223 16 V27' stroke='%23e0574b' stroke-width='2'/%3E%3C/svg%3E") bottom 7px center / 220px 22px no-repeat,
+  background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='300' height='30' viewBox='0 0 300 30'%3E%3Crect x='92' y='8' width='22' height='19' rx='5' fill='%23f3f6ee' stroke='%237a4e32' stroke-width='1.8'/%3E%3Ccircle cx='98.5' cy='21' r='3.6' fill='%235e3624'/%3E%3Ccircle cx='107' cy='21.5' r='3.6' fill='%23b97c4b'/%3E%3Ccircle cx='103' cy='15.5' r='3.4' fill='%23fbf0d9' stroke='%23d9c59f' stroke-width='1'/%3E%3Crect x='90' y='4.5' width='26' height='5' rx='2' fill='%23d9443c' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M95.5 11.5 V17' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Crect x='122' y='13' width='26' height='14' rx='3' fill='%23f2a7b4' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='132' y='13' width='6' height='14' fill='%23fffaf3' stroke='%237a4e32' stroke-width='1.4'/%3E%3Cpath d='M135 13 C130 7 125 9 129 12.5 Z M135 13 C140 7 145 9 141 12.5 Z' fill='%23fffaf3' stroke='%237a4e32' stroke-width='1.4' stroke-linejoin='round'/%3E%3Crect x='156' y='5' width='17' height='22' rx='4' fill='%23f3f6ee' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='159' y='16' width='5' height='5' rx='1.5' fill='%23f2b552' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='165' y='19' width='5' height='5' rx='1.5' fill='%23f2b552' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='161' y='22' width='5' height='4' rx='1.5' fill='%23b97c4b' stroke='%237a4e32' stroke-width='0.9'/%3E%3Crect x='154.5' y='2' width='20' height='4.5' rx='2' fill='%238fbf6a' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M159.5 9 V14' stroke='%23ffffff' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M182 27 H204 M193 27 V23' stroke='%237a4e32' stroke-width='1.8' stroke-linecap='round'/%3E%3Cpath d='M181 23 H205' stroke='%237a4e32' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath d='M183 22 C183 10 203 10 203 22 Z' fill='%23eef4f2' stroke='%237a4e32' stroke-width='1.6'/%3E%3Ccircle cx='193' cy='9.8' r='1.8' fill='%23eef4f2' stroke='%237a4e32' stroke-width='1.3'/%3E%3Ccircle cx='193' cy='18' r='4.5' fill='%235e3624'/%3E%3Cpath d='M190 15.5 L193 14 L196 15.5 L194.5 17 Z' fill='%23f4c443'/%3E%3Cpath d='M186.5 19 C186.5 16 188 14 190 13' fill='none' stroke='%23ffffff' stroke-width='1.6' stroke-linecap='round'/%3E%3Crect x='212' y='16' width='22' height='11' rx='2' fill='%23c98d55' stroke='%237a4e32' stroke-width='1.8'/%3E%3Crect x='215' y='8' width='16' height='9' rx='2' fill='%23e9a24e' stroke='%237a4e32' stroke-width='1.8'/%3E%3Cpath d='M223 8 V17 M223 16 V27' stroke='%23e0574b' stroke-width='2'/%3E%3C/svg%3E") bottom 8px center / 180px 18px no-repeat,
     linear-gradient(#f0c690, #f0c690) bottom 5.5px left 11px / calc(100% - 22px) 2px no-repeat,
     linear-gradient(#c98d55, #c98d55) bottom 1.5px left 11px / calc(100% - 22px) 6px no-repeat,
     linear-gradient(#7a4e32, #7a4e32) bottom 0 left 9px / calc(100% - 18px) 10px no-repeat; }
-.host { border: 0; background: none; padding: 0; height: 74px; width: 72px; flex: none; display: flex; justify-content: center; align-items: flex-end; }
+.host { border: 0; background: none; padding: 0 0 7px; height: 80px; width: 72px; flex: none; display: flex; justify-content: center; align-items: flex-end; }
 .host img { max-height: 74px; max-width: 76px; display: block; transform-origin: 50% 100%; animation: bob 3.6s ease-in-out infinite; }
 @keyframes bob { 0%, 100% { transform: translateY(0) rotate(0); } 50% { transform: translateY(-2px) rotate(-1.5deg); } }
 .host.hop img { animation: hop 0.5s ease-out; }
 @keyframes hop { 0%, 100% { transform: translateY(0); } 40% { transform: translateY(-9px); } }
-.bubble { position: relative; flex: 1; align-self: center; margin: 0 0 0 6px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; padding: 5px 9px; font-size: 13px; line-height: 1.2; min-height: 36px; max-height: 68px; display: flex; align-items: center;
+.bubble { position: relative; flex: 1; align-self: center; margin: 0 0 0 6px; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 14px; padding: 5px 9px; font-size: 13px; line-height: 1.2; min-height: 36px; max-height: 56px; display: flex; align-items: center;
+  align-self: flex-start; margin-top: 2px;   /* up top, so the jars and boxes on the shelf show underneath (Jaime 12-31) */
   /* too many words are trimmed at the bubble's edge, but not the tail on its left ("overflow: hidden" used to cut the tail off as well) */
   clip-path: inset(-4px -4px -4px -12px); }
 .bubble:before { content: ""; position: absolute; left: -9px; bottom: 8px; border: 8px solid transparent; border-right-color: var(--ink); border-left: 0; }
@@ -189,7 +196,7 @@ dialog#how .btn { width: 100%; }
 @media (max-height: 620px) {
   .tray { min-height: 58px; --smax: 54px; } .pick { height: 54px; }
   .board { margin-top: 10px; padding: 6px 7px; } .board::before { top: -9px; }
-  .counter { height: 64px; } .host { height: 60px; width: 60px; } .host img { max-height: 60px; max-width: 64px; }
+  .counter { height: 70px; } .host { height: 66px; width: 60px; } .host img { max-height: 60px; max-width: 64px; }
   .bubble { font-size: 12.5px; }
   .secret svg { width: 96px; height: 48px; }
 }
@@ -204,10 +211,10 @@ dialog#how .btn { width: 100%; }
   .tabs { gap: 10px; padding: 6px 14px 10px; }
   .tab { height: 48px; font-size: 18.5px; border-radius: 16px; }
   .tab.rep { font-size: 17.5px; }
-  .counter { height: 112px; padding: 0 14px; gap: 10px; }
-  .host { height: 108px; width: 104px; }
+  .counter { height: 118px; padding: 0 14px; gap: 10px; }
+  .host { height: 116px; width: 104px; padding-bottom: 8px; }
   .host img { max-height: 108px; max-width: 110px; }
-  .bubble { font-size: 17.5px; padding: 8px 14px; min-height: 52px; max-height: 100px; border-radius: 16px; }
+  .bubble { font-size: 17.5px; padding: 8px 14px; min-height: 52px; max-height: 84px; border-radius: 16px; }
   .secret svg { width: 136px; height: 68px; }
   .board { margin: 18px 14px 0; padding: 9px 12px; border-radius: 20px; }
   .row { flex-basis: 68px; max-height: 68px; gap: 6px; }
@@ -238,8 +245,8 @@ dialog#how .btn { width: 100%; }
 }
 /* iPad lying down: less height, so the counter and rows stay a little smaller */
 @media (min-width: 700px) and (min-height: 700px) and (max-height: 900px) {
-  .counter { height: 92px; }
-  .host { height: 88px; width: 86px; }
+  .counter { height: 98px; }
+  .host { height: 96px; width: 86px; }
   .host img { max-height: 88px; max-width: 92px; }
 }
 
@@ -276,3 +283,6 @@ dialog#how .btn { width: 100%; }
 .row.cur button.slot.over .cup .rim { stroke-dasharray: 3 2.5; }
 .row.cur button.slot.over .cup, .row.cur button.slot.over .cupf { transform: translateX(-50%) scale(1.12); }
 button.slot.lifted .tr { opacity: 0.3; }
+
+/* a narrow phone: a smaller closed box and bubble text, so the bubble stays two lines and the shelf shows under it */
+@media (max-width: 360px) { #app .bubble { font-size: 11.5px; padding: 4px 7px; margin-left: 4px; } .counter { gap: 4px; } .secret svg { width: 78px; height: 39px; } }

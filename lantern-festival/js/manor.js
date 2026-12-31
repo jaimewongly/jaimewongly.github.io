@@ -191,15 +191,22 @@
     return o;
   }
 
-  // the gilt portrait over the mantel: great-grandghost in a bow tie, on a nail
+  // the gilt portrait over the mantel: great-grandghost in a bow tie, a head-and-shoulders bust painted on a plum
+  // backdrop, kept inside a cream mat and a moulded gilt frame (clipped, so nothing pokes out), hung on a nail
   function portrait(cx, cy) {
-    let o = `<path d="M${cx - 9} ${cy - 13} L${cx} ${cy - 18} L${cx + 9} ${cy - 13}" fill="none" stroke="${C.brassD}" stroke-width="0.9"/><circle cx="${cx}" cy="${cy - 18}" r="1.2" fill="${C.brass}" ${RL(0.8)}/>`;
-    o += `<path d="M${cx - 15} ${cy - 14} H${cx + 15} V${cy + 13} H${cx - 15} Z" fill="${C.brass}" ${RL(1.6)}/>`;
-    o += `<path d="M${cx - 12} ${cy - 11} H${cx + 12} V${cy + 10} H${cx - 12} Z" fill="${C.brassD}" ${RL(1)}/>`;
-    o += `<path d="M${cx - 10.6} ${cy - 9.6} H${cx + 10.6} V${cy + 8.6} H${cx - 10.6} Z" fill="${C.plum}"/>`;
-    o += `<g transform="translate(${cx} ${cy + 12}) scale(0.62)">${paleGhost({})}<path d="M-4.6 -1.6 L0 0.4 L4.6 -1.6 V3 L0 1 L-4.6 3 Z" fill="${C.brass}" ${RL(1.2)}/></g>`;
-    o += `<path d="M${cx - 10.6} ${cy + 8.6} H${cx + 10.6}" stroke="${D}" stroke-width="0.8"/>`;
-    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) o += `<circle cx="${cx + a * 13.5}" cy="${cy + b * (b < 0 ? 12.5 : 11.5)}" r="1.4" fill="${C.brassL}" ${RL(0.7)}/>`;
+    let o = `<path d="M${cx - 9} ${cy - 14} L${cx} ${cy - 19} L${cx + 9} ${cy - 14}" fill="none" stroke="${C.brassD}" stroke-width="0.9"/><circle cx="${cx}" cy="${cy - 19}" r="1.2" fill="${C.brass}" ${RL(0.8)}/>`;
+    // the frame: a gilt moulding with a light inner bevel and corner rosettes
+    o += `<path d="M${cx - 16} ${cy - 15} H${cx + 16} V${cy + 15} H${cx - 16} Z" fill="${C.brass}" ${RL(1.6)}/>`;
+    o += `<path d="M${cx - 13.4} ${cy - 12.4} H${cx + 13.4} V${cy + 12.4} H${cx - 13.4} Z" fill="${C.brassD}" ${RL(0.9)}/>`;
+    o += `<path d="M${cx - 14.6} ${cy - 13.6} H${cx + 14.6}" stroke="${C.brassL}" stroke-width="0.9" stroke-linecap="round"/>`;
+    for (const [a, b] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) o += `<circle cx="${cx + a * 14.5}" cy="${cy + b * 13.5}" r="1.4" fill="${C.brassL}" ${RL(0.7)}/>`;
+    // the mat, then the painting: a plum backdrop with a soft lighter oval behind the sitter
+    o += `<path d="M${cx - 12.4} ${cy - 11.4} H${cx + 12.4} V${cy + 11.4} H${cx - 12.4} Z" fill="${C.wax}"/>`;
+    o += `<clipPath id="mportrait"><path d="M${cx - 9.8} ${cy - 8.8} H${cx + 9.8} V${cy + 8.8} H${cx - 9.8} Z"/></clipPath>`;
+    o += `<g clip-path="url(#mportrait)"><path d="M${cx - 9.8} ${cy - 8.8} H${cx + 9.8} V${cy + 8.8} H${cx - 9.8} Z" fill="${C.plum}"/>`;
+    o += `<ellipse cx="${cx}" cy="${cy - 1.6}" rx="7.6" ry="8.4" fill="${C.plumL}"/>`;
+    o += `<g transform="translate(${cx} ${cy + 8.4}) scale(0.6)">${paleGhost({})}<path d="M-4.6 -1.6 L0 0.4 L4.6 -1.6 V3 L0 1 L-4.6 3 Z" fill="${C.brass}" ${RL(1.2)}/></g></g>`;
+    o += `<path d="M${cx - 9.8} ${cy - 8.8} H${cx + 9.8} V${cy + 8.8} H${cx - 9.8} Z" fill="none" stroke="${C.waxS}" stroke-width="0.9"/>`;
     return o;
   }
 
@@ -256,8 +263,10 @@
     o += `<circle cx="121" cy="62" r="11" fill="${C.wax}" ${L(1.6)}/><circle cx="117" cy="59" r="2.2" fill="${C.waxS}"/><circle cx="124" cy="66" r="1.6" fill="${C.waxS}"/><circle cx="119.6" cy="67.4" r="1" fill="${C.waxS}"/><path d="M113.6 55.6 Q116 53 119 52.6" fill="none" stroke="#fffaf0" stroke-width="1.2" stroke-linecap="round"/>`;
     o += `<path d="M84 82 Q84 74 93 74 Q97 66 106 70 Q116 70 114 82 Z" fill="${C.skyD}"/>` + bat(100, 54, 0.5, 1, '#1f3640');
     o += `<path d="M78 100 Q92 88 108 92 Q124 86 142 94 V100 Z" fill="#24405a"/>`;
+    // the win: the whole pane fills with candlelight evenly (Jaime 12-31: only the arch used to glow)
+    o += `<path class="mglow" d="M78 100 V42 A32 32 0 0 1 142 42 V100 Z" fill="${C.lit}"/>`;
     o += `<path d="M78 42 H142 M110 10 V100 M78 71 H142" fill="none" stroke="${C.woodD}" stroke-width="3"/><path d="M110 10 V42" stroke="${C.woodD}" stroke-width="3"/>`;
-    o += `<path d="M78 42 L94 18 M142 42 L126 18" stroke="${C.woodD}" stroke-width="2.4"/><circle cx="110" cy="42" r="1.8" fill="${C.brass}" ${L(0.8)}/>`;
+    o += `<circle cx="110" cy="42" r="1.8" fill="${C.brass}" ${L(0.8)}/>`;
     // the sill and its two little brackets
     o += `<path d="M74 107 H80 Q80 112 76 112 Z M146 107 H140 Q140 112 144 112 Z" fill="${C.woodD}" ${L(1.3)}/>`;
     o += `<path id="msill" d="M68 100 H152 V107 H68 Z" fill="${C.wood}" ${L(2)}/><path d="M70 102.4 H150" stroke="${C.woodL}" stroke-width="1"/>`;
@@ -365,25 +374,70 @@
     return o;
   }
 
-  // the rug in front of the fire, in the floor's perspective: a fringe at the far end, a plum border of candlelit diamonds
-  // (the board's own lit-square motif) between gold dots, a gold guard line, a teal field with a little diamond lattice
-  // and a medallion in the middle. It runs off the bottom of the screen.
+  // the rug in front of the fire, in the floor's perspective, with clear floor all round it (Jaime 12-31): a cream
+  // fringe knotted onto both short ends, a plum border of candlelit diamonds (the board's own lit-square motif) between
+  // gold dots on all four sides, a gold guard line, a teal field with a little diamond lattice and a medallion in its middle
   function rug() {
-    const cx = 212, y0 = 118, y1 = 158, hw0 = 100, hw1 = 124;
+    const cx = 234, y0 = 121.5, y1 = 147.5, hw0 = 82, hw1 = 96;
     const P = (u, v) => { const t = (v + 1) / 2; return f(cx + u * (hw0 + (hw1 - hw0) * t)) + ' ' + f(y0 + t * (y1 - y0)); };
+    const xy = (u, v) => { const t = (v + 1) / 2; return [cx + u * (hw0 + (hw1 - hw0) * t), y0 + t * (y1 - y0)]; };
     const quad = (u0, v0, u1, v1) => `M${P(u0, v0)} L${P(u1, v0)} L${P(u1, v1)} L${P(u0, v1)} Z`;
     const dia = (u, v, ru, rv, fill, extra = '') => `<path d="M${P(u, v - rv)} L${P(u + ru, v)} L${P(u, v + rv)} L${P(u - ru, v)} Z" fill="${fill}" ${extra}/>`;
-    const bu = 0.1, bv = 0.34, gu = 0.022, gv = 0.08;
+    const bu = 0.075, bv = 0.42, gu = 0.016, gv = 0.09;
+    // the fringe: little cream tassels knotted along the two short ends, hanging out onto the floor (drawn first, so
+    // the rug's edge covers their roots)
     let o = '';
-    for (let i = 0; i <= 40; i++) { const x = cx - hw0 + 1 + i * (2 * hw0 - 2) / 40; o += `<path d="M${f(x)} ${y0} l${i % 2 ? 0.4 : -0.4} -3" stroke="${R2.fringe}" stroke-width="1.1" stroke-linecap="round"/>`; }
-    o += `<path d="${quad(-1, -1, 1, 1)}" fill="${C.plum}" ${RL(2)}/>`;
-    for (let i = 0; i < 17; i++) { const u = -1 + bu + (2 - 2 * bu) * (i + 0.5) / 17; o += i % 2 ? dia(u, -1 + bv / 2, 0.01, 0.05, C.gold) : dia(u, -1 + bv / 2, 0.034, 0.15, C.lit) + dia(u, -1 + bv / 2, 0.014, 0.06, C.litB); }
-    for (let i = 0; i < 6; i++) { const v = -1 + bv + 0.16 + i * 0.3; for (const s of [-1, 1]) o += i % 2 ? dia(s * (1 - bu / 2), v, 0.011, 0.07, C.gold) : dia(s * (1 - bu / 2), v, 0.032, 0.13, C.lit) + dia(s * (1 - bu / 2), v, 0.014, 0.055, C.litB); }
-    o += `<path d="${quad(-1 + bu, -1 + bv, 1 - bu, 1.2)}" fill="${C.gold}"/><path d="${quad(-1 + bu + gu, -1 + bv + gv, 1 - bu - gu, 1.2)}" fill="${R2.field}"/>`;
-    for (let r = 0; r < 4; r++) for (let i = 0; i < 9; i++) { const u = -0.78 + i * 0.195 + (r % 2) * 0.0975, v = -0.42 + r * 0.3; if (Math.abs(u) < 0.36 && v < 0.3) continue; if (u > 0.82) continue; o += dia(u, v, 0.02, 0.08, R2.fieldM); }
-    // the medallion
-    o += dia(0, -0.06, 0.32, 0.6, C.plum, RL(1.2)) + dia(0, -0.06, 0.25, 0.46, C.gold) + dia(0, -0.06, 0.22, 0.4, R2.field) + dia(0, -0.06, 0.1, 0.22, C.lit, RL(1)) + dia(0, -0.06, 0.045, 0.1, C.litB);
-    for (const [u, v] of [[-0.2, -0.06], [0.2, -0.06], [0, -0.42], [0, 0.3]]) o += dia(u, v, 0.016, 0.06, C.lit);
+    for (const s of [-1, 1]) {
+      for (let i = 0; i <= 14; i++) {
+        const v = -0.94 + i * 1.88 / 14, [x, y] = xy(s, v);
+        o += `<path d="M${f(x - s * 1)} ${f(y)} l${f(s * 4.2)} ${i % 2 ? 0.5 : -0.3}" stroke="${D}" stroke-width="2.3" stroke-linecap="round"/>`;
+        o += `<path d="M${f(x - s * 1)} ${f(y)} l${f(s * 4.2)} ${i % 2 ? 0.5 : -0.3}" stroke="${R2.fringe}" stroke-width="1" stroke-linecap="round"/>`;
+      }
+    }
+    o += `<path d="${quad(-1, -1, 1, 1)}" fill="${C.plum}" ${RL(1.8)}/>`;
+    for (const vb of [-1 + bv / 2, 1 - bv / 2]) for (let i = 0; i < 15; i++) { const u = -1 + bu + (2 - 2 * bu) * (i + 0.5) / 15; o += i % 2 ? dia(u, vb, 0.01, 0.06, C.gold) : dia(u, vb, 0.034, 0.15, C.lit) + dia(u, vb, 0.014, 0.06, C.litB); }
+    for (let i = 0; i < 5; i++) { const v = -0.4 + i * 0.2; for (const s of [-1, 1]) o += i % 2 ? dia(s * (1 - bu / 2), v, 0.01, 0.05, C.gold) : dia(s * (1 - bu / 2), v, 0.026, 0.11, C.lit) + dia(s * (1 - bu / 2), v, 0.011, 0.05, C.litB); }
+    o += `<path d="${quad(-1 + bu, -1 + bv, 1 - bu, 1 - bv)}" fill="${C.gold}"/><path d="${quad(-1 + bu + gu, -1 + bv + gv, 1 - bu - gu, 1 - bv - gv)}" fill="${R2.field}"/>`;
+    // the lattice: two rows of little diamonds, clear of the medallion
+    for (const v of [-0.24, 0.24]) for (let i = 0; i < 11; i++) { const u = -0.78 + i * 0.156; if (Math.abs(u) < 0.42) continue; o += dia(u, v, 0.018, 0.09, R2.fieldM); }
+    // the medallion: centred in the field (v 0), clear of the guard line all round
+    o += dia(0, 0, 0.3, 0.42, C.plum, RL(1.1)) + dia(0, 0, 0.235, 0.32, C.gold) + dia(0, 0, 0.205, 0.27, R2.field) + dia(0, 0, 0.1, 0.15, C.lit, RL(0.9)) + dia(0, 0, 0.045, 0.065, C.litB);
+    for (const u of [-0.36, 0.36]) o += dia(u, 0, 0.02, 0.09, C.lit);
+    return o;
+  }
+
+  /* the wide-screen armchair: the Book Nook's reading chair (arcade/js/room-booknook2.js, its "chair" slot), drawn the
+     same way (curved high back, a seat cushion, rolled arms with round caps, four tapered legs) in the manor's plum
+     velvet. Drawn in the Book Nook's own units, the floor at y 434, and scaled down; centre x 222. */
+  function armchair(x, k) {
+    const CX = 222, FL = 410, L = RL(2.2 / k * 0.8), Ls = RL(1.8 / k * 0.8), fab = C.plum, arm = C.plumL, sh = '#5e2e38';
+    let o = `<g transform="translate(${x} 112) scale(${k}) translate(-${CX} -${FL + 24})">`;
+    o += [CX - 66, CX - 52, CX + 52, CX + 66].map((lx) => `<path d="M${lx - 4} ${FL + 6} H${lx + 4} L${lx + 3} ${FL + 24} H${lx - 3} Z" fill="${C.woodD}" ${Ls}/>`).join('');
+    o += `<path d="M${CX - 62} 360 C${CX - 68} 300 ${CX - 56} 270 ${CX} 268 C${CX + 56} 270 ${CX + 68} 300 ${CX + 62} 360 Z" fill="${fab}" ${L}/>`;
+    o += `<path d="M${CX + 10} 270 C${CX + 56} 272 ${CX + 68} 300 ${CX + 62} 360 H${CX + 30} C${CX + 34} 320 ${CX + 30} 290 ${CX + 10} 270 Z" fill="${sh}" opacity="0.55"/>`;
+    o += `<path d="M${CX - 48} 356 C${CX - 52} 312 ${CX - 42} 290 ${CX} 288 C${CX + 42} 290 ${CX + 52} 312 ${CX + 48} 356" fill="none" stroke="${sh}" stroke-width="5"/>`;
+    // a few buttons tufting the back
+    for (const [bx, by] of [[-24, 306], [0, 300], [24, 306], [-12, 330], [12, 330]]) o += `<circle cx="${CX + bx}" cy="${by}" r="3.2" fill="${sh}"/>`;
+    o += `<path d="M${CX - 72} ${FL + 8} V376 C${CX - 72} 362 ${CX - 62} 356 ${CX - 50} 356 H${CX + 50} C${CX + 62} 356 ${CX + 72} 362 ${CX + 72} 376 V${FL + 8} Z" fill="${fab}" ${L}/>`;
+    o += `<path d="M${CX - 52} 380 C${CX - 52} 368 ${CX - 44} 364 ${CX - 34} 364 H${CX + 34} C${CX + 44} 364 ${CX + 52} 368 ${CX + 52} 380 Z" fill="${arm}" ${Ls}/>`;
+    o += `<path d="M${CX - 86} ${FL + 6} V350 C${CX - 86} 332 ${CX - 56} 332 ${CX - 56} 350 V${FL + 6} Z" fill="${fab}" ${L}/><path d="M${CX + 56} ${FL + 6} V350 C${CX + 56} 332 ${CX + 86} 332 ${CX + 86} 350 V${FL + 6} Z" fill="${fab}" ${L}/>`;
+    o += `<path d="M${CX + 56} 350 C${CX + 56} 336 ${CX + 72} 334 ${CX + 80} 340 V${FL + 6} H${CX + 56} Z" fill="${sh}" opacity="0.55"/>`;
+    o += `<ellipse cx="${CX - 71}" cy="346" rx="15" ry="7" fill="${arm}" ${Ls}/><ellipse cx="${CX + 71}" cy="346" rx="15" ry="7" fill="${arm}" ${Ls}/>`;
+    o += `<path d="M${CX - 52} 396 H${CX + 52}" stroke="${sh}" stroke-width="4"/>`;
+    return o + '</g>';
+  }
+  /* the wide-screen side table: the Book Nook's round tripod table (same file, "the side table"), in walnut, with the
+     house teapot on it */
+  function sideTable(x, k) {
+    const TX = 336, TY = 438, L = RL(2 / k * 0.8);
+    let o = `<g transform="translate(${x} 112) scale(${k}) translate(-${TX} -${TY + 64})">`;
+    o += `<path d="M${TX - 26} ${TY + 6} L${TX - 30} ${TY + 62} M${TX + 26} ${TY + 6} L${TX + 30} ${TY + 62} M${TX} ${TY + 8} V${TY + 64}" stroke="${D}" stroke-width="7" stroke-linecap="round"/>`;
+    o += `<path d="M${TX - 26} ${TY + 6} L${TX - 30} ${TY + 62} M${TX + 26} ${TY + 6} L${TX + 30} ${TY + 62} M${TX} ${TY + 8} V${TY + 64}" stroke="${C.woodD}" stroke-width="3.6" stroke-linecap="round"/>`;
+    o += `<path d="M${TX - 28} ${TY + 40} H${TX + 28}" stroke="${D}" stroke-width="6.4"/><path d="M${TX - 27} ${TY + 40} H${TX + 27}" stroke="${C.woodD}" stroke-width="3.2"/>`;
+    o += `<ellipse cx="${TX}" cy="${TY + 4}" rx="44" ry="10" fill="${C.woodD}" ${L}/><ellipse cx="${TX}" cy="${TY}" rx="44" ry="10" fill="${C.wood}" ${L}/>`;
+    o += `<path d="M${TX - 36} ${TY - 2} C${TX - 20} ${TY - 7} ${TX + 10} ${TY - 7} ${TX + 30} ${TY - 3}" fill="none" stroke="${C.woodL}" stroke-width="3"/></g>`;
+    const top = 112 - 64 * k;
+    if (window.HOUSE_PROPS) o += HOUSE_PROPS.svg('teapot', { x, y: f(top + 2 * k), size: 30 }).replace(/#7a4e32/g, D);
     return o;
   }
 
@@ -402,14 +456,7 @@
     o += `</g><path d="M0 ${f(fy)} H${W}" stroke="${D}" stroke-width="${f(2 * s)}"/><path d="M0 1.5 H${W}" stroke="${C.trim}" stroke-width="3"/>`;
     o += `<g transform="translate(${f(ox)} ${f(oy)}) scale(${f(s)})">`;
     // wide screens: an armchair on the far left and a side table with a teapot on the far right
-    if (extra > 90) {
-      o += `<g transform="translate(-74 0)"><path d="M14 112 V78 Q14 64 30 64 H62 Q78 64 78 78 V112 Z" fill="${C.plum}" ${L(2.2)}/>` +
-        `<path d="M6 88 Q6 80 15 80 Q24 80 24 88 V112 H6 Z M68 88 Q68 80 77 80 Q86 80 86 88 V112 H68 Z" fill="${C.plumL}" ${L(2)}/>` +
-        `<path d="M24 96 H68" stroke="#5e2e38" stroke-width="1.8"/><path d="M22 70 Q26 68 34 68 V74 H24 Z" fill="${C.plumL}"/></g>`;
-      o += `<g transform="translate(398 0)"><path d="M10 112 V82 M48 112 V82" stroke="${D}" stroke-width="4.6" stroke-linecap="round"/><path d="M10 112 V82 M48 112 V82" stroke="${C.woodD}" stroke-width="2.4" stroke-linecap="round"/>` +
-        `<path d="M2 82 H56 V76 H2 Z" fill="${C.wood}" ${L(2)}/>` +
-        (window.HOUSE_PROPS ? HOUSE_PROPS.svg('teapot', { x: 29, y: 76, size: 34 }).replace(/#7a4e32/g, D) : '') + `</g>`;
-    }
+    if (extra > 90) o += armchair(-34, 0.33) + sideTable(428, 0.55);
     o += rug() + portrait(234, 8) + gClock() + moonWindow() + fireplace() + bookcase();
     o += '</g>';
     return o;

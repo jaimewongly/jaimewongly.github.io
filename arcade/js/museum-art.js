@@ -343,6 +343,14 @@
   const CAFE = { w: 390, h: 700, table: [262, 640, 1.12], guest: [316, 676, 160], server: [324, 432, 150], bunting: 6,
     // the case for n cupcakes: [x, y, w, h, columns, rows]
     caseFor: (n) => { const cols = n > 12 ? 5 : 4, rows = Math.max(3, Math.ceil(n / cols)); return [24, 152, 240, rows * (rows > 3 ? 46 : 60), cols, rows]; } };
+  // The tall café (Icing on Top is out; Jaime's pick 12-31, option A): Pudding & Co.'s vitrine fills the whole back
+  // wall (js/museum-patisserie.js draws it, in these same units, the counter top at y 962), you come in at the counter
+  // and the page scrolls UP to its crown. The cupcakes sit in a glass-fronted counter, the MENUS on an easel on the
+  // floor. dyC / dyF: how far the counter and the floor moved down from the short café's (counter 404, floor 490).
+  const CAFE_T = (() => { const ct = 962, ft = ct + 192, h = ft + 232, dyC = ct - 404, dyF = ft - 490, lift = 30;
+    return { w: 390, h, ct, ft, dyC, dyF, tall: true, bunting: 6, table: [262, 640 + dyF, 1.12], guest: [316, 676 + dyF, 160], server: [324, 432 + dyC - lift, 150],
+      caseFor: () => [18, ct + 31, 354, 118, 6, 2], jar: [250, 352 + dyC], land: ct - 8, tip: [326, 318 + dyC - lift], joke: ct + 18,
+      toys: [["menus", 111, ft + 38, 1], ["bell", 180, 384 + dyC, 1], ["cup", 300, 606 + dyF, 1], ["food", 238, 612 + dyF, 1], ["jar", 274, 352 + dyC, 1]] }; })();
   function cafeRoom(o) {
     const [tx, ty, tk] = CAFE.table, [cx, cy, cw, ch, , rows] = o.box || CAFE.caseFor(12);
     const got = o.got || 0, full = !!o.of && got >= o.of;
@@ -458,6 +466,7 @@
     const plant = `<g transform="translate(30 592)">
       ${[[-32, -74, -24], [30, -78, 26], [-12, -96, -8], [14, -98, 10], [-40, -44, -50], [34, -46, 48]].map(([x, y, r]) => `<path d="M0,-18 Q${x * .4},${y * .6} ${x},${y}" fill="none" ${S(2.2)}/><path transform="translate(${x} ${y}) rotate(${r})" d="M0,10 C-12,2 -12,-18 0,-26 C12,-18 12,2 0,10 Z" fill="${Math.abs(r) > 20 ? "#7cc884" : "#8fcf8a"}" ${S(2.2)}/><path transform="translate(${x} ${y}) rotate(${r})" d="M0,8 V-22" stroke="#5fa870" stroke-width="1.8" stroke-linecap="round"/>`).join("")}
       <path d="M-18,-20 H18 L14,10 H-14 Z" fill="#f6c46a" ${S(2.4)}/><rect x="-21" y="-25" width="42" height="9" rx="3.5" fill="#f6c46a" ${S(2.4)}/><path d="M-13,-4 H13" stroke="#dba63c" stroke-width="2.4" stroke-linecap="round"/></g>`;
+    if (o.tall != null) return cafeTall(o, { flags: got >= CAFE.bunting ? flags : "", menu, plaque, trolley, chair, tops: counter.slice(counter.indexOf(dome)).replace(/<\/g>\s*$/, "") });
     return `<svg class="mu-bg" viewBox="0 0 390 700" font-family='${FONT}' aria-hidden="true">
       <rect width="390" height="700" fill="#f2d9b6"/>
       <path d="M0,344 H390" stroke="#ecd0a8" stroke-width="3"/>
@@ -476,6 +485,67 @@
       <ellipse cx="${tx + 14}" cy="${ty + 50}" rx="92" ry="17" fill="#f6c9b8"/><ellipse cx="${tx + 14}" cy="${ty + 50}" rx="80" ry="12.5" fill="none" stroke="#f39a8b" stroke-width="2" stroke-dasharray="1 6" stroke-linecap="round"/>
       ${chair(tx + 60, ty + 14)}
       ${trolley}
+      <g id="muCafeGuest"></g>
+      ${table(tx, ty, tk, o.drink, o.treat)}
+    </svg>`.replace(/(\d\.\d)00/g, "$1");
+  }
+
+  // the tall café: o.tall is the vitrine's drawing (the patisserie fills #muPatWall again once the cakes have loaded)
+  function cafeTall(o, k) {
+    const T = CAFE_T, { ct: CT, ft: FT, h: H, dyC, dyF } = T, [tx, ty, tk] = T.table;
+    const PL = "#f4e4c8", PL2 = "#ead3ad", WAL = "#7e5236", WALR = "#9c6c48", WALS = "#62402a";
+    // the wall: cream plaster with a fine flat lozenge pattern, a coved cornice under the ceiling, panelled pilasters either side
+    const wall = `<defs><pattern id="muCafeWallPat" width="26" height="26" patternUnits="userSpaceOnUse"><rect width="26" height="26" fill="${PL}"/>
+        <path d="M13,7.5 L15.2,13 L13,18.5 L10.8,13 Z" fill="${PL2}"/><circle cx="0" cy="0" r="1.6" fill="${PL2}"/><circle cx="26" cy="0" r="1.6" fill="${PL2}"/><circle cx="0" cy="26" r="1.6" fill="${PL2}"/><circle cx="26" cy="26" r="1.6" fill="${PL2}"/></pattern></defs>
+      <rect width="390" height="${H}" fill="url(#muCafeWallPat)"/>
+      ${[[3, 19], [371, 387]].map(([a, b]) => `<rect x="${a}" y="40" width="${b - a}" height="${CT - 40}" rx="2" fill="${PL}" stroke="#dcc29a" stroke-width="1.6"/><rect x="${a + 3}" y="46" width="${b - a - 6}" height="${CT - 52}" rx="1.5" fill="none" stroke="#e6cfa8" stroke-width="1.2"/>`).join("")}
+      <rect x="0" y="16" width="390" height="10" fill="#ecd3ab"/><path d="M0,26 H390" stroke="#d6b88c" stroke-width="1.6"/><path d="M0,21 H390" stroke="#f6e9d2" stroke-width="1.4"/>
+      <rect x="0" y="0" width="390" height="16" fill="${WOOD}"/><path d="M0,16 H390" ${S(2.5)}/><path d="M0,10 H390" stroke="${BRASS}" stroke-width="2.4"/>`;
+    // the floor: a herringbone parquet in honey and cream, a walnut border band along the counter
+    let floor = `<clipPath id="muCafeFloor"><rect x="0" y="${FT}" width="390" height="${H - FT}"/></clipPath><rect x="0" y="${FT}" width="390" height="${H - FT}" fill="#e8d0a8"/><g clip-path="url(#muCafeFloor)" stroke="#d3b17f" stroke-width=".9">`;
+    for (let r = 0; r * 13 < H - FT + 26; r++) for (let c = -1; c < 15; c++) { const x = c * 30 + (r % 2) * 15, y = FT + 10 + r * 13; floor += `<path d="M${x},${y} l15,6.5 l-4.5,6.5 l-15,-6.5 Z" fill="${(r + c) % 2 ? "#e4c79b" : "#eedcbb"}"/>`; }
+    floor += `</g><rect x="0" y="${FT}" width="390" height="10" fill="${WALR}"/><path d="M0,${FT + 10} H390" ${S(2)}/><path d="M0,${FT + 5} H390" stroke="${BRASS2}" stroke-width="1.4"/><path d="M0,${FT} H390" ${S(2.8)}/>`;
+    // the rug under the table: a coral border with a cream scallop and gold ring, a blush field and a rosette medallion, fringed ends
+    const rx = tx + 14, ry = ty + 50, rug = `<g>${[-1, 1].map((sd) => `<path d="${[-6, -3, 0, 3, 6].map((d) => `M${rx + sd * 96},${ry + d} h${sd * 7}`).join(" ")}" stroke="#e8c069" stroke-width="2" stroke-linecap="round"/>`).join("")}
+      <ellipse cx="${rx}" cy="${ry}" rx="96" ry="19" fill="#e8826f" ${S(2.2)}/>
+      <ellipse cx="${rx}" cy="${ry}" rx="88" ry="15.5" fill="none" stroke="#fbe7d6" stroke-width="3.2" stroke-dasharray="2.6 4.4" stroke-linecap="round"/>
+      <ellipse cx="${rx}" cy="${ry}" rx="80" ry="12.5" fill="#f6c9b8" stroke="${GOLD}" stroke-width="2"/>
+      <ellipse cx="${rx}" cy="${ry}" rx="68" ry="9.5" fill="none" stroke="#f39a8b" stroke-width="1.6"/>
+      <g transform="translate(${rx} ${ry}) scale(1 .3)">${[0, 45, 90, 135].map((r) => `<ellipse rx="22" ry="7" transform="rotate(${r})" fill="#f39a8b"/>`).join("")}<circle r="9" fill="${GOLD}"/><circle r="4" fill="#e8826f"/></g></g>`;
+    // the MENUS on a carved walnut easel: tapered legs with brass shoes, a scrolled crest with a brass finial, a brass-railed ledge
+    const leg = (x0, x1) => `<path d="M${x0 - 3},34 L${x0 + 3},34 L${x1 + 4},146 L${x1 - 4},146 Z" fill="${WAL}" ${S(2.2)}/><path d="M${x0},40 L${x1},140" stroke="${WALS}" stroke-width="1.2"/><rect x="${x1 - 5.5}" y="142" width="11" height="8" rx="2" fill="${GOLD}" ${S(1.8)}/>`;
+    const easel = `<g transform="translate(8 ${FT + 32})">
+      <path d="M56,-14 L56,146" stroke="${INK}" stroke-width="7" stroke-linecap="round"/><path d="M56,-14 L56,146" stroke="${WALS}" stroke-width="3.6" stroke-linecap="round"/>
+      ${leg(22, 8)}${leg(90, 104)}
+      <rect x="10" y="108" width="92" height="7" rx="3" fill="${WALR}" ${S(2)}/>${[16, 96].map((x) => `<circle cx="${x}" cy="111.5" r="3.6" fill="${GOLD}" ${S(1.5)}/>`).join("")}
+      <g transform="translate(0 -34)"><path d="M34,30 C34,14 46,8 56,8 C66,8 78,14 78,30 Z" fill="${WAL}" ${S(2.2)}/><path d="M44,28 C42,18 50,14 56,14 C62,14 70,18 68,28" fill="none" stroke="${GOLD}" stroke-width="1.8"/>
+      <path d="M34,30 C26,30 24,22 30,20" fill="none" ${S(2.4)}/><path d="M78,30 C86,30 88,22 82,20" fill="none" ${S(2.4)}/>
+      <path d="M56,8 V2" ${S(2)}/><circle cx="56" cy="-2" r="4.6" fill="${GOLD}" ${S(1.8)}/></g>
+      <g transform="translate(-4 -6) scale(.86) translate(-22 -52)">${k.menu}</g>
+      <rect x="-2" y="64" width="116" height="9" rx="3" fill="${WALR}" ${S(2.2)}/><path d="M2,68.5 H110" stroke="${GOLD}" stroke-width="1.8"/></g>`;
+    // the glass-fronted counter, the cupcakes inside on two glass shelves
+    const glint = (x, y) => `<path d="M${x},${y + 18} L${x + 14},${y + 4} M${x + 1},${y + 28} L${x + 8},${y + 21}" stroke="#fbf6ec" stroke-width="3" stroke-linecap="round" opacity=".8"/>`;
+    const counter = `<rect x="-4" y="${CT + 12}" width="398" height="${FT - CT - 12}" fill="${WOOD}"/>
+      <rect x="10" y="${CT + 24}" width="370" height="132" rx="6" fill="${WOOD2}" ${S(2.4)}/>
+      <rect x="16" y="${CT + 30}" width="358" height="120" rx="3" fill="#fdfaf2" ${S(2.2)}/>
+      <path d="M17,${CT + 90} h356" stroke="${BRASS2}" stroke-width="5"/><path d="M17,${CT + 87.5} h356" stroke="${INK}" stroke-width="1.4"/>
+      ${glint(26, CT + 36)}${glint(330, CT + 96)}
+      ${[16, 374].map((x) => `<circle cx="${x}" cy="${CT + 30}" r="3.2" fill="${GOLD}" ${S(1.4)}/><circle cx="${x}" cy="${CT + 150}" r="3.2" fill="${GOLD}" ${S(1.4)}/>`).join("")}
+      <path d="M-4,${CT + 160} H394" stroke="${BRASS}" stroke-width="2.6"/>
+      <rect x="-6" y="${CT}" width="402" height="14" rx="4" fill="${MARBLE}" ${S(2.6)}/>${veins(-6, CT, 402, 14, 3, { clip: `<rect x="-6" y="${CT}" width="402" height="14" rx="4"/>`, every: 80 })}<rect x="-6" y="${CT}" width="402" height="14" rx="4" fill="none" ${S(2.6)}/>`;
+    // the counter top's things, a little rearranged so the vitrine's count plate shows between the bell and the jar
+    const tops = k.tops.replace("translate(62 404)", "translate(54 404)").replace("translate(132 404)", "translate(122 404)").replace("translate(182 404)", "translate(166 404)")
+      .replace("translate(276 404)", "translate(290 404)").replace("translate(228 404)", "translate(250 404)");
+    const up = (x) => `<g transform="translate(${x} ${H - 700})"><circle r="8.5" cy="2" fill="${INK}"/><circle r="8.5" fill="${BRASS}" ${S(2)}/><path d="M-4.5,2 L0,-2.5 L4.5,2" fill="none" ${S(2.4)}/></g>`;
+    return `<svg class="mu-bg" viewBox="0 0 390 ${H}" font-family='${FONT}' aria-hidden="true">
+      ${wall}${k.flags}
+      <g id="muPatWall">${o.tall}</g>
+      <g class="mu-upcue">${up(11)}${up(379)}</g>
+      <g id="muCafeServer"></g>
+      ${counter}<g transform="translate(0 ${dyC})">${tops}</g><g transform="translate(0 ${CT + 166 - 454})">${k.plaque}</g>
+      ${floor}${rug}${easel}
+      ${k.chair(tx + 60, ty + 14)}
+      <g transform="translate(30 ${dyF})">${k.trolley}</g>
       <g id="muCafeGuest"></g>
       ${table(tx, ty, tk, o.drink, o.treat)}
     </svg>`.replace(/(\d\.\d)00/g, "$1");
@@ -729,5 +799,5 @@
     flourish: `<svg viewBox="0 0 120 14" width="120" height="14" aria-hidden="true"><path d="M8,7 H46 M74,7 H112" fill="none" stroke="${GOLD2}" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="7" r="2" fill="${GOLD2}"/><circle cx="116" cy="7" r="2" fill="${GOLD2}"/><path d="M60,1.500 L66,7 L60,12.500 L54,7 Z" fill="${CREAM}" ${S(1.6)}/><circle cx="49.500" cy="7" r="1.600" fill="${GOLD2}"/><circle cx="70.500" cy="7" r="1.600" fill="${GOLD2}"/></svg>`.replace(/(\d\.\d)00/g, "$1"),
   };
 
-  window.MUSEUM_ART = { veins, HALL_STYLES, hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON, HALL: { TOP, END, END_MIN, W: 390, LAYOUTS } };
+  window.MUSEUM_ART = { veins, HALL_STYLES, hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, CAFE_T, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON, HALL: { TOP, END, END_MIN, W: 390, LAYOUTS } };
 })();
