@@ -364,7 +364,8 @@
   function updateStatus() {
     const p = game.puzzle, s = store.stats[game.key];
     drawNotes();
-    HOUSE_STATUS.chip($("presses"), [["Presses", game.presses.length], ["Fewest", p.best]]);
+    // just the presses: the fewest isn't shown while you play (it gives the puzzle away, Jaime 2026-12-30)
+    HOUSE_STATUS.chip($("presses"), [["Presses", game.presses.length]]);
     // how many times each lever has been pulled, on a little tag by its handle (the plan made visible)
     $("console").querySelectorAll(".lever").forEach((b) => {
       const k = game.presses.filter((i) => i === +b.dataset.i).length, t = b.querySelector(".lv-count");
@@ -409,7 +410,7 @@
     game.solved = true;
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
     const n = game.presses.length, perfect = n <= game.puzzle.best;
-    s.solved++; if (perfect) s.perfect++;
+    s.solved++;   // (s.perfect is no longer counted or shown; old saves keep theirs)
     store.made = (store.made | 0) + 1;
     // a new constellation for the star chart, until every one is found; then the sky picks one it has shown before
     const left = ART.CONSTS.filter((c) => !store.chart.includes(c.id));
@@ -601,7 +602,7 @@
     const p = game.puzzle, hints = game.hints | 0;
     $("win-thumb").innerHTML = ART.thumb(p);
     $("win-info").textContent = `Solved in ${n} ${n === 1 ? "press" : "presses"}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = perfect ? "Perfect: that's the fewest it can take!" : `The fewest it can take is ${p.best}.`;
+    $("win-best").textContent = "Every planet is home.";
     HOUSE_CLOCK.bestLine($("win-best-t"), winT, prevBest);   // the house "New best time!" line, only on a real new best
     const all = ART.CONSTS.length;
     $("win-sky").innerHTML = "";
@@ -733,8 +734,8 @@
   }
   function openChart() {
     const all = ART.CONSTS, found = all.filter((c) => store.chart.includes(c.id));
-    let perfect = 0, solved = 0; for (const k in store.stats) { perfect += store.stats[k].perfect | 0; solved += store.stats[k].solved | 0; }
-    $("chart-sub").textContent = `${found.length} of ${all.length} found` + (solved ? ` · ${solved} solved, ${perfect} perfect` : "");
+    let solved = 0; for (const k in store.stats) solved += store.stats[k].solved | 0;
+    $("chart-sub").textContent = `${found.length} of ${all.length} found` + (solved ? ` · ${solved} solved` : "");
     $("chart-grid").innerHTML = all.map((c) => { const f = store.chart.includes(c.id);
       return `<button class="chart-cell${f ? " found" : ""}" data-id="${c.id}" ${f ? "" : "disabled"} aria-label="${f ? c.name : "Not found yet"}">${chartSvg(c, f)}<span>${f ? c.name : "?"}</span></button>`; }).join("");
     $("chart-modal").hidden = false; Sfx.tap();

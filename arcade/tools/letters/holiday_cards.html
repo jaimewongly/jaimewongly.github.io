@@ -1,0 +1,60 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Holiday cards: contact sheet</title>
+<!-- The contact sheet for the holiday cards (js/letters-holidays.js), drawn exactly as the town shows them, with the
+     town's own CSS: every front (?inside=id,id adds those cards opened). Serve the repo root and open
+     /arcade/tools/letters/holiday_cards.html. holiday_sheet.py, beside this, captures it to a picture. -->
+<link rel="stylesheet" href="../../css/town.css">
+<style>
+  body { margin: 0; padding: 24px 28px 30px; background: #f4ead8; width: 1500px; height: auto; overflow: visible; display: block; }
+  h1 { margin: 0 0 6px; font-size: 30px; font-weight: 900; }
+  .note { margin: 0 0 16px; padding: 12px 18px; background: #fdf3e2; border: 2.5px solid var(--ink); border-radius: 14px; font-size: 15px; line-height: 1.45; box-shadow: 0 3px 0 #5e3a24; }
+  h2 { margin: 18px 0 10px; font-size: 22px; font-weight: 900; }
+  .grid { display: flex; flex-wrap: wrap; gap: 14px; }
+  .grid figure { margin: 0; width: 278px; font-size: 13px; font-weight: 800; }
+  .grid figure figcaption { margin-top: 3px; }
+  .row { display: flex; gap: 22px; align-items: flex-start; flex-wrap: wrap; }
+  .col { width: 396px; }
+  .cap { font-size: 15px; font-weight: 900; margin: 0 0 6px 4px; }
+  .phone { width: 396px; padding: 16px 18px 20px; border-radius: 22px; background: #cfdde6; border: 2.5px solid var(--ink); display: flex; flex-direction: column; align-items: center; gap: 10px; margin-bottom: 14px; }
+  .piece { width: 360px; }
+  body.raw .grid figure { width: 456px; }
+</style>
+</head>
+<body>
+<h1>Holiday cards</h1>
+<div class="note" id="rule"></div>
+<div id="out"></div>
+<script>window.LETTERS_CARDS_BASE = "../../img/letters/"; window.LETTERS_VISIT_SRC = "../../../dress-up/js/visit.js";</script>
+<script src="../../js/letters-art.js"></script>
+<script src="../../js/letters-data.js"></script>
+<script src="../../../dress-up/js/visit.js"></script>
+<script src="../../js/town-name.js"></script>
+<script src="../../js/letters-holidays.js"></script>
+<script src="../../js/letters-cards.js"></script>
+<script>
+(async function () {
+  const LC = window.LETTERS_CARDS, A = window.LETTERS_ART, H = window.LETTERS_HOLIDAYS, q = new URLSearchParams(location.search);
+  await LC.ready();
+  const at = new Date(2027, 1, 7).getTime();
+  const rec = (id) => Object.assign({ at }, LC.BY[id]);
+  const name = (f) => A.F[f].name;
+  const card = (h) => `<div class="lc-card">${h}</div>`;
+  document.getElementById("rule").innerHTML = `<b>When they come.</b> Each holiday has a window (3 days either side of a one-day holiday; Lunar New Year 3 before to 6 after; Harvest Thanks Oct 8 to 16; Halloween all October, one card a week). In the window its card is the first mail she gets: it goes ahead of letters, postcards and the season's card, and may skip the usual 3 to 5 day wait (never within 20 hours of the last mail). One per holiday per year (Halloween: per week). Each holiday loops on its own once all its cards have come. The season's card still comes once a season, with the next mail. ${LC.hols.length} cards; the town's name comes from Edit town (here: ${H.town()}).`;
+  let html = "";
+  for (const h of H.ORDER) {
+    const list = LC.hols.filter((c) => c.s === h);
+    html += `<h2>${H.WIN[h].name} (${list.length})</h2><div class="grid">${list.map((c) => `<figure>${card(LC.cardFront(rec(c.id)))}<figcaption>${LC.fill(c.greet, new Date(at))}, from ${name(c.f)}</figcaption></figure>`).join("")}</div>`;
+  }
+  const ins = (q.get("inside") || "").split(",").filter(Boolean);
+  if (ins.length) html += `<h2>Opened</h2><div class="row">${ins.map((id) => { const r = rec(id); return `<div class="col"><p class="cap">${LC.fill(r.greetIn || r.greet, new Date(at))}, from ${name(r.f)}</p><div class="phone"><div class="piece">${card(LC.cardFront(r))}</div></div><div class="phone"><div class="piece">${card(LC.cardInside(r))}</div></div></div>`; }).join("")}</div>`;
+  if (q.get("only")) html = "";
+  document.getElementById("out").innerHTML = html;
+  setTimeout(() => { document.body.dataset.ready = "1"; }, 600);
+})();
+</script>
+</body>
+</html>

@@ -3,7 +3,8 @@
  * Two more kinds of mail, sharing the one letter slot and its 3 to 5 day wait (js/letters.js):
  *  - SEASONAL CARDS (k "card"): a folded card from one friend, once a season: the first piece of mail due in each new
  *    town season is that season's card (when one is left to send). The winter card is a Christmas card from Dec 21 to
- *    Jan 6, a plain winter card after that. Each card is sent once, like every letter.
+ *    Jan 6, a plain winter card after that. Each card is sent once, like every letter, until every card of its season
+ *    has come; then that season's cards loop from the beginning (js/letters-loop.js).
  *    Closed: the front, a baked scene (img/letters/card-<id>.webp, drawn in tools/letters/card-scenes-*.js, baked by
  *    tools/letters/make_letter_art.py) with the friend standing in it (the closet's own drawing, live, so they wear their
  *    closet outfit) and the greeting on a ribbon. Opened: the inside cover (a scatter of the season's motifs, the
@@ -12,12 +13,13 @@
  *    place, any time). About one piece of mail in six, when one fits. The picture side is that place's real art (a
  *    racer course, a room, a museum hall, a Jazz Jam venue), baked to img/letters/post-<id>.webp by the same tool,
  *    with a tiny sender standing in it. The back: the message, a stamp cut from the same picture, a postmark, and
- *    on the right the sender's panel (their portrait, where they are, the day): no made-up address.
+ *    on the right "To the mailbox", the town mailbox drawn, from whom and the day (ADDRESS; no made-up address).
  * Motion (js/letters.js): a card opens with a lift and a fade (the front lifts away, the inside rises into place); a
  * postcard turns over with a shuffle (the picture side slides out to the side and tucks under the back). No flips.
  * Flat fills, one #7a4e32 outline, no gradients, never pure white.
  *
- * window.LETTERS_CARDS = { cards, posts, list, BY, season(d), eligibleCard(l, d), placeGames(l), ready(),
+ * Holiday cards (js/letters-holidays.js) are cards too (hol: true), in hols; their rule is written up there.
+ * window.LETTERS_CARDS = { cards, posts, hols, holTurn(s, d), fill(text, d, keepTown), HOL_ORDER, townName(), list, BY, season(d), eligibleCard(l, d), placeGames(l), ready(),
  *   cardFront(rec), cardInside(rec), postFront(rec), postBack(rec, address), pin(rec), cardOverlay(card), ADDRESS }
  * rec: { id, f, at, t, ps } (a delivered piece, as letters.js keeps it) or the entry itself. */
 (function () {
@@ -54,6 +56,27 @@
     { id: "card-winter-leelee", f: "leelee", s: "winter", scene: "winter-leelee", greet: "Happy winter",
       t: "The pond by the bamboo froze over last night, and the stone lanterns have little snow hats on. I had hot soup on the bench and watched the snow come down.",
       ps: "A clue for you: it falls all winter and never makes a sound (4)." },
+    // the second ten (2026-12-30): two more a season, from friends who hadn't sent one
+    { id: "card-spring-rosie", f: "rosie", s: "spring", scene: "spring-rosie", greet: "Happy spring",
+      t: "The cherry tree by the door is in full bloom, so I've carried the little table out under it and set it for two. Every teapot in the shop has had a spring clean. Sencha today, the first of the new leaf." },
+    { id: "card-spring-snowpig", f: "snowpig", s: "spring", scene: "spring-snowpig", greet: "Hello, spring",
+      t: "Took the balloon up on the first warm morning of the year. The orchards are all in blossom, and from up there they look like someone spilled the sugar. Highest today: just over the windmill's sails, and then a little more." },
+    { id: "card-summer-pip", f: "pip", s: "summer", scene: "summer-pip", greet: "Happy summer",
+      t: "Swam out to the lighthouse and back before breakfast every day this week. The sea is properly warm at last, and the sandcastles on the beach are getting very ambitious. Balanced on my nose today: a beach ball, for a whole minute." },
+    { id: "card-summer-pepper", f: "pepper", s: "summer", scene: "summer-pepper", greet: "Hello, summer",
+      t: "Moored the blimp on the hay hills tonight, with the fields gone gold all the way to the edge of the map. I flew the whole loop before the wind got lazy. Anyway, summer is the best flying season, and I'm right." },
+    { id: "card-autumn-camel", f: "camel", s: "autumn", scene: "autumn-camel", greet: "Happy autumn",
+      t: "The lanes are deep in leaves now, and every round crunches the whole way. Delivered: one long, thin parcel for Hazel. My guess is a new rake, because the old one is down to four teeth. Warm wishes for the season." },
+    { id: "card-autumn-pickle", f: "gator", s: "autumn", scene: "autumn-pickle", greet: "Hello, autumn",
+      t: "The cottonwoods along the river have all turned yellow, and the hoodoos look orange in the late light. I found a fossil leaf at the dig today, 4 centimetres long, from a tree that grew here long before the river did." },
+    { id: "card-xmas-lion", f: "lion", s: "christmas", scene: "xmas-lion", greet: "Merry Christmas",
+      t: "The pizzeria is closed for the holiday, so tonight I baked for friends instead: a tall panettone, and a pizza in the shape of a star. Like a good endgame, the best supper is a simple one, played slowly. With warm wishes from my kitchen to yours." },
+    { id: "card-xmas-luigi", f: "luigi", s: "christmas", scene: "xmas-luigi", greet: "Season's greetings",
+      t: "The kittens hung their stockings by the fire last night and checked them twice before bed. Yarn balls on the tree this year, which has made it very popular. Tonight's tune on the music box: a carol, played slowly." },
+    { id: "card-winter-lenteja", f: "lenteja", s: "winter", scene: "winter-lenteja", greet: "Hello, winter",
+      t: "Snow on the hill behind the tea shop all morning. Someone had left the red sledge at the bottom, so I pulled it back up to the top, where it belongs. Then, I admit, I rode it down once." },
+    { id: "card-winter-skunky", f: "skunky", s: "winter", scene: "winter-skunky", greet: "Winter wishes",
+      t: "Snowed in at the bakery, so I baked: gingerbread, oat biscuits and a whole tray of jam stars, and the lane smells of it. The Cookie Tin has a hat of snow and won't start until noon. Got to go, the oven's pinging." },
   ];
 
   // ---------- the postcards ----------
@@ -95,7 +118,12 @@
   ];
   cards.forEach((c) => { c.k = "card"; });
   posts.forEach((p) => { p.k = "post"; });
-  const list = cards.concat(posts), BY = {};
+  // the holiday cards (js/letters-holidays.js, loaded just before this): cards too, each holiday its own group
+  const HOL = window.LETTERS_HOLIDAYS || null, hols = HOL ? HOL.cards : [];
+  hols.forEach((c) => { c.k = "card"; c.hol = true; });
+  const fill = (t, d, keepTown) => (HOL ? HOL.fill(t, d, keepTown) : String(t));
+  const holTurn = (s, d = new Date()) => (HOL ? HOL.turn(s, d) : null);
+  const list = cards.concat(posts, hols), BY = {};
   list.forEach((l) => { BY[l.id] = l; });
 
   // ---------- when ----------
@@ -170,6 +198,7 @@
     winter: { wall: "#e6eef5", dot: "#d6e2ec", win: "#cfdff0", rib: "#7f9fc4", page: "#f7f8f6", ink: "#6f8fb4", motifs: [() => M.flake(), () => M.star(7, "#f3e3a8")] },
     christmas: { wall: "#f3e4dc", dot: "#ead2c6", win: "#c9d8ea", rib: "#d9534b", page: "#fdf6ec", ink: "#b84b45", motifs: [M.holly, () => M.star(8)] },
   };
+  if (HOL) Object.assign(LOOK, HOL.LOOK);
   // a scatter of motifs over the inside cover, on an offset grid with a small turn each (never rows of stripes)
   function wallpaper(look, W, H, seed) {
     let s = seed, out = ""; const r = () => { s = (s * 16807) % 2147483647; return (s - 1) / 2147483646; };
@@ -191,10 +220,10 @@
       `<text x="${cx}" y="${y + h / 2 + size * 0.34 - 4}" text-anchor="middle" font-family='${FONT}' font-size="${size}" font-weight="900" fill="${O}">${esc(text)}</text></g>`;
   }
   // the friend and the greeting over a card's front scene (680 x 480)
-  function cardOverlay(card) {
-    const me = card.me || { cx: 340, feet: 458, h: 270 }, L = LOOK[card.s];
+  function cardOverlay(card, when) {
+    const me = card.me || { cx: 340, feet: 458, h: 270 }, L = LOOK[card.s], g = fill(card.greet, when);
     return `<ellipse cx="${me.cx}" cy="${me.feet + 2}" rx="${me.h * 0.26}" ry="${me.h * 0.035}" fill="${O}" opacity=".18"/>` +
-      friend(card.f, me.cx, me.feet, me.h) + ribbon(340, 22, card.greet, L.rib);
+      friend(card.f, me.cx, me.feet, me.h) + ribbon(340, 22, g, L.rib, g.length > 20 ? 26 : 31);
   }
   const img = (src, x, y, w, h, keep = "xMidYMid slice") => `<image href="${base()}${src}" x="${x}" y="${y}" width="${w}" height="${h}" preserveAspectRatio="${keep}"/>`;
   const entry = (rec) => BY[rec.id] || rec;
@@ -204,11 +233,12 @@
     const c = entry(rec), id = nid("f");
     return `<svg class="lc-svg" viewBox="-6 -6 692 498" aria-hidden="true"><rect x="2" y="8" width="680" height="480" rx="20" fill="#5e3a24" opacity=".28"/>` +
       `<clipPath id="${id}"><rect width="680" height="480" rx="20"/></clipPath><g clip-path="url(#${id})"><rect width="680" height="480" fill="${LOOK[c.s].win}"/>` +
-      img(`card-${c.scene}.webp`, 0, 0, 680, 480) + cardOverlay(c) + `</g><rect x="1.5" y="1.5" width="677" height="477" rx="19" fill="none" ${ol(5)}/></svg>`;
+      img(`card-${c.scene}.webp`, 0, 0, 680, 480) + cardOverlay(c, new Date(rec.at || Date.now())) + `</g><rect x="1.5" y="1.5" width="677" height="477" rx="19" fill="none" ${ol(5)}/></svg>`;
   }
   // ---------- a card, open: the inside cover above the fold, the note below ----------
   function cardInside(rec) {
-    const c = entry(rec), L = LOOK[c.s], A = window.LETTERS_ART, cw = nid("w"), aw = nid("a");
+    const c = entry(rec), L = LOOK[c.s], A = window.LETTERS_ART, cw = nid("w"), aw = nid("a"), when = new Date(rec.at || Date.now());
+    const gin = fill(c.greetIn || c.greet, when);   // an April Fools' card lets the joke out inside
     // the arched window: the friend from the knees up, in the season's light
     const arch = "M232 330 V170 A108 108 0 0 1 448 170 V330 Z";
     const top = `<svg class="lc-svg lc-top" viewBox="0 0 680 480" aria-hidden="true"><clipPath id="${cw}"><path d="M0 480 V20 Q0 0 20 0 H660 Q680 0 680 20 V480Z"/></clipPath>` +
@@ -217,15 +247,17 @@
       `<clipPath id="${aw}"><path d="${arch}"/></clipPath><g clip-path="url(#${aw})"><rect x="200" y="40" width="280" height="320" fill="${L.win}"/>` +
       img(`card-${c.scene}.webp`, -60, -10, 800, 565, "xMidYMid slice").replace(/x="-60"/, 'x="-60" opacity=".55"') +
       `<rect x="200" y="40" width="280" height="320" fill="${L.win}" opacity=".3"/>` + friend(c.f, 340, 396, 330) + `</g>` +
-      `<path d="${arch}" fill="none" ${ol(3.5)}/>` + ribbon(340, 352, c.greet, L.rib, 28) +
+      `<path d="${arch}" fill="none" ${ol(3.5)}/>` + ribbon(340, 352, gin, L.rib, gin.length > 20 ? 24 : 28) +
       `<path d="M0 478 H680" stroke="${O}" stroke-width="2.4" stroke-dasharray="3 9" stroke-linecap="round" opacity=".8"/></svg>`;
     const corner = (r) => `<svg class="lc-corner" viewBox="-24 -24 48 48" style="transform:rotate(${r}deg)" aria-hidden="true">${at(0, 0, 1.25, L.motifs[0]())}</svg>`;
-    const sign = (window.LETTERS_DATA && window.LETTERS_DATA.SIGN[c.f]) || "";
+    const sign = c.sign || (window.LETTERS_DATA && window.LETTERS_DATA.SIGN[c.f]) || "";
     const ps = rec.ps || c.ps;
+    // Arcade Day: the whole cast signs, a row of every friend's seal under the note
+    const all = c.all && A && A.seal ? `<p class="lc-all" style="display:flex;flex-wrap:wrap;justify-content:center;gap:2px 4px;margin:6px 0 0">${A.ORDER.map((f) => A.seal(f, 26)).join("")}</p>` : "";
     return `<div class="lc-inside" style="--page:${L.page};--line:${L.ink}">${top}` +
       `<div class="lc-page"><i class="lc-c tl">${corner(0)}</i><i class="lc-c tr">${corner(90)}</i><i class="lc-c bl">${corner(-90)}</i><i class="lc-c br">${corner(180)}</i>` +
-      `<div class="lc-words"><p>${esc(rec.t || c.t)}</p><p class="lc-sign">${esc(sign)}</p>${ps ? `<p class="lc-ps">P.S. ${esc(String(ps).replace(/^P\.S\.\s*/, ""))}</p>` : ""}</div>` +
-      (A && A.seal ? `<span class="lc-seal">${A.seal(c.f, 46)}</span>` : "") + `</div></div>`;
+      `<div class="lc-words"><p>${esc(fill(rec.t || c.t, when))}</p><p class="lc-sign">${esc(sign)}</p>${ps ? `<p class="lc-ps">P.S. ${esc(String(ps).replace(/^P\.S\.\s*/, ""))}</p>` : ""}${all}</div>` +
+      (A && A.seal && !c.all ? `<span class="lc-seal">${A.seal(c.f, 46)}</span>` : "") + `</div></div>`;
   }
 
   // ---------- a postcard: the picture side ----------
@@ -253,10 +285,11 @@
   const MON = ["JAN", "FEB", "MAR", "APR", "MAY", "JUN", "JUL", "AUG", "SEP", "OCT", "NOV", "DEC"];
   const MONTH = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
   const INKS = ["#c0573e", "#3f78a8", "#5b8a4a", "#8a5a9a"];
-  // the right-hand side of the back. "panel" (the default): the sender's portrait, name, where and when, on a warm
-  // drawn panel. "mailbox": addressed to the town mailbox, with the mailbox drawn. "sticker": a round souvenir
-  // sticker of the place. (Jaime, 2026-12-30: the made-up street address didn't make sense.)
-  const ADDRESS = ["panel", "mailbox", "sticker"];
+  // the right-hand side of the back. "mailbox" (the default, Jaime's pick B, 2026-12-30): addressed to the town
+  // mailbox, with the mailbox drawn. "panel": the sender's portrait, name, where and when, on a warm drawn panel.
+  // "sticker": a round souvenir sticker of the place. (Jaime, 2026-12-30: the made-up street address didn't make sense.)
+  // ADDRESS[0] is the one the town shows.
+  const ADDRESS = ["mailbox", "panel", "sticker"];
   function addressSide(p, rec, kind) {
     const N = window.LETTERS_ART && window.LETTERS_ART.F[p.f] ? window.LETTERS_ART.F[p.f].name : "";
     const d = new Date(rec.at || Date.now()), day = `${d.getDate()} ${MONTH[d.getMonth()]}`;
@@ -280,7 +313,7 @@
       T(536, 322, 25, N, 900, "start", 104) +
       `<path d="M448 366 H634" stroke="${O}" stroke-width="2" opacity=".4"/>` + T(541, 394, 17, p.where, 800, "middle", 196);
   }
-  function postBack(rec, kind = "panel") {
+  function postBack(rec, kind = ADDRESS[0]) {
     const p = entry(rec), d = new Date(rec.at || Date.now()), inkC = INKS[(p.id.length + p.f.length) % INKS.length];
     const sid = nid("s"), mid = nid("m"), name = p.mark || p.title.replace(/^The /, "").toUpperCase();
     const stamp = `<g transform="translate(590,98) rotate(3)"><path d="${perf(92, 112, 4.4)}" fill="#fdf3e2" ${ol(2.4)}/><clipPath id="${sid}"><rect x="-36" y="-46" width="72" height="92"/></clipPath>` +
@@ -302,6 +335,7 @@
   // on the notice board: a postcard pinned picture side up (cards come in the friend's own envelope)
   const pin = (rec) => postFront(rec, { small: true }).replace('class="lc-svg"', 'class="lt-env lc-pin"');
 
-  window.LETTERS_CARDS = { cards, posts, list, BY, LOOK, ADDRESS, season, seasonKey, eligibleCard, placeGames, ready, friend,
+  window.LETTERS_CARDS = { cards, posts, hols, list, BY, LOOK, ADDRESS, season, seasonKey, eligibleCard, placeGames, ready, friend, holTurn, fill,
+    HOL_ORDER: HOL ? HOL.ORDER : [], townName: () => (HOL ? HOL.town() : ""),
     cardFront, cardInside, cardOverlay, postFront, postBack, pin };
 })();

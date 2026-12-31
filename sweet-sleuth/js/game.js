@@ -317,7 +317,7 @@
   let winPrev = null;   // this kind's best time before the win just made (the card's "New best time!" line)
   function celebrate() {
     hop();
-    say(`You got it in ${st.guesses.length}! That's exactly my box. Hooray!`);
+    say(`That's exactly my box. Hooray!`);
     S.sfx.win();
     if (!reduced.matches) rain();
     // the card waits a moment for the rain; a new box or another tab in that moment means no card (it was for the old box)
@@ -371,7 +371,7 @@
     const n = st.guesses.length;
     $("c-title").textContent = won ? `Exactly right!` : `Here's the box`;
     $("c-msg").textContent = won
-      ? `${c.name} got the perfect box, and you only needed ${n} ${n === 1 ? "try" : "tries"}.`
+      ? `${c.name} got the perfect box. Lovely sleuthing!`
       : `${c.name} picked these. Every box is a new puzzle!`;
     $("c-box").innerHTML = st.secret.map((k) => T.svg(k, { face: true })).join("");
     HOUSE_CLOCK.bestLine($("c-best"), won ? st.t : null, won ? winPrev : null);   // the house "New best time!" line, only on a real new best

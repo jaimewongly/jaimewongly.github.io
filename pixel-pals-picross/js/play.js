@@ -903,10 +903,9 @@ class PlayScene extends Phaser.Scene {
       align: 'center', knock: true, wordWrap: { width: tw },
     }).setOrigin(0.5, 0));
     y += 44;
-    const record = Store.solved()[p.id];
-    const m = pic ? this.mistakes : (record ? record.mistakes : 0);
-    items.push(addText(this, tx, y, m === 0 ? 'Perfect: no oops at all' : `Solved with ${m} oops`, 14,
-      m === 0 ? '#9a6c00' : THEME.inkSoft, { knock: true, fontStyle: '600' }).setOrigin(0.5, 0));
+    // the same happy line for every solve, oops or not (Jaime, 2026-12-30)
+    items.push(addText(this, tx, y, 'Solved it!', 14,
+      '#9a6c00', { knock: true, fontStyle: '600' }).setOrigin(0.5, 0));
     y += 40;
 
     const next = this.nextIndex();

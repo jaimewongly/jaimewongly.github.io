@@ -122,7 +122,7 @@ const HUD = (() => {
   function setOops(n, bump) {
     const o = $('oops');
     $('oops-text').textContent = n ? `${n} oops` : 'no oops';
-    o.classList.toggle('bad', !!n);
+    o.classList.remove('bad');   // just information now: no red once there's an oops (2026-12-30)
     if (bump) { o.classList.remove('bump'); void o.offsetWidth; o.classList.add('bump'); }
   }
   function setTool(tool) {
@@ -152,8 +152,8 @@ const HUD = (() => {
     $('win-t').textContent = p.name + '!';
     $('win-s').textContent = p.caption;
     const pr = $('win-p');
-    pr.innerHTML = mistakes ? `Solved with ${mistakes} oops` : `${ICON('star')} Perfect: no oops at all`;
-    pr.classList.toggle('meh', !!mistakes);
+    pr.innerHTML = `${ICON('heart')} Solved it!`;   // the same happy line for every solve (Jaime, 2026-12-30)
+    pr.classList.remove('meh');
     $('next-btn').textContent = next === null ? 'All done!' : 'Next puzzle';
     $('win-all-done').hidden = !PUZZLES.every((q) => Store.isSolved(q.id));
     $('next-btn').onclick = () => { hideWin(); onNext(); };

@@ -510,7 +510,7 @@
     skipOff();
     SND.stopWin();
     winTimers.forEach(clearTimeout); winTimers = [];
-    $("fx").innerHTML = ""; $("lane").innerHTML = ""; $("lane").classList.remove("parked"); parked = null;
+    $("fx").innerHTML = ""; clearLane(); parked = null;
     $("controls").classList.remove("hide");
     $("pip").classList.remove("cheer", "waving");
     $("pip").innerHTML = ART.seal({ mood: "idle" });
@@ -538,7 +538,7 @@
     document.querySelector(".foot").classList.add("won");
     sweepGrass();
     $("controls").classList.add("hide");
-    if (reduced()) { const tr = makeTrain(); parkTrain(tr, false); later(showCard, 300); return; }
+    if (reduced()) { const tr = makeTrain(false); parkTrain(tr, false); later(showCard, 300); return; }
     $("pip").classList.add("cheer");
     burst();
     SND.win();
@@ -565,7 +565,7 @@
     persist();
     cells.forEach(el => el.classList.remove("wave", "pop"));
     $("pip").classList.remove("cheer");
-    parkTrain(makeTrain(), false);
+    parkTrain(makeTrain(false), false);
     showCard();
     // the tap that skipped mustn't also land on the card (its backdrop closes it)
     const eat = ev => { ev.stopPropagation(); ev.preventDefault(); off(); };
@@ -690,10 +690,20 @@
       setTimeout(() => b.remove(), calm ? 1800 : (dur + delay) * 1000 + 300);
     }
   }
-  let runRaf = 0;
-  // build the train in the lane, sized so its parking spot stays clear of Pip
-  function makeTrain() {
+  let runRaf = 0, laneT = 0;
+  // the train and its track leave together: a quick fade, never a blink (reduced motion: straight away)
+  function clearLane() {
+    const lane = $("lane");
+    clearTimeout(laneT); lane.classList.remove("parked");
+    if (!lane.firstChild || reduced()) { lane.innerHTML = ""; lane.classList.remove("fading"); return; }
+    lane.classList.add("fading");
+    laneT = setTimeout(() => { lane.innerHTML = ""; lane.classList.remove("fading"); }, 480);
+  }
+  // build the train in the lane, sized so its parking spot stays clear of Pip.
+  // lay = the track is laid left to right ahead of the train; a skip or reduced motion has it there already
+  function makeTrain(lay = true) {
     const lane = $("lane"), vw = document.documentElement.clientWidth;
+    clearTimeout(laneT); lane.classList.remove("fading");
     const units = ART.PARADE.length * 64 + 86;
     let tw = Math.min(440, Math.max(300, vw * 0.9));
     lane.innerHTML = `<div class="runner" style="transform:translateX(-300vw)">${ART.train()}</div>`;
@@ -703,13 +713,13 @@
     // keep the whole train on screen when the lane sits low on a short window
     const over = runner.getBoundingClientRect().bottom - (window.innerHeight - 6);
     if (over > 0) runner.style.top = `${-6 - over}px`;
-    // the rails it runs on (glow-up 2026-12-29: art only, so the parade never floats in the sky); they fade in with it
-    const rails = document.createElement("div"); rails.className = "rails";
+    // the rails it runs on (glow-up 2026-12-29: art only, so the parade never floats in the sky); laid just before it
+    const rails = document.createElement("div"); rails.className = lay ? "rails" : "rails laid";
     rails.style.top = `${Math.round((parseFloat(runner.style.top) || -6) + parseFloat(runner.style.height) * 82 / 86 - 1)}px`;
     lane.appendChild(rails);
     const band = runner.getBoundingClientRect();
     pipAside(band.top - 6, band.bottom + 6);
-    return { lane, runner, tw, vw, laneLeft: lane.getBoundingClientRect().left, parkX: Math.max(6, (vw - tw) / 2) };
+    return { lane, runner, rails, tw, vw, laneLeft: lane.getBoundingClientRect().left, parkX: Math.max(6, (vw - tw) / 2) };
   }
   const placeTrain = (tr, x) => { tr.runner.style.transform = `translateX(${x - tr.laneLeft}px)`; };
   // Pip hops out of the train's band: below it if there's room, else beside the board, else he
@@ -746,9 +756,12 @@
     tr.runner.classList.remove("toot", "parked");
     SND.toot(); SND.chuff(0.3, 7, 0.26, false);
     const t0 = performance.now(), d = 2200, to = tr.vw + 10;
+    // the track is taken up behind the last wagon, so it's gone the moment the train is
+    tr.rails.classList.add("laid");
     const step = t => {
-      const p = Math.min(1, (t - t0) / d);
-      placeTrain(tr, tr.parkX + (to - tr.parkX) * p * p);
+      const p = Math.min(1, (t - t0) / d), x = tr.parkX + (to - tr.parkX) * p * p;
+      placeTrain(tr, x);
+      tr.rails.style.clipPath = `inset(0 0 0 ${Math.max(0, Math.round(x - tr.laneLeft))}px)`;
       if (p < 1) runRaf = requestAnimationFrame(step); else done();
     };
     runRaf = requestAnimationFrame(step);

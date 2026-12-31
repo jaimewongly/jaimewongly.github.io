@@ -142,6 +142,7 @@ window.TOWN_MUSIC = (function () {
     const T = TUNES[name], S = scoreOf(name), beat = 60 / T.bpm, out = E().chain(c), band = E().Band(c, out, T);
     let idx = 0, base = 0, timer = null;
     function tick() {
+      if (c.state === "closed") { clearInterval(timer); timer = null; return; }   // its context was swapped: never tick on
       const until = c.currentTime + 0.4;
       for (;;) {
         if (idx >= S.ev.length) { idx = 0; base += S.len * beat; }
@@ -156,8 +157,8 @@ window.TOWN_MUSIC = (function () {
       name,
       start(secs) { base = c.currentTime + 0.05; idx = 0; out.gain.setValueAtTime(0.0001, c.currentTime); fade(levelOf(name), secs); timer = setInterval(tick, 90); tick(); },
       stop(secs) {
-        clearInterval(timer); timer = null; fade(0.0001, secs);
-        setTimeout(() => { band.close(); try { out.disconnect(); } catch (e) { /* gone */ } }, secs * 1000 + 600);
+        clearInterval(timer); timer = null; try { fade(0.0001, secs); } catch (e) { /* its context is closed */ }
+        setTimeout(() => { try { band.close(); out.disconnect(); } catch (e) { /* gone */ } }, secs * 1000 + 600);
       },
     };
   }
@@ -187,6 +188,9 @@ window.TOWN_MUSIC = (function () {
     cur = Player(ctx, want); cur.start(secs || 2.5);
   }
   function rest(secs) { if (cur) { cur.stop(secs || 0.6); cur = null; } }
+  // swap the context: its tune is stopped first (2026-12-30: it used to be only forgotten, so each return from a game
+  // left one more tune scheduling every 90 ms forever, and on an iPhone, where close() can hang, still playing)
+  function drop() { rest(0.05); if (ctx) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } ctx = null; } }
   // a context "running" with its clock stopped is silent: between two taps half a second or more apart, its clock
   // should have moved on with the wall clock (the games' house kit marks this as __houseStuck; the arcade has no kit)
   function frozen(c) {
@@ -197,7 +201,7 @@ window.TOWN_MUSIC = (function () {
   // a second or more after it was made is swapped too, on a real tap, not a press)
   function wake(e) {
     if (!allowed()) return;
-    if (ctx && !(e && e.type === "pointerdown") && (frozen(ctx) || stale || (ctx.state !== "running" && ctx.__tapped)) && performance.now() - (ctx.__born || 0) > 1000) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } ctx = null; cur = null; }
+    if (ctx && !(e && e.type === "pointerdown") && (frozen(ctx) || stale || (ctx.state !== "running" && ctx.__tapped)) && performance.now() - (ctx.__born || 0) > 1000) drop();
     stale = false;
     const c = ensure(); if (!c) return;
     if (e && e.isTrusted && e.type !== "pointerdown") c.__tapped = true;   // a later tap may swap it if it still isn't running
@@ -210,7 +214,7 @@ window.TOWN_MUSIC = (function () {
   // wherever the browser lets sound start by itself; otherwise the first tap starts it (2026-12-27)
   addEventListener("pageshow", (e) => {
     if (!e.persisted) return;
-    if (ctx) { try { ctx.onstatechange = null; ctx.close().catch(() => {}); } catch (x) { /* ignore */ } ctx = null; cur = null; }
+    drop();
     stale = false;
     if (allowed()) { ensure(); play(); }
   });

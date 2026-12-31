@@ -614,7 +614,7 @@
     $("win-thumb").innerHTML = plant && plant.svg ? plant.svg(130) : `<svg viewBox="-30 -30 60 60">${ART.flower(0, 0, 26, 0, 8)}</svg>`;
     const across = runs.filter((ru) => ru.dir === "a").map((ru) => runWord(p, game.place, ru)), down = runs.filter((ru) => ru.dir === "d").map((ru) => runWord(p, game.place, ru));
     $("win-words").innerHTML = `<b>Across</b> ${across.join(" · ")}<br><b>Down</b> ${down.join(" · ")}`;
-    $("win-info").textContent = `${runs.length} words` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : " · no hints");
+    $("win-info").textContent = `${runs.length} words` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
     $("win-plant").innerHTML = plant && plant.name ? `${plant.fresh ? "A new plant:" : "An old favourite:"} <b>${plant.name.replace(/[&<>]/g, "")}</b><small>${plant.line}</small>` : "";
     $("win-plant").hidden = !(plant && plant.name);
     if (window.FIND_CARD && plant && plant.name) $("win-plant").appendChild(FIND_CARD.readButton(() => FIND_CARD.plant(plant)));   // its plaque, as in the museum (house/js/find-card.js)

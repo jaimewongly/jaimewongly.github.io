@@ -356,8 +356,12 @@
         <div class="opts${four ? " c4" : ""}" role="radiogroup" aria-label="${esc(placeName(id))}">${list.map((e) => `<button type="button" class="o${e.id === cur ? " on" : ""}" role="radio" aria-checked="${e.id === cur}" data-swap="${id}" data-v="${e.id}">${e.id === cur ? `<span class="ck">${CHECK}</span>` : ""}${T.icon(id, e.id, four ? 64 : 80, four ? 64 : 74)}<b>${esc(e.name)}</b></button>`).join("")}</div></section>`;
     }).join("");
     const title = only ? `Swap the ${T.PLACES[only].name}` : "Edit town";
+    // the town's name (js/town-name.js; Jaime, 2026-12-30): first in Edit town, saved as you type; empty means Sunville
+    const TN = window.COZY_TOWN, nameRow = only || !TN ? "" : `<section class="row tname"><h3><label for="tn-in">Town name</label><small>on the sign by the mailbox</small></h3>
+        <div class="tn"><input id="tn-in" type="text" maxlength="${TN.MAX}" value="${esc(TN.get())}" placeholder="${esc(TN.DEFAULT)}" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></div>
+        <p class="tn-hint"><span>Up to ${TN.MAX} letters. Empty goes back to ${esc(TN.DEFAULT)}.</span><b class="tn-ok" aria-live="polite"></b></p></section>`;
     return `<div class="sh">${BRUSH(24)}<div><h2 id="sheet-h">${esc(title)}</h2><p>The games inside stay the same.</p></div><button type="button" class="x" data-close aria-label="Close">${X}</button></div>
-      ${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p>${only ? "" : `<p class="saved move"><a href="move.html">Move my progress</a> to the app or another device</p>`}${only ? "" : `<button type="button" class="chip reset" data-reset>Back to the first town</button>`}<button type="button" class="chip done" data-close>Done</button>`;
+      ${nameRow}${tabs}${rows}<p class="saved">Saved on this phone, like your outfits.</p>${only ? "" : `<p class="saved move"><a href="move.html">Move my progress</a> to the app or another device</p>`}${only ? "" : `<button type="button" class="chip reset" data-reset>Back to the first town</button>`}<button type="button" class="chip done" data-close>Done</button>`;
   }
 
   let sheetKind = null, sheetArg = null, spotPlace = null, lastFocus = null, jumpLock = 0;
@@ -435,9 +439,8 @@
     const n = favGames().length;
     $("favn").textContent = n; $("favn").hidden = !n;
   }
-  // the "Notice board" pill beside the bar's chip (Jaime, 2026-12-25): a drawn pin; a tap glides the town down to the
-  // town notice board (#square), instantly with reduced motion
-  const BOARD_PILL = `<button type="button" class="chip sqgo" id="bar-board" aria-label="Go to the town notice board"><svg viewBox="0 0 20 24" width="15" height="18" aria-hidden="true"><path d="M10,13 V22" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/><path d="M5,3 H15 L13.5,8 C16.5,9 17,11 17,13 H3 C3,11 3.5,9 6.5,8 Z" fill="#f0745c" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M8,6 L7.4,8.6" stroke="#ffb3a6" stroke-width="1.6" stroke-linecap="round"/></svg><span class="sqgo-l">Notice board</span><span class="sqgo-s">Board</span><span class="sqgo-mail" aria-hidden="true"><svg viewBox="0 0 26 20" width="25" height="19"><rect x="1.6" y="2.4" width="22.8" height="15.6" rx="3" fill="#fdf4e2" stroke="#7a4e32" stroke-width="2.2"/><path d="M2.6,3.6 L13,11.6 L23.4,3.6" fill="none" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="11.4" r="3.6" fill="#e8705e" stroke="#7a4e32" stroke-width="1.6"/></svg></span></button>`;
+  // the Notices button (town.html, top row since 2026-12-30; it was a pill in the bottom bar, 2026-12-25): a tap glides
+  // the town down to the town notice board (#square), instantly with reduced motion
   document.addEventListener("click", (e) => {
     if (!e.target.closest("#bar-board")) return;
     const sq = $("square"); if (!sq) return;
@@ -457,12 +460,13 @@
     const byTop = top - view.top, byBottom = bottom - low;   // how far to scroll for each
     sc.scrollBy({ top: Math.max(byTop, byBottom), behavior: how });
   });
+  addEventListener("cozy:townname", () => bar());   // the hint names the town (js/town-name.js)
   function bar() {
     const last = lastPlayed();
     if (last) {
-      $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}">${last.speedway ? `<span class="kimg" aria-hidden="true">${T.icon("speedway", pick.speedway, 34, 34)}</span>` : `<img src="${last.img}" alt="">`}<span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>` + BOARD_PILL;
+      $("bar").innerHTML = `<a class="chip keep" href="${last.url}" data-id="${last.id}">${last.speedway ? `<span class="kimg" aria-hidden="true">${T.icon("speedway", pick.speedway, 34, 34)}</span>` : `<img src="${last.img}" alt="">`}<span><small>Keep playing</small><b>${esc(last.name)}</b></span><svg class="go-ic" viewBox="0 0 24 24" width="16" height="16" aria-hidden="true"><path d="M9,5 L16,12 L9,19" fill="none" stroke="#7a4e32" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg></a>`;
     } else {
-      $("bar").innerHTML = `<div class="chip keep hello"><span><b>Tap a place to see its games</b><small>Every game in the arcade lives somewhere in town</small></span></div>` + BOARD_PILL;
+      $("bar").innerHTML = `<div class="chip keep hello"><span><b>Tap a place to see its games</b><small>Every game lives in ${esc(window.COZY_TOWN ? window.COZY_TOWN.get() : "Sunville")}</small></span></div>`;
     }
   }
   const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
@@ -547,6 +551,12 @@
   });
   $("fav-btn").addEventListener("click", () => { snd("open"); openSheet(wide() ? "place" : "favs", "clock"); });
   $("edit-btn").addEventListener("click", () => { snd("open"); openSheet("edit", null); });
+  // Edit town's name box: save as she types (cleaned: trimmed, no emojis, 16 at most); Done on the keyboard just closes it
+  document.addEventListener("input", (e) => { if (e.target.id !== "tn-in" || !window.COZY_TOWN) return;
+    const c = window.COZY_TOWN.clean(e.target.value); if (c !== e.target.value.trim()) e.target.value = c; window.COZY_TOWN.set(c);
+    const ok = document.querySelector(".tn-ok"); if (ok) { ok.textContent = "Saved"; ok.classList.add("on"); clearTimeout(ok._t); ok._t = setTimeout(() => ok.classList.remove("on"), 1400); } });
+  document.addEventListener("keydown", (e) => { if (e.target.id === "tn-in" && e.key === "Enter") { e.preventDefault(); e.target.blur(); } });
+  document.addEventListener("focusout", (e) => { if (e.target.id === "tn-in") e.target.value = window.COZY_TOWN.clean(e.target.value) || window.COZY_TOWN.DEFAULT; });
   $("q").addEventListener("input", search);
   $("q-clear").addEventListener("click", () => { snd("close"); $("q").value = ""; search(); $("q").focus(); });
   let wasWide = wide();

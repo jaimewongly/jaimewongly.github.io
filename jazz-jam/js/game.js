@@ -1,7 +1,7 @@
 /* Jazz Jam: a calm rhythm game in the museum's Jazz Lounge. Lion plays the double bass; the notes slide down his four
  * strings to the rings by his paw. Tap the string as its note reaches the ring, hold the long ones. A missed note still
- * plays, only softer, and nothing ever stops the song. Each song gives one to three stars for the notes played (any
- * tap inside the window is a hit; 97% for three, 85% for two), and a gold record for a Perfect take (every note hit;
+ * plays, only softer, and nothing ever stops the song. Each song still saves 1-3 in best (any tap inside the
+ * window is a hit; 97% for three, 85% for two) but no stars are shown since 2026-12-30, only a gold record for a Perfect take (every note hit;
  * a hold counts on its first tap, and holding it through just rings it out).
  * Then the curtain call: every friend takes a spotlight.
  *
@@ -296,11 +296,11 @@
     $("crates").hidden = !!crate; $("cratesNote").hidden = !!crate; $("shelfHead").hidden = !crate; $("songs").hidden = !crate;
     if (!crate) {
       $("crates").innerHTML = liveGenres().map((g) => {
-        const list = songsIn(g.id), stars = list.reduce((t, s) => t + bestOf(s.id), 0), golds = list.filter((s) => perfectOf(s.id)).length, on = g.id === (save.genre || "jazz");
-        return `<button class="crate${on ? " on" : ""}" data-g="${g.id}" aria-label="${g.name}: ${list.length} song${list.length === 1 ? "" : "s"}, ${stars} of ${list.length * 3} stars, ${golds} gold record${golds === 1 ? "" : "s"}">${crateArt(g)}<span class="cr-front"><b>${g.name}</b>
-          <small><i class="cr-st${stars ? "" : " none"}">${ico("star", 13)}${stars}/${list.length * 3}</i><i class="cr-gd${golds ? "" : " none"}">${record("#ffd45e", true, 13)}${golds}/${list.length}</i></small></span></button>`;
+        const list = songsIn(g.id), golds = list.filter((s) => perfectOf(s.id)).length, on = g.id === (save.genre || "jazz");
+        return `<button class="crate${on ? " on" : ""}" data-g="${g.id}" aria-label="${g.name}: ${list.length} song${list.length === 1 ? "" : "s"}, ${golds} gold record${golds === 1 ? "" : "s"}">${crateArt(g)}<span class="cr-front"><b>${g.name}</b>
+          <small><i class="cr-gd${golds ? "" : " none"}">${record("#ffd45e", true, 13)}${golds}/${list.length}</i></small></span></button>`;
       }).join("");
-      $("cratesNote").textContent = `Every crate is open. Stars are for ${diffName()}.`;
+      $("cratesNote").textContent = "Every crate is open.";
       const done = S.SONGS.filter((s) => bestOf(s.id)).length, gold = S.SONGS.filter((s) => perfectOf(s.id)).length;
       $("menuNote").textContent = done ? `${done} of ${S.SONGS.length} songs played on ${diffName()}${gold ? `, ${gold} Perfect take${gold === 1 ? "" : "s"}` : ""}.` : "Each song you play opens the next one in its crate.";
       return;
@@ -308,17 +308,17 @@
     const g = genreOf(crate), list = songsIn(crate);
     let h = "", firstShut = list.findIndex((s) => !unlocked(s));
     list.forEach((s, k) => {
-      const open = unlocked(s), b = bestOf(s.id), p = perfectOf(s.id), secs = open ? lenOf(s) : 0, prev = list[k - 1];
-      h += `<button class="song${open ? "" : " locked"}" data-id="${s.id}" ${open ? "" : 'aria-disabled="true"'} aria-label="${s.name}${open ? `, ${b} of 3 stars${p ? ", a Perfect take" : ""}` : ", locked"}">
+      const open = unlocked(s), p = perfectOf(s.id), secs = open ? lenOf(s) : 0, prev = list[k - 1];
+      h += `<button class="song${open ? "" : " locked"}" data-id="${s.id}" ${open ? "" : 'aria-disabled="true"'} aria-label="${s.name}${open ? (p ? ", a Perfect take" : "") : ", locked"}">
         <span class="rec">${open ? record(songCol(s), p) : `<span class="rec-lock">${LOCK}</span>`}</span>
         <span class="t"><b>${k + 1}. ${s.name}</b><small>${open ? s.blurb : k === firstShut ? `Play ${prev.name} to open it` : `Opens after ${prev.name}`}</small></span>
-        <span class="r">${open ? `<span class="stars">${[0, 1, 2].map((j) => star(j < b)).join("")}</span><small>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</small>` : ""}</span></button>`;
+        <span class="r">${open ? `<small>${Math.floor(secs / 60)}:${String(secs % 60).padStart(2, "0")}</small>` : ""}</span></button>`;
     });
     $("songs").innerHTML = h;
     $("shelfName").textContent = g.name;
     $("shelfCount").textContent = `${list.filter((s) => bestOf(s.id)).length} of ${list.length} played on ${diffName()}`;
     const gold = list.filter((s) => perfectOf(s.id)).length;
-    $("menuNote").textContent = gold ? `${gold} gold record${gold === 1 ? "" : "s"} in this crate. Stars are for notes played.` : "Stars are for notes played. Hit every note for a gold record.";
+    $("menuNote").textContent = gold ? `${gold} gold record${gold === 1 ? "" : "s"} in this crate.` : "Hit every note for a gold record.";
   }
   function openCrate(gid) { crate = gid; save.genre = gid; store(); drawBand(gid); drawMenu(); $("menu").scrollTop = 0; }
   $("crates").addEventListener("click", (e) => {
@@ -902,8 +902,10 @@
   function showCard() {
     const r = play.res, s = play.song;
     $("cardTitle").textContent = s.name;
-    $("cardStars").innerHTML = [0, 1, 2].map((k) => star(k < r.stars, "land")).join("");
-    [...$("cardStars").children].forEach((el, k) => { el.style.animationDelay = (0.15 + k * 0.32) + "s"; el.classList.toggle("off", k >= r.stars); });
+    // three music notes land, the same little burst every song (no stars since 2026-12-30)
+    const noteIco = `<svg class="st land" viewBox="0 0 24 24" aria-hidden="true">${HI ? HI.svg("music").replace(/^<svg[^>]*>|<\/svg>$/g, "") : ""}</svg>`;
+    $("cardStars").innerHTML = [0, 1, 2].map(() => noteIco).join("");
+    [...$("cardStars").children].forEach((el, k) => { el.style.animationDelay = (0.15 + k * 0.32) + "s"; });
     const bits = [];
     const all = r.notes != null ? r.notes : 0, hit = r.hits != null ? r.hits : all - (r.missed || 0);
     $("cardLine").textContent = r.missed ? `${hit} of ${all} notes hit.` : `All ${all} notes hit.`;
@@ -915,8 +917,8 @@
     const nx = nextIn(s);   // (Next song stays in the same crate)
     $("nextBtn").hidden = !(nx && unlocked(nx));
     $("card").hidden = false; $("admireBack").hidden = true;
-    for (let k = 0; k < r.stars; k++) M.sfx.star(k, 0.15 + k * 0.32);
-    if (r.perfect) M.sfx.perfect(0.15 + r.stars * 0.32 + 0.2); else M.sfx.done(0.15 + r.stars * 0.32 + 0.3);
+    for (let k = 0; k < 3; k++) M.sfx.star(k, 0.15 + k * 0.32);
+    if (r.perfect) M.sfx.perfect(0.15 + 3 * 0.32 + 0.2); else M.sfx.done(0.15 + 3 * 0.32 + 0.3);
     $("hintLine").textContent = Math.abs(r.lag || 0) > 0.045 ? `Your taps ran a little ${r.lag > 0 ? "late" : "early"}. Settings, Timing can allow for it.` : "";
   }
   function hideCard() { $("card").hidden = true; $("admireBack").hidden = true; $("hintLine").style.visibility = ""; }

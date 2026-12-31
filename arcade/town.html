@@ -40,7 +40,7 @@
   <link rel="manifest" href="manifest.webmanifest">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
   <link rel="apple-touch-icon" href="icons/apple-touch-icon.png">
-  <link rel="stylesheet" href="css/town.css?v=20261230cards1">
+  <link rel="stylesheet" href="css/town.css?v=20261230signA">
 </head>
 <body>
   <header class="hdr">
@@ -50,6 +50,9 @@
       <a class="hb" href="/dress-up/photo-wall.html"><svg viewBox="5 3 30 33" width="18" height="18" aria-hidden="true"><g transform="rotate(-8 20 20)"><rect x="8" y="5" width="24" height="29" rx="2.5" fill="#fffdf8" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/><rect x="11.5" y="8.5" width="17" height="16" rx="1" fill="#bfe7e4" stroke="#7a4e32" stroke-width="1.8"/></g></svg>Photo wall</a>
       <a class="hb" href="/dress-up/"><svg viewBox="6 7 28 29" width="18" height="18" aria-hidden="true"><path d="M8 13 Q8 9.5 11.5 9.5 H28.5 Q32 9.5 32 13 V34 H8 Z" fill="#f9dfb0" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/><path d="M20 12 V34" stroke="#7a4e32" stroke-width="2"/><circle cx="17" cy="23" r="1.6" fill="#7a4e32"/><circle cx="23" cy="23" r="1.6" fill="#7a4e32"/></svg>Closet</a>
       <button type="button" class="hb" id="edit-btn"><svg viewBox="0 0 24 24" width="18" height="18" aria-hidden="true"><path d="M14,4 L20,10 L11,19 L5,13Z" fill="#bfe7e4" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M5,13 L3,21 L11,19" fill="#ffe08a" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg>Edit town</button>
+      <!-- Notices: the town notice board, up with the other buttons (Jaime picked A, 2026-12-30). It keeps the id bar-board
+           so js/letters.js still hangs the waiting-letter envelope on it and gives it its one first-time wiggle. Phones only. -->
+      <button type="button" class="hb nbtop" id="bar-board" aria-label="Go to the town notice board"><svg viewBox="0 0 20 24" width="16" height="19" aria-hidden="true"><path d="M10,13 V22" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/><path d="M5,3 H15 L13.5,8 C16.5,9 17,11 17,13 H3 C3,11 3.5,9 6.5,8 Z" fill="#f0745c" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/><path d="M8,6 L7.4,8.6" stroke="#ffb3a6" stroke-width="1.6" stroke-linecap="round"/></svg>Notices<span class="sqgo-mail" aria-hidden="true"><svg viewBox="0 0 26 20" width="25" height="19"><rect x="1.6" y="2.4" width="22.8" height="15.6" rx="3" fill="#fdf4e2" stroke="#7a4e32" stroke-width="2.2"/><path d="M2.6,3.6 L13,11.6 L23.4,3.6" fill="none" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><circle cx="13" cy="11.4" r="3.6" fill="#e8705e" stroke="#7a4e32" stroke-width="1.6"/></svg></span></button>
     </div>
     <div class="r2">
       <label class="search">
@@ -103,28 +106,34 @@
   <section id="sheet" class="sheet" role="dialog" aria-modal="true" aria-labelledby="sheet-h" hidden></section>
 
   <script src="js/art.js"></script>
-  <script src="js/games.js?v=20261230fixb"></script>
+  <script src="js/games.js?v=20261230best"></script>
   <script src="js/icons.js"></script>
   <script src="../house/js/trees.js?v=20261225c"></script>
   <script src="../house/js/props.js?v=20261229fix"></script>
   <script src="js/town-art.js?v=20261228racer"></script>
-  <script src="js/town-season.js?v=20261227obs1"></script>
+  <script src="js/town-season.js?v=20261230nye1"></script>
   <script src="../house/js/house-kit.js?v=20261229care" data-wake-hint="off" data-insets="off" data-kick="off"></script>
   <script src="js/rain-sound.js?v=20261227train"></script>
   <script src="js/season-sound.js?v=20261227bellA"></script>
-  <script src="js/town-sound.js?v=20261230letters"></script>
+  <script src="js/town-sound.js?v=20261230leak1"></script>
   <script src="js/room-music.js?v=20261227wake"></script>
-  <script src="js/town-music.js?v=20261227wake"></script>
-  <script src="js/town.js?v=20261230letters3"></script>
+  <script src="js/town-music.js?v=20261230leak1"></script>
+  <script src="js/town-name.js?v=20261230name1"></script>
+  <script src="js/town.js?v=20261230signA"></script>
+  <script src="js/town-nye.js?v=20261230nye1"></script>
   <script src="js/whatsnew.js?v=20261230words2"></script>
   <script src="js/thanks-art.js?v=20261225web2"></script>
   <script src="js/town-board.js?v=20261228order"></script>
   <script src="../dress-up/js/gifts.js?v=20261230gifts4"></script>
   <script src="js/gift-art.js?v=20261230gifts2b"></script>
   <script src="js/letters-art.js?v=20261230gifts2c"></script>
-  <script src="js/letters-data.js?v=20261230bests"></script>
-  <script src="js/letters-cards.js?v=20261230cards1"></script>
-  <script src="js/letters.js?v=20261230cards1"></script>
+  <script src="js/letters-data.js?v=20261230trickloop"></script>
+  <script src="js/letters-holidays.js?v=20261230hol2"></script>
+  <script src="js/letters-cards.js?v=20261230hol1"></script>
+  <script src="js/letters-postcards.js?v=20261230postsoff"></script>
+  <script src="js/letters-loop.js?v=20261230loop1"></script>
+  <script src="js/letters.js?v=20261230hol1"></script>
+  <script src="js/town-sign.js?v=20261230signA"></script>
   <script>
   /* Keep the search hint whole on narrow phones: "Find a game…" when it fits, else "Find…" */
   (function () {
