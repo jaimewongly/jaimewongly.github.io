@@ -232,3 +232,60 @@ window.Art = (() => {
 
   return { OUT, CREAM, GOLD, COPPER, LIT, PCB, PAIRS, NETS, SHAPES, mix, shade, tint, pad, netLabel, trace, spark, symbol, FRIENDS, CREW, crewSVG, paintCanvas };
 })();
+
+/* The workbench under the board (phone glow-up G1, 2026-12-31): the buttons rest on an oak bench top, a desk lamp
+   pools warm light at the left, a mug, a solder reel and a little multimeter sit at the right, and the tip line is a
+   note tacked to the drawer front. W x H in CSS px; sy = the bench top's y. Only drawn where there is room. */
+window.Art.desk = (W, H, sy, gapL, gapR) => {
+  const O = '#7a4e32';
+  const ol = (w = 1.8) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+  // the bench: a top with a front lip, an apron with two drawers and brass pulls, plank seams and a knot
+  const ty = sy, fy = sy + 12;
+  s += `<path d="M-4,${ty} H${W + 4} V${fy} H-4 Z" fill="#dcae78" ${ol(2)}/>`;
+  s += `<path d="M-4,${ty + 3} H${W + 4}" stroke="#ecc898" stroke-width="2"/>`;
+  s += `<path d="M${W * 0.3},${ty + 8} H${W * 0.55} M${W * 0.7},${ty + 6} H${W * 0.86}" stroke="#c4925c" stroke-width="1.3" stroke-linecap="round"/>`;
+  s += `<path d="M-4,${fy} H${W + 4} V${H + 4} H-4 Z" fill="#a9c9a6" ${ol(2)}/>`;   // a painted bench: sage, with an oak top
+  s += `<path d="M-4,${fy + 3} H${W + 4}" stroke="#8fb48c" stroke-width="3"/>`;
+  const dw = Math.min(150, W * 0.36), dh = Math.min(56, H - fy - 14);
+  if (dh > 22) {
+    for (const cx of [W * 0.25, W * 0.75]) {
+      s += `<rect x="${cx - dw / 2}" y="${fy + 10}" width="${dw}" height="${dh}" rx="4" fill="#bcd8b8" ${ol(1.6)}/>`;
+      s += `<path d="M${cx - dw / 2 + 4},${fy + 13} H${cx + dw / 2 - 4}" stroke="#d3e6cf" stroke-width="1.6" stroke-linecap="round"/>`;
+      s += `<path d="M${cx - dw / 2 + 4},${fy + 7 + dh} H${cx + dw / 2 - 4}" stroke="#8fb48c" stroke-width="1.6" stroke-linecap="round"/>`;
+      s += `<rect x="${cx - 11}" y="${fy + 10 + dh * 0.62}" width="22" height="6" rx="3" fill="#e0bd72" ${ol(1.4)}/>`;
+      s += `<circle cx="${cx - 7}" cy="${fy + 13 + dh * 0.62}" r="0.9" fill="${O}"/><circle cx="${cx + 7}" cy="${fy + 13 + dh * 0.62}" r="0.9" fill="${O}"/>`;
+    }
+    s += `<path d="M${W * 0.5 - 5},${fy + 14 + dh * 0.5} l4,-2 l3,3" fill="none" stroke="#8fb48c" stroke-width="1.3" stroke-linecap="round"/>`;   // a little chip in the paint
+  }
+  // left: a desk lamp (weighted base, two arm struts, a spring, a green shade) with its warm pool of light on the bench
+  if (gapL >= 44) {
+    const lx = Math.max(24, gapL * 0.5), by = ty + 6, k = Math.min(1, gapL / 70);
+    s += `<ellipse cx="${lx + 14 * k}" cy="${ty + 6}" rx="${24 * k}" ry="4.5" fill="#fff0bf" opacity=".85"/>`;
+    s += `<g transform="translate(${lx},${by}) scale(${k})">` +
+      `<ellipse cx="0" cy="0" rx="13" ry="3.6" fill="#4f7a45" ${ol()}/><path d="M-11,-2 H11 V-6 C11,-9 -11,-9 -11,-6 Z" fill="#6e9a52" ${ol()}/><path d="M-7,-5.5 H4" stroke="#97b872" stroke-width="1.4" stroke-linecap="round"/>` +
+      `<path d="M0,-7 L-6,-30 L10,-46" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/><path d="M0,-7 L-6,-30 L10,-46" fill="none" stroke="#c9a050" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M-1,-12 l-3,2 l2,2 l-3,2 l2,2 l-3,2" fill="none" stroke="${O}" stroke-width="1" stroke-linecap="round"/>` +
+      `<circle cx="-6" cy="-30" r="2.6" fill="#e0bd72" ${ol(1.4)}/>` +
+      `<g transform="translate(10,-46) rotate(28)"><path d="M-4,-3 H4 L13,15 H-13 Z" fill="#6aa37a" ${ol()}/><path d="M-1,-1 L-7,12" stroke="#8cc09a" stroke-width="2" stroke-linecap="round"/><path d="M-12,15 Q0,20 12,15" fill="#fff3c4" ${ol(1.4)}/><circle cx="0" cy="-4" r="2.4" fill="#e0bd72" ${ol(1.2)}/></g></g>`;
+  }
+  // right: a mug of tea, a reel of solder wire and a small yellow multimeter
+  if (gapR >= 44) {
+    const k = Math.min(1, gapR / 70);
+    if (window.HOUSE_PROPS) s += HOUSE_PROPS.svg('mug', { x: W - 20 * k - 4, y: ty + 7, size: 30 * k, variant: 2 });
+    const mx = W - 78 * k, my = ty + 7;
+    if (gapR >= 96) s += `<g transform="translate(${mx},${my}) scale(${k})">` +
+      `<path d="M-9,0 V-22 C-9,-25 -7,-26 -5,-26 H5 C7,-26 9,-25 9,-22 V0 Z" fill="#f2c84b" ${ol()}/>` +
+      `<rect x="-6" y="-23" width="12" height="7" rx="1.5" fill="#cfe3d2" ${ol(1.3)}/><path d="M-3,-19.5 h2 M1,-19.5 h2" stroke="#4f7a45" stroke-width="1.4" stroke-linecap="round"/>` +
+      `<circle cx="0" cy="-9" r="4.2" fill="#fffaf2" ${ol(1.3)}/><path d="M0,-9 L2.4,-11.6" stroke="${O}" stroke-width="1.3" stroke-linecap="round"/>` +
+      `<circle cx="-4.5" cy="-2.6" r="1.3" fill="#d9574a"/><circle cx="4.5" cy="-2.6" r="1.3" fill="#3a3a3a"/><path d="M-8,-1 H8" stroke="#d6a93a" stroke-width="1.2"/></g>`;
+    if (gapR >= 62) {
+      const sx = W - 50 * k;
+      s += `<g transform="translate(${sx},${ty + 7}) scale(${k})"><ellipse cx="0" cy="-1" rx="9" ry="2.4" fill="#5a3e2a" opacity=".14"/>` +
+        `<rect x="-8" y="-14" width="16" height="13" rx="2" fill="#d8dde0" ${ol(1.5)}/><path d="M-7,-11 H7 M-7,-8 H7 M-7,-5 H7" stroke="#aeb6bb" stroke-width="1.1"/>` +
+        `<rect x="-10" y="-16" width="20" height="3" rx="1.2" fill="#d9574a" ${ol(1.3)}/><rect x="-10" y="-2" width="20" height="3" rx="1.2" fill="#d9574a" ${ol(1.3)}/>` +
+        `<path d="M8,-8 C13,-9 14,-14 18,-15" fill="none" stroke="#aeb6bb" stroke-width="1.6" stroke-linecap="round"/></g>`;
+    }
+  }
+  return s + `</svg>`;
+};

@@ -165,6 +165,23 @@
     const bw = Math.floor(Math.max(240, Math.min(big ? 820 : 580, n * (big ? 124 : 76), vw, Math.max(room, least))));
     document.documentElement.style.setProperty('--bw', bw + 'px');
     if (p) { board.setPx(bw); drawCrew(); }
+    placeDesk();
+  }
+  // the workbench under the buttons (phone glow-up G1): drawn when the buttons and tip leave a band at the bottom
+  function placeDesk() {
+    const el = $('desk'); if (!el || !Art.desk) return;
+    const tools = document.querySelector('.tools'), tip = $('tip');
+    const off = () => { el.classList.remove('on'); document.body.classList.remove('has-desk'); el.innerHTML = ''; };
+    if (wide() || !tools) return off();
+    const tr = tools.getBoundingClientRect(), cw = document.documentElement.clientWidth;
+    const top = Math.max(0, Math.round(tr.top + window.scrollY - 40)), H = window.innerHeight - top;
+    const room = window.innerHeight - (tip.getBoundingClientRect().bottom + window.scrollY);
+    if (room < 14 || document.documentElement.scrollHeight > window.innerHeight + 1) return off();
+    const btns = [...tools.children].map((b) => b.getBoundingClientRect());
+    const gapL = Math.min(...btns.map((r) => r.left)) - 6, gapR = cw - Math.max(...btns.map((r) => r.right)) - 6;
+    el.style.top = top + 'px';
+    el.innerHTML = Art.desk(cw, H, Math.round(tr.bottom + window.scrollY - top - 3), gapL, gapR);
+    el.classList.add('on'); document.body.classList.add('has-desk');
   }
   // the frame's extra height: the row of friends above the squares and the silkscreen line below
   function EXTRA() { const v = parseFloat(getComputedStyle(document.documentElement).getPropertyValue('--crew')) || 84; return v + 18; }
