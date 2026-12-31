@@ -941,8 +941,8 @@ window.ARCADE_GAMES = [
   // in play for each difficulty.
   { id: "just-a-splash", name: "Just a Splash", url: "/just-a-splash/", img: "img/just-a-splash.jpg", saves: ["just-a-splash-"], blurb: "Fill, pour and tip out unmarked jugs to serve exactly what each friend orders at the tea shop counter.", color: "#c1e3b5", tags: ["puzzle"],
     read: (s) => { const d = s.json("just-a-splash-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.served | 0), 0), f = st.reduce((a, x) => a + (x.fewest | 0), 0);
-      return { stats: [n && `${n} served`, f && `${f} in the fewest pours`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
+      const n = st.reduce((a, x) => a + (x.served | 0), 0);
+      return { stats: [n && `${n} served`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   { id: "the-usual", name: "The Usual, Please", url: "/the-usual/", img: "img/the-usual.jpg", saves: ["theusual."], blurb: "Find each friend's favourite tea tin on Rosie's shelf of look-alikes, then scoop, pour and steep.", color: "#f2dea6", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("theusual.v1"), n = d && typeof d.served === "number" && d.served > 0 ? Math.floor(d.served) : 0, r = d && d.runs && typeof d.runs === "object" ? d.runs : {};
       return { stats: [n && `${n} cup${n === 1 ? "" : "s"} served`], cont: [r.shop, r.day, r.slow].some((x) => x && typeof x === "object" && x.i % 8 > 0) }; } },
