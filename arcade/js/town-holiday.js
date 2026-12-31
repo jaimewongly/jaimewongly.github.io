@@ -141,7 +141,7 @@
       `<circle cx="-5" cy="-11" r=".9" fill="#ff7f9c"/><circle cx="3" cy="-12" r=".9" fill="#8fd0f2"/><circle cx="-1" cy="-10.4" r=".9" fill="#9fe0b8"/><circle cx="5.4" cy="-10.2" r=".9" fill="#c7a6ef"/></g>`;
   }
   const signpost = (x, y, text, k = 1, w = 38) => `<g transform="translate(${f(x)} ${f(y)}) scale(${k})"><rect x="-1.4" y="-14" width="2.8" height="14" fill="#b98a66" ${S}/>` +
-    `<rect x="${-w / 2}" y="-24" width="${w}" height="12" rx="2" fill="#f2d7a8" ${S}/><text x="0" y="-15.2" text-anchor="middle" font-size="8.4" font-weight="900" fill="${INK}">${text}</text></g>`;
+    `<rect x="${-w / 2}" y="-24" width="${w}" height="12" rx="2" fill="#f2d7a8" ${S}/><text x="0" y="-15.2" text-anchor="middle" font-size="${Math.min(8.4, (w - 5) / (text.length * 0.62)).toFixed(2)}" font-weight="900" fill="${INK}">${text}</text></g>`;   // shrinks to fit the board
   const prop = (name, x, y, size, v) => (window.HOUSE_PROPS && window.HOUSE_PROPS.info(name) ? window.HOUSE_PROPS.svg(name, { x, y, size, variant: v }) : "");
   // a round rose bush with roses (base x, y)
   function roseBush(x, y, k, r) {
