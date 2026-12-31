@@ -336,24 +336,96 @@
   }
   const hedgehog = hazel; // the old name, for the tools that still call it
 
-  // ---------- the garden background: a faint tiled pattern ----------
+  // ---------- the garden background (phone glow-up G1, 2026-12-31): a garden wall of painted trellis ----------
+  // pale green laths crossing on a soft mint wall, with a climbing-rose sprig at some crossings; calm and low
+  // contrast so the tiles stay the brightest things on screen
   function backdrop() {
-    const F = "#e2ecd2", P = (x, y, sc, rot, inner) => `<g transform="translate(${x},${y}) rotate(${rot}) scale(${sc})" opacity="1">${inner}</g>`;
-    const faint = svg => svg.replace(/stroke="#7a4e32"/g, `stroke="${F}"`).replace(/fill="#7a4e32"/g, `fill="${F}"`);
-    const fl = (c) => faint(ring(5, a => `<ellipse cx="0" cy="-6" rx="4" ry="6" transform="rotate(${a})" fill="${c}" stroke="#7a4e32" stroke-width="2"/>`) + `<circle r="3" fill="#fbeec0"/>`);
-    let s = `<svg xmlns="http://www.w3.org/2000/svg" width="320" height="320" viewBox="0 0 320 320">`;
-    s += P(40, 50, 1, 0, fl("#fbe1e6"));
-    s += P(190, 40, 0.9, -15, faint(S("M6,34 C5,18 16,6 34,5 C35,22 24,34 6,34 Z", "#e6f2d8") + L("M6,34 C14,26 22,17 30,10", "#7a4e32", 1.8)));
-    s += P(270, 120, 0.8, 0, fl("#efe6fb"));
-    s += P(120, 140, 0.9, 10, faint(E(12, 14, 8, 9, "#fbe3ee", 2, -18) + E(28, 14, 8, 9, "#fbe3ee", 2, 18) + E(13, 28, 6, 6.4, "#efe6fb", 2, 20) + E(27, 28, 6, 6.4, "#efe6fb", 2, -20) + E(20, 21, 2.2, 10, "#7a4e32", 0)));
-    s += P(30, 200, 0.85, -8, faint(GARDEN[0][1]().replace(/#8fbdf0|#6fa6e6/g, "#e6eefa")));
-    s += P(230, 230, 1, 0, fl("#fff0c8"));
-    s += P(150, 270, 0.8, 20, faint(S("M6,34 C5,18 16,6 34,5 C35,22 24,34 6,34 Z", "#e6f2d8") + L("M6,34 C14,26 22,17 30,10", "#7a4e32", 1.8)));
-    s += P(290, 290, 0.7, 0, faint(BLOOMS[0][1]().replace(/#ff8fa6/g, "#fbe1e6").replace(/#9bd583|#6fb35a/g, "#e6f2d8")));
-    s += `<g fill="#f3e3b8">` + [[100, 90], [215, 175], [70, 290]].map(([x, y]) => `<path transform="translate(${x},${y})" d="M0,-5 L1.5,-1.5 L5,0 L1.5,1.5 L0,5 L-1.5,1.5 L-5,0 L-1.5,-1.5 Z"/>`).join("") + `</g>`;
+    const T = 132, h = T / 2, LA = "#dce9c8", LD = "#cddfb3", LL = "#e9f1dc";
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" width="${T}" height="${T}" viewBox="0 0 ${T} ${T}">`;
+    s += `<rect width="${T}" height="${T}" fill="#eef5e0"/>`;
+    // the laths: each diagonal is a flat strip with a light top edge and a shade edge (the shade one crosses over)
+    const lath = (x1, y1, x2, y2) => `<path d="M${x1},${y1} L${x2},${y2}" stroke="${LD}" stroke-width="7" stroke-linecap="square"/>` +
+      `<path d="M${x1},${y1} L${x2},${y2}" stroke="${LA}" stroke-width="5" stroke-linecap="square"/>` +
+      `<path d="M${x1 + 1.4},${y1 - 1.4} L${x2 + 1.4},${y2 - 1.4}" stroke="${LL}" stroke-width="1.2"/>`;
+    for (const o of [-T, 0, T]) s += lath(o, 0, o + T, T);
+    for (const o of [0, T, 2 * T]) s += lath(o, 0, o - T, T);
+    // little pins where the laths cross
+    s += `<g fill="${LD}">` + [[h, h], [0, 0], [T, 0], [0, T], [T, T]].map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6"/>`).join("") + `</g>`;
+    // a climbing-rose sprig at the centre crossing: two leaves and a small pale bloom
+    const F = "#c7d9ae";
+    const leaf = (x, y, r) => `<path transform="translate(${x},${y}) rotate(${r})" d="M0,0 C3,-6 10,-7 14,-6 C11,-1 6,2 0,0 Z" fill="#dcebc8" stroke="${F}" stroke-width="1.2" stroke-linejoin="round"/>`;
+    s += leaf(h + 3, h + 2, -20) + leaf(h - 3, h - 1, 160);
+    s += ring(5, a => `<ellipse cx="${h}" cy="${h - 4}" rx="3" ry="4" transform="rotate(${a} ${h} ${h})" fill="#f8dfe5" stroke="#ead0c8" stroke-width="1"/>`) + `<circle cx="${h}" cy="${h}" r="2" fill="#f6e7b6"/>`;
     return s + `</svg>`;
   }
 
+  // ---------- the garden bed under the buttons (phone glow-up G1): fills the empty band at the bottom of tall phones ----------
+  // W x H in CSS-ish units, the ground line near the bottom. A clipped hedge with a far windmill behind it, a flower
+  // border, a slatted bench on the gravel path, and the gardener's things (house props) seated on the ground.
+  function scene(W, H) {
+    const prop = (name, o) => (window.HOUSE_PROPS ? HOUSE_PROPS.svg(name, o) : "");
+    const gy = H - 30, hy = gy - Math.round(Math.min(64, Math.max(44, (H - 30) * 0.48)));     // the path's top edge; the hedge top
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="100%" height="100%" preserveAspectRatio="xMidYMax meet" aria-hidden="true">`;
+    // far back: a little windmill over the hedge (soft, thin lines, low contrast)
+    if (hy > 40) {
+      const mx = W * 0.82, my = hy + 4, th = Math.min(66, hy - 6);
+      const F = "#b9a58c", sw = 1.3;
+      s += `<g opacity=".9"><path d="M${mx - 13},${my} L${mx - 8},${my - th} L${mx + 8},${my - th} L${mx + 13},${my} Z" fill="#f6efdf" stroke="${F}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<path d="M${mx - 11},${my - th} Q${mx},${my - th - 14} ${mx + 11},${my - th} Z" fill="#e7b9a6" stroke="${F}" stroke-width="${sw}" stroke-linejoin="round"/>` +
+        `<path d="M${mx - 3},${my} v-10 a3,3 0 0 1 6,0 v10" fill="#d9c7ae" stroke="${F}" stroke-width="${sw}"/>` +
+        `<rect x="${mx - 3}" y="${my - th * 0.62}" width="6" height="7" rx="1.5" fill="#dce9ef" stroke="${F}" stroke-width="${sw}"/>` +
+        `<g transform="translate(${mx},${my - th + 4})"><g class="sails">` + [20, 110, 200, 290].map(a => `<g transform="rotate(${a})"><path d="M2,-2 L30,-5 L30,5 L2,2 Z" fill="#fbf7ee" stroke="${F}" stroke-width="${sw}" stroke-linejoin="round"/><path d="M10,-3 V3 M18,-3.6 V3.6 M25,-4.4 V4.4" stroke="#e2d6c2" stroke-width="1"/></g>`).join("") +
+        `</g><circle r="3" fill="#e7b9a6" stroke="${F}" stroke-width="${sw}"/></g></g>`;
+    }
+    // the clipped hedge: a scalloped top, two greens of flat leaf flecks, a shade band at its foot
+    let top = `M-4,${gy} V${hy + 8}`;
+    for (let x = -4; x < W + 4; x += 26) top += ` q6,-10 13,-9 q7,-1 13,9`;
+    top += ` V${gy} Z`;
+    s += `<path d="${top}" fill="#8cc276" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<rect x="-4" y="${gy - 10}" width="${W + 8}" height="10" fill="#79b062"/>`;
+    let fl = "";
+    for (let x = 8, i = 0; x < W; x += 17, i++) {
+      const y = hy + 14 + (i % 3) * 8;
+      fl += `<path transform="translate(${x},${y}) rotate(${i % 2 ? -25 : 20})" d="M0,0 C2,-4 7,-5 9,-4 C7,0 3,1 0,0 Z" fill="${i % 2 ? "#a3d38c" : "#76ad60"}"/>`;
+    }
+    s += fl;
+    // the gravel path: a lawn edge, then pale gravel with flat pebbles
+    s += `<path d="M-4,${gy} H${W + 4} V${H + 4} H-4 Z" fill="#ecdfc2" stroke="${O}" stroke-width="2"/>`;
+    s += `<path d="M-4,${gy + 1} H${W + 4}" stroke="#9fcf86" stroke-width="5"/>`;
+    let pb = "";
+    for (let x = 10, i = 0; x < W; x += 23, i++) {
+      const y = gy + 11 + (i * 7) % 15;
+      pb += `<ellipse cx="${x + (i % 3) * 4}" cy="${y}" rx="${3 + (i % 2)}" ry="2" fill="${i % 2 ? "#d9c9a6" : "#f6eedb"}"/>`;
+    }
+    s += pb;
+    // the flower border along the hedge foot (house tulips and wildflowers)
+    const fls = [["tulips", 0], ["wildflowers", 1], ["tulips", 2], ["wildflowers", 0], ["tulips", 1], ["wildflowers", 2]];
+    const n = Math.max(3, Math.round(W / 70));
+    for (let i = 0; i < n; i++) {
+      const x = (i + 0.5) * W / n, [name, v] = fls[i % fls.length];
+      if (Math.abs(x - W * 0.42) < 58) continue;   // the bench stands here
+      s += prop(name, { x, y: gy + 2, size: name === "tulips" ? 30 : 32, variant: v });
+    }
+    // the bench: slats on two end frames, a back rail, nail heads, a flat shadow on the gravel
+    const bx = W * 0.42, by = gy + 16, bw = 96;
+    s += `<ellipse cx="${bx}" cy="${by + 1}" rx="${bw / 2 + 4}" ry="4" fill="#5a3e2a" opacity=".14"/>`;
+    const leg = (x) => `<path d="M${x - 3},${by} V${by - 20} h6 V${by} Z" fill="#a8743f" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    s += leg(bx - bw / 2 + 10) + leg(bx + bw / 2 - 10);
+    s += `<path d="M${bx - bw / 2 + 8},${by - 46} V${by - 20} M${bx + bw / 2 - 8},${by - 46} V${by - 20}" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M${bx - bw / 2 + 8},${by - 46} V${by - 20} M${bx + bw / 2 - 8},${by - 46} V${by - 20}" stroke="#a8743f" stroke-width="3.6" stroke-linecap="round"/>`;
+    const slat = (y, h, c) => `<rect x="${bx - bw / 2}" y="${y}" width="${bw}" height="${h}" rx="2" fill="${c}" stroke="${O}" stroke-width="1.8"/>`;
+    s += slat(by - 46, 8, "#d8a874") + slat(by - 36, 8, "#c48e58");
+    s += slat(by - 24, 6, "#d8a874") + `<rect x="${bx - bw / 2 - 2}" y="${by - 19}" width="${bw + 4}" height="5" rx="2" fill="#a8743f" stroke="${O}" stroke-width="1.6"/>`;
+    s += `<path d="M${bx - bw / 2 + 14},${by - 42} H${bx - 8} M${bx + 10},${by - 32} H${bx + bw / 2 - 16} M${bx - 30},${by - 21} H${bx + 6}" stroke="#a8743f" stroke-width="1.2" stroke-linecap="round"/>`;
+    s += `<g fill="${O}">` + [-1, 1].map(k => [by - 42, by - 32, by - 21].map(y => `<circle cx="${bx + k * (bw / 2 - 8)}" cy="${y}" r="1.1"/>`).join("")).join("") + `</g>`;
+    // on the bench: a straw sun hat with a green band (Hazel's spare) and a seed packet
+    s += `<g transform="translate(${bx + 18},${by - 25})"><ellipse cx="0" cy="0" rx="17" ry="4.5" fill="#f3d47e" stroke="${O}" stroke-width="1.8"/><path d="M-9,-1 C-9,-12 9,-12 9,-1 Z" fill="#f6db8c" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M-9,-3 H9" stroke="#8fd47a" stroke-width="3"/><path d="M-13,1.5 Q0,4 13,1.5" stroke="#d9a845" stroke-width="1.2" fill="none"/><circle cx="6" cy="-4" r="2.2" fill="#ff9ab5" stroke="${O}" stroke-width="1"/></g>`;
+    s += `<g transform="translate(${bx - 24},${by - 24}) rotate(-8)"><rect x="-7" y="-15" width="14" height="15" rx="1.5" fill="#fffaf0" stroke="${O}" stroke-width="1.6"/><circle cx="0" cy="-8.5" r="3.4" fill="#ff8fa6" stroke="${O}" stroke-width="1"/><path d="M-5,-2.5 H5" stroke="#9bd583" stroke-width="1.6"/></g>`;
+    // the gardener's things, seated on the path
+    s += prop("watering-can", { x: bx + bw / 2 + 24, y: gy + 15, size: 34, variant: 0 });
+    if (W > 330) s += prop("wheelbarrow", { x: Math.min(W - 40, bx + bw / 2 + 96), y: gy + 20, size: 58 });
+    s += prop("seed-crate", { x: Math.max(26, bx - bw / 2 - 34), y: gy + 18, size: 36 });
+    return s + `</svg>`;
+  }
 
   // ---------- small UI icons (no emoji anywhere in the game): 24-unit, flat fill, brown outline ----------
   // the Hint sparkle and the heart are the same shapes as the arcade's house icon set
@@ -405,5 +477,5 @@
   // the small ornament for the title plate: a tulip
   const ornament = () => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg">${BLOOMS[0][1]()}</svg>`;
 
-  window.ART = { RETIRED, O, flourish, icon, ICONS, tileOf, H: { S, C, E, L, D, U, pc, pe, pp, face, ring, LEAF, LEAF2, STEM }, SETS, KINDS, LOOKS, TW, TH, DEPTH, tile, hazel, hedgehog, backdrop, ornament };
+  window.ART = { RETIRED, O, flourish, icon, ICONS, tileOf, H: { S, C, E, L, D, U, pc, pe, pp, face, ring, LEAF, LEAF2, STEM }, SETS, KINDS, LOOKS, TW, TH, DEPTH, tile, hazel, hedgehog, backdrop, scene, ornament };
 })();

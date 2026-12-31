@@ -156,6 +156,20 @@
     const sc = Math.min(W / w, H / h, wide || tall ? 2.3 : cw >= 600 ? 1.6 : 1.15);
     board.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
     board.setAttribute("width", Math.round(w * sc)); board.setAttribute("height", Math.round(h * sc));
+    placeScene(wide);
+  }
+  // the garden bed (phone glow-up G1, 2026-12-31): drawn into the band the buttons and Hazel leave free at the bottom
+  let sceneKey = "";
+  function placeScene(wide) {
+    const el = $("gscene"); if (!el || !A.scene) return;
+    const low = Math.max(...["board-wrap", "controls", "foot"].map(id => $(id).getBoundingClientRect().bottom));
+    const band = Math.floor(innerHeight - low - 4), cw = document.documentElement.clientWidth;
+    if (wide || band < 72) { el.classList.remove("on"); document.body.classList.remove("has-scene"); sceneKey = ""; return; }
+    const hgt = Math.min(band, 240), k = Math.max(0.85, Math.min(1.3, hgt / 135));
+    const key = cw + "x" + hgt; if (key === sceneKey) return; sceneKey = key;
+    el.style.height = hgt + "px";
+    el.innerHTML = A.scene(Math.round(cw / k), Math.round(hgt / k));
+    el.classList.add("on"); document.body.classList.add("has-scene");
   }
   addEventListener("resize", () => { layout(); placeWinCard(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); placeWinCard(); });   // the header settles once its font is in

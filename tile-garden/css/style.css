@@ -13,8 +13,8 @@ body { overflow-x: clip; }
 body {
   font-family: "Fredoka", "Trebuchet MS", "Segoe UI", sans-serif; color: var(--ink);
   background-color: #f3f7e6;
-  background-image: var(--garden-bg, none), radial-gradient(#e3ebcf 1.2px, transparent 1.3px);
-  background-size: 320px 320px, 18px 18px;
+  background-image: var(--garden-bg, none);   /* a painted trellis garden wall (phone glow-up G1, 2026-12-31) */
+  background-size: 132px 132px;
   min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
   padding-top: env(safe-area-inset-top);   /* the hedge starts below the notch */
   -webkit-tap-highlight-color: transparent;
@@ -36,6 +36,15 @@ button { font: inherit; color: inherit; }
 .vine svg { transform-origin: 0 100%; animation: breeze 7s ease-in-out infinite; }
 @keyframes breeze { 50% { transform: rotate(1.6deg); } }
 @media (min-width: 1100px) and (min-height: 620px) { .edges > div { display: block; } }
+/* the garden bed under the buttons (phone glow-up G1): a hedge, a flower border, a bench on the gravel path; drawn
+   by game.js into whatever band the buttons and Hazel leave free at the bottom, hidden when there's no room */
+.gscene { position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; pointer-events: none; display: none; }
+.gscene.on { display: block; }
+.gscene svg { display: block; }
+/* Hazel stands on a little grass tuft, not floating beside her speech bubble */
+.perch { position: relative; flex: none; display: flex; align-items: flex-end; }
+.perch::before { content: ""; position: absolute; left: -6px; right: -6px; bottom: -3px; height: 14px; background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 80 14' preserveAspectRatio='none'%3E%3Cpath d='M2,13 C4,5 14,2 22,4 q3,-4 6,0 C36,1 46,1 54,4 q3,-4 6,0 C68,2 76,5 78,13 Z' fill='%2398cd80' stroke='%237a4e32' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M14,9 q2,-3 4,0 M40,8 q2,-3 4,0 M62,9 q2,-3 4,0' fill='none' stroke='%2373aa5e' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E") center bottom / 100% 100% no-repeat; }
+body.has-scene .ground { display: none; }
 .ground { position: fixed; left: 0; right: 0; bottom: 0; z-index: 0; height: 36px; background-repeat: repeat-x; background-position: center bottom; background-size: auto 36px; pointer-events: none; }
 @media (min-width: 1100px) and (min-height: 620px) { .ground { display: none; } }
 .hf, #app { position: relative; z-index: 1; }
@@ -251,6 +260,8 @@ button { font: inherit; color: inherit; }
   .hint { font-size: 13.5px; padding: 6px 10px; }
   .mascot-btn { width: 50px; height: 63px; }
 }
+/* tall phones have room: Hazel a little bigger (phone glow-up G1) */
+@media (max-width: 480px) and (min-height: 760px) { .mascot-btn { width: 62px; height: 78px; } }
 @media (max-width: 370px) {
   .btn { font-size: 14px; padding: 4px 7px; }
   .optrow .lb { display: none; }
