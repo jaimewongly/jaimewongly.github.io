@@ -261,18 +261,54 @@
     'Tip: you can play with the keyboard too: arrows and Space.',
   ];
   let tipN = 0, tipHappy = -1;
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.style.opacity === "0") el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })('yarn-paws.tips', '#tip.first-tip');
+  // the controls line and the rotating tips are static: after 3 games the line keeps its place but is hidden
+  // while it would hold one of them; the solved, bare-square and boxed-in notes always show
   function tip(happy, bare) {
-    let t;
+    let t, still = false;
     const drawn = board.paths.some((P) => P.length > 1);
     if (game.solved) t = 'Lovely! Every kitten is happy. New spins another.';
-    else if (!drawn) t = 'Drag from a kitten to its yarn ball · drag back to rewind · tap a yarn to roll it up';
+    else if (!drawn) still = t = 'Drag from a kitten to its yarn ball · drag back to rewind · tap a yarn to roll it up';
     else if (happy === p.K && bare) t = `Every kitten has their yarn! Now reroute one through the ${bare === 1 ? 'bare square' : bare + ' bare squares'}.`;
     else if (board.marks && board.marks.size) t = 'The glowing squares are boxed in: no yarn can reach them that way. Try another route.';
     else {
       if (happy !== tipHappy) { tipHappy = happy; tipN++; }   // a new tip each time a kitten gets (or loses) her yarn
-      t = TIPS[(tipN + hashStr(key)) % TIPS.length];
+      still = t = TIPS[(tipN + hashStr(key)) % TIPS.length];
     }
-    if ($('tip').textContent !== t) $('tip').textContent = t;
+    const el = $('tip');
+    if (el.textContent !== t) el.textContent = t;
+    el.classList.toggle('first-tip', !!still);
+    if (!firstTips.on) { el.style.opacity = ''; el.style.visibility = still ? 'hidden' : ''; }
   }
 
   let toastTimer;
@@ -523,7 +559,7 @@
     $('newAsk').hidden = false; $('newNo').focus();
   });
   $('newNo').addEventListener('click', () => { $('newAsk').hidden = true; });
-  $('newYes').addEventListener('click', () => { $('newAsk').hidden = true; newPuzzle(); });
+  $('newYes').addEventListener('click', () => { $('newAsk').hidden = true; firstTips.done(game); newPuzzle(); });
   $('newAsk').addEventListener('click', (e) => { if (e.target.id === 'newAsk') $('newAsk').hidden = true; });
 
   // Luigi's hint: one whole yarn put in the right place
@@ -563,7 +599,7 @@
   const later = (ms, f) => winTimers.push(setTimeout(f, ms));
   function win() {
     if (game.solved) return;
-    locked = true; game.solved = true;
+    locked = true; game.solved = true; firstTips.done(game);
     const ms = Math.max(1, clock.stop()) * 1000, prevBest = S.best[key], isBest = !prevBest || ms < prevBest;
     game.ms = ms; clock.reset(ms / 1000);   // the clock and the win card show the same time
     if (isBest) S.best[key] = ms;

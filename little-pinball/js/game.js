@@ -68,6 +68,40 @@
   // ---- little helpers ----
   const fmt = (n) => Math.round(n).toLocaleString('en-US');
   function say(t) { const el = $('say'); el.textContent = t; el.hidden = !t; }
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })('little-pinball.tips', '#say.first-tip');
+  // (the selector matches nothing on purpose: the pill is shared with game news; only the launch prompt stops
+  // after 3 games, so a ball just waits on the plunger)
+  const LAUNCH = () => (firstTips.on ? 'Pull down and let go to launch' : '');
   function sound(name, gap, ...a) {   // never the same sound twice inside `gap` seconds (a ball can rattle)
     if (!touched || tNow - (lastSnd[name] || -9) < gap) return;   // (and nothing before the first tap: sound may only start from one)
     lastSnd[name] = tNow; SND[name](...a);
@@ -114,7 +148,7 @@
     testShow = TEST === 'show';
     if (TEST === 'goals') { goals.lanes = goals.targets = true; T.lanes.forEach((q) => { q.lit = true; }); T.targets.forEach((q) => { q.lit = true; }); }
     $('endCard').hidden = true;
-    serve('Pull down and let go to launch');
+    serve(LAUNCH());
   }
   function serve(text) {
     ball = P.newBall(T); ball.y -= 46;          // it drops onto the plunger
@@ -136,11 +170,11 @@
     else { wait = RULES.END_BEAT; say('Oh no! That was the last ball.'); }
   }
   function afterWait() {
-    if (ballsLeft > 0) { serve(ballsLeft === 1 ? 'Last ball! Pull down and let go.' : 'Pull down and let go to launch'); return; }
+    if (ballsLeft > 0) { serve(ballsLeft === 1 ? (firstTips.on ? 'Last ball! Pull down and let go.' : 'Last ball!') : LAUNCH()); return; }
     endGame();
   }
   function endGame() {
-    phase = 'over'; shown = score;
+    phase = 'over'; shown = score; firstTips.done();
     T.flippers.forEach((f) => { f.held = false; }); ptrs.clear();
     const isBest = score > save.best, old = save.best;
     if (isBest) { save.best = score; keep(); if (window.HOUSE_BESTS) HOUSE_BESTS.record('little-pinball', 'best', 'score', score); }

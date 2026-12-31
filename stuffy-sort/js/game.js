@@ -626,13 +626,46 @@
   // bookcase starts again at 0 (the seats aren't saved); the bests are save.bestTimes[lv] (seconds).
   const clock = HOUSE_CLOCK.make({ el: $("clock") });
 
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("stuffy-sort-tips", "#msg.first-tip");
+  // (the selector matches nothing on purpose: #msg is shared with feedback, so only the opening line is gated)
+
   // ---------- the win ----------
   function win(demo) {
     won = true; sel = null; clearHint(); draw();
     const lv = puz.level;
     const winT = clock.stop(), prevBest = demo ? null : save.bestTimes[lv] || null;   // prevBest: this difficulty's best before this win (the card's line)
     if (!demo && !(save.bestTimes[lv] <= winT)) save.bestTimes[lv] = Math.max(1, winT); clock.best = save.bestTimes[lv] || null;
-    if (!demo) save.count[lv] = (save.count[lv] || 0) + 1;
+    if (!demo) { save.count[lv] = (save.count[lv] || 0) + 1; firstTips.done(puz); }
     if (!demo) save.owed = lv;   // solved but not moved on from: coming back opens a fresh one
     persist();
     chipEls.forEach((row) => row.forEach((c) => c.classList.add("ok")));
@@ -762,7 +795,7 @@
     RUN++; endSkip(); $("ribbon").hidden = true; $("confetti").innerHTML = ""; stage.querySelectorAll(".fx").forEach((e) => e.remove());
     clearHint(); build(); draw(); drawTabs();
     clock.best = save.bestTimes[lv] || null; clock.reset(0); clock.start(0);
-    say(lv === "easy" && !LV.some((k) => save.count[k]) ? "Tap a plushie, then tap a seat on a shelf that fits its rules." : "");
+    say(firstTips.on && lv === "easy" && !LV.some((k) => save.count[k]) ? "Tap a plushie, then tap a seat on a shelf that fits its rules." : "");
   }
   function drawTabs() { document.querySelectorAll(".tab[data-lv]").forEach((t) => t.setAttribute("aria-pressed", String(t.dataset.lv === save.lv))); }
 
@@ -770,7 +803,7 @@
   document.querySelectorAll(".tab[data-lv]").forEach((t) => t.addEventListener("click", () => { if (t.dataset.lv !== save.lv) start(t.dataset.lv); }));
   // New: a fresh bookcase of this difficulty; with plushies seated it asks first (house rule)
   $("new").addEventListener("click", () => { if (!won && place.some((x) => x >= 0)) $("ask").showModal(); else start(save.lv, true); });
-  $("ask").addEventListener("close", () => { if ($("ask").returnValue === "yes") start(save.lv, true); $("ask").returnValue = ""; });
+  $("ask").addEventListener("close", () => { if ($("ask").returnValue === "yes") { firstTips.done(puz); start(save.lv, true); } $("ask").returnValue = ""; });
   $("ask").addEventListener("click", (e) => { if (e.target === $("ask")) $("ask").close(); });
   $("undo").addEventListener("click", () => {
     if (!undoStack.length || won) return;

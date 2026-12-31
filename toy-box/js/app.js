@@ -240,7 +240,7 @@
 
   // ---------- winning ----------
   function win() {
-    done = true;
+    done = true; firstTips.done(store.endless[store.diff]);   // this puzzle (lkey() is the same for every puzzle of a difficulty)
     const key = lkey(), secs = clock.stop(), prevBest = store.bestTimes[store.diff] || null;   // the best before this win (the card's line)
     if (secs > 0 && !(store.bestTimes[store.diff] <= secs)) store.bestTimes[store.diff] = secs;
     clock.best = store.bestTimes[store.diff] || null;
@@ -400,7 +400,7 @@
     if (!done && (moves || hist.length)) { $("ask").showModal(); $("ask-no").focus(); }
     else nextPuzzle();
   });
-  $("ask-yes").addEventListener("click", () => { $("ask").close(); nextPuzzle(); });
+  $("ask-yes").addEventListener("click", () => { $("ask").close(); firstTips.done(store.endless[store.diff]); nextPuzzle(); });
   $("ask-no").addEventListener("click", () => $("ask").close());
   $("ask").addEventListener("click", (e) => { if (e.target === $("ask")) $("ask").close(); });   // a tap on the dimmed page keeps playing
 
@@ -424,11 +424,45 @@
   });
 
   // ---------- the friendly hint line ----------
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("toy-box-tips", "#hint.first-tip");
+  // (the selector matches nothing on purpose: the line is shared with hints and messages; only the static lines
+  // below, the opening one and the rotating tips, stop after 3 games)
   function say(t) { $("hint").textContent = t; }
   function defaultHint() {
     if (done) return;
     const [, hi] = T.range(blocks, pos, 0);
     if (hi === T.GOAL) say(`The way is clear! Slide the ${A.hero} out through the gap.`);
+    else if (!firstTips.on) say("");
     else if (!moves) say(`Drag a block to slide it. Clear a path so the ${A.hero} can get out through the gap.`);
     else {
       const tips = ["Blocks only slide along their length.", "Sliding one block, however far, is one move.", "Stuck? Hint shows a good next move.", "Long blocks in the way often need to go right to the top or bottom."];

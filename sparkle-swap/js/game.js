@@ -200,11 +200,43 @@
     $("stats").classList.toggle("with-bar", S.mode === "levels");
     const lb = $("lvl-btn"); if (lb) lb.onclick = openLevels;
   }
+  /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
+     Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
+     Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
+     that ends: won, or left unfinished for a new one (the id stops one game counting twice).
+     After the 3rd, the tip fades out once; on later loads it's hidden from the start. visibility, not
+     display, so nothing around it moves. */
+  const firstTips = (function (KEY, SEL) {
+    const LIMIT = 3;
+    let last = null;
+    const count = () => { try { return +localStorage.getItem(KEY) || 0; } catch (e) { return 0; } };
+    function hide(fade) {
+      document.querySelectorAll(SEL).forEach((el) => {
+        if (!fade) { el.style.visibility = "hidden"; return; }
+        el.style.transition = "opacity .9s ease";
+        el.style.opacity = "0";
+        setTimeout(() => { if (el.style.opacity === "0") el.style.visibility = "hidden"; }, 950);
+      });
+    }
+    if (count() >= LIMIT) hide(false);
+    return {
+      get on() { return count() < LIMIT; },
+      done(id) {
+        if (id !== undefined && id === last) return;
+        last = id;
+        const n = count();
+        if (n >= LIMIT) return;
+        try { localStorage.setItem(KEY, String(n + 1)); } catch (e) {}
+        if (n + 1 >= LIMIT) hide(true);
+      },
+    };
+  })("sparkle-swap-tips", "#hintline.first-tip");
+  // the Relax tip is the only static line here; level goals, counts and feedback are always shown
   const hintline = $("hintline");
-  function say(html) { hintline.innerHTML = html; }
+  function say(html) { hintline.classList.remove("first-tip"); hintline.style.opacity = hintline.style.visibility = ""; hintline.innerHTML = html; }
   function defaultHint() {
     const m = M();
-    if (S.mode === "zen") say("<b>Swap</b> two gems side by side to line up 3 of a kind. No timer, no rush.");
+    if (S.mode === "zen") { say(firstTips.on ? "<b>Swap</b> two gems side by side to line up 3 of a kind. No timer, no rush." : ""); if (firstTips.on) hintline.classList.add("first-tip"); }
     if (S.mode === "levels") say(`Reach <b>${fmt(lvTarget(m.level))}</b> points in <b>${lvMoves(m.level)}</b> moves.`);
     if (S.mode === "daily") say(m.done ? "Today's board is done. Come back tomorrow for a new one!" : `Everyone gets this same board today. You have <b>${DAILY_MOVES}</b> moves.`);
   }
@@ -594,7 +626,7 @@
     m.stars[n] = m.stars[n] || 1;   // done (extra moves taken or not, it's the same)
     m.unlocked = Math.max(m.unlocked, Math.min(LEVELS, n + 1));
     if (party !== false) S.owed = "levels";   // the card is owed until it shows (a reload mid-show brings it back)
-    save();
+    save(); firstTips.done(game);
     say(`Level ${n} done! Lovely sparkling.`);
     if (party !== false) { busy = true; await celebrate(); busy = false; }
     const msg = `You made it!<br>Score: <b>${fmt(m.score)}</b>`;
@@ -622,7 +654,7 @@
     // keep only the last few days of bests
     for (const d of Object.keys(m.best).sort().slice(0, -14)) delete m.best[d];
     S.owed = "daily";   // the card is owed until it shows (a reload mid-show brings it back)
-    save();
+    save(); firstTips.done(game);
     busy = true;
     await celebrate();
     busy = false;
@@ -650,6 +682,7 @@
     save(); renderStats(); select(null); clearHint(); clearTimeout(idleTimer);
     say(isBest ? "No more moves, and a new best score. Lovely!" : "No more moves on this board. Lovely playing!");
     if (fresh !== false) {
+      firstTips.done(g);
       busy = true;
       await wait(700); // a moment to see the last gems land (and for a milestone chime to ring)
       if (isBest) await celebrate();
@@ -874,7 +907,7 @@
     }).join("");
     for (const b of $("lvgrid").querySelectorAll(".lv")) b.onclick = () => {
       const n = +b.dataset.n; closeModal($("levels")); SND.tap();
-      if (n !== m.level) { m.level = n; resetMode("levels"); openMode("levels"); }
+      if (n !== m.level) { if (m.score > 0) firstTips.done(game); m.level = n; resetMode("levels"); openMode("levels"); }
     };
     SND.tap(); openModal($("levels"));
   }
@@ -884,7 +917,7 @@
   $("new-btn").onclick = () => {
     if (busy) return; SND.tap();
     const m = M();
-    const go = () => { resetMode(S.mode); openMode(S.mode); };
+    const go = () => { if (S.mode === "zen" && m.score > 0 && !m.over) firstTips.done(game); resetMode(S.mode); openMode(S.mode); };   // a new Relax board leaves this one unfinished
     if ((m.score === 0 && !(S.mode === "daily" && m.done)) || (S.mode === "zen" && m.over)) return go();
     const what = { zen: "Start a new board?", levels: `Start level ${S.levels.level} again?`, daily: "Start today's board over?" }[S.mode];
     const note = S.mode === "zen" ? `Your best score (${fmt(Math.max(m.best, m.score))}) is kept.` : S.mode === "daily" ? "Your best score today is kept." : "Your finished levels are kept.";
