@@ -39,6 +39,8 @@
   // the Bug Zoo's giant tree (update 2): js/museum-bugzoo.js runs the room (the old zoo below stays as its fallback)
   const BZ = window.MUSEUM_BUGZOO;
   const L = window.MUSEUM_LOUNGE;
+  // the café's patisserie, Pudding & Co. (js/museum-patisserie.js): Icing on Top's cakes, through the café's archway
+  const PAT = window.MUSEUM_PAT, patOn = () => !!(PAT && PAT.on());
 
   // Two by Two's own cupcake drawings (its stickers.js). If that file is missing, the cupcakes simply have no picture.
   const CAKE_URL = [];
@@ -194,7 +196,7 @@
     back.setAttribute("href", !r ? "town.html" + G.q : "#" + (route.all ? route.room : ""));
     back.setAttribute("aria-label", !r ? "Back to the town" : route.all ? `Back to the ${r.name}` : "Back to the museum's hall");
     $("mu-h").textContent = !r ? "Museum" : route.all ? r.plaque : r.name; $("mu-h").classList.toggle("mu-h-long", route.room === "lounge" || (route.room === "conservatory" && !route.all)); $("mu-h").classList.toggle("mu-h-dino", route.room === "dinohall" && !route.all);
-    $("mu-sub").textContent = !r ? "your collections, on show" : r.sub || countLine(route.room);
+    $("mu-sub").textContent = !r ? "your collections, on show" : route.room === "cafe" && !route.all && patOn() ? `${D.count("cupcake").got} cupcakes · ${PAT.count().got} cakes` : r.sub || countLine(route.room);
     const mk = $("mu-mark"); mk.innerHTML = A.ICON.museum;   // inside a room, the little museum is a way back to the hall
     if (r) { mk.removeAttribute("aria-hidden"); mk.setAttribute("role", "link"); mk.setAttribute("tabindex", "0"); mk.setAttribute("aria-label", "Back to the museum's hall"); mk.classList.add("mu-tap"); }
     else { mk.setAttribute("aria-hidden", "true"); mk.removeAttribute("role"); mk.removeAttribute("tabindex"); mk.removeAttribute("aria-label"); mk.classList.remove("mu-tap"); }
@@ -264,14 +266,15 @@
     $("mu-room").className = "mu-view mu-room-" + id; $("mu-all").hidden = id === "lounge"; $("mu-jz").hidden = id !== "lounge";
     $("mu-jzplay").hidden = id !== "lounge" || (window.ARCADE_HIDDEN || []).includes("jazz-jam");
     if (!$("mu-jzgo").children.length) $("mu-jzgo").insertAdjacentHTML("beforeend", A.ICON.next);
-    $("mu-chips").hidden = id !== "dinohall" && !(id === "bugzoo" && BZ) && !(id === "conservatory" && CV); $("mu-more").hidden = true;
+    $("mu-chips").hidden = id !== "dinohall" && !(id === "bugzoo" && BZ) && !(id === "conservatory" && CV) && !(id === "cafe" && patOn()); $("mu-more").hidden = true;
+    stopPat();
     if (id === "lounge") { list = []; $("mu-hint").textContent = R.hint; sc.setAttribute("role", "group"); drawLounge(sc); return; }
     list = roomList(id);
     const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of, dc = id === "aquarium" ? D.count("deep") : { of: 0 };
     $("mu-room").className = "mu-view mu-room-" + id;
     const cvColl = id === "conservatory" && D.collection && D.collection();
     $("mu-all").innerHTML = cvColl ? `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.of} plants<i> in the Conservatory's own collection</i></small></span><span class="go">See all${A.ICON.next}</span>` : `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${dc.of ? `${c.got} of ${c.of}<i> in ${esc(R.game)}</i> · ${dc.got} of ${dc.of}<i> in Trench Lights</i>` : id === "dinohall" ? `${c.got} of ${c.of} creatures<i> from Hoodoo Digs and Strata</i>` : (R.kind === "plant" ? `${c.got} of ${c.of} grown<i> from the plant games</i>` : `${c.got} of ${c.of} found<i> in ${esc(R.game)}</i>`)}</small></span><span class="go">See all${A.ICON.next}</span>`;
-    $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : R.hint;
+    $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : id === "cafe" && patOn() ? "Tap a cupcake or a cake for its plaque. Try the bell, the jar, the cup, the plate and the archway." : R.hint;
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
     if (id === "dinohall") { drawDinoHall(sc, c, D.creatures ? D.creatures().pieces : c); return; }
     if (id === "conservatory" && CV) { CV.draw(sc, { list, collection: !!cvColl, api: { isTried, tried, ICON: A.ICON, openCard: (i) => openCard({ type: "item", i }) } }); return; }
@@ -281,8 +284,8 @@
     } else if (id === "cafe") {
       const C = A.CAFE, box = C.caseFor(list.length), [x, y, w, h, cols, rows] = box; sc.style.setProperty("--ar", C.w / C.h);
       const cells = list.map((it, i) => `<button type="button" class="mu-it${it.found ? "" : " locked"}" data-i="${i}" aria-label="${esc(it.found ? it.name : "Not found yet")}"><span class="mv" data-tier="${it.tier - 1}" style="${cupStyle(it.tier - 1)}">${it.found ? artOf("cupcake", it) : shape("cupcake", it, SHADE.cupcake)}</span></button>`).join("");
-      sc.innerHTML = A.cafeRoom({ box, drink, treat, got: c.got, of: c.of }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
-      measureCups(15); seatGuest(); fillTreats(); startMeal(sc);
+      sc.innerHTML = A.cafeRoom({ box, drink, treat, got: c.got, of: c.of, arch: patOn() }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
+      measureCups(15); seatGuest(); fillTreats(); startMeal(sc); if (patOn()) startPat(sc);
     } else {
       const Z = A.ZOO; sc.style.removeProperty("--ar");
       const bugs = list.map((it, i) => { const p = Z.spots[i % Z.spots.length], walk = p[3] === 2, dur = walk ? 24 + (i % 5) * 2 : 5 + (i % 4);
@@ -295,6 +298,28 @@
         + (list.length ? "" : `<p class="mu-empty">${beetlesFailed ? "The beetles are hiding just now. Come back in a moment." : "The beetles are on their way."}</p>`);
     }
     startHints(id, sc); if (id === "cafe") startJoke(sc);
+  }
+
+  // ---------- the café's patisserie (js/museum-patisserie.js draws it) ----------
+  // Under the café, through its archway: Pudding & Co.'s vitrine. Two chips under the top bar ("Café", "Cake cabinet")
+  // follow the scroll and jump; the yellow "Scroll down for more" pill bobs at the bottom until the cabinet has been
+  // seen once (cozy.museum.found cafe: "cabinet"). A tap on the archway walks down to it.
+  let pat = null;   // { onScroll }
+  function stopPat() { const ch = $("mu-chips"); if (ch && ch.getAttribute("aria-label") === "The café's sections") ch.setAttribute("aria-label", "The Dinosaur Hall's sections"); if (pat) { removeEventListener("scroll", pat.onScroll); removeEventListener("resize", pat.onScroll); pat = null; } if (PAT) PAT.unmount(); }
+  function patJump() { const y = PAT ? PAT.top() : 0, bar = $("mu-chips").getBoundingClientRect().bottom; if (y) window.scrollTo({ top: Math.max(0, y - bar + 4), behavior: calm() ? "auto" : "smooth" }); }
+  function startPat(sc) {
+    PAT.mount(sc);
+    const chips = $("mu-chips"); chips.setAttribute("aria-label", "The café's sections");
+    chips.innerHTML = `<button type="button" class="mu-chip on" data-pat="0" aria-current="true">Café</button><button type="button" class="mu-chip" data-pat="1">Cake cabinet</button>`;
+    const more = $("mu-more"); more.hidden = isTried("cafe", "cabinet");
+    const onScroll = () => {
+      if (!pat) return; chips.style.top = document.querySelector(".mu-top").offsetHeight + "px";
+      const y = PAT.top(), bar = chips.getBoundingClientRect().bottom, at = y && y - window.scrollY < bar + 260 ? 1 : 0;
+      chips.querySelectorAll(".mu-chip").forEach((c, i) => { c.classList.toggle("on", i === at); if (i === at) c.setAttribute("aria-current", "true"); else c.removeAttribute("aria-current"); });
+      if (at && !isTried("cafe", "cabinet")) tried("cafe", "cabinet");
+      if (at || window.scrollY > 120) more.hidden = true;
+    };
+    pat = { onScroll }; addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll); onScroll();
   }
 
   // ---------- the Dinosaur Hall (js/museum-dino.js draws it; this places it and runs its wayfinding) ----------
@@ -571,7 +596,7 @@
   function stopHints() { if (hints) { hints.t.forEach(clearTimeout); hints.i.forEach(clearInterval); hints = null; } }
   function startHints(room, sc) {
     stopHints();
-    const toys = TOYS[room], W = { aquarium: AQD, cafe: A.CAFE, bugzoo: A.ZOO }[room], still = calm(); let n = 0;
+    const toys = room === "cafe" && patOn() ? TOYS.cafe.filter((t) => t[0] !== "window").concat([["arch", 330, 236, 0]]) : TOYS[room], W = { aquarium: AQD, cafe: A.CAFE, bugzoo: A.ZOO }[room], still = calm(); let n = 0;
     const left = (own) => toys.filter((t) => !isTried(room, t[0]) && (!own || t[3]));
     const quiet = () => card || document.hidden || !document.contains(sc);
     const wiggle = () => { if (quiet() || still) return; const l = left(true); if (!l.length) return; flash(sc, "hint-" + l[n++ % l.length][0], 1300); };
@@ -599,6 +624,7 @@
     else if (what === "food") gobble(sc);
     else if (what === "cup") { if (!guest || (meal && meal.busy) || !ready("cup", 3500)) return; blip("sip"); flash(sc, "sip", 3400); }
     else if (what === "jar") { if (!ready("jar", 3600)) return; blip("pop"); flash(sc, "jar", 3100); cookieShower(sc); }
+    else if (what === "arch") { blip("tap"); patJump(); return; }
     else if (what === "window") { if (!ready("window", 5500)) return; blip("gull"); setTimeout(() => blip("gull"), 320); flash(sc, "gull", 5000); }
   }
   // Rosie's jokes (js/museum-jokes.js, MUSEUM_JOKES: { q, a }): on each visit to the café her bubble has a new setup
@@ -866,7 +892,7 @@
   }
 
   function show() {
-    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke(); stopSolo(); stopDino(); if (BZ) BZ.stop(); if (CV) CV.stop();
+    closeCard(true); pressEnd(); zooHeld.clear(); stopTank(); stopHints(); stopMeal(); stopJoke(); stopSolo(); stopDino(); stopPat(); if (BZ) BZ.stop(); if (CV) CV.stop();
     route = parse();
     if (M) M.room(route.room || "hall");   // each room colours the music a little
     header();
@@ -914,6 +940,11 @@
         <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
         ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Strata.</p>` : ""}${nav(n + 1, sets.length, "creature")}${close}`;
     }
+    if (card.type === "cake") {   // one of Icing on Top's cakes in Pudding & Co.
+      const k = PAT.card(card.i);
+      return `<div class="art${k.found ? "" : " locked"}" style="background:#f6eedd">${k.art}${k.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
+        <h2 id="mu-card-h">${esc(k.name)}</h2>${k.found ? `<span class="from">${esc(k.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span><p class="fact">${esc(k.fact)}</p>${nav(card.i + 1, PAT.N, "cake")}${close}`;
+    }
     const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ reef: "#cdebf1", kelp: "#d5eadb", open: "#4a7fb2", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4", plant: "#e4ecd6" }[R.kind];
     return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, R.kind === "plant" ? Object.assign({}, it, { big: true }) : it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
       ${R.kind === "plant" && CV && CV.zoneName ? `<p class="eyebrow">${esc(CV.zoneName(it.zone))}</p>` : ""}<h2 id="mu-card-h">${it.found ? esc(it.name) : it.plant ? "A seed" : "Not found yet"}</h2>${it.found ? `<span class="from">${esc(it.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span>
@@ -937,6 +968,7 @@
     if (card.type === "person") { const n = NAMES.length; openCard({ type: "person", name: NAMES[(NAMES.indexOf(card.name) + d + n) % n] }); }
     else if (card.type === "dino") { const sets = D.dinos(), n = sets.length, i = sets.findIndex((q) => q.id === card.set); openCard({ type: "dino", set: sets[(i + d + n) % n].id }); }
     else if (card.type === "strata") { const sets = D.strata(), n = sets.length, i = sets.findIndex((q) => q.id === card.set); openCard({ type: "strata", set: sets[(i + d + n) % n].id }); }
+    else if (card.type === "cake") { const n = PAT.N; openCard({ type: "cake", i: (card.i + d + n) % n }); }
     else { const n = list.length; openCard({ type: "item", i: (card.i + d + n) % n }); }
   }
 
@@ -1003,6 +1035,9 @@
     const room = el.closest("[data-room]"); if (room) { buzz("select"); go(room.dataset.room); return; }
     if (route.room === "bugzoo" && !route.all && BZ && BZ.on && BZ.click(e, el)) return;   // the giant tree's beetles, chips and playthings
     if (route.room === "conservatory" && !route.all && CV && CV.on && CV.click(e, el)) return;   // the Conservatory's plants, chips and playthings   // the giant tree's beetles, chips and playthings
+    const ps = route.room === "cafe" ? el.closest("[data-pat]") : null; if (ps) { buzz("select"); if (+ps.dataset.pat) patJump(); else window.scrollTo({ top: 0, behavior: calm() ? "auto" : "smooth" }); return; }
+    if (route.room === "cafe" && el.closest("#mu-more")) { buzz("select"); patJump(); return; }
+    const ck = route.room === "cafe" && !route.all ? el.closest("[data-cake]") : null; if (ck) { buzz("select"); blip("tap", true); openCard({ type: "cake", i: +ck.dataset.cake }); return; }
     const sec = el.closest("[data-sec]"); if (sec) { buzz("select"); dinoJump(+sec.dataset.sec); return; }
     if (el.closest("#mu-more")) { buzz("select"); dinoJump(1); return; }
     const dz = route.room === "dinohall" && !route.all ? el.closest("[data-dance]") : null; if (dz) { dinoDance($("mu-scene"), dz.dataset.dance); return; }
