@@ -288,7 +288,30 @@
     b.querySelectorAll("svg.shell, svg.lid-shut, svg.bow").forEach((s) => s.remove());
     b.insertAdjacentHTML("afterbegin", ART.boxShell(w, h, top));
     b.insertAdjacentHTML("beforeend", ART.lidClosed(w, h - top + 6) + ART.BOW);
+    drawDecor();
   }
+  // glow-up A (2026-12-31): the shelf is a glass-topped display case, and the page a pink plaster wall over a
+  // panelled counter (a cooling rack and a menu board on it) that starts under the hint, or 96px off the bottom.
+  // Both are drawn to measure, again whenever the page or the shelf changes size. Never makes the page longer.
+  let decorT = 0;
+  function drawDecor() { cancelAnimationFrame(decorT); decorT = requestAnimationFrame(paintDecor); }
+  function paintDecor() {
+    const sh = $("shelf"), sw = sh.offsetWidth, shh = sh.offsetHeight;
+    if (sw && shh) {
+      let cs = sh.querySelector(".case-wrap");
+      if (!cs) { cs = document.createElement("div"); cs.className = "case-wrap"; sh.insertBefore(cs, sh.firstChild); }
+      cs.innerHTML = ART.displayCase(sw, shh);
+    }
+    let wl = $("wall");
+    if (!wl) { wl = document.createElement("div"); wl.id = "wall"; wl.setAttribute("aria-hidden", "true"); document.body.insertBefore(wl, document.body.firstChild); }
+    wl.style.height = "0px";
+    const W = document.documentElement.clientWidth, total = Math.max(innerHeight, document.documentElement.scrollHeight);
+    const last = Math.max(...[".controls", ".give", "#hint"].map((q) => { const e = document.querySelector(q), r = e && e.getBoundingClientRect(); return r && r.height ? r.bottom : 0; })) + scrollY;
+    const cy = Math.round(Math.max(last + 18, total - 96));
+    wl.style.height = total + "px";
+    wl.innerHTML = ART.wall(W, total, cy);
+  }
+  if (window.ResizeObserver) { const ro = new ResizeObserver(drawDecor); ro.observe($("app")); ro.observe($("shelf")); }
   // pick the spot size so the whole game fits on the screen, between 54 and 84 px
   function fitBox() {
     const wide = matchMedia("(min-width: 900px)").matches, pad = PADQ.matches;
