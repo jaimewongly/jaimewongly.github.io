@@ -1,9 +1,9 @@
-/* Rain Garden: layout and colours. A soft sky over rolling hills, the garden plot on the hill, cream paper buttons,
+/* Rain Garden: layout and colours. An evening sky over rolling hills, the garden plot on the hill, cream paper buttons,
    rain-blue accents, house brown outlines. */
 :root {
   --ink: #7a4e32; --text: #5a4636; --muted: #8a6a55; --paper: #fffaf3; --ledge: #c9b08f;
   --accent: #8fc6f0; --accent-ledge: #4f8fc4; --accent-text: #24445f;
-  --wall: #d7ecf4; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
+  --wall: #b287ad; --font: Fredoka, "Trebuchet MS", system-ui, sans-serif;
 }
 * { box-sizing: border-box; }
 html, body { margin: 0; min-height: 100%; }
@@ -227,3 +227,16 @@ button { cursor: pointer; }
 .page-wall .rg-drift.b { animation-duration: 21s; animation-direction: alternate-reverse; }
 @keyframes rg-drift { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
 @media (prefers-reduced-motion: reduce) { .page-wall .rg-drift { animation: none; } }
+
+/* the evening garden (2026-12-31): plum + lantern-amber accents, warm cream chips */
+:root { --accent: #ffc35e; --accent-ledge: #c9842e; --accent-text: #5a3420; }
+.seg button[aria-checked="true"] { background: #9a5f9e; }
+.hf-plate { box-shadow: 0 4px 0 #8f6a8e; }
+.icon-btn, .seg, .tool, .hint-toast { box-shadow: 0 3px 0 #8f6a8e; }
+.tool.primary { box-shadow: 0 3px 0 var(--accent-ledge); }
+.top .hs-strip { --hs-ink: #6a3f66; --hs-paper: #fff0e2; }
+.top .hs-strip .hs-chip.hs-clock { background: #fff0e2; color: #6a3f66; }
+.modal { background: rgba(74, 46, 82, 0.42); }
+#board .fly { animation: fly-blink 3.6s ease-in-out infinite; }
+.page-wall .fly { animation: fly-blink 4.2s ease-in-out infinite; }
+@keyframes fly-blink { 0%, 100% { opacity: 1; } 50% { opacity: 0.45; } }
