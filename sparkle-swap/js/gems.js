@@ -93,16 +93,32 @@ window.GEMS = (function () {
 
   // v2.1 "simple" cut (Jaime: v2 had too many facet lines): just a lit side, a shaded side and a big
   // flat table, with a single seam round the table. Same shapes and colours as v2.
+  // Phone glow-up G1 (2026-12-31): the crown is now a ring of facet planes between the rim and the table, each lit
+  // by the light from the top-left (lit, mid, shade, deep), with a pale glint stroke along the lit rim, so the gems read
+  // as cut stones instead of flat discs. Same outlines, colours and table, so every gem is still the gem it was.
   function simpleCut(s, t, o) {
     const G = s.pts, n = G.length, c = s.c;
-    let f = "";
-    for (let i = 0; i < n; i++) {
-      const tri = [c, G[i], G[(i + 1) % n]], v = lit(tri, c);
-      if (v > 0.25) f += poly(tri, t[1]); else if (v < -0.3) f += poly(tri, t[3]);
-    }
     const T = scaleAbout(G, c, (o && o.table) || 0.56, -0.4);
-    f += poly(T, mix(t[0], t[1], 0.55)); // a softly lighter table that keeps the gem's own colour
-    return f + seams([T], t);
+    const curved = !!s.path, m = curved ? 20 : n;   // a round gem gets twenty even planes round its rim
+    const ringPts = (pts, k) => curved ? Array.from({ length: m }, (_, i) => { const a = -Math.PI / 2 + i * 2 * Math.PI / m; return [c[0] + Math.cos(a) * 16.8 * k, c[1] + Math.sin(a) * 16.8 * k + (k < 1 ? -0.4 : 0)]; }) : pts;
+    const Go = ringPts(G, 1.06), Ti = curved ? ringPts(null, (o && o.table) || 0.56) : T;
+    let f = "", seam = [];
+    for (let i = 0; i < m; i++) {
+      const j = (i + 1) % m, q = [Go[i], Go[j], Ti[j], Ti[i]], v = lit(q, c);
+      const tone = v > 0.55 ? t[0] : v > 0.15 ? t[1] : v > -0.35 ? t[2] : v > -0.75 ? t[3] : t[4];
+      f += poly(q, tone); seam.push(q);
+    }
+    f += poly(Ti, mix(t[0], t[1], 0.55)); // a softly lighter table that keeps the gem's own colour
+    // the glint: a pale stroke along the rim on the lit side
+    const lp = G.map((p, i) => [p, lit([c, p, G[(i + 1) % G.length]], c), i]).filter((x) => x[1] > 0.45);
+    if (!curved && lp.length) {
+      const [p0, , i0] = lp[0], p1 = G[(i0 + 1) % G.length], k = 0.82;
+      const a = [c[0] + (p0[0] - c[0]) * k, c[1] + (p0[1] - c[1]) * k], b = [c[0] + (p1[0] - c[0]) * k, c[1] + (p1[1] - c[1]) * k];
+      const mid = (u, w, r) => [u[0] + (w[0] - u[0]) * r, u[1] + (w[1] - u[1]) * r];
+      const A = mid(a, b, 0.22), B = mid(a, b, 0.7);
+      f += `<path d="M${A[0].toFixed(2)} ${A[1].toFixed(2)} L${B[0].toFixed(2)} ${B[1].toFixed(2)}" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>`;
+    } else if (curved) f += `<path d="M8.2 14.6 A13.6 13.6 0 0 1 15 7.4" fill="none" stroke="#fff" stroke-width="1.5" stroke-linecap="round" opacity="0.8"/>`;
+    return f + seams(seam.concat([Ti]), t);
   }
 
   // which cut each colour gets ("d" the diamond's crown and pavilion, "p" the simple lit and shaded cut); every
@@ -136,6 +152,7 @@ window.GEMS = (function () {
       `<path d="${outlinePath(s)}" fill="${t[2]}"/>` +
       `<g clip-path="url(#${clip})">${facets}</g>` +
       `<path d="${outlinePath(s)}" fill="none" stroke="${INK}" stroke-width="${SW}" stroke-linejoin="round" stroke-linecap="round"/>` +
+      `<circle cx="${(40 - s.sp[0] - 1.5).toFixed(1)}" cy="${(s.c[1] * 2 - s.sp[1] + 2.5).toFixed(1)}" r="1.1" fill="#fff" opacity="0.75"/>` +
       sparkle(s.sp[0], s.sp[1], 3.4);
   }
 
@@ -243,14 +260,55 @@ window.GEMS = (function () {
   // a sparkle used for the burst when gems clear and for the idle twinkle
   const twinkle = (fill) => svg(sparkle(20, 20, 18, fill || "#fff"));
   // the backdrop: a soft lilac sky scattered with flat sparkles (scenery may use a soft gradient)
+  // Phone glow-up G1 (2026-12-31): the castle treasury's wall, a tonal navy damask (a quatrefoil with a gold-ish
+  // heart, small diamonds between), calm and darker than the board so the gems stay the brightest things on screen
   function backdropTile() {
-    // a starry night: tiny sparkles and dots on a 260 x 280 repeat. Kept small (no outlined gems any more),
-    // so nothing half-hidden behind a card or cut at the screen edge reads as a stray shape (hub review 2026-12-20).
-    const stars = [[30, 40, 3, 0.7], [150, 20, 2.4, 0.55], [210, 110, 3.2, 0.65], [90, 150, 2.2, 0.5], [20, 200, 2.6, 0.55], [170, 220, 2.2, 0.5], [120, 80, 2, 0.5], [235, 250, 2.8, 0.6], [60, 250, 2, 0.5]];
-    const dots = [[70, 30], [200, 60], [40, 120], [140, 130], [240, 180], [100, 210], [190, 270], [10, 270]];
-    return svg(
-      dots.map(([x, y]) => `<circle cx="${x}" cy="${y}" r="1.6" fill="#fff" opacity="0.7"/>`).join("") +
-      stars.map(([x, y, r, o]) => `<g opacity="${o}">${sparkle(x, y, r, "#fff")}</g>`).join(""), "0 0 260 280");
+    const Q = (x, y, r) => [0, 90, 180, 270].map((a) => `<ellipse cx="${x}" cy="${y - r}" rx="${r * 0.62}" ry="${r}" transform="rotate(${a} ${x} ${y})"/>`).join("");
+    const D = (x, y, r) => `<path d="M${x} ${y - r} L${x + r * 0.7} ${y} L${x} ${y + r} L${x - r * 0.7} ${y} Z"/>`;
+    return svg(`<g fill="#2f3678" stroke="#353d84" stroke-width="1">${Q(36, 36, 11)}${Q(0, 0, 11)}${Q(72, 0, 11)}${Q(0, 72, 11)}${Q(72, 72, 11)}</g>` +
+      `<g fill="#57548c">${D(36, 36, 4)}${D(0, 0, 4)}${D(72, 0, 4)}${D(0, 72, 4)}${D(72, 72, 4)}</g>` +
+      `<g fill="#2f3675">${D(36, 0, 3)}${D(0, 36, 3)}${D(72, 36, 3)}${D(36, 72, 3)}</g>` +
+      `<g opacity="0.4">${sparkle(18, 54, 1.8, "#fff")}${sparkle(54, 18, 1.6, "#fff")}</g>`, "0 0 72 72");
+  }
+  // the treasury scene under the board (phone glow-up G1): a wainscot of navy panels with a gilt rail and, on a
+  // moulded ledge above the tip line, an open treasure chest heaped with gems, a crown on a velvet cushion and two
+  // candles. W x H in CSS px; ly = the ledge's y; room = the space above the ledge for the props (0: no props).
+  function treasury(W, H, ly, room) {
+    const O = INK, ol = (w) => `stroke="${O}" stroke-width="${w || 1.8}" stroke-linejoin="round" stroke-linecap="round"`;
+    let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
+    // the wainscot below the ledge: deep navy panels with a gilt inner line
+    s += `<rect x="-2" y="${ly}" width="${W + 4}" height="${H - ly + 2}" fill="#1f2457"/>`;
+    const pn = Math.max(2, Math.round(W / 130)), pw = W / pn;
+    for (let k = 0; k < pn; k++) s += `<rect x="${k * pw + 10}" y="${ly + 18}" width="${pw - 20}" height="${Math.max(10, H - ly - 34)}" rx="5" fill="#242a62" stroke="#353e85" stroke-width="2"/><rect x="${k * pw + 15}" y="${ly + 23}" width="${pw - 30}" height="${Math.max(4, H - ly - 44)}" rx="3" fill="none" stroke="#5e5a8c" stroke-width="1"/>`;
+    s += `<rect x="-2" y="${H - 12}" width="${W + 4}" height="14" fill="#191d4c" ${ol(1.6)}/>`;
+    // the ledge: a moulded shelf with a gilt rail
+    s += `<rect x="-4" y="${ly - 4}" width="${W + 8}" height="12" rx="2" fill="#3d4690" ${ol(2)}/><path d="M-4 ${ly - 1} H${W + 4}" stroke="#5a64b0" stroke-width="2"/>`;
+    s += `<rect x="-4" y="${ly + 8}" width="${W + 8}" height="4" fill="#c9a050" ${ol(1.4)}/>`;
+    if (room >= 40) {
+      const k = Math.min(1.15, room / 66), by = ly - 4;
+      const at = (x, inner) => `<g transform="translate(${x.toFixed(1)} ${by}) scale(${k.toFixed(3)})">${inner}</g>`;
+      // the chest: an open lid (its inside lined in rose velvet), a heap of gems, banded wood, a gold lock plate
+      const g = (kind, x, y, sz) => `<g transform="translate(${x} ${y}) scale(${sz / 40})">${SETS.v21.draw(kind)}</g>`;
+      const chest = `<ellipse cx="0" cy="0" rx="34" ry="3.5" fill="#000" opacity="0.18"/>` +
+        `<path d="M-28 -30 C-28 -50 28 -50 28 -30 Z" fill="#8a5a3a" ${ol()}/><path d="M-23 -31 C-23 -45 23 -45 23 -31 Z" fill="#b04a6a"/><path d="M-6 -46 V-31 M6 -46 V-31" stroke="#c9a050" stroke-width="3"/>` +
+        g("blue", -26, -44, 18) + g("red", -10, -48, 18) + g("green", 6, -44, 17) + g("yellow", -16, -40, 15) + g("purple", 10, -41, 15) +
+        `<path d="M-30 -30 H30 V-2 C30 0 29 0 28 0 H-28 C-29 0 -30 0 -30 -2 Z" fill="#9e6c48" ${ol()}/>` +
+        `<path d="M-30 -21 H30 M-30 -11 H30" stroke="#74482d" stroke-width="1.3"/><path d="M-18 -30 V0 M18 -30 V0" stroke="${O}" stroke-width="5"/><path d="M-18 -30 V0 M18 -30 V0" stroke="#e0bd72" stroke-width="2.8"/>` +
+        `<rect x="-5" y="-26" width="10" height="11" rx="2" fill="#e0bd72" ${ol(1.4)}/><circle cx="0" cy="-21.5" r="1.6" fill="${O}"/><path d="M0 -21 V-18" stroke="${O}" stroke-width="1.4"/>` +
+        `<path d="M24 -27 L26 -6" stroke="#ae8c5c" stroke-width="1.1" stroke-linecap="round"/>`;
+      // the crown on its cushion: rose velvet with gold tassels, a gold band with three points and gem dots
+      const crown = `<ellipse cx="0" cy="0" rx="22" ry="3" fill="#000" opacity="0.18"/>` +
+        `<path d="M-20 -2 C-22 -10 -14 -13 0 -13 C14 -13 22 -10 20 -2 C12 1 -12 1 -20 -2 Z" fill="#c65a7c" ${ol()}/><path d="M-14 -9 C-6 -11 6 -11 14 -9" stroke="#e08aa6" stroke-width="1.6" fill="none" stroke-linecap="round"/>` +
+        `<path d="M-20 -3 l-3 6 M20 -3 l3 6" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/><path d="M-20 -3 l-3 6 M20 -3 l3 6" stroke="#e0bd72" stroke-width="1.8" stroke-linecap="round"/>` +
+        `<path d="M-12 -12 L-14 -28 L-6 -20 L0 -32 L6 -20 L14 -28 L12 -12 Z" fill="#e8c069" ${ol()}/><path d="M-12 -16 H12" stroke="#c9a050" stroke-width="1.4"/>` +
+        `<circle cx="0" cy="-17" r="2.4" fill="#f2566c" ${ol(1.1)}/><circle cx="-7" cy="-16.5" r="1.7" fill="#5aaaf6" ${ol(1)}/><circle cx="7" cy="-16.5" r="1.7" fill="#3ec383" ${ol(1)}/>` +
+        `<circle cx="0" cy="-32" r="1.8" fill="#fff3c4" ${ol(1)}/><circle cx="-14" cy="-28" r="1.5" fill="#fff3c4" ${ol(1)}/><circle cx="14" cy="-28" r="1.5" fill="#fff3c4" ${ol(1)}/>`;
+      // a candle in a brass stick, with its warm pool of light on the ledge
+      const candle = `<ellipse cx="0" cy="-1" rx="17" ry="3.4" fill="#e8b44c" opacity="0.6"/><ellipse cx="0" cy="-1" rx="9" ry="2" fill="#ffd77a" opacity="0.8"/>` + (window.HOUSE_PROPS ? HOUSE_PROPS.svg("candle", { size: 34, variant: 1 }) : "");
+      const cx = W / 2;
+      s += at(cx - Math.min(110, W * 0.3), candle) + at(cx - Math.min(48, W * 0.12), chest) + at(cx + Math.min(56, W * 0.15), crown) + at(cx + Math.min(118, W * 0.32), candle);
+    }
+    return s + `</svg>`;
   }
   // the jewellery-box lining along the bottom of the screen: soft scallops with a stitched edge
   function scallops() {
@@ -313,5 +371,5 @@ window.GEMS = (function () {
   const icon = (name, cls) => `<svg class="ic ic-${name}${cls ? " " + cls : ""}" viewBox="0 0 24 24" aria-hidden="true" focusable="false">${ICON_ART[name]()}</svg>`;
   const iconUrl = (name) => "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24">${ICON_ART[name]()}</svg>`);
 
-  return { specialGemUrl, icon, iconUrl, KINDS, NAMES, PAL, JEWEL, CUTS, SETS, DEFAULT_SET, url, markup, ornament, twinkle, backdropTile, scallops, sparkle, svg };
+  return { specialGemUrl, icon, iconUrl, KINDS, NAMES, PAL, JEWEL, CUTS, SETS, DEFAULT_SET, url, markup, ornament, twinkle, backdropTile, treasury, scallops, sparkle, svg };
 })();

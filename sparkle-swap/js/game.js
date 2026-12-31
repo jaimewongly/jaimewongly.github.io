@@ -86,7 +86,7 @@
   document.body.prepend(sky);
   // keep the big twinkles in open sky: hide any that would sit behind (and peek out from) a button, card or the board
   const placeSky = () => {
-    const solid = [...document.querySelectorAll(".hf-btn, .hf-plate, .mode, .stats, .pill, .board, .hintline")].map((e) => e.getBoundingClientRect());
+    const solid = [...document.querySelectorAll(".hf-btn, .hf-plate, .mode, .stats, .pill, .board, .hintline, .treasury.on")].map((e) => e.getBoundingClientRect());
     sky.querySelectorAll("img").forEach((im) => {
       const r = im.getBoundingClientRect(), pad = 6, cx = r.left + r.width / 2, cy = r.top + r.height / 2, h = parseFloat(im.style.width) / 2 + pad;
       const hit = solid.some((b) => cx + h > b.left && cx - h < b.right && cy + h > b.top && cy - h < b.bottom);
@@ -111,6 +111,22 @@
     cell = (size - 6 - 12) / 8;
     board.style.setProperty("--cell", cell + "px");
     for (const [id, el] of els) place(el, idx.get(id));
+    placeTreasury();
+  }
+  // the treasury under the board (phone glow-up G1, 2026-12-31): a ledge just above the tip line with the chest, the
+  // crown and candles on it when the board leaves room, and navy wainscot panels below; upright screens only
+  const scene = document.createElement("div");
+  scene.className = "treasury"; scene.setAttribute("aria-hidden", "true");
+  document.body.prepend(scene);
+  function placeTreasury() {
+    const br = board.getBoundingClientRect(), hl = $("hintline").getBoundingClientRect(), cw = document.documentElement.clientWidth;
+    const upright = hl.top > br.bottom - 2 && innerHeight > innerWidth;
+    if (!upright) { scene.classList.remove("on"); document.body.classList.remove("has-treasury"); return; }
+    const top = Math.round(br.bottom + 8), ly = Math.round(hl.top - 6 - top);
+    if (ly < 6) { scene.classList.remove("on"); document.body.classList.remove("has-treasury"); return; }
+    scene.style.top = top + "px";
+    scene.innerHTML = GEMS.treasury(cw, innerHeight - top, ly, ly - 4);
+    scene.classList.add("on"); document.body.classList.add("has-treasury");
   }
 
   // ---- game state ---------------------------------------------------------------------------------
