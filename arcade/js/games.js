@@ -573,7 +573,7 @@ window.ARCADE_GAMES = [
   // ICING ON TOP (2026-12-31): dust sugar through stencils, in the right order, until the cake matches the order card.
   // Endless, generated, one answer each. Saves in icing-on-top-v1: stats = { "<size>-<diff>": { solved } }, bestTimes,
   // games = the cake in play for each size and difficulty (layers = the press order).
-  { id: "icing-on-top", name: "Icing on Top", url: "/icing-on-top/", img: "img/icing-on-top.jpg", saves: ["icing-on-top-"], blurb: "Dust sugar through lace stencils, one layer over the next, until the cake matches the order card.", color: "#f1d6d2", tags: ["puzzle"],
+  { id: "icing-on-top", name: "Icing on Top", url: "/icing-on-top/", img: "img/icing-on-top.jpg", saves: ["icing-on-top-"], blurb: "Dust sugar through lace stencils, one layer over the next, until the cake matches the order card.", color: "#e2ccbb", tags: ["puzzle"],
     read: (s) => { const d = s.json("icing-on-top-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "cake" : "cakes"} iced`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.layers) && g.layers.length > 0) }; } },

@@ -229,6 +229,7 @@ const CTHEME = {
   "word-square": { w: "#f1cdc0", i: "#eead96", m: lay("sprout", "seed") },   // card #eac2b3
   "seating-plan": { w: "#c5ddcd", i: "#a3d2b2", m: lay("leaf", "dot") },   // card #c0d8c8
   "weigh-in": { w: "#d1e9c3", i: "#b6e29d", m: lay("beetle", "flower") },   // card #c7e0b8
+  "icing-on-top": { w: "#e8d4c4", i: "#e0bb9e", m: lay("swirl", "spark") },   // card #e2ccbb
 };
 // THEME-TABLE-END
 // the soft wall (before the cover system): the page's colour lightened, with white polka dots (as Cookie Box)
@@ -647,6 +648,7 @@ if (C === "hive-five") {
 //   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium tea order part way, a big pour from one jug into another, Capy at the counter), 330 high at x 292
 //   seating-plan   boards/seating-plan.png: from seating-plan/tools/cover-board.html (a Medium long-table dinner part way, four cards seated, two waiting on the sideboard), 330 high at x 292
 //   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Beetle Weigh-In summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
+//   icing-on-top   boards/icing-on-top.png: from arcade/tools/covers/icing-on-top-board.html (Pudding & Co., the walnut-and-ivory patisserie, a finished Grand Berry & Vanilla Cream cake on its stand as the win shows it), 318 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
@@ -666,7 +668,8 @@ const NEWER = { "marble-run": [330, 270, 25], "stained-glass": [330, 270, 30, "s
   "sliding-vines": [330, 292, 24],
   "word-square": [318, 292, 34],
   "seating-plan": [330, 292, 26],
-  "weigh-in": [330, 292, 26] };
+  "weigh-in": [330, 292, 26],
+  "icing-on-top": [318, 292, 30] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
 function pane() {
@@ -854,6 +857,18 @@ if (NEWER[C]) {
         .replace("@ITEM@", (fr.ITEM && fr.ITEM.pinwheel) || "");
       s = s.split("@rb@").join("#7fb6e8").replace(/<ellipse cx="100" cy="(?:204|199|198)" rx="\d+" ry="\d+" fill="#[0-9a-f]{6}"\/>/g, "");
       castArt(s);
+    } else if (C === "icing-on-top") {
+      // Pudding (closet id snowball), the patissier of Pudding & Co. (Jaime, 2026-12-31: the cover friend), standing proud
+      // beside his cake. All closet pieces: the denim pinafore over a cream tee (OUTFIT "pin-denim"; the closet has no
+      // apron, and the pinafore's bib and straps are the nearest thing) drawn by the closet itself (visit.js), his scarf
+      // off, and Pepper's "Chef's hat, ribbon" (CAST.pepper.frags.HAT, the closet's chef hats, made for the house head)
+      const hat = (CAST.pepper.frags.HAT || {})[Q.get("hat") || "chef-ribbon"] || "";
+      localStorage.setItem("cozy.wardrobe", JSON.stringify({ snowball: { scarf: "none", outfit: Q.get("look") || "pin-denim" } }));
+      localStorage.removeItem("cozy.favourites");
+      await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
+      const s = COZY_VISIT.drawFriend("snowball", { viewBox: "0 -40 200 290" });
+      localStorage.removeItem("cozy.wardrobe");
+      castArt(s.replace(/<\/svg>\s*$/, hat + "</svg>"));
     } else if (C === "hanagrams") {
       // Rosie (or ?buddy=), in her home Strawberry patch look, holding up a little sprig of cherry blossom in her right paw (the game's own blossoms)
       await load(CODE + "hanagrams/js/art.js");

@@ -31,6 +31,7 @@ def games():
     order = re.findall(r'^\s*"([^"]+)"', o[:o.index("];")], re.M)
     h = re.search(r"ARCADE_HIDDEN\s*=\s*\[(.*?)\]", s, re.S)
     hidden = set(re.findall(r'"([^"]+)"', h[1])) if h else set()
+    hidden |= set(re.findall(r'ARCADE_HIDDEN\.push\(\s*"([^"]+)"', s))   # games hidden until launch, one line each
     starts = list(re.finditer(r"\{\s*(?:of:\s*\"[^\"]+\",\s*)?id:\s*\"", s))
     out = {}
     for n, m in enumerate(starts):

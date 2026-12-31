@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Icing on Top: cover board</title>
+<link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playfair+Display:ital,wght@1,600;1,700&display=block" rel="stylesheet">
+<style>html, body { margin: 0; background: transparent; font-family: Fredoka, sans-serif; } #board { display: block; width: 520px; height: auto; }
+#board .win-name { font: italic 600 14px "Playfair Display", Georgia, serif; fill: #c49a48; } #board .win-name.sm { font-size: 11.5px; }
+#board .plaque-t { font: italic 600 10.5px "Playfair Display", Georgia, serif; fill: #c49a48; }</style></head>
+<body>
+<!-- The arcade cover's board picture for Icing on Top (render_covers.py LIVE_BOARDS). It lives here, not in icing-on-top/,
+     and draws with the game's own code: the walnut-and-ivory patisserie of Pudding & Co. (ICING_THEME.shop, js/art.js
+     room + counter) and a finished Grand Berry & Vanilla Cream cake on its stand, exactly as the win shows it (the warm
+     glow, the toppings, the sparkles), without the order card. ?fl= picks another flavour, ?seed= another cake. -->
+<svg id="board" viewBox="0 0 390 372"></svg>
+<script src="../../../icing-on-top/js/theme.js"></script>
+<script src="../../../icing-on-top/js/cake.js"></script>
+<script src="../../../icing-on-top/js/art.js"></script>
+<script>
+(async function () {
+  const q = new URLSearchParams(location.search), OL = "#7a4e32";
+  // the game's own board numbers (js/app.js)
+  const W = 390, H = 372, CX = 195, ROOM = 194, WIN_CY = 202, SCALE = { petite: 1.06, grand: 1.14 }, WIN_K = { petite: 1.2, grand: 1.23 };
+  const p = ICING.make(q.get("size") || "grand", q.get("diff") || "hard", +(q.get("seed") || 3), q.get("fl") || "berry");
+  const F = ART.flav(p), kk = SCALE[p.size], wk = WIN_K[p.size], TX = ART.defs(p);
+  let s = `<defs><clipPath id="bd"><rect width="${W}" height="${H}" rx="14"/></clipPath></defs><g clip-path="url(#bd)">`;
+  s += TX.svg + ART.room(W, ROOM) + ART.counter(W, H, ROOM);
+  // the win: the warm glow, the cake stepped forward on its stand, every topping landed, the five sparkles
+  s += `<ellipse cx="${CX}" cy="${WIN_CY + 30}" rx="${190 * 1.05}" ry="${140 * 1.05}" fill="#fff6dc" opacity="0.5"/>`;
+  s += `<g transform="translate(${CX} ${WIN_CY}) scale(${wk / kk})">` + ART.cake3q(p, p.ans, { k: kk, ids: TX.ids });
+  const spots = ART.toppingSpots(p, F.tops.length);
+  F.tops.map((spec, i) => ({ spec, x: spots[i][0] * kk, y: spots[i][1] * kk * ART.SQ })).sort((a, b) => a.y - b.y)
+    .forEach((o) => { s += `<g transform="translate(${o.x.toFixed(2)} ${o.y.toFixed(2)}) scale(${(kk / wk).toFixed(4)})">${ART.topping(o.spec)}</g>`; });
+  s += `</g>`;
+  const gold = ART.shop().sparkle || ART.shop().accent;
+  [[52, 10, 9, 0], [338, 48, 7, 0], [36, 158, 6, 1], [356, 178, 10, 0], [112, -8, 5, 1]]
+    .forEach(([x, y, r, c]) => { s += `<g transform="translate(${x} ${WIN_CY + y - 46})">${ART.sparkle(r, c ? "#f6efe3" : gold)}</g>`; });
+  s += `</g><rect width="${W}" height="${H}" rx="14" fill="none" stroke="${OL}" stroke-width="3"/>`;
+  document.getElementById("board").innerHTML = s;
+  await (document.fonts ? document.fonts.ready : Promise.resolve());
+  setTimeout(() => { document.title = "ready"; }, 400);
+})();
+</script>
+</body>
+</html>
