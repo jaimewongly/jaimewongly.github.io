@@ -180,6 +180,10 @@ button { cursor: pointer; }
 /* the status strip (house-status.css, consistency pass 2026-12-30): the potted sapling that blossoms as words are
    finished, then SWAPS LEFT · WORDS, and the clock on the right */
 #sapling { flex: none; width: 40px; height: 46px; margin: -14px -2px -6px 0; overflow: visible; }
+/* Han's photo, placed by app.js on the clock chip (or beside the chips): a picture only, never in the way */
+.hs-strip { position: relative; }
+.han-photo { position: absolute; pointer-events: none; z-index: 1; }
+.han-photo svg { display: block; }
 .status.hs-strip { --hs-paper: #f3dcb4; --hs-ink: #5a3a26; }
 #prog.out { --hs-ink: #9a4a2a; }
 

@@ -884,5 +884,25 @@
       S.w = []; render(); win(); return 1;
     },
   };
+  // Han's photo (2026-12-31): she plays these crosswords every day, so her photo (js/han-photo.js) hangs on a nail on
+  // the wall just left of the puzzle book, level with its top. It hangs only where the wall has room for it.
+  (function () {
+    const book = $("book"); if (!window.HAN_PHOTO || !book) return;
+    const el = document.createElement("div"); el.className = "han-photo"; el.setAttribute("aria-hidden", "true"); book.appendChild(el);
+    let drawnW = 0;
+    const place = () => {
+      const r = book.getBoundingClientRect(), room = r.left - 10;     // the cover sticks out 8px left of the page
+      let w = Math.min(innerWidth >= 700 ? 50 : 38, room - 12);
+      if (!document.body.classList.contains("playing") || w < 26) { el.style.display = "none"; return; }
+      el.style.display = "";
+      if (Math.round(w) !== drawnW) { drawnW = Math.round(w); el.innerHTML = HAN_PHOTO.svg("nail", drawnW); }
+      const gap = Math.max(6, Math.min(22, (room - drawnW) / 2));
+      el.style.left = Math.round(-8 - gap - drawnW) + "px"; el.style.top = "4px";
+    };
+    const later = () => requestAnimationFrame(place);
+    addEventListener("resize", later); if (window.ResizeObserver) new ResizeObserver(later).observe(book);
+    if (window.MutationObserver) new MutationObserver(later).observe(document.body, { attributes: true, attributeFilter: ["class"] });
+    place();
+  })();
   if (window.HOUSE_ICONS) document.documentElement.style.setProperty("--tick", `url("${HOUSE_ICONS.url("check", 32)}")`);   // the used ticks in the Check / Reveal / Hint menus
 })();

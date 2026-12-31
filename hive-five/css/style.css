@@ -52,6 +52,9 @@ button { font: inherit; color: inherit; }
 .home-skep svg { width: 100%; display: block; }
 .home-bee { position: absolute; left: 2px; top: -2px; width: 34px; animation: hover 3.2s ease-in-out infinite; }
 .home-bee.away { visibility: hidden; }
+/* Han's photo: a honey-hex frame standing on the skep's floor line, in front of its lower left (js/han-photo.js) */
+.han-photo { position: absolute; left: -1px; bottom: 0; width: 40px; pointer-events: none; }
+.han-photo svg { display: block; width: 100%; height: auto; }
 
 .board-wrap { position: relative; flex: 1 1 auto; min-height: 200px; margin: 2px 8px 0; }
 #board { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
@@ -176,12 +179,12 @@ body:has(#skip:not([hidden])) .legend { visibility: hidden; }   /* the Tap to sk
   .kb { --kw: 54px; --kh: 58px; }
   .k { font-size: 21px; }
   .top { grid-template-columns: minmax(0, 1fr) 120px; }
-  .home-skep { width: 100px; } .home-bee { width: 42px; }
+  .home-skep { width: 100px; } .home-bee { width: 42px; } .han-photo { width: 46px; }
   .chip { min-height: 42px; font-size: 17px; }
 }
-@media (min-width: 700px) and (min-height: 900px) { #game { max-width: 760px; } .kb { --kw: 64px; --kh: 64px; } .k { font-size: 23px; } .legend { font-size: 17px; } .legend svg { width: 26px; height: 28px; } .k.go { font-size: 20px; } .chip { font-size: 19px; min-height: 46px; } .top { grid-template-columns: minmax(0, 1fr) 140px; } .home-skep { width: 116px; } }
+@media (min-width: 700px) and (min-height: 900px) { #game { max-width: 760px; } .kb { --kw: 64px; --kh: 64px; } .k { font-size: 23px; } .legend { font-size: 17px; } .legend svg { width: 26px; height: 28px; } .k.go { font-size: 20px; } .chip { font-size: 19px; min-height: 46px; } .top { grid-template-columns: minmax(0, 1fr) 140px; } .home-skep { width: 116px; } .han-photo { width: 52px; } }
 /* short phones (320x568) and phones held sideways: tighter rows; the page may scroll sideways-held */
-@media (max-height: 700px) { .kb { --kh: 46px; gap: 6px; } .chip { min-height: 34px; font-size: 15px; } .top { gap: 5px 8px; margin-top: 2px; } .home { min-height: 64px; } .home-skep { width: 72px; } .legend { margin-top: 6px; } .msg-slot { height: 24px; } }
+@media (max-height: 700px) { .kb { --kh: 46px; gap: 6px; } .chip { min-height: 34px; font-size: 15px; } .top { gap: 5px 8px; margin-top: 2px; } .home { min-height: 64px; } .home-skep { width: 72px; } .han-photo { width: 36px; } .legend { margin-top: 6px; } .msg-slot { height: 24px; } }
 @media (max-height: 600px) { .legend { display: none; } .cb .legend { display: flex; margin-top: 4px; font-size: 12.5px; } }
 @media (max-width: 359px) { .kb { gap: 6px; } .kb .row-k { gap: 4px; } .kb { --kw: calc((100vw - 8px - 9 * 4px) / 10); } .k { font-size: 17px; } .chip { font-size: 14px; } .top { grid-template-columns: minmax(0, 1fr) 76px; } }
 @media (orientation: landscape) and (max-height: 500px) { #game { min-height: 640px; } }

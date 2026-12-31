@@ -40,8 +40,8 @@ GAME_BOARDS = {
      """window.__clip""",
      """(() => {  const N = 8, d = "easy", p = TankGen.generate(N, d, 20261231);  const regions = [...Array(N)].map((_, r) => p.r.slice(r * N, r * N + N).split(""));  const b = new TankGen.Board(regions), res = TankGen.solve(b, b.targets(p.rows, p.cols));  const sol = {}; for (const [t, i] of b.idx) sol[t] = res.levels[i];  const tanks = {}; regions.forEach((row, r) => row.forEach((t, c) => { (tanks[t] ||= { bot: r, cells: [] }); tanks[t].bot = Math.max(tanks[t].bot, r); tanks[t].cells.push([r, c]); }));  const ids = Object.keys(tanks).sort(), lv = {}, air = [];  const leave = new Set(ids.filter((_, i) => i % 3 === 1));  for (const t of ids) {   lv[t] = leave.has(t) ? tanks[t].bot + 1 : sol[t];   if (!leave.has(t)) for (const [r, c] of tanks[t].cells) if (r < sol[t] && (r + c) % 2 === 0) air.push(r + "," + c);  }  const k = N + "-" + d;  const save = { seenHow: true, size: String(N), diff: d, colours: true, endless: { [k]: { cur: p, n: 12 } }, progress: { ["endless-" + k]: { lv, air, t: 214 } }, ready: {} };  localStorage.setItem("fishtanks.v1", JSON.stringify(save));  return [ids.length, [...leave].join("")]; })()"""),
     # Hamster Tubes (glow-up 2026-12-31): a tidy Easy board two tiles from done in the game's own room, from the
-    # status strip down to the dresser top: the shelf with the seed jar, books, the framed sunflower, Carley's photo and
-    # the pea shoots, the honey-wood cage, and the wheel and seed sack on the dresser (a fixed puzzle: Math.random held)
+    # status strip down to the dresser top: the shelf with the seed jar, books, the framed sunflower and
+    # the pea shoots (Carley's photo moves to the cover's wall, covers.html, so the phone shelf's middle crop keeps her), the honey-wood cage, and the wheel and seed sack on the dresser (a fixed puzzle: Math.random held)
     "hamster-tubes": ("hamster-tubes/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); Math.random = () => 0.3;
       document.getElementById('new-btn').click(); await new Promise(r => setTimeout(r, 1500));
       const p = __tubes.puz, TB = window.Tubes, cells = [...document.querySelectorAll('#board .cell')], leave = [3, 15, 22];
@@ -49,7 +49,8 @@ GAME_BOARDS = {
         let k = 0; while (k < 4 && TB.rot(p.start[i], k) !== p.sol[i]) k++;
         for (let j = 0; j < k; j++) { const r = cells[i].getBoundingClientRect(), o = { bubbles: true, clientX: r.x + 5, clientY: r.y + 5, pointerId: 1, button: 0 };
           cells[i].dispatchEvent(new PointerEvent('pointerdown', o)); cells[i].dispatchEvent(new PointerEvent('pointerup', o)); } }
-      await new Promise(r => setTimeout(r, 900)); document.activeElement && document.activeElement.blur(); return true; })()""",
+      await new Promise(r => setTimeout(r, 900)); document.activeElement && document.activeElement.blur();
+      const ph = document.getElementById('ht-photo'); if (ph) ph.remove(); return true; })()""",
      """(() => { const s = document.querySelector('.hs-strip').getBoundingClientRect(), z = window.__zoomRegions.filter((q) => q.label !== 'Carley photo');
       const y0 = s.bottom + 4, y1 = Math.max(...z.map((q) => q.y + q.h)) - 2; return [0, y0, document.documentElement.clientWidth, y1 - y0]; })()"""),
     # Pocket Parlour (2026-12-29, Jaime: the whole table, pockets and rails, not cut off): the upright phone table mid-game
