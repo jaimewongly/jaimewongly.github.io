@@ -34,23 +34,27 @@ window.ART = (() => {
     }
     return d + "Z";
   }
-  function lace({ paper, line, soft, hole }) {
+  function lace({ paper, line, soft, hole, shadow }) {
     let pleat = "", holes = "";
     for (let i = 0; i < 40; i++) { const a = ((i + 0.25) / 40) * TAU, [x0, y0] = pt(24.5, a), [x1, y1] = pt(30, a); pleat += `M${x0} ${y0}L${x1} ${y1}`; }
     for (let i = 0; i < 20; i++) { const [x, y] = pt(32.6, ((i + 0.5) / 20) * TAU); holes += `<circle cx="${x}" cy="${y}" r="1.5" fill="${hole}" stroke="${line}" stroke-width=".8"/>`; }
-    return `<svg class="doily" viewBox="0 0 80 80" aria-hidden="true"><path d="${scallopEdge(20, 37.5, 2.2)}" fill="${paper}" stroke="${line}" stroke-width="1.3" stroke-linejoin="round"/>${holes}` +
+    const shade = shadow ? `<path d="${scallopEdge(20, 37.5, 2.2)}" transform="translate(0 1.6)" fill="${shadow}"/>` : "";
+    return `<svg class="doily" viewBox="0 0 80 80" overflow="visible" aria-hidden="true">${shade}<path d="${scallopEdge(20, 37.5, 2.2)}" fill="${paper}" stroke="${line}" stroke-width="1.3" stroke-linejoin="round"/>${holes}` +
       `<path d="${pleat}" stroke="${line}" stroke-width=".9" stroke-linecap="round"/><circle cx="40" cy="40" r="24.5" fill="${paper}" stroke="${line}" stroke-width="1.1"/>` +
       `<circle cx="40" cy="40" r="21.5" fill="none" stroke="${soft}" stroke-width="1" stroke-dasharray="1.6 2.2"/></svg>`;
   }
-  const DOILY = lace({ paper: "#fffdf9", line: "#dcc0a6", soft: "#ecdccb", hole: "#f7e6dc" });
+  const DOILY = lace({ paper: "#fffdf9", line: "#d6b89c", soft: "#ecdccb", hole: "#f7e6dc", shadow: "rgba(150,104,66,.16)" });
   // a cookie that came already in the box sits on a soft pink doily
-  const DOILY_GIVEN = lace({ paper: "#ffe9ef", line: "#e3a9b9", soft: "#f2c6d2", hole: "#ffd3df" });
+  const DOILY_GIVEN = lace({ paper: "#ffe9ef", line: "#e3a9b9", soft: "#f2c6d2", hole: "#ffd3df", shadow: "rgba(150,104,66,.16)" });
 
   // ---------- the box: a folded bakery box, its card lid standing open behind (glow-up A, 2026-12-31) ----------
   // The lid has a tuck flap along its top, a baker's twine bow and a round seal sticker; the body has crease lines,
   // a shade end and a stamped heart; inside, the lining with a scalloped tissue edge folded over its rim.
-  const BOX = { body: "#ffd6e2", lining: "#fff4ee", lid: "#ffc9d9", lidLine: "#ffe3ec", ribbon: "#f08aa6", ribbonEdge: O,
-    bodyL: "#ffe6ee", bodyD: "#f3b3c6", lidD: "#f2aec2", crease: "#eaa2b8", twine: "#d9668a" };
+  // Round 2 (Jaime's pick R, 2026-12-31): a cherry red box with a cream bow, and a warm cream inside (not pink),
+  // so the red frames a cream interior that matches the bow and the wallpaper.
+  const BOX = { body: "#c8343f", lining: "#fdf3e3", lid: "#d03a45", lidLine: "#e46a72", ribbon: "#fff3e2", ribbonEdge: O,
+    bodyL: "#dc5862", bodyD: "#a52632", lidD: "#a92a35", crease: "#97202c", twine: "#fff6ea", loop: "#fff6ea",
+    tissue: "#f6e4cb", side: "#f0dfc6", seal: "#c8343f" };
   // w, h: the box's size in px; top: room for the lid above the lining
   function boxShell(w, h, top) {
     const cx = w / 2, sx = cx + 60, sy = top / 2 + 4;
@@ -61,15 +65,15 @@ window.ART = (() => {
     s += `<path d="M38 14 H${cx - 30}" stroke="${BOX.lidLine}" stroke-width="3"/>`;                                                  // lit edge
     s += `<path d="M33 13 H${w - 33}" stroke="${BOX.lidD}" stroke-width="1.4"/>`;                                                      // the fold crease
     // the baker's twine down the lid's middle, a bow on top, its tails hanging
-    s += `<path d="M${cx} 10 V${top - 3}" stroke="${BOX.twine}" stroke-width="3"/><path d="M${cx} 12 V${top - 4}" stroke="#fffaf3" stroke-width="1.2" stroke-dasharray="2.5 3"/>`;
-    s += `<path d="M${cx} 12 q-14 -12 -18 -2 q2 8 18 2z M${cx} 12 q14 -12 18 -2 q-2 8 -18 2z" fill="#e88aa6" stroke="${O}" stroke-width="2"/>`;
+    s += `<path d="M${cx} 10 V${top - 3}" stroke="${BOX.twine}" stroke-width="3"/>`;
+    s += `<path d="M${cx} 12 q-14 -12 -18 -2 q2 8 18 2z M${cx} 12 q14 -12 18 -2 q-2 8 -18 2z" fill="${BOX.loop}" stroke="${O}" stroke-width="2"/>`;
     s += `<path d="M${cx - 2} 14 q-4 8 -10 10 M${cx + 2} 14 q5 7 9 12" fill="none" stroke="${BOX.twine}" stroke-width="2.4"/><circle cx="${cx}" cy="12" r="3" fill="${BOX.twine}" stroke="${O}" stroke-width="1.6"/>`;
     // a round seal sticker with a little drawn heart
     s += `<circle cx="${sx}" cy="${sy}" r="9" fill="#fffaf3" stroke="${O}" stroke-width="1.8"/><circle cx="${sx}" cy="${sy}" r="6.4" fill="none" stroke="${BOX.bodyD}" stroke-width="1.2" stroke-dasharray="1.6 1.6"/>` +
-      `<path d="M${sx} ${sy + 3.6} q-5 -3.4 -4 -6 q1.6 -2.4 4 -.4 q2.4 -2 4 .4 q1 2.6 -4 6z" fill="${BOX.twine}"/>`;
+      `<path d="M${sx} ${sy + 3.6} q-5 -3.4 -4 -6 q1.6 -2.4 4 -.4 q2.4 -2 4 .4 q1 2.6 -4 6z" fill="${BOX.seal}"/>`;
     s += `</g>`;
     // the box's own flat shadow, then the body: card front, crease lines, a shade end, the cut edge on top
-    s += `<rect x="0" y="${h - 4}" width="${w}" height="8" rx="4" fill="#efcdbd"/>`;
+    s += `<rect x="0" y="${h - 4}" width="${w}" height="8" rx="4" fill="#e9d3bd"/>`;
     s += `<rect x="4" y="${top - 6}" width="${w - 8}" height="${h - top + 2}" rx="10" fill="${BOX.body}" stroke="${O}" stroke-width="2.5"/>`;
     s += `<path d="M${w - 14} ${top - 3} V${h - 7}" stroke="${BOX.bodyD}" stroke-width="10"/>`;
     s += `<path d="M16 ${top - 4} V${h - 6} M${w - 20} ${top - 4} V${h - 6}" stroke="${BOX.crease}" stroke-width="1.4"/>`;
@@ -80,8 +84,8 @@ window.ART = (() => {
     s += `<rect x="12" y="${top + 1}" width="${w - 24}" height="${h - top - 14}" rx="7" fill="${BOX.lining}" stroke="${O}" stroke-width="2"/>`;
     let sc = `M14 ${top + 3}`;
     for (let x = 14; x < w - 14; x += 12) sc += ` q6 8 12 0`;
-    s += `<path d="${sc} V${top + 1} H14Z" fill="#fde3ea" stroke="${BOX.crease}" stroke-width="1.4"/>`;
-    s += `<path d="M14 ${top + 10} V${h - 18} M${w - 14} ${top + 10} V${h - 18}" stroke="#f7d5de" stroke-width="3"/>`;
+    s += `<path d="${sc} V${top + 1} H14Z" fill="${BOX.tissue}" stroke="#d9b98f" stroke-width="1.4"/>`;
+    s += `<path d="M14 ${top + 10} V${h - 18} M${w - 14} ${top + 10} V${h - 18}" stroke="${BOX.side}" stroke-width="3"/>`;
     return `<svg class="shell" viewBox="0 0 ${w} ${h}" preserveAspectRatio="none" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">${s}</svg>`;
   }
 
@@ -104,18 +108,51 @@ window.ART = (() => {
     return c + `</svg>`;
   }
 
-  // ---------- the wall: pink plaster over a panelled bakery counter with a cooling rack and a menu board (glow-up A) ----------
+  // ---------- the wallpaper (round 2, Jaime's pick R): warm cream paper, a half-drop of little tone-on-tone cookie
+  // rosettes with small red and pink hearts between; Make your own adds a cream dado rail at the display case's top
+  // with a blush panelled wainscot under it (Orders keeps its own panelled counter instead)
+  const WALL = { base: "#fbf3e6", ink: "#f3e3d1", ink2: "#fffaf3", heart: "#eca8aa", heart2: "#f4c6cb", rail: "#fffaf2",
+    wain: "#f6d9d3", panel: "#fae7e2", pline: "#e2b3ab", pshade: "#ecc5be" };
+  function paper(W, H, cy) {
+    const P = WALL, tw = 76, th = 88;
+    const med = (x, y) => `<g transform="translate(${x} ${y})">` +
+      [0, 1, 2, 3, 4, 5].map((i) => `<circle cx="${f(Math.sin(i * Math.PI / 3) * 9.5)}" cy="${f(-Math.cos(i * Math.PI / 3) * 9.5)}" r="5" fill="${P.ink}"/>`).join("") +
+      `<circle r="7.6" fill="${P.ink2}"/><circle r="7.6" fill="none" stroke="${P.ink}" stroke-width="1.2" stroke-dasharray="2 1.8"/>` +
+      `<circle r="4" fill="${P.ink}"/><circle cx="-1.3" cy="-1.3" r="1" fill="${P.ink2}"/></g>`;
+    const hrt = (x, y, c) => `<path transform="translate(${x} ${y}) scale(.62)" d="M0 7 C-9 1 -10 -5 -6 -8 C-3 -10 -1 -8 0 -6 C1 -8 3 -10 6 -8 C10 -5 9 1 0 7Z" fill="${c}"/>`;
+    const sprig = (x, y) => `<path transform="translate(${x} ${y})" d="M-7 0 Q0 -4 7 0 Q0 4 -7 0Z" fill="${P.ink}"/>`;
+    let g = `<defs><pattern id="cb-paper" width="${tw}" height="${th}" patternUnits="userSpaceOnUse" x="${f((W / 2 - tw / 2) % tw)}" y="6">` +
+      med(tw / 2, th / 4) + med(0, th * .75) + med(tw, th * .75) +
+      hrt(0, th / 4, P.heart) + hrt(tw, th / 4, P.heart) + hrt(tw / 2, th * .75, P.heart2) +
+      sprig(tw / 4, th / 2) + sprig(tw * .75, th / 2) + sprig(tw / 4, 0) + sprig(tw * .75, 0) + sprig(tw / 4, th) + sprig(tw * .75, th) +
+      `</pattern></defs><rect width="${W}" height="${H}" fill="url(#cb-paper)"/>`;
+    // a cornice line at the very top
+    g += `<rect x="-4" y="-4" width="${W + 8}" height="9" fill="${P.rail}" stroke="${O}" stroke-width="2"/><path d="M0 9 H${W}" stroke="${P.pline}" stroke-width="2" stroke-dasharray="2 4"/>`;
+    const sh = document.getElementById("shelf");
+    const dy = sh ? Math.round(sh.getBoundingClientRect().top + scrollY + 22) : 0;
+    if (dy > 40 && cy > H - 24) {
+      g += `<rect x="-4" y="${dy}" width="${W + 8}" height="${H + 4 - dy}" fill="${P.wain}"/>`;
+      const np = Math.max(3, Math.round((W - 16) / 125)) | 1, pw = (W - 16) / np, y0 = dy + 18, hh = H + 4 - y0 - 14;
+      if (hh > 20) for (let i = 0; i < np; i++) { const x = 8 + i * pw + 5, ww = pw - 10;
+        g += `<rect x="${f(x)}" y="${y0}" width="${f(ww)}" height="${f(hh)}" rx="6" fill="${P.panel}" stroke="${P.pline}" stroke-width="2"/>` +
+          `<path d="M${f(x + 4)} ${f(y0 + hh - 3)} H${f(x + ww - 4)} M${f(x + ww - 3)} ${y0 + 4} V${f(y0 + hh - 4)}" stroke="${P.pshade}" stroke-width="2.4"/>`; }
+      g += `<rect x="-4" y="${dy - 5}" width="${W + 8}" height="10" rx="3" fill="${P.rail}" stroke="${O}" stroke-width="2"/><path d="M0 ${dy - 1} H${W}" stroke="${P.ink}" stroke-width="1.6"/>`;
+    }
+    return g;
+  }
+
+  // ---------- the counter: a panelled bakery counter with a cooling rack and a menu board (glow-up A) ----------
   // W x H: the page; cy: the counter's top (past H - 24 the counter and its props are left off)
   function wall(W, H, cy) {
     let g = `<svg class="wall" xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true" stroke-linejoin="round" stroke-linecap="round">`;
-    g += `<rect width="${W}" height="${H}" fill="#fbe6de"/>`;
+    g += `<rect width="${W}" height="${H}" fill="${WALL.base}"/>` + paper(W, H, cy);
     if (cy > H - 24) return g + `</svg>`;
     g += `<rect x="-4" y="${cy}" width="${W + 8}" height="10" rx="3" fill="#f2cf9f" stroke="${O}" stroke-width="2.4"/><path d="M0 ${cy + 3} H${W}" stroke="#f8e0bb" stroke-width="2"/>`;
-    g += `<rect x="-4" y="${cy + 10}" width="${W + 8}" height="${H - cy}" fill="#f4c7cf" stroke="${O}" stroke-width="2.4"/>`;
+    g += `<rect x="-4" y="${cy + 10}" width="${W + 8}" height="${H - cy}" fill="${WALL.wain}" stroke="${O}" stroke-width="2.4"/>`;
     // raised panels on the counter front, about one per 125px, a cookie medallion on the middle one
     const np = Math.max(3, Math.round((W - 16) / 125)) | 1, pw = (W - 16) / np, hh = H - cy - 40;
     if (hh > 10) for (let i = 0; i < np; i++) { const x = 8 + i * pw + 5, y = cy + 20, ww = pw - 10;
-      g += `<rect x="${f(x)}" y="${y}" width="${f(ww)}" height="${f(hh)}" rx="6" fill="#f8d6dc" stroke="#e5a9b6" stroke-width="2"/><path d="M${f(x + 4)} ${f(y + hh - 3)} H${f(x + ww - 4)} M${f(x + ww - 3)} ${y + 4} V${f(y + hh - 4)}" stroke="#ebb6c1" stroke-width="2.4"/>`; }
+      g += `<rect x="${f(x)}" y="${y}" width="${f(ww)}" height="${f(hh)}" rx="6" fill="${WALL.panel}" stroke="${WALL.pline}" stroke-width="2"/><path d="M${f(x + 4)} ${f(y + hh - 3)} H${f(x + ww - 4)} M${f(x + ww - 3)} ${y + 4} V${f(y + hh - 4)}" stroke="${WALL.pshade}" stroke-width="2.4"/>`; }
     const mdx = W / 2, mdy = cy + 10 + (H - cy - 24) / 2;
     if (H - cy >= 60) g += `<circle cx="${f(mdx)}" cy="${f(mdy)}" r="17" fill="#fffaf3" stroke="${O}" stroke-width="2"/><circle cx="${f(mdx)}" cy="${f(mdy)}" r="13" fill="none" stroke="#e88aa6" stroke-width="2" stroke-dasharray="3 2.4"/>` +
       `<circle cx="${f(mdx)}" cy="${f(mdy)}" r="7.5" fill="#eec17f" stroke="${O}" stroke-width="1.6"/><circle cx="${f(mdx - 2.4)}" cy="${f(mdy - 1.6)}" r="1.3" fill="#8a5a3c"/><circle cx="${f(mdx + 2.6)}" cy="${f(mdy + 1)}" r="1.3" fill="#8a5a3c"/><circle cx="${f(mdx - .4)}" cy="${f(mdy + 3.2)}" r="1.1" fill="#8a5a3c"/>`;
@@ -153,7 +190,7 @@ window.ART = (() => {
     <path d="M50 36 L30 66 L40 64 L44 72 L52 40 Z M50 36 L70 66 L60 64 L56 72 L48 40 Z" fill="${BOX.ribbon}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M50 34 C38 14 12 6 10 22 C8 38 34 42 50 36 Z" fill="${BOX.ribbon}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
     <path d="M50 34 C62 14 88 6 90 22 C92 38 66 42 50 36 Z" fill="${BOX.ribbon}" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>
-    <path d="M22 22 C28 20 36 24 42 30 M78 22 C72 20 64 24 58 30" stroke="#d96a8a" stroke-width="2" fill="none" stroke-linecap="round"/>
+    <path d="M22 22 C28 20 36 24 42 30 M78 22 C72 20 64 24 58 30" stroke="#e2c4a2" stroke-width="2" fill="none" stroke-linecap="round"/>
     <rect x="42" y="26" width="16" height="16" rx="6" fill="${BOX.ribbon}" stroke="${O}" stroke-width="2.5"/></svg>`;
 
   // ---------- clue pictures ----------
@@ -205,7 +242,7 @@ window.ART = (() => {
   // ---------- small bits ----------
   const ORN = () => cookie({ s: "heart", f: "sprinkle" }, "ck orn-ck");
   const HEART = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 20.2C6 16.4 3.4 13.4 3.4 10a4.3 4.3 0 0 1 8.6-1.4A4.3 4.3 0 0 1 20.6 10c0 3.4-2.6 6.4-8.6 10.2Z" fill="#ffadc9" stroke="${O}" stroke-width="2" stroke-linejoin="round"/></svg>`;
-  const BOXICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.4" fill="#ffd6e2" stroke="${O}" stroke-width="1.8"/><path d="M2.4 8 L4.4 4 H19.6 L21.6 8 Z" fill="#ffc9d9" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8 V20" stroke="#f08aa6" stroke-width="3"/></svg>`;
+  const BOXICON = `<svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3" y="8" width="18" height="12" rx="2.4" fill="#dc5862" stroke="${O}" stroke-width="1.8"/><path d="M2.4 8 L4.4 4 H19.6 L21.6 8 Z" fill="#c8343f" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/><path d="M12 8 V20" stroke="#fff3e2" stroke-width="3"/></svg>`;
 
   return { NAME, TAG, O, cookie, DOILY, DOILY_GIVEN, SIGN, boxShell, displayCase, wall, lidClosed, BOW, op, mini, status, ORN, HEART, BOXICON };
 })();
