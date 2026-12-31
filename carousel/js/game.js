@@ -616,6 +616,7 @@
   // The save's endless.three count (old three-star wins) is kept as it was, unread.
   function win() {
     G0.done = true;
+    const prevBest = S.bestTimes[S.diff] > 0 ? S.bestTimes[S.diff] : null;   // for the ribbon's New best time! line
     G0.t = clock.stop();
     if (G0.t > 0 && !(S.bestTimes[S.diff] <= G0.t)) S.bestTimes[S.diff] = G0.t;
     clock.best = S.bestTimes[S.diff] || null;
@@ -625,6 +626,7 @@
     say("A rainbow of horses! Tap <b>Next</b> for another.");
     show();
     $("r-sub").innerHTML = `${G0.spins} swipe${G0.spins === 1 ? "" : "s"}`;
+    HOUSE_CLOCK.bestLine($("win-best-t"), G0.t, prevBest);
   }
   // ---------- the circus FX layer: spotlights, confetti cannons and star fireworks, drawn flat on a canvas ----------
   const FX = (() => {
