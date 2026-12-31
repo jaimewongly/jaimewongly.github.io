@@ -341,19 +341,27 @@ window.ART = (function () {
     s += `<rect x="-80" y="-5" width="160" height="7" rx="2.5" fill="#e6d0dc" stroke="${O}" stroke-width="2"/>`;
     return s;
   }
-  // a wisteria tree: a twisting trunk, a round crown, and lilac flower trails hanging under it; base on (0, 0), ~56 tall
-  function wisteria(k = 1, r = Math.random) {
-    let s = `<path d="M-2,0 C-6,-10 4,-16 -1,-28 L5,-28 C9,-17 2,-10 6,0 Z" fill="#7a5a44" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
-    s += `<path d="M0,-58 c17,0 26,11 24,24 c-1,9 -10,13 -24,13 c-13,0 -23,-4 -24,-13 c-2,-13 7,-24 24,-24Z" fill="#5c8160" stroke="${O}" stroke-width="2.2"/>`;
-    s += `<path d="M4,-22 c9,0 17,-4 18,-11 c-6,3 -12,2 -16,-2Z" fill="#4a6e50"/>`;
-    // lilac blossom: three soft clumps over the crown's lower half, then long trails hanging below it
-    const LIL = ["#c9a3e6", "#b48ad8", "#dcc0f0"];
-    s += `<path d="M-22,-30 c0,-7 9,-9 13,-5 c4,-5 13,-3 13,3 c5,-3 13,0 12,6 c0,4 -4,6 -8,5 c-10,3 -22,3 -30,-1 c-3,-2 -3,-6 0,-8Z" fill="${LIL[0]}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`;
-    s += `<path d="M6,-46 c3,-5 11,-4 12,1 c4,1 4,7 -1,8 c-4,2 -10,1 -12,-2 c-3,-1 -2,-6 1,-7Z" fill="${LIL[2]}" stroke="${O}" stroke-width="1.5" stroke-linejoin="round"/>`;
-    [[-19, -25, 16], [-12, -23, 22], [-5, -22, 15], [2, -22, 21], [9, -23, 14], [16, -25, 19], [22, -28, 12]].forEach(([x, y, h], i) => {
-      s += `<path d="M${x - 3.2},${y} Q${x - 3.2},${y + h * 0.65} ${x},${y + h} Q${x + 3.2},${y + h * 0.65} ${x + 3.2},${y} Z" fill="${LIL[(i + 1) % 3]}" stroke="${O}" stroke-width="1.4" stroke-linejoin="round"/>`;
-    });
-    return `<g transform="scale(${k})">${s}</g>`;
+  // a little stone fountain: a wide lower basin, a pedestal, a small upper bowl and a finial whose jet arcs out into
+  // the bowl, the bowl spilling into the basin; base on (0, 0), ~48 wide and ~50 tall
+  function fountain() {
+    const ST = "#ecd8e2", SD = "#c9a7bb", W = COL.water, WL = COL.waterLt;
+    const jet = (d, w = 2.6) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${f1(w + 2.4)}" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${W}" stroke-width="${w}" stroke-linecap="round"/>`;
+    let s = "";
+    // the lower basin and its water
+    s += `<path d="M-24,-16 C-22,-4 -14,0 0,0 C14,0 22,-4 24,-16 Z" fill="${ST}" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    s += `<path d="M-16,-6 C-10,-3 10,-3 16,-6" fill="none" stroke="${SD}" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<rect x="-27" y="-20" width="54" height="5.5" rx="2.7" fill="${ST}" stroke="${O}" stroke-width="2"/>`;
+    s += `<ellipse cx="0" cy="-20.4" rx="22" ry="2.6" fill="${W}" stroke="${O}" stroke-width="1.6"/>`;
+    // the pedestal and the upper bowl
+    s += `<path d="M-4,-21 L-3,-33 H3 L4,-21 Z" fill="${ST}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><path d="M-6,-22 H6" stroke="${O}" stroke-width="2" stroke-linecap="round"/>`;
+    s += `<path d="M-14,-36 C-12,-31 -6,-30 0,-30 C6,-30 12,-31 14,-36 Z" fill="${ST}" stroke="${O}" stroke-width="2" stroke-linejoin="round"/>`;
+    s += `<ellipse cx="0" cy="-36.3" rx="13" ry="1.9" fill="${W}" stroke="${O}" stroke-width="1.4"/>`;
+    // the water: the bowl spilling over both sides into the basin, then the finial's jet arcing out
+    s += jet("M-13,-35 C-18,-34 -19,-28 -18,-22") + jet("M13,-35 C18,-34 19,-28 18,-22");
+    s += `<path d="M-1.6,-37 V-42 H1.6 V-37 Z" fill="${ST}" stroke="${O}" stroke-width="1.6"/>`;
+    s += jet("M0,-43 C-3,-52 -9,-50 -10,-38", 2.2) + jet("M0,-43 C3,-52 9,-50 10,-38", 2.2) + jet("M0,-43 V-50", 2.2);
+    s += `<path d="M-15,-21.5 q3,-1.6 6,0 M9,-21.5 q3,-1.6 6,0" fill="none" stroke="${WL}" stroke-width="1.6" stroke-linecap="round"/>`;
+    return s;
   }
   // a garden lamp post with a glowing lantern head; base on (0, 0), ~40 tall
   function lampPost() {
@@ -593,5 +601,5 @@ window.ART = (function () {
     return plot(p, o.seed) + brook(p) + L.water + L.arrows + L.beds + L.cans + L.marks;
   }
 
-  return { layers, picture, O, PAPER, COL, CELL, PAD, RIM, BROOK, cell, shade, barrel, drop, flower, daisy, bed, bedMarks, can, canIcon, arrow, plot, tuft, brook, streamPts, streams, cloud, rain, rainbowBands, rainbow, snail, wall, palmHouse, wisteria, lampPost, ornament, thumb, bloomOf, check, rnd, RAINBOW, firefly, star };
+  return { layers, picture, O, PAPER, COL, CELL, PAD, RIM, BROOK, cell, shade, barrel, drop, flower, daisy, bed, bedMarks, can, canIcon, arrow, plot, tuft, brook, streamPts, streams, cloud, rain, rainbowBands, rainbow, snail, wall, palmHouse, fountain, lampPost, ornament, thumb, bloomOf, check, rnd, RAINBOW, firefly, star };
 })();

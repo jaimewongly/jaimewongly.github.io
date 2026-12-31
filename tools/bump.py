@@ -50,6 +50,20 @@ def retag(html, path, new):
     return pat.sub(lambda m: m.group(1) + new, html)
 
 
+def used_tags(folder, pages, n=60):
+    """Every ?v= value the pages carried in their last n commits."""
+    seen = set()
+    for pg in pages:
+        try:
+            shas = subprocess.run(["git", "log", f"-n{n}", "--format=%H", "--", f"{folder}/{pg}"], cwd=REPO,
+                                  capture_output=True, text=True).stdout.split()
+        except Exception:
+            shas = []
+        for sha in shas:
+            seen |= {v for q, v in local_tags(at(sha, f"{folder}/{pg}") or "") if v}
+    return seen
+
+
 def date_tag(word, taken):
     t = datetime.date.today().strftime("%Y%m%d") + word
     for s in [""] + list("bcdefghijklmnopqrstuvwxyz"):
@@ -67,6 +81,9 @@ def bump_game(folder, base, changed, word, dry, out):
     olds = {p: {q: v for q, v in local_tags(at(base, f"{folder}/{p}"))} for p in pages}
     own_tags = {q: v for p in pages for q, v in local_tags(texts[p]) if not q.startswith(("../", "/")) and v}
     taken = set(own_tags.values())
+    # never hand a file a tag it (or any file here) had before: phones may still hold that old copy under the
+    # same URL. So every tag these pages used in their recent history counts as taken too.
+    taken |= used_tags(folder, pages)
     counters = [counter(v) for v in taken]
     shared = len(taken) == 1 and counters and counters[0]
     # 1. which tags must move: a changed own file, or (house mode) a changed ../house/ file, whose tag hasn't moved
