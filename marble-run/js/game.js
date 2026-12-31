@@ -178,7 +178,7 @@
     introT = setTimeout(() => { if (!$("play").hidden && !S.seenHelp) { S.seenHelp = true; save(); openHelp(); } }, 250);
   }
   // tips for the first three machines only
-  const TIPS = ["Tap the glowing part to turn it, until the marbles reach the jar.", "Marbles that miss just roll away and come back round from the sweet jar.", "Fill every jar to finish the machine."];
+  const TIPS = ["Tap the glowing part to turn it.", "Misses roll away and come back round.", "Fill every jar to finish the machine."];
   function tip(t) { $("hintLine").textContent = t !== undefined ? t : TIPS[lvI] || ""; }
 
   // ---------------------------------------------------------------- turning a gap
