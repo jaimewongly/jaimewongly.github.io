@@ -32,12 +32,12 @@
     const LONG = "M134,52 C164,52 186,74 190,104 C194,132 190,160 178,186 C168,168 162,140 156,112 C152,90 144,72 134,62 Z";
     const FRONT = merged([jag(HAWK, .14)]) + hl(["M100,30 Q101,44 100,58"]);
     const BACK_LONG = merged([LONG]) + hl(["M156,62 Q176,82 180,112", "M172,124 Q180,150 176,172"]);
-    // from behind: the mohawk running on down the back of his head as a ridge to the nape, and the long mane falling
-    // on his right, one outline (drawn 6 up, the head space); side: the front paths the back view drops
-    // (racer/js/art.js, arcade/js/museum-backs.js print this)
+    // from behind (Jaime, 2026-12-30): the mohawk on top of a full crest of hair that covers the back of his crown and
+    // flows down his neck to his right, into the long mane: the same hair as the front, one outline (drawn 6 up, the
+    // head space). side: the front paths the back view drops (racer/js/art.js, arcade/js/museum-backs.js print this)
     const maneBack = { late: true, m: "", side: ["M88,66 Q", "M100,30 Q101,4", "M134,52 C164", "M156,62 Q176", "M172,124 Q18"],
-      top: `<g${T6}>` + merged([jag(HAWK, .14), "M90,60 C92,90 96,120 100,150 C104,120 108,90 110,60 Z", LONG], 9) +
-        hl(["M100,30 Q101,44 100,58", "M100,70 Q101,100 100,130", "M156,62 Q176,82 180,112", "M172,124 Q180,150 176,172"]) + "</g>" };
+      top: `<g${T6}>` + merged([jag(HAWK, .14), "M82,56 C88,38 132,38 142,56 C162,80 172,120 178,186 C160,170 140,152 122,142 C106,122 92,96 82,56 Z", LONG], 9) +
+        hl(["M100,30 Q101,44 100,58", "M96,64 Q112,100 132,130", "M116,58 Q136,90 156,130", "M156,62 Q176,82 180,112", "M172,124 Q180,150 176,172"]) + "</g>" };
     const TAIL = hair("M134,182 C156,176 178,182 188,196 C194,206 194,218 200,226 C190,232 178,228 172,220 C170,228 166,232 160,234 C160,220 152,208 134,202 Z",
       ["M150,186 Q176,190 184,212", "M156,198 Q168,210 166,226"]);
     const eye = (x) => `<ellipse cx="${x}" cy="104" rx="8" ry="13" fill="#fffaf2"/><ellipse cx="${x}" cy="104" rx="5.33" ry="10.4" fill="${O}"/><circle cx="${x + 1.82}" cy="99.3" r="1.71" fill="#fff"/>`;
