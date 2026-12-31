@@ -97,6 +97,8 @@
   $("setBtn").innerHTML = A.gear();
   $("homeSkep").innerHTML = A.skepSvg();
   $("homeBee").innerHTML = A.beeSvg({ pose: "fly" });
+  // Han's photo (2026-12-31): this is her game ("B"), so her honey-hex photo stands at the skep's foot (js/han-photo.js)
+  if (window.HAN_PHOTO) { const hp = document.createElement("div"); hp.className = "han-photo"; hp.innerHTML = HAN_PHOTO.svg("hex"); $("home").appendChild(hp); }
   $("flyBee").innerHTML = A.beeSvg({ pose: "fly" });
   $("marksIc").innerHTML = `<svg viewBox="-16 -17 32 34"><path d="${A.hex(0, 0, 15)}" fill="#ee8a3c" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/>${A.mark("hit", 0, 1, 0.9)}</svg>`;
   const legendHex = (st, label) => `<span><svg viewBox="-16 -17 32 34"><path d="${A.hex(0, 0, 15)}" fill="var(--${st})" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><g class="mk">${A.mark(st, 0, 1, 0.85)}</g></svg>${label}</span>`;
