@@ -2,7 +2,7 @@
  * tools/check.js. Units: the board is 320 x 440; the workbench top is y = 420.
  *
  * A level: { id, ch, name, disp: dispenser {x, y, dir}, start: marble {x, y, vx, vy}, fixed: [...], bells: [...],
- *   lanterns: [...], tray: { kind: count }, bonus: pieces or fewer for the bonus star, tip: the hint line,
+ *   lanterns: [...], tray: { kind: count }, bonus: (unused since 2026-12-30: the old few-pieces star), tip: the hint line,
  *   sol: a recorded winning build [[kind, x, y, turns]] (piece centres in board units; tools/check.js replays it) }
  * Fixed parts: { k: "peg", x, y } and { k: "shelf" | "slope" | "post", x1, y1, x2, y2 }.
  * fr: (design only) where tools/solve.js "auto" hangs the bells along the recorded build's path.

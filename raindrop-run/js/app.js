@@ -583,7 +583,6 @@
   // sun comes up in the sky, the puddles and the pond sparkle, little flowers pop up all over the garden in a wave, a
   // rainbow arches over the sky, the caterpillars wake and the lanterns sway. 1.2 s of grace, then a tap skips to the end.
   let pending = null, cardAt = 0;
-  function stars(n) { return n <= 1 ? 3 : n <= 3 ? 2 : 1; }
   function record() {
     game.solved = true;
     const s = store.stats[game.key] || (store.stats[game.key] = { solved: 0, perfect: 0 });
@@ -730,13 +729,10 @@
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }
-  function fillWinCard(n, perfect) {
-    const hints = game.hints | 0, st = stars(n);
+  // no stars or scores here (2026-12-30, Jaime: more fun to just play and experiment): the card only says the garden is happy
+  function fillWinCard() {
     $("win-thumb").innerHTML = ART.thumb();
-    $("win-stars").innerHTML = [0, 1, 2].map((k) => HOUSE_ICONS.svg(k < st ? "star" : "star-empty")).join("");
-    $("win-stars").setAttribute("aria-label", `${st} of 3 stars`);
-    $("win-info").textContent = `Watered on ${n === 1 ? "the first rain" : `rain number ${n}`}` + (hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : "");
-    $("win-best").textContent = perfect ? "Three stars for a perfect garden." : st === 2 ? "So close! Water it on the first rain for three stars." : "Try a new one, and see if the first rain can do it.";
+    $("win-info").textContent = "Every flower got its drink, and the lanterns stayed dry.";
   }
   // the win card sits over the middle of the garden
   function cardOverBoard() {
