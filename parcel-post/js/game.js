@@ -152,8 +152,10 @@
     const tall = !wide && window.matchMedia("(min-width: 700px) and (min-height: 1000px)").matches;
     const cw = document.documentElement.clientWidth;
     const W = wide ? Math.min(cw - 320 - 40 - 60, 860) : tall ? Math.min(cw - 64, 780) : Math.min(cw - 20, 620);
-    const H = wide ? window.innerHeight - 200 : tall ? window.innerHeight - 500 : window.innerHeight - 310; // room for the title, buttons (and on phones, the tabs and Camel)
-    const fit = Math.floor((Math.min(W, Math.max(H, 280)) - 2 * 8) / n);
+    // phones (2026-12-31): the height left after the header, tabs, buttons, Camel and the sheet's walnut tray, so a
+    // small phone (375x667, 360x640) fits with no scrolling
+    const H = wide ? window.innerHeight - 200 : tall ? window.innerHeight - 500 : window.innerHeight - 384; // room for the title, buttons (and on phones, the tabs and Camel)
+    const fit = Math.floor((Math.min(W - (wide || tall ? 0 : 16), Math.max(H, wide || tall ? 280 : 240)) - 2 * 8) / n);
     cs = Math.max(24, Math.min(wide || tall ? 150 : cw >= 600 ? 96 : 64, fit));
     pad = cs < 34 ? 6 : 8;
   }
@@ -211,13 +213,15 @@
     // squares marked, and the table's brass corner caps; the parcels wear printed wrapping paper (ART.paperDefs)
     const pat = (opt.id || "pl") + "pp";
     let s = ART.paperDefs(pat, C);
-    s += `<rect x="1.5" y="5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="#b98250"/>`;
-    s += `<rect class="sheet-edge" x="1.5" y="1.5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="#dfa86d" stroke="${O}" stroke-width="3"/>`;
+    // (phone glow-up, 2026-12-31: a deeper oak rim and a darker tray under the squares, so the pale sheet stands out
+    // from the pale P.O. box wall; the squares, parcels and stamps are as they were)
+    s += `<rect x="1.5" y="5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="#8a5a3a"/>`;
+    s += `<rect class="sheet-edge" x="1.5" y="1.5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="#c48e58" stroke="${O}" stroke-width="3"/>`;
     // a little wood grain round the table's rim
-    const gr = [0.16, 0.5].map(f => `<path d="M${W * f},${P * 0.35} q${C * 0.6},${-P * 0.12} ${C * 1.2},0" stroke="#c98d52" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M${W * (f + 0.12)},${W - P * 0.4} q${C * 0.6},${P * 0.12} ${C * 1.2},0" stroke="#c98d52" stroke-width="1.6" fill="none" stroke-linecap="round"/>`).join("");
+    const gr = [0.16, 0.5].map(f => `<path d="M${W * f},${P * 0.35} q${C * 0.6},${-P * 0.12} ${C * 1.2},0" stroke="#a8743f" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M${W * (f + 0.12)},${W - P * 0.4} q${C * 0.6},${P * 0.12} ${C * 1.2},0" stroke="#a8743f" stroke-width="1.6" fill="none" stroke-linecap="round"/>`).join("");
     s += gr;
     const ins = P * 0.42;
-    s += `<rect x="${ins}" y="${ins}" width="${W - 2 * ins}" height="${W - 2 * ins}" rx="${C * 0.16}" fill="#e9c999" stroke="#a8703f" stroke-width="1.6"/>`;
+    s += `<rect x="${ins}" y="${ins}" width="${W - 2 * ins}" height="${W - 2 * ins}" rx="${C * 0.16}" fill="#d6aa72" stroke="#8a5a3a" stroke-width="1.6"/>`;
     for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
       s += `<rect x="${P + c * C + 1.5}" y="${P + r * C + 1.5}" width="${C - 3}" height="${C - 3}" rx="${C * 0.11}" fill="${(r * 7 + c * 3) % 5 ? "#f6e3c2" : "#f3debb"}"/>`;
       if ((r * 5 + c * 3) % 4 === 0 && C >= 26) { const fx = P + c * C + C * (0.25 + ((r + c) % 3) * 0.17), fy = P + r * C + C * (0.3 + ((r * c) % 3) * 0.16);   // kraft fibres
