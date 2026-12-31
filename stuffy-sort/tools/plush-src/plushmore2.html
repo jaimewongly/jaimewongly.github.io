@@ -24,6 +24,9 @@ function parts(svg) { const out = { ears: [] }; const all = [...svg.querySelecto
     if (r.cx < 60 && r.h > 80 && /fffaf2/i.test(e.getAttribute("fill") || "")) out.stripe = e; }
   const H = out.head, mid = out.mid;
   // ears: the inner (pink) ear if there is one, else the outer ear
+  // Blueberry's muzzle is nearly as wide as his head: take the widest pale shape across the lower face
+  if (!out.muzzle) { const big = all.map((e) => [e, rootBox(svg, e)]).filter(([e, r]) => Math.abs(r.cx - (out.mid || 100)) < 6 && r.cy > 115 && r.cy < 150 && r.w > 80 && r.w < out.head.w && r.h < 80 && (e.getAttribute("fill") || "none") !== "none").sort((a, b) => b[1].w - a[1].w)[0];
+    if (big) { out.muzzle = big[1]; out.muzzleEl = big[0]; out.bigMuzzle = true; } }
   out.whiskerTop = Math.min(...all.map((e) => [e, rootBox(svg, e)]).filter(([e, r]) => { const cs = getComputedStyle(e); return cs.stroke !== "none" && e.tagName !== "ellipse" && e.tagName !== "circle" &&
     r.y0 < out.muzzle.y1 + 12 && r.y1 > out.muzzle.y0 - 8 && (r.x1 < out.muzzle.x0 + 2 || r.x0 > out.muzzle.x1 - 2 || (r.x0 < out.muzzle.x0 - 10 && r.x1 > out.muzzle.x1 + 10)) && r.w > 10 && r.h < 60 && r.x0 > out.head.x0 - 40; }).map(([, r]) => r.y0));
   out.cheeks = all.map((e) => [e, rootBox(svg, e)]).filter(([e]) => /ffb|ff9|f9a/i.test(e.getAttribute("fill") || "")).map(([, r]) => r).filter((r) => r.cy > out.head.cy - 10 && r.cy < out.muzzle.y1 && r.w < 30);
@@ -57,7 +60,7 @@ let cells = ""; for (const id of (new URLSearchParams(location.search).get("w") 
     window.__SOLE = getComputedStyle(p.belly).fill; const M = rootBox(svg, p.belly).M, add = (inner, tf) => { const g = document.createElementNS(NS, "g"); if (tf) g.setAttribute("transform", tf); g.innerHTML = inner; svg.appendChild(g); };
     if (p.stripe) midline(p.stripe);
     // smaller muzzle (85%), scaled about its own centre
-    { const k = id === 'gator' ? 1 : 0.85, Z0 = p.muzzle; p.muzzleEls = all2(svg).filter(([e, r]) => Math.abs(r.cx - Z0.cx) < 4 && Math.abs(r.cy - Z0.cy) < 5 && Math.abs(r.w - Z0.w) < 8 && Math.abs(r.h - Z0.h) < 8).map(([e]) => e);
+    { const k = id === 'gator' || id === 'blueberry' ? 1 : 0.85, Z0 = p.muzzle; p.muzzleEls = all2(svg).filter(([e, r]) => Math.abs(r.cx - Z0.cx) < 4 && Math.abs(r.cy - Z0.cy) < 5 && Math.abs(r.w - Z0.w) < 8 && Math.abs(r.h - Z0.h) < 8).map(([e]) => e);
       for (const t of p.muzzleEls) { const b = t.getBBox(), mx = b.x + b.width / 2, my = b.y + b.height / 2; t.setAttribute("transform", (t.getAttribute("transform") || "") + ` translate(${mx} ${my}) scale(${k}) translate(${-mx} ${-my})`); }
       dbg += id + " muzzle layers " + p.muzzleEls.length + "; ";
       const Z = p.muzzle; p.muzzle = { ...Z, x0: Z.cx - Z.w * k / 2, x1: Z.cx + Z.w * k / 2, y0: Z.cy - Z.h * k / 2, y1: Z.cy + Z.h * k / 2 }; }
@@ -110,7 +113,7 @@ let cells = ""; for (const id of (new URLSearchParams(location.search).get("w") 
     const H = p.head, Z = p.muzzle, x = Z.cx, gap = muzzle ? 6 : 3;
     // chin: fit exactly two stitches between the muzzle and the chin line
     const c0 = Z.y1 + gap, c1 = H.y1 - 5, L = c1 - c0, d2 = Math.max(2.5, (L - GA) / 2);
-    add(`<path d="M${x},${H.y0 + (id === "camel" ? 19 : 3)} V${Z.y0 - gap}" ${dash()}/><path d="M${x},${c0} V${c1}" ${dash(d2.toFixed(2), GA)}/>`);
+    add(`<path d="M${x},${H.y0 + (id === "camel" ? 19 : id === "blueberry" ? 32 : 3)} V${Z.y0 - gap}" ${dash()}/>` + (L > 6 ? `<path d="M${x},${c0} V${c1}" ${dash(d2.toFixed(2), GA)}/>` : ""));
     add(body(id, (p.head.y1 + (extra.includes("bow") ? 20 : 6) - M.f) / M.d), `matrix(${M.a},${M.b},${M.c},${M.d},${M.e},${M.f})`);
     row += `<div class='pic'${extra.includes("warm") ? " style='filter:sepia(.2) saturate(1.15) brightness(1.03)'" : ""}>${host.innerHTML}</div>`; dbg += id + " ears " + p.ears.length + " stripe " + !!p.stripe + " chin " + L.toFixed(1) + "; "; }
   cells += `<div style='text-align:center'>${row}<div style='font-weight:700'>${f.name}</div></div>`; } catch (err) { cells += `<div style='text-align:center;color:#c33'>${id}: ${err.message}</div>`; } }

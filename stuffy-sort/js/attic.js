@@ -21,7 +21,7 @@
     skunky: ["stuff", "", "pin"],        pepper: ["patch", "heather", "pin"],  daisy: ["stuff", "", "thread"],
     lion: ["patch", "plum", "thread"],   pip: ["stuff", "", "pin"],            gator: ["patch", "cocoa", "pin"],
     camel: ["stuff", "", "thread"],      snowpig: ["patch", "sage", "pin"],    lenteja: ["patch", "oat", "thread"],
-    luigi: ["stuff", "", "pin"],
+    luigi: ["stuff", "", "pin"],         blueberry: ["patch", "cocoa", "thread"],
   };
   const PALE = { leelee: true };   // dark eye patches: the X is sewn in pale thread
 
@@ -78,6 +78,13 @@
         const st = el.getAttribute("stroke"); if (!(st === "#fffaf2" || (st === O && /^(none)?$/.test(el.getAttribute("fill") || ""))) || el.getAttribute("stroke-dasharray")) return;
         const subs = (el.getAttribute("d") || "").trim().split(/(?=M)/).filter((sd) => { const m = sd.match(/^M([\d.]+),([\d.]+)/); return !(m && Math.hypot(+m[1] - ex, +m[2] - ey) < 16); });
         if (subs.length) el.setAttribute("d", subs.join(" ").trim()); else el.remove();
+      });
+      // a filled lid over the sewn eye goes too (Camel's tan lid left a faint blob behind the stitches)
+      svg.querySelectorAll("path").forEach((el) => {
+        const fl = el.getAttribute("fill"); if (!fl || fl === "none" || el.getAttribute("stroke") || /url\(/.test(fl)) return;
+        const n = (el.getAttribute("d") || "").replace(/[HV]\s*-?[\d.]+/gi, "").match(/-?[\d.]+/g); if (!n || n.length < 4) return;   // H/V carry one number: left out of the x,y pairs
+        const xs = n.filter((_, k) => k % 2 === 0).map(Number), ys = n.filter((_, k) => k % 2).map(Number);
+        if (Math.hypot(xs[0] - ex, ys[0] - ey) < 16 && Math.max(...xs) - Math.min(...xs) < 30 && Math.max(...ys) - Math.min(...ys) < 30) el.remove();
       });
       add(par, xStitch(ex, ey, PALE[id]));
     } else {

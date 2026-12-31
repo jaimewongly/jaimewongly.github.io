@@ -35,6 +35,9 @@
     // puzzle in the packs is unchanged
     { id: "lenteja", name: "Lenteja", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
     { id: "luigi", name: "Luigi", animal: "cat", fam: "cat", whisk: true, tail: true, ears: "pointy" },
+    // Blueberry the blue pony (2026-12-31): the only horse, so no family of his own; tall pointed ears, his ink tail
+    // shows beside him, no whiskers (his big muzzle has nostrils and a smile)
+    { id: "blueberry", name: "Blueberry", animal: "pony", fam: null, whisk: false, tail: true, ears: "pointy" },
   ];
   const COLOURS = ["red", "blue", "yellow", "green"];
   const FAMS = ["bear", "rodent", "cat"];
