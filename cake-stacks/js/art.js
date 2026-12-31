@@ -132,7 +132,7 @@ window.ART = (() => {
   function tiles(w, y0, y1) {
     const ts = 26, x0 = (w % ts) / 2 - ts;
     let g = `<rect y="${f1(y0)}" width="${w}" height="${f1(Math.max(0, y1 - y0))}" fill="${ROOM.grout}"/>`;
-    for (let y = y0 + 3, r = 0; y < y1; y += ts, r++) for (let x = x0, c = 0; x < w; x += ts, c++) {
+    for (let y = y0 + 3, r = 0; y < y1 - 4; y += ts, r++) for (let x = x0, c = 0; x < w; x += ts, c++) {
       g += `<rect x="${f1(x + 1.5)}" y="${f1(y + 1.5)}" width="${ts - 3}" height="${f1(Math.min(ts - 3, y1 - y - 1.5))}" rx="3" fill="${ROOM.tile}"/>` +
         `<path d="M${f1(x + 4)} ${f1(y + 3.4)} h${ts - 10}" stroke="#ebf4e4" stroke-width="2" stroke-linecap="round"/>`;
       if (y + ts - 4 < y1) g += `<path d="M${f1(x + ts - 3.4)} ${f1(y + 5)} v${ts - 9}" stroke="#c9dcbf" stroke-width="1.6" stroke-linecap="round"/>`;
