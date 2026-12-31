@@ -34,9 +34,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .hud { position: absolute; left: 8px; right: 8px; top: 8px; display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; pointer-events: none; }
 .pill { background: var(--cream); border: 2px solid var(--outline); border-radius: 999px; padding: 3px 11px; font-size: 14.5px; font-weight: 500; box-shadow: 0 2px 0 var(--ledge); white-space: nowrap; }
 .pill.where { font-weight: 600; }
-.pill.stars { display: inline-flex; gap: 1px; align-items: center; padding: 2px 8px; }
-.pill.stars svg { width: 18px; height: 18px; display: block; }
-.pill.stars:empty { display: none; }
+.pill.done-mark { display: inline-flex; gap: 1px; align-items: center; padding: 2px 8px; }
+.pill.done-mark svg { width: 18px; height: 18px; display: block; }
+.pill.done-mark:empty { display: none; }
 .say { position: absolute; left: 50%; top: 52px; transform: translateX(-50%); max-width: calc(100% - 24px); text-align: center; pointer-events: none;
   background: var(--cream); border: 2px solid var(--outline); border-radius: 14px; padding: 4px 12px; font-size: 15px; box-shadow: 0 2px 0 var(--ledge);
   transition: opacity .35s; }

@@ -67,10 +67,10 @@ window.PPP_SHOW = (() => {
       ART.windowBack(c, h.win, st);
       ART.windowFriend(c, h.win, h.d.friend, st);
       ART.windowFront(c, h.win, look, st);
-      if (got) {   // the letter in the window, and a star over the roof for each one delivered
+      if (got) {   // the letter in the window, and a sparkle over the roof for each one delivered (a star until 2026-12-30)
         const ex = h.win.x + h.win.w / 2 + 9, ey = h.win.y + 9 + Math.sin(Math.min(1, pop) * Math.PI) * 12;
         ART.rr(c, ex - 9, ey - 6, 18, 12, 2, ART.PAPER, 2.2); ART.line(c, [[ex - 8, ey + 5], [ex, ey - 1], [ex + 8, ey + 5]], O, 1.6);
-        const sk = back(Math.min(1, (t - vis - 0.15) / 0.4)); if (sk > 0) starAt(c, h.x + h.w / 2, h.base + h.h + 46 + 22, 13 * sk);
+        const sk = back(Math.min(1, (t - vis - 0.15) / 0.4)); if (sk > 0) sparkleAt(c, h.x + h.w / 2, h.base + h.h + 46 + 22, 13 * sk);
       }
       c.restore();
     }
@@ -112,9 +112,9 @@ window.PPP_SHOW = (() => {
       stamp(c, W / 2, Math.min(H * 0.3, 160), Math.min(1, W / 360) * sc, S.n, Math.min(1, k * 1.5));
     }
   }
-  function starAt(c, x, y, r) {
+  function sparkleAt(c, x, y, r) {   // a four-point sparkle, the same size the star was
     c.beginPath();
-    for (let i = 0; i < 10; i++) { const a = Math.PI / 2 + i * Math.PI / 5, rr = i % 2 ? r * 0.48 : r; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
+    for (let i = 0; i < 8; i++) { const a = Math.PI / 2 + i * Math.PI / 4, rr = i % 2 ? r * 0.3 : r * 1.1; c.lineTo(x + Math.cos(a) * rr, y + Math.sin(a) * rr); }
     c.closePath(); c.fillStyle = "#ffd166"; c.fill(); c.lineWidth = 2.6; c.strokeStyle = O; c.lineJoin = "round"; c.stroke();
   }
   // a postage stamp with a scalloped edge, the plane and the neighbourhood's name (screen space, y down)

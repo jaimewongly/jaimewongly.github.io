@@ -534,7 +534,7 @@ window.ARCADE_GAMES = [
       return { stats: [top && `Best ${top.toLocaleString("en-US")}`], cont: !!(d.run && typeof d.run === "object") }; } },
   // PAPER PLANE POST (2026-12-29): fold a paper plane (Dart, Glider or Looper) and flick it across town to post a letter
   // through a friend's open window. Three neighbourhoods of six deliveries. Saves in paperplane.save (v1): best[delivery id]
-  // = fewest throws; stars from par (3 at par, 2 at one over, 1 delivered). Sound in paperplane.sound.
+  // = fewest throws (a delivery is done once it has one; no stars or par since 2026-12-30). Sound in paperplane.sound.
   { id: "paper-plane-post", name: "Paper Plane Post", url: "/paper-plane-post/", img: "img/paper-plane-post.jpg", saves: ["paperplane."], blurb: "Pick a plane, pull back and let go. Ride the wind and post each letter through a friend's open window.", color: "#f1d1bb", tags: ["action"],
     read: (s) => { const d = s.json("paperplane.save") || {}, b = d.best && typeof d.best === "object" ? d.best : {};
       const n = Object.keys(b).filter((k) => typeof b[k] === "number").length;
