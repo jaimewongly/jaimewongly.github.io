@@ -495,6 +495,19 @@
     </svg>`.replace(/(\d\.\d)00/g, "$1");
   }
 
+  // The café's glint (Jaime's pick 12-31): now and then a soft cream sheen slides across a pane of glass, the vitrine's
+  // doors (in the room's own drawing, so the friend behind the counter stays in front of it) or the cupcake counter's
+  // front (cafeSheen(), an overlay laid over the cupcakes). Each is clipped to its panes; museum.js adds .go to sweep it.
+  // panes: [[x0, y0, x1, y1], ...] in the café's units; data-y0 / data-y1 say where it is, for the on-screen check.
+  function sheen(key, panes) {
+    const x0 = Math.min(...panes.map((p) => +p[0])), x1 = Math.max(...panes.map((p) => +p[2])), y0 = Math.min(...panes.map((p) => +p[1])), y1 = Math.max(...panes.map((p) => +p[3]));
+    const lean = Math.round((y1 - y0) * .42), w = key === "v" ? 38 : 26, gap = 9, thin = key === "v" ? 12 : 8, sx = x0 - lean - w - gap - thin - 4;
+    const band = (a, b) => `M${a},${y1} L${b},${y1} L${b + lean},${y0} L${a + lean},${y0} Z`;
+    return `<g class="mu-glint" data-glint="${key}" data-y0="${y0}" data-y1="${y1}" aria-hidden="true"><clipPath id="muGlint${key}">${panes.map((p) => `<rect x="${p[0]}" y="${p[1]}" width="${(p[2] - p[0]).toFixed(1)}" height="${p[3] - p[1]}"/>`).join("")}</clipPath>
+      <g clip-path="url(#muGlint${key})"><path class="mu-glint-band" style="--d:${Math.round(x1 - sx + 4)}px" d="${band(sx, sx + thin)} ${band(sx + thin + gap, sx + thin + gap + w)}" fill="#fffaf3"/></g></g>`;
+  }
+  // the cupcake counter's glint: a see-through overlay over the whole tall café, laid after the cupcakes
+  const cafeSheen = () => { const T = CAFE_T; return `<svg class="mu-glint-top" viewBox="0 0 390 ${T.h}" aria-hidden="true">${sheen("c", [[16, T.ct + 24, 374, T.ct + 170]])}</svg>`; };
   // the tall café: o.tall is the vitrine's drawing (the patisserie fills #muPatWall again once the cakes have loaded)
   function cafeTall(o, k) {
     const T = CAFE_T, { ct: CT, ft: FT, h: H, dyC, dyF } = T, [tx, ty, tk] = T.table;
@@ -586,7 +599,7 @@
     const up = (x) => `<g transform="translate(${x} ${H - 700})"><circle r="8.5" cy="2" fill="${INK}"/><circle r="8.5" fill="${BRASS}" ${S(2)}/><path d="M-4.5,2 L0,-2.5 L4.5,2" fill="none" ${S(2.4)}/></g>`;
     return `<svg class="mu-bg" viewBox="0 0 390 ${H}" font-family='${FONT}' aria-hidden="true">
       ${wall}${k.flags}
-      <g id="muPatWall">${o.tall}</g>
+      <g id="muPatWall">${o.tall}</g>${o.glass ? sheen("v", o.glass) : ""}
       <g class="mu-upcue">${up(11)}${up(379)}</g>
       <g id="muCafeServer"></g>
       ${counter}<g transform="translate(0 ${dyC})">${tops}</g><g transform="translate(0 ${CT + 186 - 454})">${k.plaque}</g>
@@ -846,5 +859,5 @@
     flourish: `<svg viewBox="0 0 120 14" width="120" height="14" aria-hidden="true"><path d="M8,7 H46 M74,7 H112" fill="none" stroke="${GOLD2}" stroke-width="2" stroke-linecap="round"/><circle cx="4" cy="7" r="2" fill="${GOLD2}"/><circle cx="116" cy="7" r="2" fill="${GOLD2}"/><path d="M60,1.500 L66,7 L60,12.500 L54,7 Z" fill="${CREAM}" ${S(1.6)}/><circle cx="49.500" cy="7" r="1.600" fill="${GOLD2}"/><circle cx="70.500" cy="7" r="1.600" fill="${GOLD2}"/></svg>`.replace(/(\d\.\d)00/g, "$1"),
   };
 
-  window.MUSEUM_ART = { veins, HALL_STYLES, hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, CAFE, CAFE_T, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON, HALL: { TOP, END, END_MIN, W: 390, LAYOUTS } };
+  window.MUSEUM_ART = { veins, HALL_STYLES, hall, portrait, framed, frame, PEOPLE, OUTFITS, DRINKS, TREATS, table, stand, cafeRoom, cafeSheen, CAFE, CAFE_T, tankRoom, tankFront, TANK, zooRoom, ZOO, ICON, HALL: { TOP, END, END_MIN, W: 390, LAYOUTS } };
 })();

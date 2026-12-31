@@ -101,6 +101,13 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 .mu-scene .mu-cake { position: absolute; padding: 0; margin: 0; border: 0; background: none; border-radius: 10px; cursor: pointer; -webkit-tap-highlight-color: transparent; }
 .mu-scene .mu-cake:focus-visible { outline: 3px solid var(--ink); outline-offset: -2px; }
 .mu-room-cafe .mu-scene { isolation: isolate; }   /* the tip and the joke bubbles slide under the sticky top bar and chips on a scroll */
+/* the café's glint: a soft flat cream sheen slides across a pane of glass now and then (museum.js adds .go); none with reduced motion */
+.mu-scene .mu-glint-top { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+.mu-glint { pointer-events: none; }
+.mu-glint-band { opacity: 0; fill-opacity: .3; }
+.mu-glint.go .mu-glint-band { animation: mu-glint .8s ease-in-out; }
+@keyframes mu-glint { 0% { transform: translateX(0); opacity: 0; } 18% { opacity: 1; } 82% { opacity: 1; } 100% { transform: translateX(var(--d)); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .mu-glint { display: none; } }
 .mu-bg .mu-upcue { transition: opacity .35s ease-out; }
 .mu-scene.up-seen .mu-bg .mu-upcue { opacity: 0; }
 .mu-chip-up { width: 12px; height: 10px; margin-left: 4px; vertical-align: -1px; }

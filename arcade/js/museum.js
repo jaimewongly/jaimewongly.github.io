@@ -289,7 +289,7 @@
     } else if (id === "cafe") {
       const C = CF = patOn() ? A.CAFE_T : A.CAFE, box = C.caseFor(list.length), [x, y, w, h, cols, rows] = box; sc.style.setProperty("--ar", C.w / C.h);
       const cells = list.map((it, i) => `<button type="button" class="mu-it${it.found ? "" : " locked"}" data-i="${i}" aria-label="${esc(it.found ? it.name : "Not found yet")}"><span class="mv" data-tier="${it.tier - 1}" style="${cupStyle(it.tier - 1)}">${it.found ? artOf("cupcake", it) : shape("cupcake", it, SHADE.cupcake)}</span></button>`).join("");
-      sc.innerHTML = A.cafeRoom({ box, drink, treat, got: c.got, of: c.of, tall: C.tall ? PAT.vitrine() : null }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>`;
+      sc.innerHTML = A.cafeRoom({ box, drink, treat, got: c.got, of: c.of, tall: C.tall ? PAT.vitrine() : null, glass: C.tall && PAT.glass }) + `<div class="mu-case" style="left:${100 * x / C.w}%;top:${100 * y / C.h}%;width:${100 * w / C.w}%;height:${100 * h / C.h}%;grid-template-columns:repeat(${cols},1fr);grid-template-rows:repeat(${rows},1fr)">${cells}</div>` + (C.tall ? A.cafeSheen() : "");
       sc.querySelector(".mu-case").style.setProperty("--cell", ((w / cols) / (h / rows)).toFixed(3)); measureCups(15); seatGuest(); fillTreats(); startMeal(sc); if (patOn()) startPat(sc);
     } else {
       const Z = A.ZOO; sc.style.removeProperty("--ar");
@@ -311,7 +311,7 @@
   // top bar ("Café", "Cake cabinet") follow the scroll and jump; two brass up-chevrons by the walls show on arrival and
   // go once the cabinet has been scrolled into (cozy.museum.found cafe: "cabinet" the first time).
   let pat = null;   // { onScroll }
-  function stopPat() { const ch = $("mu-chips"); if (ch && ch.getAttribute("aria-label") === "The café's sections") ch.setAttribute("aria-label", "The Dinosaur Hall's sections"); if (pat) { removeEventListener("scroll", pat.onScroll); removeEventListener("resize", pat.onScroll); pat = null; } }
+  function stopPat() { clearTimeout(sheenT); const ch = $("mu-chips"); if (ch && ch.getAttribute("aria-label") === "The café's sections") ch.setAttribute("aria-label", "The Dinosaur Hall's sections"); if (pat) { removeEventListener("scroll", pat.onScroll); removeEventListener("resize", pat.onScroll); pat = null; } }
   const patFoot = () => { const sc = $("mu-scene"); if (!sc) return 0; const b = sc.getBoundingClientRect(); return Math.max(0, Math.round(b.bottom + window.scrollY - innerHeight)); };   // the scroll that shows the counter
   // the café's home view: the counter at the screen's foot, or on a short screen (a 320 x 568 phone) a little higher, so
   // the vitrine's bottom shelf of cakes still shows whole over the counter (CF.shelf: that shelf's top, less a margin)
@@ -319,6 +319,21 @@
     const bars = (document.querySelector(".mu-top") || {}).offsetHeight + ($("mu-chips") || {}).offsetHeight || 0, k = sc.getBoundingClientRect().width / CF.w;
     return Math.max(0, Math.min(foot, Math.round(sc.getBoundingClientRect().top + window.scrollY + CF.shelf * k - bars))); };
   function patJump(up) { window.scrollTo({ top: up ? 0 : patHome(), behavior: calm() ? "auto" : "smooth" }); }
+  // the glint: every 6 to 9 s a soft sheen slides across a pane of glass that is on screen (the vitrine's doors or the
+  // cupcake counter), 0.8 s (stylesheet, .mu-glint.go). Never with reduced motion, nor while the page is hidden.
+  let sheenT = 0;
+  function sheenNext(sc) {
+    clearTimeout(sheenT);
+    sheenT = setTimeout(() => {
+      if (!pat || !document.contains(sc)) return;
+      if (!document.hidden && !calm()) {
+        const b = sc.getBoundingClientRect(), k = b.width / CF.w, bar = (document.querySelector(".mu-top") || {}).offsetHeight || 0;
+        const on = [...sc.querySelectorAll(".mu-glint")].filter((g) => b.top + g.dataset.y0 * k < innerHeight - 30 && b.top + g.dataset.y1 * k > bar + 30);
+        if (on.length) { const g = pick(on); g.classList.remove("go"); void g.getBoundingClientRect(); g.classList.add("go"); setTimeout(() => g.classList.remove("go"), 900); }
+      }
+      sheenNext(sc);
+    }, 6000 + Math.random() * 3000);
+  }
   function startPat(sc) {
     PAT.fill(sc, CF.h);
     const chips = $("mu-chips"); chips.setAttribute("aria-label", "The café's sections");
@@ -333,6 +348,7 @@
       sc.classList.toggle("up-seen", isTried("cafe", "cabinet") || foot < 40 || window.scrollY < foot - 90);   // the up-chevrons: until the cabinet has been seen once
     };
     pat = { onScroll }; addEventListener("scroll", onScroll, { passive: true }); addEventListener("resize", onScroll);
+    if (!calm()) sheenNext(sc);
     requestAnimationFrame(() => { if (!pat || !document.contains(sc)) return; window.scrollTo(0, patHome()); onScroll(); });   // come in at the counter
   }
 

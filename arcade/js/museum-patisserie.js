@@ -205,5 +205,7 @@
     return load().then(() => { const g = scene.querySelector("#muPatWall"); if (!IA || !g || !document.contains(scene)) return;
       g.innerHTML = vitrine(have); scene.querySelectorAll(".mu-cake").forEach((b) => b.remove()); scene.insertAdjacentHTML("beforeend", buttons(have, h)); });
   }
-  window.MUSEUM_PAT = { on, got, count, vitrine: draw, fill, card, N: DATA.length };
+  // the vitrine's three glass doors, [x0, y0, x1, y1] each, inside the walnut door frames (the café's glint, museum.js)
+  const glass = [0, 1, 2].map((c) => [f1(GX0 + c * CW + (c ? 4.5 : 0)), GY0, f1(GX0 + (c + 1) * CW - (c < 2 ? 4.5 : 0)), GB]);
+  window.MUSEUM_PAT = { on, got, count, vitrine: draw, fill, card, glass, N: DATA.length };
 })();
