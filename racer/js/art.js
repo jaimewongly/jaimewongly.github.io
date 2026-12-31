@@ -514,10 +514,8 @@ window.ART = (() => {
       const kids = [...root.childNodes]; let lastG = -1; kids.forEach((n, i) => { if (n.nodeName === "g") lastG = i; });
       kids.forEach((n, i) => { if (i > lastG && n.nodeName !== "defs" && n.nodeName !== "style") root.removeChild(n); });
     } else {
-      // BACK_STYLE (a mock flag, 2026-12-30): tummy false = the cream tummy patch goes (it is on the front); nape "waves"
-      // (the old wavy line), "soft" (one soft curve) or "none"
-      const ST = Object.assign({ tummy: true, nape: "waves" }, window.BACK_STYLE || {});
-      if (!ST.tummy) for (const e of [...root.getElementsByTagName("ellipse")]) {
+      // from behind there is no tummy patch (Jaime, 2026-12-30: it is on the front), and no wavy nape line either
+      for (const e of [...root.getElementsByTagName("ellipse")]) {
         const x = +e.getAttribute("cx"), y = +e.getAttribute("cy"), rx = +e.getAttribute("rx");
         if (!(Math.abs(x - 100) < 4 && y > 170 && y < 216 && rx > 14 && !e.getAttribute("opacity"))) continue;
         // and the lines drawn on it (Gator's belly scales): stroke-only paths right after it
@@ -553,11 +551,9 @@ window.ART = (() => {
           (ears ? `<g clip-path="url(#${pre}o)">${ears}</g>` : "") +
           `<g clip-path="url(#${pre}l)"><path d="${d}"${T} fill="none" stroke="#7a4e32" stroke-width="10" stroke-linejoin="round"/><path d="${d}"${T} fill="${fur}"/>` +
           `<g clip-path="url(#${pre}h)">${B.late ? "" : B.m || ""}` +
-          // the crown whorl and the nape: what tells you it's the back of a head (B.late: a mane that lies over the nape
+          // the crown whorl: what tells you it's the back of a head (B.late: a mane that lies over the nape
           // instead, and hides the whorl; B.top: a piece over the head's edge, e.g. a mane tuft between the ears)
           (B.late ? "" : `<path d="M92,70 q10,4 8,18 M104,68 q9,6 5,19" fill="none" stroke="${shade(fur, -0.1)}" stroke-width="4" stroke-linecap="round"/>`) +
-          (ST.nape === "waves" ? `<path d="M66,146 q6,8 12,0 q6,8 12,0 q6,8 12,0 q6,8 12,0 q6,8 12,0 q6,8 12,0" fill="none" stroke="${shade(fur, -0.14)}" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>`
-            : ST.nape === "soft" ? `<path d="M80,152 Q100,160 120,152" fill="none" stroke="${shade(fur, -0.1)}" stroke-width="3.5" stroke-linecap="round"/>` : "") +
           `${B.late ? B.m || "" : ""}</g>${B.top || ""}</g>` + (fruit ? `<g${T}>${fruit}</g>` : "");
       }
     }
