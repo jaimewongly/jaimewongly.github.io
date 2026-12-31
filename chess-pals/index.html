@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261231ipad">
+  <link rel="stylesheet" href="css/style.css?v=20261231fix">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body>
@@ -35,6 +35,7 @@
 
   <!-- ===== menu: pick a pal ===== -->
   <main id="menu" class="screen">
+    <div class="room" id="room" aria-hidden="true"></div>
     <div class="pick-label" id="pickLabel">Who do you want to play?</div>
     <div class="pals" id="pals" role="radiogroup" aria-labelledby="pickLabel"></div>
 
@@ -157,7 +158,10 @@
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261221win"></script>
   <script src="js/sound.js?v=20261227wake"></script>
-  <script src="js/game.js?v=20261231tips"></script>
+  <script src="js/game.js?v=20261231fixb"></script>
+  <script src="../house/js/props.js?v=20261231fixd"></script>
+  <script src="../house/js/props-more.js?v=20261231"></script>
+  <script src="js/room.js?v=20261231phone"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

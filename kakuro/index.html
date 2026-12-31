@@ -20,7 +20,7 @@
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
-  <link rel="stylesheet" href="css/style.css?v=20261231fix">
+  <link rel="stylesheet" href="css/style.css?v=20261231fixb">
   <style>
     /* with the dish menu button the header has four buttons: a touch smaller on phones so the plate keeps its one-line tag */
     @media (max-width: 420px) { .hf:has(#menuBtn) .hf-btn { width: 38px; height: 38px; } .hf:has(#menuBtn) .hf-btn svg { width: 22px; height: 22px; } .hf:has(#menuBtn) .hf-side { gap: 5px; } .hf:has(#menuBtn) .hf-tag { white-space: nowrap; font-size: 10.5px; } }
@@ -142,6 +142,9 @@
   <script src="../house/js/props.js?v=20261231fixd"></script>
   <script src="js/scene.js?v=20261229tea"></script>
   <script>TEAROOM.watch();</script>
+  <script>/* phones: the Auto notes switch sits in the status strip beside the clock, so the page fits with no scrolling */
+  (() => { const a = document.getElementById("autoBtn"), home = a.parentNode, strip = document.querySelector("#play .hs-left"), mq = matchMedia("(max-width: 600px)");
+    const put = () => (mq.matches ? strip : home).appendChild(a); put(); mq.addEventListener("change", put); })();</script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
