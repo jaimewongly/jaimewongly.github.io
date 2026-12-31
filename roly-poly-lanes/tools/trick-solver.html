@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Trick lanes solver</title></head>
+<body>
+<pre id="out">Running... (tools/trick_bench.py drives this page; open it in a browser to see the same report)</pre>
+<script src="../js/physics.js"></script>
+<script src="../js/trick.js"></script>
+<script>
+// The trick-lane robot: proves every lane can be cleared with shots a player can make, and guesses how hard each is.
+// Shots are the ones a swipe can make: the ball starts in the middle, aim within +-0.075 rad, speed 4.4 to 8.6 m/s,
+// and a roll aimed wide gets the same curve back the game gives it (game.js SWIPE).
+'use strict';
+const L = window.LANE, T = window.TRICK;
+const SW = { aimMax: 0.075, spinDead: 0.025, spinGain: 12, spinMax: 0.5, vMin: 4.4, vMax: 8.6 };
+const shotOf = (ang, speed) => ({ x: 0, ang, speed, spin: -Math.sign(ang) * Math.min(SW.spinMax, Math.max(0, Math.abs(ang) - SW.spinDead) * SW.spinGain) });
+const ANGS = [], SPEEDS = [];
+for (let i = -30; i <= 30; i++) ANGS.push(SW.aimMax * i / 30);
+for (let i = 0; i <= 14; i++) SPEEDS.push(SW.vMin + (SW.vMax - SW.vMin) * i / 14);
+const moving = (C) => !!(C.slide || C.turn);
+const phases = (C) => { if (!moving(C)) return [0]; const per = C.slide ? C.slide.period : 2 * Math.PI / C.turn.w; return Array.from({ length: 8 }, (_, i) => per * i / 8); };
+const sim = (C, mask, ang, speed, t0, seed = 11) => L.simulate(mask, shotOf(ang, speed), seed, C, t0).mask;
+
+// every shot on the grid from this mask: how many pins does each leave?
+function grid(C, mask, t0) {
+  const out = [];
+  for (const a of ANGS) for (const v of SPEEDS) out.push({ a, v, t0, left: sim(C, mask, a, v, t0) });
+  return out;
+}
+function solveLane(C) {
+  const r = { name: C.name, pins: C.pins.length };
+  // one ball: what share of all shots (and phases) clear it?
+  let clear1 = 0, total = 0, ex1 = null, firsts = [];
+  for (const t0 of phases(C)) for (const g of grid(C, C.all, t0)) { total++; if (g.left === 0) { clear1++; ex1 = ex1 || g; } firsts.push(g); }
+  r.oneBall = +(100 * clear1 / total).toFixed(1); r.ex1 = ex1 && { ang: +ex1.a.toFixed(4), speed: +ex1.v.toFixed(2), t0: ex1.t0 };
+  // fewest balls: from the best few first balls, can a second (then a third) finish it?
+  r.minBalls = clear1 ? 1 : null; r.plan = ex1 ? [r.ex1] : null;
+  if (!clear1) {
+    const seen = new Set(), heads = firsts.sort((x, y) => L.count(x.left) - L.count(y.left)).filter((g) => !seen.has(g.left) && seen.add(g.left)).slice(0, 6);
+    outer: for (const h of heads) {
+      for (const t0 of phases(C)) for (const g of grid(C, h.left, t0)) if (g.left === 0) { r.minBalls = 2; r.plan = [h, g].map((s) => ({ ang: +s.a.toFixed(4), speed: +s.v.toFixed(2), t0: s.t0 })); break outer; }
+    }
+    if (!r.minBalls) {
+      outer3: for (const h of heads.slice(0, 3)) {
+        const seen2 = new Set(), seconds = [];
+        for (const t0 of phases(C)) for (const g of grid(C, h.left, t0)) if (!seen2.has(g.left)) { seen2.add(g.left); seconds.push(g); }
+        seconds.sort((x, y) => L.count(x.left) - L.count(y.left));
+        for (const s of seconds.slice(0, 4)) for (const t0 of phases(C)) for (const g of grid(C, s.left, t0)) if (g.left === 0) { r.minBalls = 3; r.plan = [h, s, g].map((q) => ({ ang: +q.a.toFixed(4), speed: +q.v.toFixed(2), t0: q.t0 })); break outer3; }
+      }
+    }
+  }
+  // a player with a wobbly hand: aims for the best shot it can see, misses by a little, 40 lanes (up to 8 balls each)
+  const R = L.rng(5), gauss = () => { let s = 0; for (let i = 0; i < 4; i++) s += R(); return (s - 2) * 1.73; };
+  let balls3 = 0, cleared = 0, used = 0;
+  const best = {};
+  const bestFor = (mask) => {
+    if (best[mask]) return best[mask];
+    let b = null;
+    for (const t0 of phases(C)) for (const g of grid(C, mask, t0)) { const n = L.count(g.left); if (!b || n < b.n) b = { n, g }; }
+    return (best[mask] = b.g);
+  };
+  for (let k = 0; k < 40; k++) {
+    let mask = C.all, balls = 0;
+    while (mask && balls < 8) {
+      const g = bestFor(mask), per = moving(C) ? (C.slide ? C.slide.period : 2 * Math.PI / C.turn.w) : 0;
+      const a = L.clamp(g.a + gauss() * 0.008, -SW.aimMax, SW.aimMax), v = L.clamp(g.v + gauss() * 0.5, SW.vMin, SW.vMax), t0 = g.t0 + (per ? gauss() * 0.12 : 0);
+      mask = sim(C, mask, a, v, t0, 100 + k * 7 + balls); balls++;
+    }
+    if (!mask) { cleared++; used += balls; if (balls <= 3) balls3++; }
+  }
+  r.wobblyClears = cleared + '/40'; r.wobblyIn3 = balls3 + '/40'; r.wobblyAvgBalls = cleared ? +(used / cleared).toFixed(2) : null;
+  return r;
+}
+window.SOLVE = (wid = 'alley', only) => {
+  const w = T.world(wid), out = [];
+  w.lanes.forEach((C, i) => { if (only === undefined || only === i) out.push(Object.assign({ lane: i + 1 }, solveLane(C))); });
+  return out;
+};
+window.TRY = (wid, i, ang, speed, t0 = 0, mask) => { const C = T.world(wid).lanes[i]; const S = L.world(mask === undefined ? C.all : mask, shotOf(ang, speed), 11, C, t0); while (!S.done) L.step(S, 1 / 240); return { left: L.standing(S), ball: S.ball }; };
+if (!/bench/.test(location.search)) setTimeout(() => { document.getElementById('out').textContent = JSON.stringify(window.SOLVE(), null, 1); }, 50);
+</script>
+</body>
+</html>

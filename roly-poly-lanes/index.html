@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261224b">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261228drift">
+  <link rel="stylesheet" href="css/style.css?v=20261230trick">
   <link rel="icon" href="img/ui/favicon.svg?v=rp8" type="image/svg+xml">
 </head>
 <body>
@@ -57,6 +57,25 @@
           <button class="btn quiet" id="contBtn" hidden>Carry on</button>
         </div>
 
+        <!-- trick lanes (?trick=1): pick a lane -->
+        <div class="card trick-card" id="trickCard" role="dialog" aria-labelledby="trickTitle" hidden>
+          <div class="cheese" aria-hidden="true"><img src="img/cheese/cheese-bowl.svg?v=rp14" alt=""><img class="tie" src="img/cheese/cheese-bowtie.svg?v=rp8" alt=""></div>
+          <div class="card-title" id="trickTitle">Trick Lanes</div>
+          <div class="trick-world" id="trickWorld"></div>
+          <div class="card-rule"></div>
+          <div class="lane-grid" id="laneGrid"></div>
+          <div class="trick-sum" id="trickSum"></div>
+        </div>
+
+        <!-- trick lanes: a lane is done -->
+        <div class="card lane-card" id="laneCard" role="dialog" aria-labelledby="laneTitle" hidden>
+          <div class="card-title" id="laneTitle"></div>
+          <div class="card-rule"></div>
+          <div class="lane-stars" id="laneStars"></div>
+          <div class="card-sub" id="laneSub"></div>
+          <div class="card-btns"><button class="btn" id="lanesBtn">Lanes</button><button class="btn" id="retryBtn">Try again</button><button class="btn gold" id="nextBtn">Next lane</button></div>
+        </div>
+
         <!-- after the last frame -->
         <div class="card end-card" id="endCard" role="dialog" aria-labelledby="endTitle" hidden>
           <div class="card-title" id="endTitle">What a game!</div>
@@ -87,7 +106,8 @@
       <figure><img src="img/howto/howto-2-swing.svg?v=rp8" alt=""><figcaption>Swing forward</figcaption></figure>
       <figure><img src="img/howto/howto-3-aim.svg?v=rp8" alt=""><figcaption>Aim with your swing</figcaption></figure>
     </div>
-    <p class="how-more">Press anywhere on the lane, pull back, then swing forward and let go, all in one touch. A faster, longer swing rolls harder, and the ball goes the way you swing. A roll aimed wide curves back toward the middle. Ten frames, two rolls each: all ten down in one roll is a strike, in two a spare.</p>
+    <p class="how-more" id="howTrick" hidden>Press anywhere on the lane, pull back, then swing forward and let go, all in one touch. A faster, longer swing rolls harder, and the ball goes the way you swing. A roll aimed wide curves back toward the middle. Each trick lane is a little puzzle: knock every pin down, in as many balls as it takes. Clearing lanes opens new ones.</p>
+    <p class="how-more" id="howTen">Press anywhere on the lane, pull back, then swing forward and let go, all in one touch. A faster, longer swing rolls harder, and the ball goes the way you swing. A roll aimed wide curves back toward the middle. Ten frames, two rolls each: all ten down in one roll is a strike, in two a spare.</p>
     <p class="small-print">No timer and no hurry. A ball in the gutter just means another go. On a keyboard, the arrow keys slide the ball and space rolls it.</p>
     <form method="dialog"><button class="btn primary">Let's bowl</button></form>
   </dialog>
@@ -103,11 +123,12 @@
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="js/sound.js?v=20261227wake"></script>
   <script src="js/friends.js?v=rp8"></script>
-  <script src="js/physics.js?v=rp8"></script>
+  <script src="js/physics.js?v=rp20trick"></script>
+  <script src="js/trick.js?v=rp20trick"></script>
   <script src="js/art-list.js?v=rp13"></script>
-  <script src="js/alley.js?v=rp13"></script>
+  <script src="js/alley.js?v=rp20trick"></script>
   <script src="../house/js/house-bests.js?v=20261230bests"></script>
-  <script src="js/game.js?v=20261230bests"></script>
+  <script src="js/game.js?v=20261230trick"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") navigator.serviceWorker.register("sw.js").catch(() => {});</script>
 </body>
 </html>
