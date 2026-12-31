@@ -1,0 +1,89 @@
+<!DOCTYPE html>
+<html lang="en">
+<head><meta charset="utf-8"><title>Weigh-In: where the rosette pins onto each giant gourd</title>
+<style>body { font: 13px/1.4 system-ui, sans-serif; margin: 16px; background: #2f2b48; color: #eee; } .g { display: inline-block; margin: 4px; text-align: center; }
+pre { white-space: pre-wrap; background: #fff; color: #222; padding: 8px; }</style></head>
+<body>
+<h1>Rosette fit</h1>
+<p>For every gourd in the kit, finds where the champion's red rosette (head and both tails) fits wholly inside the
+body, clear of the outline and of anything drawn in front (a leaf, a curl), as near "chest height" a little off-centre
+as it can, as big as it can. Prints the table that themes/gourds.js keeps as PIN, and draws each one to check.</p>
+<pre id="out">working...</pre>
+<div id="sheet"></div>
+<script src="../themes/gourd-kit.js"></script>
+<script>
+(async function () {
+  const K = GOURD_KIT, S = 4, N = 100 * S;   // 4 canvas px per kit unit
+  const G = 168, PX = G / 100;              // the giant is drawn 168 stage px wide: 1.68 stage px per kit unit
+  const MARGIN = 2.6;                        // kit units kept clear of the body's outline (outline + a hair)
+  const load = (src) => new Promise((res) => { const im = new Image(); im.onload = () => res(im); im.src = src; });
+  // the rosette's footprint for stage radius r, in kit units round its centre: the head disc and the two tails
+  function footprint(r, tl) {
+    const k = r / 17 / PX, R = r / PX, pts = [], st = 1.1 / PX;   // st: half the outline
+    const p = new Path2D();
+    p.arc(0, 0, R + st, 0, Math.PI * 2);
+    for (const sg of [-1, 1]) {
+      const q = [[3 * sg * k, R * 0.4], [17 * sg * k, R + 40 * k * tl], [9 * sg * k, R + 33 * k * tl], [3 * sg * k, R + 44 * k * tl], [-4 * sg * k, R * 0.4]];
+      const t = new Path2D(); q.forEach(([x, y], i) => (i ? t.lineTo(x, y) : t.moveTo(x, y))); t.closePath(); p.addPath(t);
+    }
+    // sample points over the footprint's bounding box that fall inside it
+    const c = document.createElement("canvas").getContext("2d");
+    c.lineWidth = st * 2; c.lineJoin = "round";
+    for (let y = -R - 1; y <= R + 45 * k + 1; y += 0.5) for (let x = -R - 1; x <= R + 1; x += 0.5) if (c.isPointInPath(p, x, y) || c.isPointInStroke(p, x, y)) pts.push([x, y]);
+    return pts;
+  }
+  const out = [], table = {}, sheet = document.getElementById("sheet");
+  const TL = [1, 0.8, 0.62, 0.5], FP = {}; for (let r = 16; r >= 9; r--) TL.forEach((tl) => { FP[r + '|' + tl] = footprint(r, tl); });
+  for (const g of K.LIST) {
+    const doc = K.svg(g.id, 1.7);
+    const d = doc.match(/<clipPath id="c"><path d="([^"]+)"/)[1];
+    const body = new Path2D(d);
+    // anything drawn in front of the body: everything after the outline
+    const cut = doc.indexOf('stroke-linecap="round"/>', doc.indexOf('fill="none" stroke="#7a4e32" stroke-width="1.7"')) + 24;
+    const overSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 100 100">${doc.slice(cut, -6)}</svg>`;
+    const cv = document.createElement("canvas"); cv.width = cv.height = N; const c = cv.getContext("2d");
+    c.drawImage(await load(K.uri(overSvg)), 0, 0, N, N);
+    const over = c.getImageData(0, 0, N, N).data;
+    // the inside mask: inside the body, clear of the outline, clear of the overlay (grown by a unit)
+    c.clearRect(0, 0, N, N); c.lineWidth = MARGIN * 2; c.lineJoin = "round";
+    const inside = new Uint8Array(101 * 101 * 4);   // on a 0.5-unit grid, 0..100
+    const at = (x, y) => { const i = Math.round(y * 2), j = Math.round(x * 2); return i < 0 || j < 0 || i > 200 || j > 200 ? 0 : inside[i * 201 + j]; };
+    let T = 100, B = 0;
+    for (let i = 0; i <= 200; i++) for (let j = 0; j <= 200; j++) {
+      const x = j / 2, y = i / 2;
+      if (!c.isPointInPath(body, x, y) || c.isPointInStroke(body, x, y)) continue;
+      let hit = false;
+      for (let dy = -1; dy <= 1 && !hit; dy++) for (let dx = -1; dx <= 1 && !hit; dx++) {
+        const X = Math.round((x + dx) * S), Y = Math.round((y + dy) * S);
+        if (X >= 0 && Y >= 0 && X < N && Y < N && over[(Y * N + X) * 4 + 3] > 20) hit = true;
+      }
+      if (!hit) { inside[i * 201 + j] = 1; T = Math.min(T, y); B = Math.max(B, y); }
+    }
+    // the target: chest height (38% down the body), a little right of the middle of that row
+    const ty = T + (B - T) * 0.36;
+    let L = 100, Rr = 0; for (let x = 0; x <= 100; x += 0.5) if (at(x, ty)) { L = Math.min(L, x); Rr = Math.max(Rr, x); }
+    const tx = (L + Rr) / 2 + (Rr - L) * 0.12;
+    // the nearest fit to the chest for each size; then the biggest that is near enough (else the nearest of all)
+    const fits = [];
+    for (let r = 16; r >= 9; r--) for (const tl of TL) {
+      const fp = FP[r + '|' + tl]; let b = null;
+      for (let y = Math.max(T, ty - 30); y <= Math.min(B, ty + 30); y += 0.5) for (let x = Math.max(0, tx - 30); x <= Math.min(100, tx + 30); x += 0.5) {
+        const dist = Math.hypot(x - tx, (y - ty) * 1.3);
+        if (b && b.dist <= dist) continue;
+        if (fp.every(([a, q]) => at(x + a, y + q))) b = { x, y, r, tl, dist };
+      }
+      if (b) fits.push(b);
+    }
+    const best = fits.find((b) => b.dist <= 8 && b.r >= 13 && b.tl > 0.6) || fits.find((b) => b.dist <= 8 && b.r >= 13) || fits.find((b) => b.dist <= 16 && b.r >= 12) || fits.find((b) => b.dist <= 18 && b.r >= 10) || fits.find((b) => b.dist <= 8) || fits.slice().sort((a, b) => a.dist - b.dist)[0];
+    if (!best) { out.push(`${g.id}: NO FIT`); continue; }
+    const rot = g.id.charCodeAt(0) % 2 ? -10 : 9;   // tilt of the head, pinned on at a jaunty angle
+    table[g.id] = [Math.round(best.x * 2) / 2, best.y, best.r, rot, best.tl];
+    out.push(`${g.id.padEnd(13)} x ${best.x.toFixed(1)} y ${best.y} r ${best.r} tails ${best.tl} (chest ${tx.toFixed(1)}, ${ty.toFixed(1)}; off by ${best.dist.toFixed(1)})`);
+  }
+  window.__pin = table;
+  document.getElementById("out").textContent = out.join("\n") + "\n\nconst PIN = " + JSON.stringify(table) + ";";
+  window.__done = true;
+})();
+</script>
+</body>
+</html>

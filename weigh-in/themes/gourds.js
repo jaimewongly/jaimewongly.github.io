@@ -4,8 +4,10 @@
  * bales, a jack-o'-lantern and the scarecrow (stitched X eyes, a flannel shirt, his crow; scenery, not a host).
  * The gourds are the 30-variety library in themes/gourd-kit.js, a fresh mix every puzzle (the golden gourd is rare).
  * They sit on a deep indigo velvet cloth so the oranges and yellows glow.
- * Win: the gourds roll onto the straw stage, lightest first; then the champion grows and grows until it nearly fills
- * the stage on its show stand, settles with a wobble, and the red 1st-prize rosette is pinned to the stand under it.
+ * Win: a small stepped podium at dusk. The gourds roll in, lightest first, and hop onto weathered wooden steps (2nd left,
+ * 3rd right, the rest lower) as strings of lanterns light one by one; the champion hops onto the grand stand in the
+ * middle, under a plum velvet canopy with a harvest garland, grows GIANT there in a ring of warm light, and the red
+ * 1st-prize rosette is pinned onto the giant itself as the moon brightens and the leaves come down.
  * The fields are the same as themes/beetles.js (its header lists them); items may carry rare: true (seldom picked). */
 (function () {
   "use strict";
@@ -80,7 +82,7 @@
    * patch, a red flannel shirt (plaid is clothing, not a background), straw at the cuffs, the hem and the collar, a
    * rope belt, on his post, and his crow on one arm. Local units: ground at (0, 0), about 100 wide and 180 tall. */
   let scId = 0;
-  function scarecrow(x, gy, k) {
+  function scarecrow(x, gy, k, noCrow) {
     const id = "wi-flannel-" + (++scId);
     const straw = "#d9b85a", strawD = "#b9963a", sack = "#d9c290", sackD = "#bfa774", thread = "#3a2a2e";
     const L = (d, c, w) => ln(d, c, w);
@@ -126,7 +128,7 @@
     s += `<g transform="rotate(8 2 -158)"><rect x="-2" y="-162" width="8" height="7" rx="1" fill="#6a5a7a" stroke="${OL}" stroke-width="1.2"/></g>` + L("M-1 -161l2 2M-1 -159l2 -2", "#e8d4a0", 0.9);
     s += `</g>`;
     // his crow on the left arm
-    s += crow(-40, -101, 0.95);
+    if (!noCrow) s += crow(-40, -101, 0.95);
     return `<g transform="translate(${f(x)} ${f(gy)}) scale(${k})">${s}</g>`;
   }
   function crow(x, y, k) {
@@ -217,20 +219,34 @@
   }
 
   // the prize: a big RED rosette with gold "1st" lettering (Sunville's first prize is red, a nod to Canadian fairs)
-  function rosette(x, y, r, label = true) {
+  // rot tilts the head (the tails still hang straight down); tl shortens the tails; label "small" letters it from r 11
+  function rosette(x, y, r, label = true, rot = 0, tl = 1) {
     const k = r / 17, red = "#d23f3a", redD = "#a92e2e", gold = "#f6c84c";
-    const tail = (sg) => `<path d="M${f(x + sg * 3 * k)} ${f(y + r * 0.4)}L${f(x + sg * 17 * k)} ${f(y + r + 40 * k)}L${f(x + sg * 9 * k)} ${f(y + r + 33 * k)}L${f(x + sg * 3 * k)} ${f(y + r + 44 * k)}L${f(x - sg * 4 * k)} ${f(y + r * 0.4)}Z" fill="${sg < 0 ? red : redD}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`;
+    const tail = (sg) => `<path d="M${f(x + sg * 3 * k)} ${f(y + r * 0.4)}L${f(x + sg * 17 * k)} ${f(y + r + 40 * k * tl)}L${f(x + sg * 9 * k)} ${f(y + r + 33 * k * tl)}L${f(x + sg * 3 * k)} ${f(y + r + 44 * k * tl)}L${f(x - sg * 4 * k)} ${f(y + r * 0.4)}Z" fill="${sg < 0 ? red : redD}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`;
     let s = tail(-1) + tail(1), p = "";
+    if (rot) s += `<g transform="rotate(${rot} ${f(x)} ${f(y)})">`;
     for (let i = 0; i < 32; i++) { const a = (i * Math.PI) / 16, rr = i % 2 ? r : r * 0.86; p += (i ? "L" : "M") + f(x + Math.cos(a) * rr) + " " + f(y + Math.sin(a) * rr); }
     s += `<path d="${p}Z" fill="${red}" stroke="${OL}" stroke-width="2.2" stroke-linejoin="round"/>`;
     s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.7)}" fill="${redD}" stroke="${OL}" stroke-width="1.6"/>`;
     s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.56)}" fill="${red}" stroke="${gold}" stroke-width="${f(Math.max(1.4, r * 0.07))}"/>`;
-    if (label && r >= 14) s += `<text x="${f(x)}" y="${f(y + r * 0.2)}" text-anchor="middle" font-size="${f(r * 0.56)}" font-weight="700" fill="${gold}" stroke="${OL}" stroke-width="${f(Math.max(0.6, r * 0.035))}" paint-order="stroke">1st</text>`;
+    if (label && r >= (label === "small" ? 11 : 14)) s += `<text x="${f(x)}" y="${f(y + r * 0.2)}" text-anchor="middle" font-size="${f(r * 0.56)}" font-weight="700" fill="${gold}" stroke="${OL}" stroke-width="${f(Math.max(0.6, r * 0.035))}" paint-order="stroke">1st</text>`;
+    if (rot) s += `</g>`;
     return s;
   }
+  // where the rosette pins onto each giant: [x, y] of its centre in the gourd's 100 x 100 box, its radius in stage px,
+  // the tilt of its head and how long its tails hang (made by weigh-in/tools/ribbon-fit.html, which fits the whole
+  // rosette inside each body, clear of the outline and any leaf or curl in front, near chest height a little off-centre)
+  const PIN = {
+    pumpkin: [59.5, 55, 16, 9, 1], white: [59, 60.5, 16, -10, 0.8], golden: [52, 54.5, 16, -10, 1], jarrahdale: [54.5, 62, 16, 9, 0.8], cinderella: [60, 66.5, 16, -10, 0.62],
+    knucklehead: [58, 51.5, 16, -10, 1], jackbelittle: [59, 70, 14, 9, 0.62], turban: [55, 57.5, 16, 9, 1], acorn: [57, 53, 16, -10, 1], delicata: [59.5, 69, 13, 9, 0.62],
+    butternut: [49.5, 51.5, 14, 9, 1], spaghetti: [59, 63.5, 16, -10, 0.8], hubbard: [56.5, 48, 16, 9, 1], kabocha: [59, 60.5, 16, -10, 0.8], carnival: [55.5, 54, 16, -10, 1],
+    red: [57.5, 48.5, 16, 9, 1], cheese: [60, 66.5, 16, -10, 0.62], crookneck: [46.5, 58.5, 14, -10, 1], swan: [40, 64, 12, -10, 1], bottle: [50, 38, 16, 9, 1],
+    apple: [58.5, 57.5, 16, -10, 1], pear: [50.5, 46.5, 16, 9, 1], spoon: [50, 54, 16, -10, 1], lunar: [55.5, 61.5, 16, 9, 0.8], spinning: [52.5, 54, 16, -10, 1],
+    wartyyellow: [56, 56, 16, -10, 1], bicolor: [51, 45.5, 16, 9, 1], dumpling: [52, 62, 16, 9, 0.8], egg: [56, 53, 16, -10, 1], warty: [57.5, 54, 16, -10, 1]
+  }, PIN_ANY = [56, 55, 14, -8, 0.8];
   // the champion's show stand: a low wooden plinth with a plum velvet skirt, a gold braid and a scalloped hem
-  function stand(cx, top, foot) {
-    const w = 150, L = cx - w / 2, wood = "#8a5a3c", woodL = "#a8714a", gold = "#e2b04f";
+  function stand(cx, top, foot, w = 150) {
+    const L = cx - w / 2, wood = "#8a5a3c", woodL = "#a8714a", gold = "#e2b04f";
     let t = `<rect x="${f(L + 8)}" y="${f(top + 8)}" width="${w - 16}" height="${f(foot - top - 8)}" fill="${wood}" stroke="${OL}" stroke-width="2.2"/>`;
     t += `<rect x="${f(L + 2)}" y="${f(foot - 7)}" width="${w - 4}" height="9" rx="2" fill="${wood}" stroke="${OL}" stroke-width="2.2"/>`;
     t += ln(`M${f(L + 14)} ${f(foot - 10)}V${f(top + 12)}M${f(L + w - 14)} ${f(foot - 10)}V${f(top + 12)}`, woodL, 1.5);
@@ -247,103 +263,267 @@
   }
   const orn = `<svg viewBox="0 0 100 100"><image href="${PUMPKIN.src}" x="0" y="0" width="100" height="100"/></svg>`;
 
-  /* ---------- the win show: the line-up and the giant ----------
-   * Same contract as the beetles' win (themes/beetles.js). The gourds roll in along the straw stage from the right,
-   * lightest first; then the champion, last in the line, grows and grows until it nearly fills the stage, settles
-   * with a wobble, and the red rosette is pinned to its stand. The scarecrow watches from the side, under the moon. */
+  /* ---------- the win show: the harvest podium and the giant ----------
+   * Same contract as the beetles' win (themes/beetles.js). A small stepped podium at dusk: weathered wooden steps for
+   * the runners-up (2nd left, 3rd right, the rest lower and further out) and, in the middle, the champion's grand stand
+   * under a plum velvet canopy hung with lanterns. The gourds roll in, lightest first, and hop up onto their steps; the
+   * champion hops onto the grand stand, then grows GIANT there, settles with a wobble, and the red rosette is pinned onto
+   * the giant itself. The scarecrow (and his crow) stands on his own at the back left; hay bales, jack-o'-lanterns,
+   * mist, bare trees and falling leaves round it all. No numbers on the podium. */
+  // a weathered wooden step: grey-brown planks, a lit cap, nail heads, a dark skirting at its foot
+  function crate(x, top, w, ground) {
+    const wood = "#8b7262", woodD = "#6c5546", woodL = "#a8907c", h = ground - top;
+    let t = `<rect x="${f(x)}" y="${f(top)}" width="${f(w)}" height="${f(h + 8)}" fill="${wood}" stroke="${OL}" stroke-width="2.2"/>`;
+    for (let y = top + 10; y < ground - 2; y += 9) t += ln(`M${f(x + 2.5)} ${f(y)}H${f(x + w - 2.5)}`, woodD, 1.3);
+    if (h > 22) t += ln(`M${f(x + w * 0.62)} ${f(top + 14)}q4 3 0 7`, woodD, 1);
+    t += `<rect x="${f(x)}" y="${ground - 1}" width="${f(w)}" height="9" fill="${woodD}" stroke="${OL}" stroke-width="2"/>`;
+    t += `<rect x="${f(x - 2)}" y="${f(top - 5)}" width="${f(w + 4)}" height="7" rx="2.5" fill="${woodL}" stroke="${OL}" stroke-width="2"/>`;
+    t += [x + 4.5, x + w - 4.5].map((sx) => `<circle cx="${f(sx)}" cy="${f(top - 1.5)}" r="1.3" fill="${woodD}"/>`).join("");
+    return t;
+  }
+  // a little fair ribbon (no number) for the 2nd and 3rd steps: blue and cream, as Canadian fairs give them
+  const smallRibbon = (x, y, c, cD) => shp(`M${f(x - 2)} ${f(y + 3)}L${f(x - 6)} ${f(y + 15)}L${f(x - 3)} ${f(y + 13)}L${f(x - 1)} ${f(y + 16)}L${f(x + 1)} ${f(y + 3)}Z`, c, 1.3) +
+    shp(`M${f(x + 2)} ${f(y + 3)}L${f(x + 6)} ${f(y + 15)}L${f(x + 3)} ${f(y + 13)}L${f(x + 1)} ${f(y + 16)}L${f(x - 1)} ${f(y + 3)}Z`, cD, 1.3) +
+    `<circle cx="${f(x)}" cy="${f(y)}" r="6" fill="${c}" stroke="${OL}" stroke-width="1.5"/><circle cx="${f(x)}" cy="${f(y)}" r="3" fill="${cD}" stroke="${OL}" stroke-width="1"/>`;
+  // the plum velvet canopy over the grand stand: two posts, a bar with a scalloped swag, curtains tied back with gold rope
+  function canopyBack(cx, top, foot, half) {
+    const L = cx - half, R = cx + half;
+    let t = fl(`M${f(L)} ${top + 4}H${f(R)}V${foot}H${f(L)}Z`, PAL.plumD);
+    for (let i = 1; i < 6; i++) t += ln(`M${f(L + (i * 2 * half) / 6)} ${top + 34}V${foot}`, "#3b2850", 2);
+    return t;
+  }
+  // mini gourds for the garland (the house drawings, small)
+  const MINI = ["acorn", "jackbelittle", "golden", "red", "delicata"].map((id) => LIST.find((g) => g.id === id)).filter(Boolean);
+  function canopy(cx, top, foot, half) {
+    const post = "#6f4a32", gold = "#e2b04f", L = cx - half, R = cx + half;
+    let t = "";
+    // the curtains hang outside the posts, gathered at the tie-backs
+    [-1, 1].forEach((d) => {
+      const px = cx + d * half, o = px + d * 16, mid = top + 66;
+      t += shp(`M${f(px - d * 2)} ${top + 6}L${f(o + d * 6)} ${top + 6}Q${f(o + d * 2)} ${mid - 20} ${f(o - d * 4)} ${mid}Q${f(o + d * 8)} ${mid + 40} ${f(o + d * 12)} ${foot}L${f(px + d * 2)} ${foot}L${f(px + d * 2)} ${mid}Z`, PAL.plum, 2);
+      t += ln(`M${f(o)} ${top + 10}Q${f(o - d * 2)} ${mid - 22} ${f(o - d * 6)} ${mid - 2}M${f(o + d * 2)} ${mid + 6}Q${f(o + d * 6)} ${mid + 40} ${f(o + d * 8)} ${foot - 4}`, PAL.plumD, 1.6);
+      t += shp(`M${f(px)} ${mid - 3}Q${f(o)} ${mid - 6} ${f(o + d * 3)} ${mid + 1}Q${f(o)} ${mid + 4} ${f(px)} ${mid + 3}Z`, gold, 1.3);
+      t += ln(`M${f(o + d * 2)} ${mid + 2}l${d * 2} 9M${f(o + d * 2)} ${mid + 2}l${d * -1} 9`, gold, 1.6);
+    });
+    // the posts, each with a round finial
+    [L, R].forEach((px) => {
+      t += `<rect x="${f(px - 3.5)}" y="${top}" width="7" height="${foot - top}" fill="${post}" stroke="${OL}" stroke-width="2"/>`;
+      t += `<circle cx="${f(px)}" cy="${top - 4}" r="5" fill="${gold}" stroke="${OL}" stroke-width="1.6"/>`;
+    });
+    // the bar and the swag: three plum scallops with a gold braid and tassels
+    t += `<rect x="${f(L - 8)}" y="${top}" width="${2 * half + 16}" height="7" rx="3" fill="${post}" stroke="${OL}" stroke-width="2"/>`;
+    const n = 3, sw = (2 * half) / n;
+    let d = `M${f(L)} ${top + 6}H${f(R)}`;
+    for (let i = n - 1; i >= 0; i--) d += `Q${f(L + (i + 0.5) * sw)} ${top + 42} ${f(L + i * sw)} ${top + 6}`;
+    t += shp(d + "Z", PAL.plum, 2);
+    for (let i = 0; i < n; i++) t += ln(`M${f(L + i * sw + 3)} ${top + 11}Q${f(L + (i + 0.5) * sw)} ${top + 37} ${f(L + (i + 1) * sw - 3)} ${top + 11}`, gold, 2.2);
+    for (let i = 1; i < n; i++) t += ln(`M${f(L + i * sw)} ${top + 7}V${top + 14}`, gold, 1.4) + `<path d="M${f(L + i * sw - 2.2)} ${top + 14}h4.4l-0.8 7h-2.8Z" fill="${gold}" stroke="${OL}" stroke-width="1"/>`;
+    // the harvest garland along the bar: autumn leaves all the way, mini gourds tucked in, a trailing end each side
+    const lc = ["#e8963a", "#c8582c", "#e2b04f", "#b9692e", "#8a9a4a"];
+    for (let i = 0, gx = L - 14; gx <= R + 14; i++, gx += 8) t += fallLeaf(gx, top + 2 + (i % 2 ? -2 : 2), 5.2, (i * 67) % 360, lc[i % lc.length]);
+    [-1, 1].forEach((d) => { for (let j = 0; j < 3; j++) t += fallLeaf(cx + d * (half + 12) + d * j, top + 12 + j * 9, 4.8, 90 + d * 20 + j * 30, lc[(j + 2) % lc.length]); });
+    [[-0.78, 0], [-0.4, 1], [0, 2], [0.4, 3], [0.78, 4]].forEach(([u, k]) => {
+      const m = MINI[k % MINI.length]; if (!m) return;
+      const z = k === 2 ? 20 : 16;
+      t += `<image href="${m.src}" x="${f(cx + u * half - z / 2)}" y="${f(top + 5 - z)}" width="${z}" height="${z}"/>`;
+    });
+    return t;
+  }
+  // a little paper lantern on a string, unlit (dusky) or lit (warm, with a flat glow ring behind it)
+  function lamp(x, y, lit) {
+    const body = lit ? "#f2b84a" : "#6a5878", rib = lit ? "#d98a2e" : "#54445f";
+    let t = lit ? `<circle class="wv-halo" cx="${f(x)}" cy="${f(y + 10)}" r="11" fill="#7d5f7a"/><circle cx="${f(x)}" cy="${f(y + 10)}" r="7.5" fill="#a8707a"/>` : "";
+    t += ln(`M${f(x)} ${f(y - 3)}V${f(y + 1)}`, OL, 1.2);
+    t += `<rect x="${f(x - 3)}" y="${f(y + 1)}" width="6" height="2.6" rx="1" fill="#3a2a2e"/>`;
+    t += `<rect x="${f(x - 6)}" y="${f(y + 3.4)}" width="12" height="13" rx="5.5" fill="${body}" stroke="${OL}" stroke-width="1.4"/>`;
+    t += ln(`M${f(x - 2)} ${f(y + 4.5)}V${f(y + 15.5)}M${f(x + 2)} ${f(y + 4.5)}V${f(y + 15.5)}`, rib, 1);
+    t += `<rect x="${f(x - 3)}" y="${f(y + 16.2)}" width="6" height="2.6" rx="1" fill="#3a2a2e"/>` + ln(`M${f(x)} ${f(y + 19)}v4`, lit ? "#d23f3a" : "#54445f", 1.6);
+    return t;
+  }
   function win(stage, items, at, motion) {
-    const n = items.length, W = 360, ground = 258, r = rng(99);
-    const x0 = 92, x1 = 336, gap = (x1 - x0) / Math.max(1, n - 1), size = Math.min(62, gap * 0.95);
+    const n = items.length, W = 360, ground = 266, r = rng(99);
     let s = `<rect x="-300" y="-300" width="${W + 600}" height="900" fill="${PAL.sky0}"/>`;   // past the viewBox, so a tall table is filled too
-    s += fl(`M-300 110Q90 100 180 110T660 108V600H-300Z`, PAL.sky1) + fl(`M-300 170Q90 162 180 170T660 168V600H-300Z`, PAL.sky2) + fl(`M-300 205Q90 199 180 205T660 203V600H-300Z`, PAL.glowR) + fl(`M-300 216Q90 212 180 216T660 214V600H-300Z`, PAL.glowO);
-    s += moon(300, 70, 26) + cloud(280, 100, 0.9, PAL.cloud) + cloud(60, 92, 0.8, PAL.cloudD) + bat(238, 58, 0.8, 1) + bat(262, 96, 0.6, 0) + bat(70, 54, 0.6, 2);
-    s += fl(`M-300 226Q60 210 140 222T360 218T660 222V600H-300Z`, PAL.hill) + fl(`M-300 228Q100 220 200 228T660 228V236H-300Z`, PAL.mist);
-    s += bareTree(352, 236, 150, r, PAL.tree, -4);
-    s += fl(`M-300 234H660V900H-300Z`, PAL.field);
-    // the straw stage: a long bale along the bottom
-    s += `<rect x="-300" y="${ground}" width="${W + 600}" height="600" fill="${PAL.strawD}"/>` + bale(-12, ground - 2, W + 24, 40);
-    s += scarecrow(42, ground + 2, 0.74);
-    s += `<g><path d="M62 12H298L288 29L298 46H62L72 29Z" fill="${PAL.plum}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` +
-      `<text x="180" y="35" text-anchor="middle" font-size="17" font-weight="600" fill="#f3e7cc">Giant Gourd Prize</text></g>`;
-    for (let i = 0; i < n; i++) {
-      const cx = x0 + i * gap;
-      s += `<g class="wv-tag" visibility="hidden"><rect x="${f(cx - 12)}" y="${ground + 8}" width="24" height="21" rx="6" fill="#fbf3e4" stroke="${OL}" stroke-width="2"/>` +
-        `<text x="${f(cx)}" y="${ground + 23.5}" text-anchor="middle" font-size="14" font-weight="600" fill="#5a3a26">${items[i].w}</text></g>`;
+    // the dusk sky in flat bands, the last orange light low down; the moon with clouds across it, bats
+    s += fl(`M-300 104Q90 94 180 104T660 102V600H-300Z`, PAL.sky1) + fl(`M-300 160Q90 152 180 160T660 158V600H-300Z`, PAL.sky2) + fl(`M-300 196Q90 190 180 196T660 194V600H-300Z`, PAL.glowR) + fl(`M-300 208Q90 204 180 208T660 206V600H-300Z`, PAL.glowO);
+    s += cloud(150, 128, 1.3, PAL.cloudD) + cloud(30, 150, 0.9, PAL.cloud);
+    const MX = 322, MY = 64, MR = 21;
+    s += moon(MX, MY, MR);
+    s += `<g class="wv-moon" style="opacity:0"><circle cx="${MX}" cy="${MY}" r="${MR + 17}" fill="#5d5684"/><circle cx="${MX}" cy="${MY}" r="${MR + 9}" fill="#7a749d"/><circle cx="${MX}" cy="${MY}" r="${MR + 4}" fill="#a29ec0"/>` +
+      `<circle cx="${MX}" cy="${MY}" r="${MR + 1}" fill="#f8eed4"/>` + [[-0.3, -0.25, 0.22], [0.32, 0.1, 0.16], [-0.05, 0.42, 0.12]].map(([a, c, z]) => `<circle cx="${f(MX + a * MR)}" cy="${f(MY + c * MR)}" r="${f(z * MR)}" fill="#ecdcb4"/>`).join("") + `</g>`;
+    s += cloud(306, 90, 0.8, PAL.cloud) + cloud(344, 80, 0.55, PAL.cloudD) + cloud(54, 98, 0.8, PAL.cloudD);
+    s += bat(262, 58, 0.8, 1) + bat(284, 96, 0.6, 0) + bat(64, 62, 0.6, 2) + bat(88, 80, 0.45, 1);
+    // far hills, far trees, the mist lying along them, then the near bare trees (each with a crow)
+    s += fl(`M-300 222Q60 204 140 216T360 212T660 216V600H-300Z`, PAL.hill);
+    s += bareTree(96, 226, 74, r, "#3a3558", 2) + bareTree(272, 226, 66, r, "#3a3558", -2);
+    s += fl(`M-300 220Q40 212 120 220T300 216T660 220V232Q300 228 120 234T-300 230Z`, PAL.mist);
+    s += bareTree(6, 236, 176, r, PAL.tree, 5) + bareTree(356, 236, 164, r, PAL.tree, -5);
+    s += crowSil(342, 140, 1, -1);
+    s += fl(`M-300 230H660V900H-300Z`, PAL.field);
+    // a low wisp of mist across the field behind the podium
+    s += fl(`M-300 244Q20 238 90 243T220 241T660 243V249Q220 247 90 250T-300 249Z`, PAL.mist);
+    // at the back right, a stack of hay bales with a jack-o'-lantern on top
+    s += bale(300, 222, 56, 22) + bale(286, 200, 48, 22) + bale(332, 200, 44, 22) + jack(318, 202, 34);
+    // the scarecrow and his crow, on his own at the back left
+    const SX = 26, SK = 0.52;
+    s += scarecrow(SX, 246, SK, true);
+    s += `<g><path d="M62 10H298L288 27L298 44H62L72 27Z" fill="${PAL.plum}" stroke="${OL}" stroke-width="2.4" stroke-linejoin="round"/>` +
+      `<text x="180" y="33" text-anchor="middle" font-size="17" font-weight="600" fill="#f3e7cc">Giant Gourd Prize</text></g>`;
+    // the podium: ranks laid out 6 4 2 1 3 5 (as many as there are gourds); 1st is the grand stand in the middle
+    const order = [1]; for (let rk = 2; rk <= n; rk++) { if (rk % 2 === 0) order.unshift(rk); else order.push(rk); }
+    const H = { 1: 62, 2: 42, 3: 33, 4: 25, 5: 19, 6: 14 };
+    const w1 = 112, bw = Math.min(52, 180 / Math.max(1, n - 1)), total = w1 + bw * (n - 1);
+    const gx = 180, standTop = ground - H[1];
+    s += canopyBack(gx, 66, standTop + 2, 64);
+    // the warm glow behind the champion: a scalloped ring of light (flat), it blooms as the giant grows
+    const gcy = standTop - 70;
+    let ring = "";
+    for (let i = 0; i < 28; i++) { const a = (i * Math.PI) / 14, rr = i % 2 ? 56 : 61; ring += (i ? "L" : "M") + f(gx + Math.cos(a) * rr) + " " + f(gcy + Math.sin(a) * rr); }
+    s += `<g class="wv-glow" style="opacity:0"><path d="${ring}Z" fill="${PAL.glowR}"/><circle cx="${gx}" cy="${gcy}" r="47" fill="${PAL.glowO}"/><circle cx="${gx}" cy="${gcy}" r="34" fill="#f0b46a"/></g>`;
+    s += canopy(gx, 66, standTop + 2, 64);
+    // two strings of paper lanterns from the canopy out to the trees: they light one by one as the gourds arrive,
+    // from the outside in, the last as the champion lands
+    const lamps = [];
+    [-1, 1].forEach((d) => {
+      const x0 = gx + d * 72, y0 = 69, x1 = gx + d * 196, y1 = 92, mx = gx + d * 134, my = 132;
+      s += ln(`M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}`, OL, 1.2);
+      [0.25, 0.5, 0.75].forEach((u) => {
+        const v = 1 - u, lx = v * v * x0 + 2 * u * v * mx + u * u * x1, ly = v * v * y0 + 2 * u * v * my + u * u * y1;
+        lamps.push({ u, d, h: `<g transform="translate(${f(lx)} ${f(ly)})">${lamp(0, 0, false)}<g class="wv-lamp" style="opacity:0">${lamp(0, 0, true)}</g></g>` });
+      });
+    });
+    lamps.sort((a, c) => c.u - a.u || a.d - c.d);
+    s += lamps.map((l) => l.h).join("");
+    let x = gx - total / 2;
+    const place = {};
+    s += `<rect x="${f(x - 8)}" y="${ground + 3}" width="${f(total + 16)}" height="11" rx="5.5" fill="${PAL.fieldD}"/>`;
+    order.forEach((rank) => {
+      const w = rank === 1 ? w1 : bw, top = ground - H[rank];
+      if (rank === 1) s += stand(gx, top, ground + 4, w1);
+      else {
+        s += crate(x, top, w, ground);
+        if (rank === 2) s += smallRibbon(x + w / 2, top + 13, "#5b8fd6", "#40699f");
+        if (rank === 3) s += smallRibbon(x + w / 2, top + 12, "#efe2c6", "#cdbb94");
+      }
+      place[rank] = { x: x + w / 2, top: top - 5, side: x + w / 2 < gx ? -1 : 1 };
+      x += w;
+    });
+    // the ground in front: straw strewn about, fallen leaves, and a bale with a jack-o'-lantern at the front left
+    const strawLn = [[60, 284, 9, -2], [128, 280, 8, 2], [214, 286, 9, -3], [262, 279, 7, 2], [312, 290, 9, -1], [170, 294, 8, 3]];
+    strawLn.forEach(([a, b, c, d2]) => { s += ln(`M${a} ${b}l${c} ${d2}`, PAL.straw, 2); });
+    const gcols = ["#c8702c", "#b9692e", "#e0b13a", "#a85a2a"];
+    [[96, 286, 30], [150, 300, 200], [238, 296, 110], [292, 282, 300], [340, 302, 60], [118, 312, 150]].forEach(([lx, ly, rot], i) => { s += fallLeaf(lx, ly, 5.5, rot, gcols[i % 4]); });
+    s += bale(-16, 282, 74, 26) + jack(22, 284, 36);
+    s += bale(312, 288, 64, 24);
+    // the crow: on the scarecrow's left arm at the end; it flaps up there from the front bale while the gourds arrive
+    const CX = f(SX - 40 * SK), CY = f(246 - 101 * SK);
+    s += `<g transform="translate(${CX} ${CY}) scale(${SK})"><g class="wv-crow">${crow(0, 0, 0.95)}` +
+      `<path class="wv-wing" style="opacity:0" d="M-2 -10Q8 -34 24 -30Q18 -20 10 -6Z" fill="#34313f" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/></g></g>`;
+    // the gourds: each parked on its step (lightest = lowest rank)
+    const size = Math.min(54, bw * 0.98);
+    for (let i = 0; i < n - 1; i++) {
+      const p = place[n - i];
+      s += `<g transform="translate(${f(p.x)} ${f(p.top + 2)})"><g class="wv-in" style="opacity:0"><image href="${items[i].src}" x="${f(-size / 2)}" y="${f(-size)}" width="${f(size)}" height="${f(size)}"/></g></g>`;
     }
-    for (let i = 0; i < n; i++) {
-      const cx = x0 + i * gap;
-      s += `<g transform="translate(${f(cx)} ${ground + 2})"><g class="${i === n - 1 ? "wv-champ" : "wv-in"}" style="opacity:0"><image href="${items[i].src}" x="${f(-size / 2)}" y="${f(-size)}" width="${f(size)}" height="${f(size)}"/></g></g>`;
-    }
-    // the champion's show stand, centre stage: it comes up as the giant grows (the line-up rolls across that spot)
-    const gx = 180, standTop = ground - 34;
-    s += `<g class="wv-stand" style="opacity:0">${stand(gx, standTop, ground + 4)}</g>`;
-    // the giant: the champion again, drawn big (with a finer outline), standing on the stand; it grows out of its
-    // spot at the end of the line
-    const G = 206, gy = standTop + 3, last = items[n - 1], big = (BY[last.src] && BY[last.src].big) || last.src;
-    s += `<g transform="translate(${gx} ${gy})"><g class="wv-giant" style="opacity:0"><image href="${big}" x="${-G / 2}" y="${-G * 0.96}" width="${G}" height="${G}"/></g></g>`;
-    // the rosette is pinned to the stand's velvet skirt, right under the giant
-    s += `<g transform="translate(${gx} ${standTop + 21})"><g class="wv-ros" style="opacity:0">${rosette(0, 0, 16)}` +
-      `<circle cx="0" cy="-14.8" r="2.3" fill="#f6c84c" stroke="${OL}" stroke-width="1.1"/></g></g>`;
+    const p1 = place[1], cS = 52, last = items[n - 1];
+    s += `<g transform="translate(${gx} ${f(p1.top + 3)})"><g class="wv-champ" style="opacity:0"><image href="${last.src}" x="${-cS / 2}" y="${-cS}" width="${cS}" height="${cS}"/></g></g>`;
+    // the giant: the champion again, drawn big (with a finer outline), standing on the grand stand; it grows out of
+    // the small one in the same spot
+    const G = 168, big = (BY[last.src] && BY[last.src].big) || last.src;
+    s += `<g transform="translate(${gx} ${f(p1.top + 3)})"><g class="wv-giant" style="opacity:0"><image href="${big}" x="${-G / 2}" y="${f(-G * 0.97)}" width="${G}" height="${G}"/></g></g>`;
+    // the rosette is pinned onto the giant itself, on its front at chest height (Jaime, 2026-12-31: "since the gourd is
+    // getting so large, let's put the ribbon right on it"); PIN says where it fits wholly inside each gourd's body
+    const pin = PIN[(BY[last.src] || {}).id] || PIN_ANY, [pu, pv, pr, prot, ptl] = pin;
+    const rx = gx + ((pu - 50) * G) / 100, ry = p1.top + 3 - G * 0.97 + (pv * G) / 100, rk = pr / 16;
+    s += `<g transform="translate(${f(rx)} ${f(ry)})"><g class="wv-ros" style="opacity:0">` +
+      `<circle cx="1.6" cy="2.4" r="${f(pr * 1.02)}" fill="#3a2418" opacity="0.28"/>${rosette(0, 0, pr, "small", prot, ptl)}` +
+      `<circle cx="${f(Math.sin((prot * Math.PI) / 180) * 14.8 * rk)}" cy="${f(-Math.cos((prot * Math.PI) / 180) * 14.8 * rk)}" r="${f(2.3 * Math.max(0.8, rk))}" fill="#f6c84c" stroke="${OL}" stroke-width="1.1"/></g></g>`;
+    // leaves: a few drifting down all along, then a flurry for the finale
     const cols = ["#e8963a", "#c8582c", "#e2b04f", "#b9692e"];
+    const tRos0 = 0.35 + n * (3.0 / n) + 0.55 + 1.75;
+    for (let i = 0; i < 14; i++) {
+      const d = f(tRos0 * Math.sqrt(i / 14) - 0.4), lx = 20 + ((i * 97) % 320);
+      s += `<g transform="translate(${lx} -14)"><g class="wv-drift" style="animation-delay:${Math.max(0, d)}s;opacity:0">${fallLeaf(0, 0, 6.5, i * 77, cols[(i + 1) % 4])}</g></g>`;
+    }
     for (let i = 0; i < 16; i++) {
-      const x = 12 + ((i * 53) % 336), d = (i % 5) * 0.23;
-      s += `<g transform="translate(${x} -14)"><g class="wv-leaf" style="animation-delay:${d}s">${fallLeaf(0, 0, 7, (i * 47) % 360, cols[i % cols.length])}</g></g>`;
+      const lx = 12 + ((i * 53) % 336), d = (i % 5) * 0.23;
+      s += `<g transform="translate(${lx} -14)"><g class="wv-leaf" style="animation-delay:${d}s">${fallLeaf(0, 0, 7, (i * 47) % 360, cols[i % cols.length])}</g></g>`;
     }
     stage.innerHTML = s;
     const q = (sel) => [...stage.querySelectorAll(sel)];
-    const gs = q(".wv-in"), tags = q(".wv-tag"), champ = stage.querySelector(".wv-champ"), giant = stage.querySelector(".wv-giant");
-    const standEl = stage.querySelector(".wv-stand"), ros = stage.querySelector(".wv-ros");
+    const gs = q(".wv-in"), champ = stage.querySelector(".wv-champ"), giant = stage.querySelector(".wv-giant"), ros = stage.querySelector(".wv-ros");
+    const drift = q(".wv-drift"), lampEls = q(".wv-lamp"), glow = stage.querySelector(".wv-glow"), moonB = stage.querySelector(".wv-moon");
+    const crowEl = stage.querySelector(".wv-crow"), wing = stage.querySelector(".wv-wing");
     const step = 3.0 / n, beats = [];
-    // the line-up: each gourd rolls in from the right edge and rocks to a stop
-    const roll = (el, i, t) => {
+    if (motion) at(0.05, () => drift.forEach((l) => l.classList.add("wv-leaf", "fall")));
+    // the line-up: each gourd rolls in along the ground from its nearer side, then hops up onto its step
+    const roll = (el, p, sz, t) => {
       beats.push(t + 0.55);
       at(t, () => {
         el.style.opacity = "1";
         if (motion) {
-          const dx = W - (x0 + i * gap) + 40, o = `0px ${-size / 2}px`;
-          el.style.transformOrigin = o;
-          el.animate([{ transform: `translateX(${dx}px) rotate(${Math.round(dx * 1.4)}deg)` },
-            { transform: "translateX(-3px) rotate(-8deg)", offset: 0.8 }, { transform: "translateX(0) rotate(0deg)" }], { duration: 700, easing: "cubic-bezier(.25,.7,.4,1)" });
+          const dx = p.side < 0 ? -(p.x + 40) : W - p.x + 40, dy = ground - p.top - 2, spin = Math.round((dx / (sz / 2)) * 40);
+          el.style.transformOrigin = `0px ${-sz / 2}px`;
+          el.animate([{ transform: `translate(${dx}px, ${dy}px) rotate(${spin}deg)` },
+            { transform: `translate(${f(dx * 0.22)}px, ${dy}px) rotate(${Math.round(spin * 0.18)}deg)`, offset: 0.55 },
+            { transform: `translate(${f(dx * 0.08)}px, ${Math.min(-18, -dy * 0.5)}px) rotate(0deg)`, offset: 0.76 },
+            { transform: "translate(0, 3px) scale(1.1, 0.88)", offset: 0.9 }, { transform: "translate(0, 0)" }], { duration: 760, easing: "cubic-bezier(.3,.65,.45,1)" });
         }
       });
-      at(t + 0.65, () => tags[i].setAttribute("visibility", "visible"));
     };
-    gs.forEach((el, i) => roll(el, i, 0.35 + i * step));
-    roll(champ, n - 1, 0.35 + (n - 1) * step);
-    // the champion grows: the line-up fades away (all the way: no ghosts behind the giant), the stand comes up, the
-    // giant swells out of its spot onto it, wobbles, and the rosette is pinned to the stand
+    gs.forEach((el, i) => roll(el, place[n - i], size, 0.35 + i * step));
+    roll(champ, p1, cS, 0.35 + (n - 1) * step);
+    // the lanterns light one by one, outside in, the last as the champion lands
+    const tLit0 = 0.95, tLit1 = 0.35 + (n - 1) * step + 0.6;
+    lampEls.forEach((el, j) => at(tLit0 + (j * (tLit1 - tLit0)) / (lampEls.length - 1), () => {
+      el.style.opacity = "1";
+      if (motion) el.animate([{ transform: "scale(0.6)", opacity: 0 }, { transform: "scale(1.15)", opacity: 1, offset: 0.6 }, { transform: "none", opacity: 1 }], { duration: 380, easing: "ease-out" });
+    }));
+    // the crow flaps up from the front bale onto the scarecrow's arm
+    const fdx = (52 - CX) / SK, fdy = (280 - CY) / SK;
+    if (motion) crowEl.style.transform = `translate(${f(fdx)}px, ${f(fdy)}px)`;
+    at(1.5, () => {
+      crowEl.style.transform = "";
+      if (!motion) return;
+      crowEl.animate([{ transform: `translate(${f(fdx)}px, ${f(fdy)}px)` }, { transform: `translate(${f(fdx * 0.6)}px, ${f(fdy * 0.2 - 60)}px) rotate(-8deg)`, offset: 0.55 },
+        { transform: "translate(0, -14px) rotate(4deg)", offset: 0.85 }, { transform: "none" }], { duration: 1200, easing: "ease-in-out" });
+      wing.style.transformOrigin = "0px -10px";
+      wing.animate([0, 1, 2, 3, 4, 5, 6, 7, 8].map((k) => ({ opacity: k < 8 ? 1 : 0, transform: `scaleY(${k % 2 ? -0.5 : 1})` })), { duration: 1150 });
+    });
+    // the champion grows GIANT on its grand stand, wobbles, and the rosette is pinned onto it
     const tGrow = 0.35 + n * step + 0.55, tRos = tGrow + 1.75, end = tRos + 2.0;
     beats.push(tGrow + 1.3);
     at(tGrow, () => {
-      gs.forEach((el) => { el.style.transition = "opacity 0.5s"; el.style.opacity = "0"; });
-      champ.style.opacity = "0"; tags.forEach((t) => t.setAttribute("visibility", "hidden"));
-      standEl.style.transition = motion ? "opacity 0.5s" : "none"; standEl.style.opacity = "1";
-      giant.style.opacity = "1";
+      champ.style.opacity = "0"; giant.style.opacity = "1"; glow.style.opacity = "1";
       if (motion) {
-        const sx = x0 + (n - 1) * gap - gx, k0 = size / G;
+        glow.style.transformOrigin = `${gx}px ${gcy}px`;
+        glow.animate([{ transform: "scale(0.1)", opacity: 0 }, { transform: "scale(1.08)", opacity: 1, offset: 0.7 }, { transform: "none", opacity: 1 }], { duration: 1500, easing: "ease-out" });
+        const k0 = cS / G;
         giant.animate([
-          { transform: `translate(${sx}px, -2px) scale(${k0})` },
-          { transform: `translate(${sx * 0.45}px, 0) scale(0.42)`, offset: 0.32 },
-          { transform: "translate(0, 0) scale(1.1, 0.92)", offset: 0.7 },
-          { transform: "translate(0, 0) scale(0.95, 1.06)", offset: 0.82 },
-          { transform: "translate(0, 0) scale(1.03, 0.98)", offset: 0.92 },
-          { transform: "translate(0, 0) scale(1)" }], { duration: 1550, easing: "ease-out" });
+          { transform: `scale(${k0})` },
+          { transform: "scale(0.45)", offset: 0.32 },
+          { transform: "scale(1.1, 0.92)", offset: 0.7 },
+          { transform: "scale(0.95, 1.06)", offset: 0.82 },
+          { transform: "scale(1.03, 0.98)", offset: 0.92 },
+          { transform: "scale(1)" }], { duration: 1550, easing: "ease-out" });
       }
     });
     at(tRos, () => {
       ros.style.opacity = "1";
+      // the moon brightens behind it all as the rosette goes on
+      moonB.style.transition = motion ? "opacity 0.9s" : "none"; moonB.style.opacity = "1";
       if (motion) {
         ros.animate([{ transform: "translateY(-170px) scale(0.5) rotate(-24deg)" }, { transform: "translateY(8px) scale(1.12) rotate(5deg)", offset: 0.7 }, { transform: "none" }], { duration: 650, easing: "ease-out" });
-        q(".wv-leaf").forEach((l) => l.classList.add("fall"));
+        q(".wv-leaf").forEach((l) => { if (!l.classList.contains("wv-drift")) l.classList.add("fall"); });
       }
     });
     function finish() {
-      [...gs, champ, giant, ros].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
-      gs.forEach((el) => { el.style.transition = "none"; el.style.opacity = "0"; });
-      champ.style.opacity = "0"; tags.forEach((t) => t.setAttribute("visibility", "hidden"));
-      standEl.style.transition = "none"; standEl.style.opacity = "1";
-      giant.style.opacity = "1"; ros.style.opacity = "1";
+      [...gs, champ, giant, ros, glow, crowEl, wing, ...lampEls].forEach((el) => el.getAnimations().forEach((a) => a.cancel()));
+      lampEls.forEach((el) => { el.style.opacity = "1"; });
+      glow.style.opacity = "1"; moonB.style.transition = "none"; moonB.style.opacity = "1"; crowEl.style.transform = "";
+      gs.forEach((el) => { el.style.opacity = "1"; });
+      champ.style.opacity = "0"; giant.style.opacity = "1"; ros.style.opacity = "1";
       q(".wv-leaf").forEach((l) => l.classList.remove("fall"));
+      drift.forEach((l) => l.classList.remove("wv-leaf"));
     }
     return { end, beats, champAt: tGrow, prizeAt: tRos, finish };
   }
