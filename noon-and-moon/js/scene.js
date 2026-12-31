@@ -55,15 +55,28 @@
     const mid = wide ? br.left + br.width / 2 : W / 2, amp = Math.min(16, W * .03), wl = 150;
     const wave = (dx) => { let d = `M${r1(mid + dx)} -10`; for (let y = 0; y <= H + 20; y += 20) d += ` L${r1(mid + dx + amp * Math.sin(y / wl * Math.PI))} ${y}`; return d; };
     const dayPath = wave(0) + ` L-10 ${H + 20} L-10 -10 Z`;
-    let s = `<svg class="nm-sky" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>${dayTile}${nightTile}` +
+    let s = `<svg class="nm-sky" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" aria-hidden="true"><defs>` +
       `<clipPath id="nmDayC"><path d="${dayPath}"/></clipPath><clipPath id="nmNightC"><path d="${wave(0)} L${W + 10} ${H + 20} L${W + 10} -10 Z"/></clipPath></defs>` +
-      `<rect width="${W}" height="${H}" fill="url(#nmNightP)"/><path d="${dayPath}" fill="url(#nmDayP)"/>` +
-      `<path d="${wave(0)}" fill="none" stroke="${O}" stroke-width="11"/><path d="${wave(0)}" fill="none" stroke="#f3a48c" stroke-width="7"/>`;
+      // glow-up 10 (2026-12-31): a real noon sky (deep blue overhead, paling to a warm glow at the hills) and a real
+      // night (inky indigo overhead to violet), the old little-sun / star wallpaper retired; a sunset band along the seam
+      `<linearGradient id="nmDayG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#4fb0ec"/><stop offset=".55" stop-color="#9ed7f6"/><stop offset="1" stop-color="#ffe2a8"/></linearGradient>` +
+      `<linearGradient id="nmNightG" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#151a4a"/><stop offset=".55" stop-color="#2c3479"/><stop offset="1" stop-color="#5d4f9e"/></linearGradient>` +
+      `<rect width="${W}" height="${H}" fill="url(#nmNightG)"/><path d="${dayPath}" fill="url(#nmDayG)"/>` +
+      `<path d="${wave(0)}" fill="none" stroke="#ff9f8a" stroke-width="26" opacity=".45"/><path d="${wave(0)}" fill="none" stroke="#ffbf8e" stroke-width="12" opacity=".9"/><path d="${wave(0)}" fill="none" stroke="#fff0c4" stroke-width="4"/>`;
+    // the night's own stars: many small ones, scattered by a fixed seed so the sky is the same every visit
+    { let seed = 9; const rnd = () => (seed = (seed * 16807) % 2147483647) / 2147483647;
+      const cnt = Math.round(W * H / 1500); let ds = "";
+      for (let i = 0; i < cnt; i++) {
+        const x = rnd() * W, y = rnd() * H, r = .9 + rnd() * 1.5, c = ["#ffffff", "#fff2bd", "#c9ccf2"][i % 3];
+        ds += `<circle cx="${r1(x)}" cy="${r1(y)}" r="${r1(r)}" fill="${c}"${i % 4 ? "" : ` class="nm-tw" style="--d:${r1(rnd() * 3)}s"`}/>`;
+      }
+      s += `<g clip-path="url(#nmNightC)">${ds}</g>`;
+    }
     // a few larger twinkling stars and clouds in the open sky
     const stars = [[.66, .06, 9], [.9, .14, 7], [.78, .27, 6], [.95, .42, 8], [.7, .5, 5], [.86, .62, 6]];
     s += stars.map(([x, y, r], i) => `<g class="nm-tw" style="--d:${(i * .55).toFixed(2)}s" transform="translate(${r1(W * x)} ${r1(H * y)})">${spark(0, 0, r * k / 6, "#fff2bd")}</g>`).join("");
     s += wide ? cloud(W * .04, H * .1, .5 * k) + cloud(W * .3, H * .05, .4 * k) + cloud(W * .02, H * .58, .42 * k)
-      : (tablet ? cloud(W * .03, H * .1, .5 * k) + cloud(W * .1, H * .5, .4 * k) : "");
+      : (tablet ? cloud(W * .03, H * .1, .5 * k) + cloud(W * .1, H * .5, .4 * k) : cloud(-8, H * .03, .3) + cloud(W * .02, H * .57, .3));
     if (!wide && br && br.width > 0) {
       const st0 = document.querySelector(".status"), sb0 = st0 ? st0.getBoundingClientRect().bottom : 0;
       const archTop = br.top - (parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--arch")) || 0);
@@ -125,6 +138,12 @@
     }
     // a small phone's board covers the far hill's ends: the cottage and observatory only where they show
     if (W >= 360) s += g(W * .1, farTop(W * .1) + 6, .82 * ks, COTTAGE) + g(W * .9, farTop(W * .9) + 6, .82 * ks, OBS);
+    // glow-up 10: house props on the far hill: two sunflowers by day, a lit hurricane lantern by night
+    if (window.HOUSE_PROPS) {
+      const P = window.HOUSE_PROPS, z = 34 * ks;
+      s += P.svg("sunflower", { x: W * .43, y: farTop(W * .43) + 4, size: z }) + P.svg("sunflower", { x: W * .47, y: farTop(W * .47) + 4, size: z * .8 });
+      s += P.svg("lantern", { x: W * .82, y: farTop(W * .82) + 4, size: z * .8, variant: 1 });
+    }
     if (!phone) s += hill(near, "#93ca72", "#3f5d88");
     const nearTop2 = nearTop;
     { const nearTop = phone ? farTop : nearTop2; const G2 = phone ? 60 : G;

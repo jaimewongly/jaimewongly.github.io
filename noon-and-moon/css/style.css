@@ -289,7 +289,7 @@ body::after { left: 50%; right: 0; inset: 0 0 0 50%; background: url("../img/nig
    night sky on the right meeting along a wavy dusk line, a big sun and crescent beside the board, and hills with a
    cottage, trees, a snail, an observatory and fireflies. The board is a wooden window with an arched top (a sun and a
    moon carved in it) and a sill. Flat fills only, one outline. */
-body { background: #ffcb8e; }
+body { background: #6fc0ee; }
 body::before, body::after { content: none; }
 .nm-scene { position: fixed; inset: 0; z-index: 0; pointer-events: none; overflow: hidden; }
 .nm-scene svg { position: absolute; left: 0; top: 0; display: block; overflow: visible; }
@@ -331,3 +331,17 @@ body::before, body::after { content: none; }
 .skip-chip[hidden] { display: none; }
 html { overflow-x: hidden; overscroll-behavior: none; }   /* the overflow-clip pattern: a win never widens the page */
 body { overflow-x: clip; }
+
+/* ---------- glow-up 10 (2026-12-31): a real noon and a real night ----------
+   The scene (js/scene.js) now has a deep-blue noon sky paling to a warm glow and an inky night full of small stars,
+   meeting along a sunset band. The window: a warmer honey frame with a darker bar between panes, and the arch is
+   split down the middle, gold behind the sun and night-blue behind the moon, with a ring of small studs. Pieces get
+   more charm in js/art.js (a second ring of short rays on the sun, craters and a little star for the moon). */
+.board { background: #c98a52; box-shadow: inset 0 0 0 2px #e2a868, 0 5px 0 #8a5a34; }
+.board::before {
+  background: url("../img/arch.svg?v=2") center 66% / auto 92% no-repeat, linear-gradient(90deg, #ffc65e 50%, #3a3f8c 50%);
+  box-shadow: inset 0 0 0 3px #e2a868, inset 0 0 0 5px #7a4e32; }
+.board::after { background: #b87a46; box-shadow: 0 4px 0 #7a4e32; }
+.cell { background-color: #e8f1ff; box-shadow: inset 0 0 0 1.5px #8a5a34; }
+.cell.given.s, .cell.dawn.s { background-color: #ffde85; }
+.cell.given.m, .cell.dawn.m { background-color: #d3cffc; }

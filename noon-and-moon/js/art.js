@@ -6,7 +6,7 @@ window.ART = (() => {
   const BLUSH = "#ffb0c0";
   const SUN = "#ffd45e";      // sun face
   const RAY = "#ffa94d";      // sun rays
-  const MOON = "#c9c8f6";     // soft periwinkle moon
+  const MOON = "#bdb8f6";     // periwinkle moon (a touch deeper, glow-up 10)
   const STAR = "#fff3a8";
   const SW = 2.2;             // main outline, 40-unit art
   const f = n => n.toFixed(2);
@@ -25,6 +25,18 @@ window.ART = (() => {
       const a = -Math.PI / 2 + (k * 2 * Math.PI) / n, w = 0.34, t = 0.07;
       const P = (ang, rr) => f(cx + rr * Math.cos(ang)) + " " + f(cy + rr * Math.sin(ang));
       d += `M${P(a - w, 10)} L${P(a - t, R - 1.6)} Q${P(a, R + 0.6)} ${P(a + t, R - 1.6)} L${P(a + w, 10)}Z`;
+    }
+    return d;
+  })();
+
+  // glow-up 10: eight short pale rays between the long ones, so the sun reads as a proper sunburst
+  const rays2 = (() => {
+    let d = "";
+    const n = 8, R = 15.6, cx = 20, cy = 20;
+    for (let k = 0; k < n; k++) {
+      const a = -Math.PI / 2 + Math.PI / n + (k * 2 * Math.PI) / n, w = 0.2;
+      const P = (ang, rr) => f(cx + rr * Math.cos(ang)) + " " + f(cy + rr * Math.sin(ang));
+      d += `M${P(a - w, 10)} L${P(a, R)} L${P(a + w, 10)}Z`;
     }
     return d;
   })();
@@ -61,7 +73,8 @@ window.ART = (() => {
       face = eye(16.3, 19.6) + eye(23.7, 19.6) +
         g(`<path d="M18 22.8 Q20 25 22 22.8" fill="none"/>`, 1.5);
     }
-    return svg(g(`<path d="${rays}" fill="${RAY}"/><circle cx="20" cy="20" r="12" fill="${SUN}"/>`) + cheeks + face, "pc sun " + mood);
+    const shine = `<path d="M12.6 15.6 Q14 12.4 17.4 11.4" fill="none" stroke="#fff0b8" stroke-width="1.6" stroke-linecap="round"/>`;
+    return svg(g(`<path d="${rays2}" fill="#ffcf5c"/><path d="${rays}" fill="${RAY}"/><circle cx="20" cy="20" r="12" fill="${SUN}"/>`) + shine + cheeks + face, "pc sun " + mood);
   };
 
   // The face sits in the middle of the crescent's fat part, eyes level.
@@ -77,10 +90,13 @@ window.ART = (() => {
       // sleepy: closed-eye smiles
       face = g(`<path d="M6.9 20.6 Q8.5 22.6 10.1 20.6 M12.8 20.6 Q14.4 22.6 16 20.6 M10.6 24.2 Q11.45 25.2 12.3 24.2" fill="none"/>`, 1.5);
     }
-    return svg(g(`<path d="${crescent}" fill="${MOON}"/>`) + cheeks + face, "pc moon " + mood);
+    // glow-up 10: two soft craters on the moon's back and a little star tucked in its curve
+    const craters = `<circle cx="9.2" cy="30.6" r="1.9" fill="#a39df0"/><circle cx="15.6" cy="33" r="1.2" fill="#a39df0"/><circle cx="7.4" cy="13.6" r="1.3" fill="#a39df0"/>`;
+    const tuck = star(30.6, 25.6, 3.6, "#fff3a8").replace('stroke-width="1.4"', 'stroke-width="1.1"');
+    return svg(g(`<path d="${crescent}" fill="${MOON}"/>`) + craters + cheeks + face + tuck, "pc moon " + mood);
   };
 
-  const star = (cx, cy, R, fill = STAR) => {
+  function star(cx, cy, R, fill = STAR) {
     let d = "";
     for (let k = 0; k < 10; k++) {
       const a = -Math.PI / 2 + (k * Math.PI) / 5, rr = k % 2 ? R * 0.5 : R;
