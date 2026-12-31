@@ -60,7 +60,7 @@
   const wanted = {}, asked = {};
   function maker() {
     if (worker === null) {
-      try { worker = new Worker('js/worker.js?v=1'); worker.onmessage = (e) => made(wanted[e.data.id], e.data.str); }
+      try { worker = new Worker('js/worker.js?v=20261231ng'); worker.onmessage = (e) => made(wanted[e.data.id], e.data.str); }
       catch (e) { worker = false; }   // no workers (opened from a file): make them here instead
     }
     return worker;
