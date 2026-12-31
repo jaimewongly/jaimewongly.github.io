@@ -28,7 +28,7 @@ body {
   font-family: var(--font); color: var(--text);
   /* the snowy village at Christmas twilight along the foot of the page, under a deep blue sky with small stars
      (glow-up 2026-12-31 b: real contrast; the village's lights and the window's garland carry the warmth) */
-  background: url("../img/scene.svg?v=7") center bottom / max(1200px, 100vw) auto repeat-x fixed,
+  background: url("../img/scene.svg?v=8") center bottom / max(1200px, 100vw) auto repeat-x fixed,
     url("../img/sky.svg?v=1") 0 0 / 300px 300px repeat fixed,
     linear-gradient(#18224f, #2a3a78 45%, #4b5a9e 78%, #7a78b4) fixed;
   background-color: #2a3a78;
@@ -39,10 +39,11 @@ button { font-family: inherit; }
 /* real little snowflakes drifting slowly down behind everything, two layers at two sizes and speeds;
    on wide screens they keep clear of the column the window sits in */
 body::before { content: ""; position: fixed; inset: 0; pointer-events: none; z-index: 0;
-  background-image: url("../img/flakes.svg?v=5"), url("../img/flakes.svg?v=5");
-  background-size: 420px 480px, 260px 297px; background-position: 0 0, 130px 90px;
+  background-image: url("../img/flakes.svg?v=5"), url("../img/flakes.svg?v=5"), url("../img/flakes.svg?v=5");
+  background-size: 420px 480px, 260px 297px, 330px 377px; background-position: 0 0, 130px 90px, 210px 240px;
   animation: drift 60s linear infinite; }
-@keyframes drift { to { background-position: 0 480px, 130px 387px; } }
+/* a third layer (2026-12-31 c): the snow falls a little thicker */
+@keyframes drift { to { background-position: 0 480px, 130px 387px, 210px 617px; } }
 @media (min-width: 760px) {
   body::before { -webkit-mask-image: linear-gradient(90deg, #000 calc(50% - 380px), transparent calc(50% - 300px), transparent calc(50% + 300px), #000 calc(50% + 380px));
     mask-image: linear-gradient(90deg, #000 calc(50% - 380px), transparent calc(50% - 300px), transparent calc(50% + 300px), #000 calc(50% + 380px)); }

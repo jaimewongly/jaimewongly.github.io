@@ -141,15 +141,7 @@
     // frost (picked 2026-12-20): soft scalloped drifts in the window's corners, biggest at the bottom,
     // plus a light sprinkle of tiny frosted dots. Only filled shapes, never lines, so it can't read as cracks.
     if (o.frost !== false) s += frost(n);
-    // glow-up (2026-12-31): one glass glint per patch, on its first (top-left) square, like light on old glass
-    const seen = {};
-    let gl = '';
-    for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) {
-      const ch = rows[r][c]; if (seen[ch]) continue; seen[ch] = 1;
-      const x = c + 0.2, y = r + 0.62;
-      gl += `M${f(x)} ${f(y)} L${f(x + 0.3)} ${f(y - 0.3)} M${f(x + 0.1)} ${f(y + 0.14)} L${f(x + 0.22)} ${f(y + 0.02)}`;
-    }
-    s += `<path class="glint" d="${gl}" stroke="#fffaf3" stroke-width="0.07" stroke-linecap="round" opacity=".9"/>`;
+    // (the glass glint streaks of 2026-12-31 were taken off the same day: Jaime doesn't like gleam effects)
     // white glazing lines between panes
     let g = '';
     for (let i = 1; i < n; i++) g += `M${i} 0V${n}M0 ${i}H${n}`;
@@ -205,11 +197,21 @@
     s += gr(x0 + tl * .2, y0 + h * .3, x0 + tl * .24, y0 + h * .55) + gr(x1 - t * .5, y0 + h * .2, x1 - t * .45, y0 + h * .4);
     s += gr(x0 + w * .25, y1 - t * .5, x0 + w * .55, y1 - t * .45);
     // the inside edge of the frame (the panes fill it right up to the rails: no painted band any more)
+    // a red painted bead round the inside edge (Christmas, 2026-12-31 c)
+    const bd = Math.min(0.07, t * 0.3);
+    s += `<rect x="${f(x0 + tl - bd)}" y="${f(y0 + tl - bd)}" width="${f(w - tl - t + 2 * bd)}" height="${f(h - tl - t + 2 * bd)}" rx="${f(t * 0.5 + bd)}" fill="#d23a48" stroke="${O}" stroke-width="${f(sw * 0.6)}"/>`;
     s += `<rect x="${f(x0 + tl)}" y="${f(y0 + tl)}" width="${f(w - tl - t)}" height="${f(h - tl - t)}" rx="${f(t * 0.5)}" fill="${C.card}" stroke="${O}" stroke-width="${f(sw * 0.8)}"/>`;
-    // a brass latch on the right rail (the left rail carries the counter lights, so no hinges)
-    const ly = y0 + h * .5;
-    s += `<rect x="${f(x1 - t * .82)}" y="${f(ly - t * .55)}" width="${f(t * .64)}" height="${f(t * 1.1)}" rx="${f(t * .14)}" fill="#e0bd72" stroke="${O}" stroke-width="${f(sw * .6)}"/>`;
-    s += `<path d="M${f(x1 - t * .5)} ${f(ly)} H${f(x1 + t * .32)}" stroke="${O}" stroke-width="${f(t * .3)}" stroke-linecap="round"/><path d="M${f(x1 - t * .5)} ${f(ly)} H${f(x1 + t * .32)}" stroke="#e0bd72" stroke-width="${f(t * .16)}" stroke-linecap="round"/><circle cx="${f(x1 + t * .34)}" cy="${f(ly)}" r="${f(t * .2)}" fill="#e0bd72" stroke="${O}" stroke-width="${f(sw * .5)}"/>`;
+    // the pine garland round the top, left and right of the frame (the counter bulbs on the top and left hang from it),
+    // coloured lights twinkling down the right side, a wreath in the top-left corner and a big red bow at the top right
+    const gw = Math.min(0.2, t * 0.85), gi = gw * 0.3;
+    const gx0 = x0 + gi, gy0 = y0 + gi, gx1 = x1 - gi;
+    s += rope(`M${f(gx0)} ${f(y1 - t * 0.6)} V${f(gy0)} H${f(gx1)} V${f(y1 - t * 0.6)}`, gw, sw);
+    {
+      const ya = gy0 + 0.75, yb = y1 - t * 1.2, k = Math.max(2, Math.round((yb - ya) / 0.75)), st = (yb - ya) / k;
+      for (let i = 0; i <= k; i++) s += light(gx1, ya + st * i, Math.min(0.11, gw * 0.6), (i + 1) % XB.length, sw, i, 0, true);
+    }
+    s += wreath(x0 + tl / 2 + 0.01, y0 + tl / 2 + 0.01, tl * 0.5, sw);
+    s += bow(gx1, gy0, 0.2, sw);
     // the sill: a top, a front face in shade, end brackets
     const sh = t * 1.25, sx = x0 - t * 0.9, sy = y1 - t * 0.35, sW = w + t * 1.8;
     s += `<rect x="${f(sx)}" y="${f(sy)}" width="${f(sW)}" height="${f(sh)}" rx="${f(sh * 0.3)}" fill="${C.sill}" stroke="${O}" stroke-width="${f(sw)}"/>`;
@@ -223,18 +225,20 @@
       return `<path d="${d}" fill="#fbfdff" stroke="${O}" stroke-width="${f(sw * 0.8)}" stroke-linejoin="round"/>` +
         `<path d="M${f(xa + bh * .4)} ${f(y + bh * .78)} H${f(xb - bh * .4)}" stroke="#d6e6f6" stroke-width="${f(bh * .22)}" stroke-linecap="round"/>`;
     };
-    s += bumps(x0 - t * 0.25, x1 + t * 0.25, y0 - t * 0.72, t * 0.95);
-    s += bumps(sx + t * 0.1, sx + sW - t * 0.1, sy - t * 0.55, t * 0.8);
-    // a strand of lights draped along the front of the sill (Christmas, 2026-12-31 b)
     {
-      const xa = sx + sh * 0.6, xb = sx + sW - sh * 0.6, k = Math.max(4, Math.round((xb - xa) / (t * 4.2))), w = (xb - xa) / k, y = sy + sh * 0.3, r = t * 0.36;
+      const bh = 0.27;
+      s += bumps(x0 + tl * 0.55, x1 - 0.2, gy0 - gw * 0.15 - bh * 0.95, bh);
+    }
+    s += bumps(sx + t * 0.1, sx + sW - t * 0.1, sy - t * 0.75, t * 1.05);
+    // a thick pine garland swagged along the front of the sill, a bright light at the foot of every swag and a red
+    // bow at every hook (Christmas, 2026-12-31 c)
+    {
+      const xa = sx + sh * 0.35, xb = sx + sW - sh * 0.35, k = Math.max(4, Math.round((xb - xa) / 0.8)), sg = (xb - xa) / k, y = sy + sh * 0.1;
       let d = `M${f(xa)} ${f(y)}`;
-      for (let i = 0; i < k; i++) d += ` Q${f(xa + w * (i + 0.5))} ${f(y + sh * 0.5)} ${f(xa + w * (i + 1))} ${f(y)}`;
-      s += `<path d="${d}" fill="none" stroke="#3a3348" stroke-width="${f(sw * 0.6)}"/>`;
-      for (let i = 0; i < k; i++) {
-        const bx = xa + w * (i + 0.5), by = y + sh * 0.12, [c, lit] = XB[(i + 2) % XB.length];
-        s += `<circle cx="${f(bx)}" cy="${f(by + r)}" r="${f(r)}" fill="${c}" stroke="${O}" stroke-width="${f(sw * 0.45)}"/><circle class="xb" style="animation-delay:-${f((i * 0.71) % 2.4)}s" cx="${f(bx - r * 0.2)}" cy="${f(by + r * 0.8)}" r="${f(r * 0.5)}" fill="${lit}"/>`;
-      }
+      for (let i = 0; i < k; i++) d += ` Q${f(xa + sg * (i + 0.5))} ${f(y + sh * 0.7)} ${f(xa + sg * (i + 1))} ${f(y)}`;
+      s += rope(d, gw * 0.9, sw);
+      for (let i = 0; i < k; i++) s += light(xa + sg * (i + 0.5), y + sh * 0.35, Math.min(0.1, sh * 0.3), (i + 2) % XB.length, sw, i + 3, 0, true);
+      for (let i = 0; i <= k; i++) s += bow(xa + sg * i, y, 0.13, sw);
     }
     // a pine sprig with two berries tucked in the sill snow (right end)
     const px = sx + sW - t * 3.2, py = sy - t * .35;
@@ -245,31 +249,41 @@
     return s;
   }
 
-  /* Christmas (glow-up 2026-12-31 b): a pine garland swagged across the top rail with a red bow at each hook and a
-     coloured light at the foot of every swag; each light's bright centre twinkles (.xb in style.css). Stays on the
-     frame, clear of the panes. */
-  const XB = [['#e8434f', '#ffb3a8'], ['#f2b43a', '#fff1b8'], ['#3f9a62', '#c8f5cf'], ['#4f8ad8', '#cfeaff'], ['#d9609e', '#ffd3ee']];
-  function garland(xa, xb, y, t, sw) {
-    const k = Math.max(3, Math.round((xb - xa) / (t * 4.6))), w = (xb - xa) / k, dip = t * 0.5;
-    let d = `M${f(xa)} ${f(y)}`;
-    for (let i = 0; i < k; i++) d += ` Q${f(xa + w * (i + 0.5))} ${f(y + dip * 2)} ${f(xa + w * (i + 1))} ${f(y)}`;
-    let s = `<path d="${d}" fill="none" stroke="${O}" stroke-width="${f(t * 0.8)}" stroke-linecap="round"/>` +
-      `<path d="${d}" fill="none" stroke="#3f7f5a" stroke-width="${f(t * 0.58)}" stroke-linecap="round"/>` +
-      `<path d="${d}" fill="none" stroke="#5f9f6e" stroke-width="${f(t * 0.12)}" stroke-linecap="round" stroke-dasharray="${f(t * 0.18)} ${f(t * 0.22)}"/>`;
-    for (let i = 0; i < k; i++) {
-      const bx = xa + w * (i + 0.5), by = y + dip + t * 0.18, [c, lit] = XB[i % XB.length], rx = t * 0.34, ry = t * 0.46;
-      s += `<rect x="${f(bx - rx * 0.55)}" y="${f(by - t * 0.06)}" width="${f(rx * 1.1)}" height="${f(t * 0.16)}" rx="${f(t * 0.04)}" fill="#4a4258"/>` +
-        `<ellipse cx="${f(bx)}" cy="${f(by + ry + t * 0.06)}" rx="${f(rx)}" ry="${f(ry)}" fill="${c}" stroke="${O}" stroke-width="${f(sw * 0.55)}"/>` +
-        `<ellipse class="xb" style="animation-delay:-${f((i * 0.83) % 2.4)}s" cx="${f(bx - rx * 0.15)}" cy="${f(by + ry + t * 0.02)}" rx="${f(rx * 0.5)}" ry="${f(ry * 0.6)}" fill="${lit}"/>`;
-    }
-    for (let i = 0; i <= k; i++) {
-      const bx = xa + w * i, r = t * 0.3;
-      s += `<g transform="translate(${f(bx)} ${f(y)})"><path d="M0 0 L${f(-r * 1.3)} ${f(-r * 0.7)} L${f(-r * 1.3)} ${f(r * 0.7)} Z M0 0 L${f(r * 1.3)} ${f(-r * 0.7)} L${f(r * 1.3)} ${f(r * 0.7)} Z" fill="#e8434f" stroke="${O}" stroke-width="${f(sw * 0.5)}" stroke-linejoin="round"/>` +
-        `<path d="M0 0 L${f(-r * 0.7)} ${f(r * 1.6)} M0 0 L${f(r * 0.7)} ${f(r * 1.6)}" stroke="${O}" stroke-width="${f(r * 0.62)}" stroke-linecap="round"/><path d="M0 0 L${f(-r * 0.7)} ${f(r * 1.6)} M0 0 L${f(r * 0.7)} ${f(r * 1.6)}" stroke="#e8434f" stroke-width="${f(r * 0.36)}" stroke-linecap="round"/>` +
-        `<circle r="${f(r * 0.45)}" fill="#c9343f" stroke="${O}" stroke-width="${f(sw * 0.45)}"/></g>`;
-    }
-    return s;
+  /* Christmas, bolder (2026-12-31 c). rope: a thick pine garland along a path (outline, dark and light needles, a few
+     red berries); light: one round coloured light on a socket, its centre twinkles (.xb); wreath; bow */
+  function rope(d, gw, sw) {
+    return `<path d="${d}" fill="none" stroke="${O}" stroke-width="${f(gw + sw * 1.6)}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="none" stroke="#2f6e4c" stroke-width="${f(gw)}" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="none" stroke="#4f9a64" stroke-width="${f(gw * 0.62)}" stroke-dasharray="${f(gw * 0.22)} ${f(gw * 0.3)}" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="none" stroke="#7cc07e" stroke-width="${f(gw * 0.2)}" stroke-dasharray="${f(gw * 0.12)} ${f(gw * 0.7)}" stroke-dashoffset="${f(gw * 0.2)}" stroke-linejoin="round"/>` +
+      `<path d="${d}" fill="none" stroke="#e8434f" stroke-width="${f(gw * 0.3)}" stroke-dasharray="0 ${f(gw * 3.1)}" stroke-linecap="round"/>`;
   }
+  function light(x, y, r, ci, sw, i, rot = 0, centred = false) {
+    const [c, lit] = XB[ci % XB.length], cy = centred ? 0 : r * 1.25;
+    return `<g transform="translate(${f(x)} ${f(y)}) rotate(${rot})">` + (centred ? '' : `<rect x="${f(-r * 0.45)}" y="${f(-r * 0.2)}" width="${f(r * 0.9)}" height="${f(r * 0.55)}" rx="${f(r * 0.15)}" fill="#2f5a43" stroke="${O}" stroke-width="${f(sw * 0.4)}"/>`) +
+      `<circle cx="0" cy="${f(cy)}" r="${f(r * 1.6)}" fill="${lit}" opacity=".35"/>` +
+      `<circle cx="0" cy="${f(cy)}" r="${f(r)}" fill="${c}" stroke="${O}" stroke-width="${f(sw * 0.5)}"/>` +
+      `<circle class="xb" style="animation-delay:-${f((i * 0.71) % 2.4)}s" cx="0" cy="${f(cy - r * 0.05)}" r="${f(r * 0.5)}" fill="${lit}"/></g>`;
+  }
+  function wreath(x, y, R, sw) {
+    const g = R * 0.42, rr = R - g / 2;
+    let s = `<g transform="translate(${f(x)} ${f(y)})"><circle r="${f(rr)}" fill="#d9a97c" stroke="${O}" stroke-width="${f(g + sw * 1.6)}"/>` +
+      `<circle r="${f(rr)}" fill="none" stroke="#2f6e4c" stroke-width="${f(g)}"/>` +
+      `<circle r="${f(rr)}" fill="none" stroke="#4f9a64" stroke-width="${f(g * 0.6)}" stroke-dasharray="${f(g * 0.25)} ${f(g * 0.3)}"/>`;
+    for (let i = 0; i < 6; i++) {
+      const a = (i / 6) * Math.PI * 2 + 0.3;
+      s += `<circle cx="${f(Math.cos(a) * rr)}" cy="${f(Math.sin(a) * rr)}" r="${f(g * 0.2)}" fill="#e8434f" stroke="${O}" stroke-width="${f(sw * 0.35)}"/>`;
+    }
+    return s + `</g>` + bow(x, y + rr, R * 0.42, sw);
+  }
+  function bow(x, y, r, sw) {
+    return `<g transform="translate(${f(x)} ${f(y)})"><path d="M0 0 L${f(-r * 0.6)} ${f(r * 1.5)} M0 0 L${f(r * 0.6)} ${f(r * 1.5)}" stroke="${O}" stroke-width="${f(r * 0.5)}" stroke-linecap="round"/><path d="M0 0 L${f(-r * 0.6)} ${f(r * 1.5)} M0 0 L${f(r * 0.6)} ${f(r * 1.5)}" stroke="#e8434f" stroke-width="${f(r * 0.28)}" stroke-linecap="round"/>` +
+      `<path d="M0 0 C${f(-r * 0.4)} ${f(-r * 0.9)} ${f(-r * 1.4)} ${f(-r * 0.7)} ${f(-r * 1.2)} 0 C${f(-r * 1.4)} ${f(r * 0.7)} ${f(-r * 0.4)} ${f(r * 0.6)} 0 0 Z M0 0 C${f(r * 0.4)} ${f(-r * 0.9)} ${f(r * 1.4)} ${f(-r * 0.7)} ${f(r * 1.2)} 0 C${f(r * 1.4)} ${f(r * 0.7)} ${f(r * 0.4)} ${f(r * 0.6)} 0 0 Z" fill="#e8434f" stroke="${O}" stroke-width="${f(sw * 0.5)}" stroke-linejoin="round"/>` +
+      `<circle r="${f(r * 0.32)}" fill="#c9343f" stroke="${O}" stroke-width="${f(sw * 0.45)}"/></g>`;
+  }
+
+  /* the Christmas light colours: [glass, bright centre] */
+  const XB = [['#e8434f', '#ffb3a8'], ['#f2b43a', '#fff1b8'], ['#3f9a62', '#c8f5cf'], ['#4f8ad8', '#cfeaff'], ['#d9609e', '#ffd3ee']];
 
   /* an inset outline around one region (for hints and mistakes) */
   function regionOutline(rows, L, colr, w) {
@@ -306,7 +320,7 @@
     const E = o.edge || 0.3, sw = o.sw || 0.03, s1 = 1, gap = 0.4;
     const wireAt = -E - 0.17;        // the wire runs along the outer half of the rail; the bulbs hang in towards the board
     // the wire: a gentle droop between bulbs, top rail then left rail, from the corner
-    let w = `M${f(wireAt)} ${f(wireAt)}`, wl = `M${f(wireAt)} ${f(wireAt)}`;
+    let w = `M0 ${f(wireAt)}`, wl = `M${f(wireAt)} 0`;
     const step = 1 / need;
     for (let i = 0; i < n * need; i++) {
       const a = i * step, b = (i + 1) * step;
