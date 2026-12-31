@@ -671,9 +671,9 @@ const Save = {
     }
     return d.run;
   },
-  // A day is done. Tomorrow always comes. It's a little busier than today if today went fine (two stars
-  // or three) and a little quieter if it didn't (one star), so nobody gets stuck against days that are
-  // too much for their kitchen.
+  // A day is done. Tomorrow always comes. It's a little busier than today if today went fine (at least 60%
+  // of the coin goal; the old two or three stars) and a little quieter if it didn't, so nobody gets stuck
+  // against days that are too much for their kitchen.
   endDay(fine, coins) {
     const r = this.run();
     r.day += 1;

@@ -416,8 +416,7 @@ window.ARCADE_GAMES = [
     read(s) {
       const d = s.json("sunnyslice.rush");
       if (!d) return;
-      const stars = s.vals(d.dayStars).reduce((a, b) => a + b, 0);
-      return { stats: [stars && `★ ${stars}`, d.served && `${d.served} served`] };
+      return { stats: [d.served && `${d.served} served`] };
     },
   },
   {
