@@ -179,8 +179,9 @@ button { cursor: pointer; }
 @media (max-height: 640px) and (max-width: 520px) and (orientation: portrait) {
   .screen { gap: 6px; } .top { gap: 6px; }
   .hf .hf-tag { display: none; }
-  .hint-slot { position: relative; min-height: 0; height: 0; margin: -6px 0 0; z-index: 5; }
-  .hint-slot .hint-toast { position: absolute; bottom: 4px; left: 50%; transform: translateX(-50%); width: max-content; max-width: 100%; }
+  /* the tip line keeps a slim two-line slot of its own under the beach, so a tip never covers the bottom row (2026-12-31) */
+  .hint-slot { min-height: 38px; margin: -3px 0; }
+  .hint-toast { font-size: 0.78rem; line-height: 1.15; padding: 3px 12px; }
   .hint-slot .hint-toast.show { animation: none; }
   .tool { min-height: 40px; }
 }

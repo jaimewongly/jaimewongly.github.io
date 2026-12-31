@@ -259,3 +259,17 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .pad button.lifted { opacity: 0.5; }
 .wi.drop-ok .slot { border: 3px solid #e0a21a; background: #fff1b8; color: transparent; box-shadow: 0 0 0 4px #ffe39a, 0 0 16px 6px rgba(255, 205, 80, 0.75); transform: scale(1.07); transition: transform 0.12s, box-shadow 0.12s; }
 .pad button.drop-ok { box-shadow: 0 0 0 4px #ffe39a, 0 0 16px 6px rgba(255, 205, 80, 0.75); }
+
+/* hold a picture to see it bigger (2026-12-31, js/app.js peek): a paper bubble with the picture and its name, its tail
+   pointing at the picture held; it pops in and goes when the finger lifts */
+.peek { position: fixed; z-index: 60; pointer-events: none; display: flex; flex-direction: column; align-items: center; gap: 2px;
+  padding: 10px 14px 8px; background: var(--paper); border: 3px solid var(--ink); border-radius: 20px; box-shadow: 0 4px 0 var(--ledge);
+  transform-origin: var(--tail, 50%) 100%; animation: peek-in .16s ease-out both; }
+.peek.below { transform-origin: var(--tail, 50%) 0; }
+.peek img { display: block; width: 132px; height: 132px; object-fit: contain; }
+.peek span { max-width: 180px; font-size: 0.95rem; font-weight: 600; line-height: 1.15; text-align: center; color: var(--text); }
+.peek::after { content: ""; position: absolute; left: var(--tail, 50%); bottom: -9px; width: 14px; height: 14px; margin-left: -7px;
+  background: var(--paper); border-right: 3px solid var(--ink); border-bottom: 3px solid var(--ink); transform: rotate(45deg); }
+.peek.below::after { bottom: auto; top: -9px; transform: rotate(225deg); }
+@keyframes peek-in { from { transform: scale(.55); opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .peek { animation: none; } }

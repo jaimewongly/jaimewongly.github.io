@@ -204,10 +204,14 @@
     const t = $("tray");
     const waiting = blocks.map((b, j) => [b, j]).filter(([b]) => b.state === "tray" || b.state === "held");
     if (!waiting.length) { t.innerHTML = `<div class="empty">All placed. Letting it settle…</div>`; placeCue(); return; }
-    t.classList.toggle("many", waiting.length > 5);
+    // Jaime 12-31: the tray's size is decided ONCE per level (from every block, at any turn) and never changes as
+    // pieces leave it or turn, so the board above never jumps between one and two rows
+    const fresh = trayFit.level !== level || trayFit.w !== t.clientWidth;
+    if (fresh) { trayFit = { level, w: t.clientWidth, h: 0 }; t.style.minHeight = ""; }
+    t.classList.toggle("many", blocks.length > 5);
     // one shared scale for the whole level, so a bigger piece always looks bigger; if the pieces would not
     // fit, they all shrink together (the tray can still scroll sideways as a last resort)
-    const dims = blocks.map(b => { const e = ART.extent(b.k, b.angle); return [e.maxX - e.minX, e.maxY - e.minY]; });
+    const dims = blocks.map(b => { let w = 0, h = 0; for (let a = 0; a < Math.PI; a += Math.PI / 12) { const e = ART.extent(b.k, a); w = Math.max(w, e.maxX - e.minX); h = Math.max(h, e.maxY - e.minY); } return [w, h]; });
     const many = t.classList.contains("many"), minW = many ? 40 : 44, gaps = 8 * (blocks.length - 1), avail = Math.max(220, t.clientWidth - 28);
     const across = px => gaps + dims.reduce((a, d) => a + Math.max(minW, d[0] * px + 14), 0);   // each button: the piece plus padding, never under minW
     const fitTo = (room, px) => {                                                              // shrink them all together until they fit
@@ -219,12 +223,18 @@
     };
     const pad = matchMedia("(min-width: 700px) and (min-height: 1000px)").matches;   // a tall iPad: bigger pieces in a taller tray
     const FLOOR = 0.28, top = Math.min(pad ? 0.7 : 0.5, (many ? 40 : 48) * (pad ? 1.4 : 1) / Math.max(...dims.map(d => d[1])));
-    let px = fitTo(avail, top), wrap = false;
-    if (px < FLOOR) { px = Math.max(FLOOR, Math.min(top, fitTo(2 * avail - 80, top))); wrap = true; }   // too small in one row: use two rows instead
-    t.classList.toggle("wrap", wrap);
+    if (fresh) {
+      let px = fitTo(avail, top), wrap = false;
+      if (px < FLOOR) { px = Math.max(FLOOR, Math.min(top, fitTo(2 * avail - 80, top))); wrap = true; }   // too small in one row: use two rows instead
+      trayFit.px = px; trayFit.wrap = wrap;
+    }
+    const px = trayFit.px;
+    t.classList.toggle("wrap", trayFit.wrap);
     t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}${lockedOut(j) ? " locked" : ""}" data-j="${j}" aria-label="${SAY[b.k] || b.k} block${b.spec.heavy ? ", heavy basalt" : ""}${b.spec.vanish ? ", vanishes" : ""}${lockedOut(j) ? ", locked until you place the ones before it" : ""}">${ART.blockSVG(b.k, b.angle, b.look, 56, px)}</button>`).join("");
+    if (t.offsetHeight > trayFit.h) { trayFit.h = t.offsetHeight; t.style.minHeight = trayFit.h + "px"; }   // only ever grows within a level
     placeCue();
   }
+  let trayFit = { level: null, h: 0 };
   // "Tap to turn": a small cue over a tray block, shown on the first two levels played until the player has
   // turned something with a tap; then it's remembered and never shown again
   let cueOn = false;

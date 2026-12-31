@@ -222,3 +222,8 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+/* the page sky's clouds drift a little to and fro (backdrop pass 2026-12-31) */
+.page-wall .rg-drift { animation: rg-drift 15s ease-in-out infinite alternate; }
+.page-wall .rg-drift.b { animation-duration: 21s; animation-direction: alternate-reverse; }
+@keyframes rg-drift { from { transform: translateX(-9px); } to { transform: translateX(9px); } }
+@media (prefers-reduced-motion: reduce) { .page-wall .rg-drift { animation: none; } }
