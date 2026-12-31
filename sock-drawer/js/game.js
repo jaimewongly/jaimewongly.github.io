@@ -445,12 +445,11 @@
     cur.prev = analyse(); render(); persist();
   }
   $("undo").onclick = undo;
+  // Start over acts straight away (house rule 2026-12-30); Undo brings the board back
   $("restart").onclick = () => {
     if (!cur || cur.won) return;
-    ask("Start over?", "This clears every sock and dot (the clock keeps going).", "Start over", () => {
-      cur.hist.push(snapshot()); cur.st = new Int8Array(cur.G.N); cur.focus = null; cur.prev = analyse(); AU.buzz("light");
-      say(opener(), "idle"); render(); persist();
-    });
+    cur.hist.push(snapshot()); cur.st = new Int8Array(cur.G.N); cur.focus = null; cur.prev = analyse(); AU.buzz("light");
+    say(opener(), "idle"); render(); persist();
   };
   function hint() {
     if (!cur || cur.won) return;
@@ -685,11 +684,10 @@
   }
   $("segSize").onclick = (e) => { const b = e.target.closest("button"); if (b) switchTo(+b.dataset.v, save.tier); };
   $("segTier").onclick = (e) => { const b = e.target.closest("button"); if (b) switchTo(save.size, +b.dataset.v); };
-  // New: a fresh puzzle of this kind; a board with socks or dots on it asks first
+  // New: a fresh puzzle of this kind, straight away (house rule 2026-12-30: no "are you sure?")
   $("newBtn").onclick = () => {
     if (!cur) return;   // one is already being made
-    if (!cur.won && cur.st.some((v) => v)) ask("Start a new puzzle?", "The socks and dots on this board will be put away.", "New puzzle", () => playEndless(save.size, save.tier, true));
-    else playEndless(save.size, save.tier, true);
+    playEndless(save.size, save.tier, true);
   };
 
   function drawSnd() {

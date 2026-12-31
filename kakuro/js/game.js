@@ -143,12 +143,10 @@
     const b = cur && E(cur.ek).best;
     clock.best = b || null;
   }
-  // New: a fresh puzzle of this kind; a puzzle with numbers or notes in it asks first
-  const underWay = () => cur && !won && (vals.some((v) => v) || notes.some((v) => v) || xout.some((v) => v));
+  // New: a fresh puzzle of this kind, straight away (house rule 2026-12-30: no "are you sure?")
   function askNew() {
     if (isWaiting()) return;
-    if (underWay()) { $("newOverlay").classList.remove("hidden"); $("newNo").focus(); }
-    else openEndless(eKey(eSize, eDiff), true);
+    newNow();
   }
   function closeNew() { $("newOverlay").classList.add("hidden"); }
   function newNow() {
@@ -329,10 +327,10 @@
     syncCands(false);
     Sound.play("erase"); Sound.buzz("light"); render(); save();
   }
-  // Start over asks first, in a house sheet (not the browser's own confirm())
+  // Start over acts straight away (house rule 2026-12-30); Undo brings the board back
   function restart() {
     if (won) return;
-    $("askOverlay").classList.remove("hidden"); $("askNo").focus();
+    restartNow();
   }
   function closeAsk() { $("askOverlay").classList.add("hidden"); }
   function restartNow() {

@@ -208,7 +208,7 @@ class TitleScene extends Phaser.Scene {
     addButton(this, lx, by, 360, 88, run.day > 1 ? 'Play Day ' + run.day : 'Open the shop!', { size: 36, kind: 'go',
       onClick: () => goTo(this, 'Kitchen', run.day > 1 ? { mode: 'upgrade' } : {}) }).setDepth(4);
     if (run.day > 1 || Save.coins > 0 || Object.keys(Save.data.upgrades).length) {
-      const so = addButton(this, lx, by + (portrait ? 196 : 190), 168, 44, 'Start over', { size: 21, onClick: () => this.askStartOver() }).setDepth(4);
+      const so = addButton(this, lx, by + (portrait ? 196 : 190), 168, 44, 'Start over', { size: 21, onClick: () => { Save.reset(); this.scene.restart(); } }).setDepth(4);   // straight away (house rule 2026-12-30: no "are you sure?")
       this.startOverBtn = so;
     }
     addButton(this, lx, by + 106, 360, 74, 'Kitchen Shop', { size: 30, kind: 'warm', onClick: () => goTo(this, 'Shop', { back: 'Title' }) }).setDepth(4);
@@ -217,23 +217,5 @@ class TitleScene extends Phaser.Scene {
     addArcadeButton(this, 50, 50).setDepth(5);
     addMuteButton(this, 120, 50).setDepth(5);
     addMusicButton(this, 190, 50).setDepth(5);
-  }
-
-  // "Start over" asks first: it's the one thing here that can't be undone.
-  askStartOver() {
-    if (this.askO) return;
-    const { W, H } = stageOf(this), cx = W / 2, cy = H / 2;
-    const o = this.askO = this.add.container(0, 0).setDepth(30);
-    const g = this.add.graphics();
-    g.fillStyle(0xfffaf3, 0.7).fillRect(-200, -200, W + 400, H + 400);
-    drawCard(g, cx - 290, cy - 150, 580, 300, { r: 28 });
-    const blocker = this.add.zone(cx, cy, W + 400, H + 400).setInteractive();
-    blocker.on('pointerdown', (p, lx, ly, ev) => ev.stopPropagation());
-    o.add([g, blocker]);
-    const run = Save.run();
-    o.add(addText(this, cx, cy - 98, 'Start a new pizzeria?', 38, THEME.red, { fontStyle: '600' }).setOrigin(0.5));
-    o.add(addText(this, cx, cy - 26, 'You\'re on Day ' + run.day + '. Starting over goes back to Day 1,\nwith no coins and nothing bought.', 23, THEME.ink, { align: 'center', lineSpacing: 4 }).setOrigin(0.5));
-    o.add(addButton(this, cx - 138, cy + 84, 250, 64, 'Keep my pizzeria', { size: 25, kind: 'go', onClick: () => { o.destroy(); this.askO = null; } }));
-    o.add(addButton(this, cx + 138, cy + 84, 250, 64, 'Start over', { size: 25, onClick: () => { Save.reset(); this.scene.restart(); } }));
   }
 }

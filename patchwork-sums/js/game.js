@@ -151,12 +151,10 @@
     closeNew();
     openEndless(lv, false);
   }
-  // New: a fresh puzzle of this blend; a board with numbers or notes on it asks first
-  const underWay = () => cur && !won && (vals.some((v) => v) || notes.some((v) => v));
+  // New: a fresh puzzle of this blend, straight away (house rule 2026-12-30: no "are you sure?")
   function askNew() {
     if (waitingFor === level) return;
-    if (underWay()) { $("newOverlay").classList.remove("hidden"); $("newNo").focus(); }
-    else openEndless(level, true);
+    openEndless(level, true);
   }
   function closeNew() { $("newOverlay").classList.add("hidden"); }
   function newNow() { closeNew(); openEndless(level, true); }
@@ -437,10 +435,10 @@
     save();
   }
 
-  // Start over asks first, in a house sheet (not the browser's own confirm())
+  // Start over acts straight away (house rule 2026-12-30); Undo brings the board back
   function restart() {
     if (won) return;   // a solved puzzle stays solved (undo and erase skip it too)
-    $("askOverlay").classList.remove("hidden"); $("askNo").focus();
+    restartNow();
   }
   function closeAsk() { $("askOverlay").classList.add("hidden"); }
   function restartNow() {

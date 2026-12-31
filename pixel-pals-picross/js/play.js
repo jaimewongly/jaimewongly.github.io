@@ -591,7 +591,11 @@ class PlayScene extends Phaser.Scene {
   restartPuzzle() {
     Sfx.buzz('light');
     Store.clearBoard(this.p.id);
-    UNDO[this.p.id] = [];
+    // mid-puzzle, the whole clear is one undo step, so Undo brings the board back (a solved picture's Play again starts afresh)
+    const back = [];
+    if (!this.locked) this.cells.forEach((row, r) => row.forEach((s, c) => { if (s !== EMPTY) back.push({ r, c, prev: s }); }));
+    if (back.length) this.undo.push(back);
+    else UNDO[this.p.id] = [];
     this.scene.restart({ index: this.index });
   }
 

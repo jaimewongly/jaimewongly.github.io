@@ -199,14 +199,9 @@ const HUD = (() => {
     $('mark-btn').addEventListener('click', () => scene && scene.setTool('mark'));
     $('undo-btn').addEventListener('click', () => scene && scene.doUndo());
     $('hint-btn').addEventListener('click', () => scene && scene.hint());
+    // Restart acts straight away (house rule 2026-12-30: no "Sure?"); Undo brings the board back
     $('clear-btn').addEventListener('click', () => {
       if (!scene) return;
-      if (!clearArmed) {
-        const b = $('clear-btn');
-        b.textContent = 'Sure?'; b.classList.add('warn');
-        clearArmed = setTimeout(disarmClear, 2400);
-        return;
-      }
       disarmClear();
       scene.restartPuzzle();
     });
