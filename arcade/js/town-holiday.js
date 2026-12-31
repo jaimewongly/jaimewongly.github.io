@@ -339,7 +339,7 @@
     // the blimp dresses up too, a little bigger so it reads on a phone (before the spot finder measures it)
     const bk = BLIMP_OF[id], bg = bk && svg.querySelector(".mv-float > g[transform]");
     if (bg) {
-      bg.innerHTML = BLIMP[bk](dark); bg.setAttribute("transform", bg.getAttribute("transform").replace(/scale\([^)]*\)/, "scale(.82)"));
+      bg.innerHTML = bk === "party" ? `<g transform="translate(0 11)">${BLIMP[bk](dark)}</g>` : BLIMP[bk](dark); bg.setAttribute("transform", bg.getAttribute("transform").replace(/scale\([^)]*\)/, "scale(.82)"));
       bg.querySelectorAll("[fill],[stroke]").forEach((el) => { if (el.closest(".hol-lit")) return; ["fill", "stroke"].forEach((a) => { const v = el.getAttribute(a); if (v && v[0] === "#") el.setAttribute(a, tint(v)); }); });
     }
     const G = geometry(svg, layout), { wide, D, K } = G;
@@ -389,13 +389,13 @@
         const mg = svg.querySelector(`g[transform="translate(${MOON[0]} ${MOON[1]})"]`);
         const hm = `<circle r="19" fill="none" stroke="#ffc27a" stroke-width="2" opacity=".5"/><circle r="12.5" fill="#ffb05c" stroke="#c9773a" stroke-width="1.4"/><circle cx="-4" cy="-3" r="2.4" fill="#f59a48"/><circle cx="3.6" cy="3.4" r="1.7" fill="#f59a48"/><circle cx="4" cy="-4.6" r="1.1" fill="#f59a48"/>`;
         if (mg) mg.innerHTML = hm; else add(`<g transform="translate(${MOON[0] + (wide ? 30 : 32)} ${MOON[1] + 4})">${hm}</g>`, firstB, true);
-        html += lit(strings(HB, 7));
       }
+      html += lit(strings(HB, full ? 7 : 6));
       eavesAll(HB, 7, 2.2, true);
       if (night) svg.querySelectorAll(".sn-lit").forEach((e) => { if (e.getAttribute("fill")) e.setAttribute("fill", "#ffad4a"); });
       // jack-o'-lanterns by the doors, more out on the lawn; hay bales with a pumpkin
-      P(steps, full ? 20 : 16, 14 * Z, 14 * Z).forEach(([x, y]) => { front += lit(jack(x, y, 1.15 * Z, true, dark)); });
-      P(lawn(7), full ? 20 : 14, 16 * Z, 14 * Z, { m: 2 }).forEach(([x, y], i) => { front += i % 3 === 0 ? hay(x, y) + lit(jack(x - 3, y - 7, .75, true, dark)) : lit(jack(x, y, (.95 + (i % 2) * .2) * Z, true, dark)); });
+      P(steps, full ? 20 : 16, 14 * Z, 14 * Z, { m: 1 }).forEach(([x, y]) => { front += lit(jack(x, y, 1.15 * Z, true, dark)); });
+      P(lawn(7), full ? 24 : 18, 16 * Z, 14 * Z, { m: 1 }).forEach(([x, y], i) => { front += i % 3 === 0 ? hay(x, y) + lit(jack(x - 3, y - 7, .75, true, dark)) : lit(jack(x, y, (.95 + (i % 2) * .2) * Z, true, dark)); });
       if (full) {
         P(lawn(19), 1, 22, 14, { m: 4 }).forEach(([x, y]) => { front += cauldron(x, y); });
         P(lawn(23), wide ? 7 : 5, 20 * Z, 24 * Z, { m: 3 }).forEach(([x, y], i) => { front += lit(ghost(x, y - 8 * Z, 1.25 * Z, i % 2 ? -.6 : .6, dark)); });
@@ -469,7 +469,7 @@
       if (eaves) G.blds.forEach(({ id: bid, el }, i) => {
         if (bid === "island" || bid === "speedway") return;
         const w = eaves(el); if (!w || w.width < 24) return;
-        const r = Math.min(10, Math.max(5.5, w.width * .17), w.height * .4), cx = w.x + w.width / 2, cy = w.y + r + 1.5, a = i * 1.7;
+        const r = Math.min(10, Math.max(5.5, w.width * .17), w.height * .4), cx = w.x + w.width / 2, cy = w.y - r * .1, a = i * 1.7;   // peeking over the eaves, clear of the windows and doors
         const eye = (x) => `<circle cx="${f(x)}" cy="${f(cy)}" r="${f(r)}" fill="#fffaf0" stroke="${INK}" stroke-width="1.5"/><circle cx="${f(x + Math.cos(a) * r * .42)}" cy="${f(cy + Math.sin(a) * r * .42)}" r="${f(r * .52)}" fill="#3f3a52"/><circle cx="${f(x + Math.cos(a) * r * .42 - r * .18)}" cy="${f(cy + Math.sin(a) * r * .42 - r * .18)}" r="${f(r * .14)}" fill="#fffaf0"/>`;
         const g = document.createElementNS(NS, "g"); g.setAttribute("class", "hol hol-lit"); g.setAttribute("aria-hidden", "true"); g.innerHTML = eye(cx - r * 1.08) + eye(cx + r * 1.08); el.appendChild(g);
       });
