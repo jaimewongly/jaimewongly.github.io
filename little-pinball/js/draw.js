@@ -57,6 +57,8 @@ window.PB_DRAW = (() => {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);     // the edges outside the table are see-through
     if (still) ctx.drawImage(still, 0, 0);
     ctx.setTransform(px, 0, 0, px, -VIEW.x * px, -VIEW.y * px);
+    // the words on the ticket-booth marquee painted over the drain (written here so they are in Fredoka)
+    text(ctx, 'ADMIT ONE', 166, 611, F(600, 13), '#fff0d4');
 
     // lights on the playfield
     const LANE_ON = ['star-light-coral-on', 'star-light-butter-on', 'star-light-mint-on'];
