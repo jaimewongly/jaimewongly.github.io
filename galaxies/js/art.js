@@ -321,7 +321,24 @@ window.THEMES = (() => {
     if (ex.includes("warts")) h += `<circle cx="-3.6" cy="1.4" r=".42" fill="${lt}" stroke="${deep}" stroke-width=".22"/><circle cx="3.9" cy="-3" r=".34" fill="${lt}" stroke="${deep}" stroke-width=".2"/>`;
     return h;
   }
-  // the resting mouths (a growing monster keeps its mouth shut: "shut")
+  // a growing monster's closed mouth, in its own character (2026-12-31, Jaime: the wide toothy grin must only ever
+  // mean "exactly right"): always a straight line or a downturn, never an upward curve or an open mouth
+  function restSvg(th, sp) {
+    const O = th.O, T = th.tooth, tline = `fill="${T}" stroke="${O}" stroke-width=".22" stroke-linejoin="round"`, k = sp.face.mouth;
+    const line = (w = 1.6, y = 2.55) => `<path d="M${-w} ${y}H${w}" fill="none" stroke="${O}" stroke-width=".5" stroke-linecap="round"/>`;
+    switch (k) {
+      case "fangs": return line(1.7) + `<path d="M-1.2 2.55-.95 3.5-.7 2.55ZM1.2 2.55.95 3.5.7 2.55Z" ${tline}/>`;   // two fangs poking down
+      case "carved": return `<path d="M-2.3 2.2H2.3V2.8H-2.3Z" fill="${th.eye}" stroke="${O}" stroke-width=".42" stroke-linejoin="round"/>`;   // a straight carved slit
+      case "hollow": return `<ellipse cy="2.6" rx="1.1" ry=".36" fill="${O}"/>`;   // a small shut slot
+      case "tusks": return line(1.6, 2.75) + `<path d="M-1.25 2.75-1.05 1.75-.75 2.75ZM1.25 2.75 1.05 1.75.75 2.75Z" ${tline}/>`;   // tusks poking up
+      case "underbite": return line(1.7, 2.75) + `<path d="M-1.3 2.75-1.1 2-.85 2.75ZM1.3 2.75 1.1 2 .85 2.75Z" ${tline}/>`;   // lower fangs up
+      case "cat": return `<path d="M-.5 1.1H.5L0 1.65Z" fill="${sp.deep}" stroke="${O}" stroke-width=".25" stroke-linejoin="round"/>` + line(1.1, 2.4) + `<path d="M.35 2.4.6 3.15.85 2.4Z" ${tline}/>`;
+      case "jaw": return line(1.9) + `<path d="${teethRow(-1.2, 1.2, 2.55, .55, 3)}" fill="${T}" stroke="${O}" stroke-width=".2" stroke-linejoin="round"/>`;   // a clenched row of teeth
+      case "frown": return `<path d="M-1.7 2.9Q0 2 1.7 2.9" fill="none" stroke="${O}" stroke-width=".5" stroke-linecap="round"/><path d="M.6 2.5.85 3.3 1.1 2.62Z" ${tline}/>`;   // its grumpy frown
+      default: return line(1.45) + `<path d="M.45 2.55.7 3.35.95 2.55Z" ${tline}/>`;   // calm and flat, one fang
+    }
+  }
+  // the resting mouths (a growing monster keeps its mouth shut: restSvg)
   function mouthSvg(th, sp, kind) {
     const O = th.O, T = th.tooth, tline = `fill="${T}" stroke="${O}" stroke-width=".22" stroke-linejoin="round"`, body = sp.fill;
     switch (kind) {
@@ -380,7 +397,7 @@ window.THEMES = (() => {
     for (const k of sp.feats) { if (chosen.length >= want) break; if (!(avoid || []).some(r => fbox(k, g).some(b => hit(b, r)))) chosen.push(k); }
     g.tail = chosen.some(k => /tail/.test(k));
     for (const k of chosen) { const fn = TOP[k] || SIDE[k] || LOW[k]; over += fn(g, c, th, body); }
-    if (o.face) s += `<g transform="translate(${f(ox + dot.x / 2 * cs)} ${f(oy + dot.y / 2 * cs)}) scale(${f(cs / 10)})">${eyesSvg(th, sp, body, c.deep)}${marksSvg(th, sp, full)}${full ? mouthSvg(th, sp, sp.face.mouth) : mouthSvg(th, sp, "shut")}</g>`;
+    if (o.face) s += `<g transform="translate(${f(ox + dot.x / 2 * cs)} ${f(oy + dot.y / 2 * cs)}) scale(${f(cs / 10)})">${eyesSvg(th, sp, body, c.deep)}${marksSvg(th, sp, full)}${full ? mouthSvg(th, sp, sp.face.mouth) : restSvg(th, sp)}</g>`;
     return { body: s, over };
   }
 
@@ -864,7 +881,7 @@ window.THEMES = (() => {
       eyes: th.species.map(sp => ({ name: sp.name, look: .35, svg: (c) => eyesSvg(th, sp, c.fill, c.deep || c.fill) })),
       creature: (sp, cells, dot, cs, ox, oy, full, avoid, o) => creature(th, sp, cells, dot, cs, ox, oy, full, avoid, o),
       faceBox, eyesSvg: (sp, body, brow, mood) => eyesSvg(th, sp, body, brow, mood), grinSvg: (sp) => grinSvg(th, sp), marksSvg: (sp, full) => marksSvg(th, sp, full),
-      mouthSvg: (sp) => mouthSvg(th, sp, sp.face.mouth), shutSvg: (sp) => mouthSvg(th, sp, "shut"), openSvg: (sp) => openSvg(th, sp, sp.face.mouth),
+      mouthSvg: (sp) => mouthSvg(th, sp, sp.face.mouth), shutSvg: (sp) => restSvg(th, sp), openSvg: (sp) => openSvg(th, sp, sp.face.mouth),
       room: {
         bed: (w, h, bubble, find) => th.bed(th, w, h, bubble, find, lf), bedGeom: th.bedGeom, lf,
         yard: (w, h, k, gy, moonX) => th.yard(th, w, h, k, gy, moonX), top: th.top ? (w, k) => th.top(th, w, k) : null,
