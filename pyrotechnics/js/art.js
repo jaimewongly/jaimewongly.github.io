@@ -101,8 +101,11 @@ window.ART = (() => {
   }
   const PL = [["cottage", "thatched-cottage", 62, 0.72], ["bakery", "cottage-bakery", 134, 0.88], ["clock", "clock-tower", 204, 1.25], ["booknook", "book-nook", 276, 0.85], ["windmill", "windmill", 330, 0.68]];
   const B = 768;   // the strip's ground line, in the mock's 390x844 frame
-  function shrub(x, base, w = 18, h = 11) {
-    return `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" rx="5" fill="${GREEND}" stroke="${INK}" stroke-width="2"/><path d="M${x + 4} ${base - h + 4} q2 -2 3 1 q-1 2 -3 -1Z M${x + w - 8} ${base - h + 6} q2 -2 3 1 q-1 2 -3 -1Z" fill="#6fae88"/>`;
+  let shrubN = 0;
+  function shrub(x, base) {   // a scalloped mound of five overlapping bumps (big middle, smaller each side), flat foot only at the ground
+    const id = "shb" + (shrubN++), C = [[3, -4, 4.5], [8.5, -8, 6], [15, -11, 8.5], [22, -8, 6.5], [27.5, -4, 4.5]];
+    const cs = (f) => C.map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}" ${f}/>`).join("");
+    return `<g transform="translate(${x} ${base})"><clipPath id="${id}"><rect x="-4" y="-24" width="40" height="24"/></clipPath><g clip-path="url(#${id})">${cs('fill="#7a4e32" stroke="#7a4e32" stroke-width="4"')}${cs(`fill="${GREEND}"`)}<path d="M9.5 -12 A6 6 0 0 1 14.5 -17" fill="none" stroke="#6fae88" stroke-width="2" stroke-linecap="round"/></g><path d="M-1.5 0 H32" stroke="#7a4e32" stroke-width="2"/></g>`;
   }
   function townSvg() {   // the five real town buildings, recoloured, in the mock's 390x844 frame (transparent behind)
     let s = "";
@@ -116,12 +119,25 @@ window.ART = (() => {
         s += `<g transform="translate(${x} ${B - 2}) scale(${k})">${d.replace(/#[0-9a-fA-F]{6}/g, tf)}</g>`;
       } catch (err) { /* a building that fails to draw is left out */ }
     });
-    [106, 172, 240, 304].forEach((x) => { s += shrub(x - 9, B + 3); });
+    [106, 172, 240, 304].forEach((x) => { s += shrub(x - 15, B + 3); });
     return s;
   }
   const stripScale = (W, H) => Math.max(0.5, Math.min(W / 390, H / 844, 1.5));
   const townGap = (W, H) => 122 * stripScale(W, H);   // the room the game leaves above the buttons so the town shows
-  let townImg = null, townKey = "";
+  let townKey = "";
+  // the town's own gentle motion (arcade/js/town.js motion(), same classes and timing as arcade/css/town.css): the
+  // windmill sails turn (mv-spin) and the chimney puffs drift up and fade (mv-puff); see the keyframes in style.css
+  function townMotion(svg) {
+    const wrap = (el, cls, delay) => { const w = document.createElementNS("http://www.w3.org/2000/svg", "g"); w.setAttribute("class", cls);
+      if (delay) w.style.animationDelay = delay; while (el.firstChild) w.appendChild(el.firstChild); el.appendChild(w); };
+    svg.querySelectorAll("g[transform]").forEach((el) => {
+      if (!/^translate\([^)]*\)\s*rotate\(/.test(el.getAttribute("transform"))) return;
+      const sails = [...el.children].filter((c) => c.tagName === "g" && /^rotate\(/.test(c.getAttribute("transform") || ""));
+      if (sails.length >= 3 && !el.closest(".mv-spin")) wrap(el, "mv-spin");
+    });
+    let n = 0;
+    svg.querySelectorAll('path[d^="M0,0 q-5,-4 -1,-8"]').forEach((p) => { const host = p.parentNode; if (host && host.tagName === "g" && !host.closest(".mv-puff")) wrap(host, "mv-puff", `${-(n++ * 1.3) % 6}s`); });
+  }
   // paints the whole page backdrop; returns the y where the sky ends (the finale blooms above it)
   function backdrop(c, W, H, dpr, cb) {
     const s = stripScale(W, H);   // the strip's scale
@@ -140,12 +156,12 @@ window.ART = (() => {
     c.restore();
     const key = Math.round(s * 100) + "/" + dpr;
     if (townKey !== key) {
-      townKey = key; townImg = null;
-      const img = new Image(), pw = Math.round(390 * s * dpr), ph = Math.round(300 * s * dpr);
-      img.onload = () => { townImg = img; if (cb) cb(); };
-      img.src = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${pw}" height="${ph}" viewBox="0 544 390 300">${townSvg()}</svg>`);
+      townKey = key;
+      const el = document.getElementById("town") || (() => { const e = document.createElementNS("http://www.w3.org/2000/svg", "svg"); e.id = "town"; e.setAttribute("aria-hidden", "true"); e.setAttribute("viewBox", "0 544 390 300"); const bg = document.getElementById("bg"); bg.parentNode.insertBefore(e, bg.nextSibling); return e; })();
+      el.innerHTML = townSvg(); townMotion(el);
     }
-    if (townImg) c.drawImage(townImg, (W - 390 * s) / 2, H - 300 * s, 390 * s, 300 * s);
+    const tv = document.getElementById("town");
+    if (tv) { const st = tv.style; st.left = (W - 390 * s) / 2 + "px"; st.top = H - 300 * s + "px"; st.width = 390 * s + "px"; st.height = 300 * s + "px"; }
     return H - 215 * s;   // the tallest roof (the clock tower) is about here
   }
 

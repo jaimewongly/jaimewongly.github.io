@@ -154,11 +154,11 @@
 
   // ---------------- saving ----------------
   function save() { if (!puz || won) return; store.set("save", { pick, puz: C.pack(puz), placed, t: clock.sec }); store.set("pick", pick); }
-  addEventListener("pagehide", save); document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+  addEventListener("pagehide", save); document.addEventListener("visibilitychange", () => { document.documentElement.classList.toggle("tab-hidden", document.hidden); if (document.hidden) save(); });
 
   // ---------------- a new puzzle ----------------
   async function newPuzzle(opts) {
-    busy = true; won = false; admiring = false; endShow(true); $("win").hidden = true;
+    busy = true; won = false; admiring = false; lastSt = null; endShow(true); $("win").hidden = true;
     store.set("pick", pick); store.del("save"); refresh();
     const seed = opts && opts.seed != null ? opts.seed : null, tok = ++genTok;
     const r = await getPuzzle(seed);
@@ -168,7 +168,7 @@
     if (opts && opts.demo === "win") demoWin();
   }
   function setPuzzle(p, placedIn, t) {
-    puz = p; placed = placedIn || new Array(p.mortars.length).fill(-1); hist = []; sel = 0; focus = -1; ghost = null; hintFlag = -1; won = false; admiring = false; busy = false;
+    lastSt = null; puz = p; placed = placedIn || new Array(p.mortars.length).fill(-1); hist = []; sel = 0; focus = -1; ghost = null; hintFlag = -1; won = false; admiring = false; busy = false;
     document.body.classList.remove("sky", "done"); $("fx").classList.remove("on");
     $("loading").hidden = true; $("board").style.visibility = "visible";
     buildTray();
