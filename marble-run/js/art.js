@@ -291,12 +291,15 @@ window.MR_ART = (() => {
       R(11, 11, w - 22, h - 22, C.board, 13, 2.4) + `<rect x="17" y="17" width="${w - 34}" height="${h - 34}" rx="9" fill="none" stroke="${C.boardLine}" stroke-width="1.6"/>` +
       [[7, 7], [w - 7, 7], [7, h - 7], [w - 7, h - 7]].map(([x, y]) => Ci(x, y, 2.6, C.brassD, 1.2)).join("");
   }
-  // a gap: a dashed socket the part sits in (glow = the one where the marbles get stuck)
+  // a gap: the plate the turnable part sits on (glow = the one where the marbles get stuck)
   function socket(x, y, u, glow) {
     const h = u / 2 - 3;
     let s = "";
     if (glow) s += `<rect class="glow" x="${f1(x - h - 6)}" y="${f1(y - h - 6)}" width="${f1(2 * h + 12)}" height="${f1(2 * h + 12)}" rx="20" fill="none" stroke="#ffd27a" stroke-width="10" opacity=".4"/><rect class="glow" x="${f1(x - h - 4)}" y="${f1(y - h - 4)}" width="${f1(2 * h + 8)}" height="${f1(2 * h + 8)}" rx="18" fill="none" stroke="#ffd27a" stroke-width="3.4"/>`;
-    return s + `<rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="${C.socket}" stroke="${C.socketLine}" stroke-width="2.6" stroke-dasharray="8 6"/>`;
+    // a slightly lighter plum plate with a thin brass rim and a rivet in each corner (2026-12-31: replaces the dashes)
+    s += `<rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="${C.socket}" stroke="${O}" stroke-width="3.6"/><rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="none" stroke="${C.brass}" stroke-width="1.6"/>`;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { s += Ci(x + a * (h - 8), y + b * (h - 8), 2.4, C.brassD, 1.2); });
+    return s;
   }
   // the little turn badge on a gap's corner
   const badge = (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})">${Ci(0, 0, 10, CREAM, 2.2)}<path d="M-4.8 1.7A5.2 5.2 0 1 1 1 5.2" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round"/><path d="M-7.3 -1.2L-4.8 2.7L-1.5 0" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>`;

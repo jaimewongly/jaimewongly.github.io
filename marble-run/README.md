@@ -4,7 +4,7 @@
 
 Fix the travelling show wagon's marble machine and sort the marbles. **Endless** since 2026-12-31 (Jaime: "YES YES YES"): no
 levels, a fresh machine every time, Easy / Medium / Hard, and New. Marbles in several colours pour out of the brass
-horn all the time; tap a turnable part (in a dashed socket) to turn it. **Every turn of every part leads into a real
+horn all the time; tap a turnable part (on a brass-rimmed plum plate) to turn it. **Every turn of every part leads into a real
 part**, so no bit looks broken and every marble lands in some jar: the puzzle is tracing where each colour goes. Sorter
 drums send their colour out of the side and every other colour straight down, and some parts sit on the way of two
 colours at once (**shared pieces**: turning one for pink moves blue too). Each jar's lid is a darker shade of the colour

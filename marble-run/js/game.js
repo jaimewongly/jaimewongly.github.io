@@ -1,7 +1,7 @@
 /* Marble Machine: the game (see README.md). Endless since 2026-12-31: no levels, a fresh machine every time.
  *
  * Fix the machine. Marbles in several colours pour out of the brass horn nonstop; tap a turnable part (a red
- * dispenser or a switch box, in a dashed socket) to turn it. Every turn of every part leads somewhere real, so the
+ * dispenser or a switch box, on a plum plate) to turn it. Every turn of every part leads somewhere real, so the
  * puzzle is tracing where each colour goes: sorter drums send their colour out of the side, and a part on the way of
  * two colours (a shared piece) moves both. A machine is done when every jar is full; the win is one long show.
  * Easy / Medium / Hard (js/gen.js, in js/worker.js; one machine is made ahead so a phone never waits).
@@ -648,9 +648,9 @@
   function openHelp() {
     const g = switchPart("W", "E").svg, g2 = switchPart("W", "S").svg;
     $("demo").innerHTML = `<svg viewBox="0 0 300 120"><rect width="300" height="120" rx="12" fill="${A.C.board}"/>` +
-      `<rect x="30" y="12" width="96" height="96" rx="14" fill="${A.C.socket}" stroke="${A.C.socketLine}" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(78 60)">${g}</g>` +
+      A.socket(78, 60, 102, false) + `<g transform="translate(78 60)">${g}</g>` +
       `<path d="M140 60h22" stroke="#f3d792" stroke-width="4" stroke-linecap="round"/><path d="M158 52l9 8l-9 8" fill="none" stroke="#f3d792" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<rect x="180" y="12" width="96" height="96" rx="14" fill="${A.C.socket}" stroke="#ffd27a" stroke-width="3"/><g transform="translate(228 60)">${g2}</g></svg>`;
+      A.socket(228, 60, 102, true) + `<g transform="translate(228 60)">${g2}</g></svg>`;
     openSheet("helpBack");
     const hs = $("helpBack").querySelector(".sheet"); if (hs) hs.scrollTop = 0;
   }
