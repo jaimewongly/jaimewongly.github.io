@@ -376,10 +376,11 @@
   }
   // a flush end gets a thin rim line right on the tile edge (half of it is clipped away), unless juice reaches that
   // edge: two empty neighbours show one neat 2 px joint, and juice flows across a join with no line at all
-  function rims(ctx, mask, fills) {
+  // joined[k] (base direction, from the game): this end meets an open neighbour, so the pipe runs on with no line
+  function rims(ctx, mask, fills, joined) {
     ctx.strokeStyle = O; ctx.lineWidth = 2; ctx.lineCap = "butt"; ctx.beginPath();
     for (let k = 0; k < 4; k++) {
-      if (!(mask & (1 << k))) continue;
+      if (!(mask & (1 << k)) || (joined && joined[k])) continue;
       const fl = fills && fills[k];
       if (fl && fl.a > 0 && (fl.inward !== false || fl.a >= 1)) continue;
       const [ex, ey] = EDGE[k], h = TW / 2;
@@ -387,22 +388,17 @@
     }
     ctx.stroke();
   }
-  function tile(ctx, x, y, s, kind, rot, fills) {
+  function tile(ctx, x, y, s, kind, rot, fills, joined) {
     const mask = BASE[kind] || BASE.straight;
     ctx.save();
     ctx.translate(x + s / 2, y + s / 2); ctx.rotate((rot || 0) * Math.PI / 2); ctx.scale(s / 40, s / 40); ctx.translate(-20, -20);
     ctx.beginPath(); ctx.rect(0, 0, 40, 40); ctx.clip();
-    if (kind === "cross") {
-      casing(ctx, 2 | 8); juice(ctx, 2 | 8, fills, rot); rims(ctx, 2 | 8, fills);
-      // the N-S tube passes over: a small flat shadow only where it crosses
-      ctx.strokeStyle = "rgba(90,59,46,.22)"; ctx.lineWidth = TW + 4.4; ctx.lineCap = "butt";
-      ctx.beginPath(); ctx.moveTo(20, 20 - TW / 2 - 2.5); ctx.lineTo(20, 20 + TW / 2 + 2.5); ctx.stroke();
-      casing(ctx, 1 | 4); juice(ctx, 1 | 4, fills, rot); rims(ctx, 1 | 4, fills);
-    } else {
+    {   // a cross is a plain 4-way junction now (playtest 2): drawn like a tee, one solid piece
+
       casing(ctx, mask);
       const hub = juice(ctx, mask, fills, rot);
-      rims(ctx, mask, fills);
-      if (kind === "tee" && hub && marksOn()) { ctx.save(); ctx.translate(20, 20); ctx.rotate(-(rot || 0) * Math.PI / 2); markCanvas(ctx, hub.c, 0, 0, MIXOF[hub.c] && MIXOF[hub.c].length > 1 ? 2.8 : 3.6); ctx.restore(); }
+      rims(ctx, mask, fills, joined);
+      if ((kind === "tee" || kind === "cross") && hub && marksOn()) { ctx.save(); ctx.translate(20, 20); ctx.rotate(-(rot || 0) * Math.PI / 2); markCanvas(ctx, hub.c, 0, 0, MIXOF[hub.c] && MIXOF[hub.c].length > 1 ? 2.8 : 3.6); ctx.restore(); }
     }
     ctx.restore();
   }

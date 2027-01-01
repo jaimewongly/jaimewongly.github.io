@@ -5,9 +5,10 @@
   "use strict";
   const $ = (id) => document.getElementById(id);
   const KEY = "juice-junction-v1";
-  const R = 7, C = 10;
-  const TAP_ROWS = [1, 3, 5];
-  const SLOT_ROWS = [0, 2, 4, 6];
+  const R = 5, C = 8;          // 8 x 5 like the original (playtest 2): bigger tiles, easier to tap
+  const TAP_ROWS = [0, 2, 4];
+  const SLOT_ROWS = [0, 2, 4];  // three gophers at a time, level with the taps
+  const NS = SLOT_ROWS.length;
   const BIT = { red: 1, yellow: 2, blue: 4 };
   const NAME = { 1: "red", 2: "yellow", 4: "blue", 3: "orange", 6: "green", 5: "purple", 7: "brown" };
   const MIXES = { orange: ["red", "yellow"], green: ["yellow", "blue"], purple: ["red", "blue"] };
@@ -22,16 +23,19 @@
     // juice flows instantly (playtest 12-31): a joined path fills at once, a broken one empties at once
     patience: (n) => Math.max(35, 85 - n * 1.2),             // how long a friend waits (n = cups served)
     mix: (n) => (n < 4 ? 0 : Math.min(0.55, 0.12 + (n - 4) * 0.03)),   // chance an order is a mix: none for the first 4 cups
-    sludge: (n) => (n < 3 ? 0 : Math.min(6, 1 + Math.floor((n - 3) / 4))),   // sludge tiles on the board
-    firstArrive: [0.5, 10, 20, 30],                          // the first friends step up one at a time, ~10 s apart
+    sludge: (n) => (n < 3 ? 0 : Math.min(4, 1 + Math.floor((n - 3) / 4))),   // sludge tiles on the board
+    firstArrive: [0.5, 10, 20],                              // the first friends step up one at a time, ~10 s apart
     fill: 0.8,                                               // a glass fills in this long
-    swapFlash: 1.3,                                          // the Swap! blink after a used tap changes flavour
+    swapFlash: 1.6,                                          // the "New juice!" blink after a used tap changes flavour
+    settle: 1.5,                                             // a new friend's glass takes nothing for this long
+    hintAfter: 15,                                           // a soft glow shows one tile to turn for a friend waiting this long
+    relayAfter: 20,                                          // and at this long, a fresh clean path is laid for them
     arrive: [2, 4],                                      // a new friend steps up after this long
     leave: 1.5,                                              // cheer / grumble time before leaving
   };
 
   // ---------------------------------------------------------------- saved
-  const blank = () => ({ best: 0, games: 0, sound: true, seenHelp: false });
+  const blank = () => ({ best: 0, games: 0, sound: true, music: true, seenHelp: false });
   let S;
   try { const raw = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), raw && typeof raw === "object" ? raw : {}); } catch (e) { S = blank(); }
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: play on */ } };
@@ -50,14 +54,14 @@
       taps: ["red", "yellow", "blue"],
       wet: new Uint8Array(NCH), wetAt: new Float64Array(NCH), entry: new Int8Array(NCH).fill(-1),
       col: new Uint8Array(NCH), yuck: new Uint8Array(NCH), par: Array.from({ length: NCH }, () => []),
-      nextTick: 0, slots: [null, null, null, null], slotNext: shuffle(TUNE.firstArrive.map((x, i) => (i ? x + rnd(-2, 2) : x))), who: 0, tick: 0,
-      swap: null,
+      nextTick: 0, slots: [null, null, null], slotNext: shuffle(TUNE.firstArrive.map((x, i) => (i ? x + rnd(-2, 2) : x))), who: 0, tick: 0,
+      swap: null, tapFx: [null, null, null], hint: null, hintAt: 0,
     };
     addSludge();
     shuffle(G.taps);
     updateBar();
   }
-  function randKind() { const x = Math.random(); return x < 0.3 ? "straight" : x < 0.68 ? "elbow" : x < 0.9 ? "tee" : "cross"; }
+  function randKind() { const x = Math.random(); return x < 0.33 ? "straight" : x < 0.77 ? "elbow" : x < 0.94 ? "tee" : "cross"; }   // fewer junctions: crosses join all 4 ways now
   const T = (r, c) => G.grid[r * C + c];
   const inside = (r, c) => r >= 0 && r < R && c >= 0 && c < C;
   const isTapCell = (r, c) => c === 0 && TAP_ROWS.includes(r);
@@ -65,7 +69,6 @@
 
   // the world directions of a tile's channel k (0=N,1=E,2=S,3=W), or null if it has no channel k
   function dirs(t, k) {
-    if (t.kind === "cross") return k === 0 ? [t.rot % 2 ? 1 : 0, t.rot % 2 ? 3 : 2].sort() : k === 1 ? [t.rot % 2 ? 0 : 1, t.rot % 2 ? 2 : 3].sort() : null;
     return k === 0 ? BASE[t.kind].map((d) => (d + t.rot) % 4) : null;
   }
   function chWith(r, c, d) { const t = T(r, c); for (let k = 0; k < 2; k++) { const ds = dirs(t, k); if (ds && ds.includes(d)) return k; } return -1; }
@@ -167,8 +170,30 @@
   // ---------------------------------------------------------------- the solver: can this order be routed?
   // A path of distinct, sludge-free tiles from a tap into the friend's outlet, where each tile's own shape
   // allows the turn it makes. A mix needs a second path, from the other tap, into a tee on the first.
-  const EXITS = { straight: (e) => [(e + 2) % 4], cross: (e) => [(e + 2) % 4], elbow: (e) => [(e + 1) % 4, (e + 3) % 4], tee: (e) => [(e + 1) % 4, (e + 2) % 4, (e + 3) % 4], any: (e) => [(e + 1) % 4, (e + 2) % 4, (e + 3) % 4] };
+  const EXITS = { straight: (e) => [(e + 2) % 4], cross: (e) => [(e + 1) % 4, (e + 2) % 4, (e + 3) % 4], elbow: (e) => [(e + 1) % 4, (e + 3) % 4], tee: (e) => [(e + 1) % 4, (e + 2) % 4, (e + 3) % 4], any: (e) => [(e + 1) % 4, (e + 2) % 4, (e + 3) % 4] };
+  // Breadth-first over (tile, side entered) first: finds a short route quickly and never gives up too early, which
+  // the old depth-first search could on a board full of junctions (so a routable order looked impossible).
+  function bfsPath(sr, sc, se, tr, tc, tx, block) {
+    const bad = new Set(block), key = (r, c, e) => (r * C + c) * 4 + e, prev = new Map(), q = [[sr, sc, se]];
+    if (!inside(sr, sc) || bad.has(sr * C + sc) || T(sr, sc).sludge) return null;
+    prev.set(key(sr, sc, se), null);
+    for (let i = 0; i < q.length; i++) {
+      const [r, c, e] = q[i];
+      for (const x of shuffle(EXITS[T(r, c).kind](e).slice())) {
+        if (r === tr && c === tc && x === tx) {   // rebuild it, and keep it only if it never uses a tile twice
+          const out = [{ r, c, e, x }]; let k = key(r, c, e);
+          while (prev.get(k)) { const [pk, px] = prev.get(k); const pc = pk >> 2; out.unshift({ r: Math.floor(pc / C), c: pc % C, e: pk & 3, x: px }); k = pk; }
+          return new Set(out.map((st) => st.r * C + st.c)).size === out.length ? out : null;
+        }
+        const nr = r + DR[x], nc = c + DC[x], ne = (x + 2) % 4;
+        if (!inside(nr, nc) || bad.has(nr * C + nc) || T(nr, nc).sludge || prev.has(key(nr, nc, ne))) continue;
+        prev.set(key(nr, nc, ne), [key(r, c, e), x]); q.push([nr, nc, ne]);
+      }
+    }
+    return null;
+  }
   function path(sr, sc, se, tr, tc, tx, block, free, budget = 15000) {
+    if (!free) { const p = bfsPath(sr, sc, se, tr, tc, tx, block); if (p) return p; }
     const used = new Set(block), out = [];
     const go = (r, c, e) => {
       if (--budget < 0 || !inside(r, c) || used.has(r * C + c)) return false;
@@ -196,19 +221,20 @@
   }
   function route(s, order, free) {
     const tr = SLOT_ROWS[s], tc = C - 1;
+    const tapsOf = (n) => [0, 1, 2].filter((k) => G.taps[k] === n);
     if (!MIXES[order]) {
-      const k = G.taps.indexOf(order);
-      const p = path(TAP_ROWS[k], 0, 3, tr, tc, 1, blockFor(s, [k]), free);
-      return p && [p];
+      for (const k of shuffle(tapsOf(order))) { const p = path(TAP_ROWS[k], 0, 3, tr, tc, 1, blockFor(s, [k]), free); if (p) return [p]; }
+      return null;
     }
-    const [a, b] = MIXES[order].map((n) => G.taps.indexOf(n));
-    for (const [k1, k2] of [[a, b], [b, a]]) for (let tries = 0; tries < 3; tries++) {
+    const pairs = [];
+    tapsOf(MIXES[order][0]).forEach((a) => tapsOf(MIXES[order][1]).forEach((b) => { if (a !== b) pairs.push([a, b], [b, a]); }));
+    for (const [k1, k2] of pairs) for (let tries = 0; tries < 3; tries++) {
       const p1 = path(TAP_ROWS[k1], 0, 3, tr, tc, 1, blockFor(s, [k1, k2]), free);
       if (!p1) break;
       const idx = shuffle(p1.map((_, i) => i).slice(1));
       for (const i of idx) {
         const st = p1[i];
-        if (!free && T(st.r, st.c).kind !== "tee") continue;
+        if (!free && T(st.r, st.c).kind !== "tee" && T(st.r, st.c).kind !== "cross") continue;
         for (const o of shuffle([0, 1, 2, 3].filter((d) => d !== st.e && d !== st.x))) {
           const nr = st.r + DR[o], nc = st.c + DC[o];
           if (!inside(nr, nc)) continue;
@@ -224,16 +250,29 @@
     return 0;
   }
   // make an order routable: lay a fresh path of the right shapes (turned any old way, so it's still yours to solve)
-  function nudge(s, order) {
+  // exact = true lays only the exact shapes (no spare tee or cross arms that could leak into another juice)
+  // exact = "merge" turns a tile that doesn't fit into a tee (it can go straight or turn), so two routes that share a
+  // tile (two gophers fed from one tap) can both keep it
+  function nudge(s, order, exact) {
     const ps = route(s, order, true); if (!ps) return false;
     ps.forEach((p) => p.forEach((st) => {
       const t = T(st.r, st.c), need = st.third !== undefined ? [st.e, st.x, st.third] : [st.e, st.x];
       const straight = (st.e + 2) % 4 === st.x;
-      const fits = need.length === 3 ? t.kind === "tee" : straight ? t.kind !== "elbow" : (t.kind === "elbow" || t.kind === "tee");
-      const kind = need.length === 3 ? "tee" : straight ? "straight" : "elbow";
+      const fits = exact === true ? t.kind === (need.length === 3 ? "tee" : straight ? "straight" : "elbow")
+        : need.length === 3 ? t.kind === "tee" || t.kind === "cross" : straight ? t.kind !== "elbow" : t.kind !== "straight";
+      const kind = need.length === 3 || exact === "merge" ? "tee" : straight ? "straight" : "elbow";
       if (!fits || t.sludge) { t.kind = kind; t.sludge = false; t.rot = Math.floor(Math.random() * 4); t.popAt = G.time; drainTile(st.r, st.c); }
     }));
     return true;
+  }
+  // laying one path can cut another friend's route: check them all again and lay paths until every waiting order
+  // has one (the friend just served by a fresh path keeps theirs)
+  function ensureRoutes(keep = -1) {
+    for (let round = 0; round < 8; round++) {
+      const bad = G.slots.map((c, s) => [c, s]).filter(([c, s]) => c && (c.mood === "wait" || c.mood === "worried") && !route(s, c.order, false));
+      if (!bad.length) return;
+      bad.forEach(([c, s]) => nudge(s, c.order, round >= 2 ? "merge" : false));
+    }
   }
   function solve(s) {   // demo / test helper: turn the tiles of one friend's route into place
     const c = G.slots[s]; if (!c) return false;
@@ -247,8 +286,10 @@
   function arrive(s) {
     const n = G.cups, mix = Math.random() < TUNE.mix(n);
     const pool = shuffle(mix ? ["orange", "green", "purple"] : ["red", "yellow", "blue"]).concat(shuffle(mix ? ["red", "yellow", "blue"] : ["orange", "green", "purple"]));
-    let order = pool.find((o) => route(s, o, false));
-    if (!order) { order = pool[0]; nudge(s, order); }
+    const can = (o) => (MIXES[o] ? MIXES[o].every((n) => G.taps.includes(n)) && MIXES[o][0] !== MIXES[o][1] : G.taps.includes(o));
+    const ok = pool.filter((o) => can(o) && (!MIXES[o] || new Set(MIXES[o].flatMap((n) => [0, 1, 2].filter((k) => G.taps[k] === n))).size >= 2));
+    let order = ok.find((o) => route(s, o, false));
+    if (!order) { order = ok[0] || G.taps[0]; nudge(s, order); ensureRoutes(s); }
     const pat = TUNE.patience(n);
     G.slots[s] = { who: G.who++, order, pat, patMax: pat, fill: 0, juice: null, yucky: false, mood: "wait", at: G.time, leaveAt: 0, poured: false };
   }
@@ -268,14 +309,19 @@
     }
   }
   function friends(dt) {
-    for (let s = 0; s < 4; s++) {
+    for (let s = 0; s < NS; s++) {
       const c = G.slots[s];
       if (!c) { if (!G.over && G.time >= G.slotNext[s]) arrive(s); continue; }
       if (c.mood === "happy" || c.mood === "grumpy") {
         if (G.time >= c.leaveAt) { G.slots[s] = null; G.slotNext[s] = G.time + rnd(...TUNE.arrive); if (G.grumpy >= 3 && !G.over) gameOver(); }
         continue;
       }
-      const o = outlet(s), here = o >= 0 && G.wet[o] ? NAME[G.col[o]] : null;
+      // a new friend settles in for a moment, and juice that was already joined to their spout when they arrived
+      // never pours: only a route joined (or re-joined) after they arrived counts
+      const o = outlet(s), joined = o >= 0 && !!G.wet[o];
+      if (G.time - c.at < TUNE.settle) { if (joined) c.stale = true; }
+      else if (!joined) c.stale = false;
+      const here = joined && !c.stale && G.time - c.at >= TUNE.settle ? NAME[G.col[o]] : null;
       // half of a mix they ordered isn't poured yet: they wait for the other juice to join it
       const flowing = here && !(MIXES[c.order] && MIXES[c.order].includes(here) && !G.yuck[o]);
       if (flowing) {
@@ -290,9 +336,45 @@
         c.pat -= dt;
         c.mood = c.pat < c.patMax * 0.3 ? "worried" : "wait";
         if (c.pat <= 0) { c.pat = 0; finish(s, false); }
+        else if (c.fill === 0 && !c.relaid && G.time - c.at >= TUNE.relayAfter) { c.relaid = true; c.plan = null; nudge(s, c.order, true); ensureRoutes(s); }
       }
     }
     pours();
+    hints();
+  }
+  // the gentle hint: for the friend who has waited longest (15 s or more, nothing poured yet), one tile of a route
+  // that works glows softly until it is turned right
+  const opensFor = (t) => BASE[t.kind].map((d) => (d + t.rot) % 4);
+  function hints() {
+    if (G.time < G.hintAt) return;
+    G.hintAt = G.time + 0.5; G.hint = null;
+    let best = -1;
+    G.slots.forEach((c, s) => { if (c && (c.mood === "wait" || c.mood === "worried") && c.fill === 0 && G.time - c.at >= TUNE.hintAfter && (best < 0 || c.at < G.slots[best].at)) best = s; });
+    if (best < 0) return;
+    const c = G.slots[best];
+    const ok = (p) => p && p.every((q) => q.every((st) => { const t = T(st.r, st.c); return !t.sludge && (st.need.length < 3 || t.kind === "tee" || t.kind === "cross") && (t.kind !== "straight" || (st.need[0] + 2) % 4 === st.need[1]) && (t.kind !== "elbow" || (st.need[0] + 2) % 4 !== st.need[1]); }));
+    if (!ok(c.plan)) {
+      const ps = route(best, c.order, false);
+      c.plan = ps && ps.map((p) => p.map((st) => ({ r: st.r, c: st.c, need: st.third !== undefined ? [st.e, st.x, st.third] : [st.e, st.x] })));
+      if (!c.plan) return;
+    }
+    for (const p of c.plan) for (const st of p) { const o = opensFor(T(st.r, st.c)); if (!st.need.every((d) => o.includes(d))) { G.hint = st; return; } }
+  }
+  // After a serve the whole route that poured, tap to glass (every branch of it when several were served at once),
+  // pops away and those cells get fresh random tiles (like the original game), so the next friend there can't get
+  // the old juice. If the fresh tiles would happen to join a tap to a waiting friend, they are rolled again.
+  function regen(cells) {
+    const outWet = () => SLOT_ROWS.map((_, s) => { const o = outlet(s); return o >= 0 && !!G.wet[o]; });
+    const before = outWet();
+    for (let tries = 0; tries < 12; tries++) {
+      cells.forEach((i) => { const t = G.grid[i]; t.kind = randKind(); t.rot = Math.floor(Math.random() * 4); t.sludge = false; t.popAt = G.time; t.turnAt = -9; });
+      cells.forEach((i) => drainTile(Math.floor(i / C), i % C));
+      // every waiting order must still have a route: lay one where the fresh tiles (or new sludge) took it away
+      ensureRoutes();
+      settle();
+      const now = outWet();
+      if (!now.some((w, s) => w && !before[s] && G.slots[s] && (G.slots[s].mood === "wait" || G.slots[s].mood === "worried"))) return;
+    }
   }
   function ancestors(id) {
     const q = [id], seen = new Set(q);
@@ -304,11 +386,11 @@
   // served (each counts), the route drains once, and the taps that poured change flavour once.
   function pours() {
     const live = (c) => c && c.mood !== "happy" && c.mood !== "grumpy";
-    for (let s = 0; s < 4; s++) {
+    for (let s = 0; s < NS; s++) {
       const c = G.slots[s]; if (!live(c) || c.fill < 1) continue;
       const anc = ancestors(outlet(s)) , group = [s];
       let wait = false;
-      for (let s2 = 0; s2 < 4; s2++) {
+      for (let s2 = 0; s2 < NS; s2++) {
         const c2 = G.slots[s2]; if (s2 === s || !live(c2) || c2.fill <= 0) continue;
         const o2 = outlet(s2); if (o2 < 0) continue;
         const a2 = ancestors(o2), shared = [...a2].some((i) => anc.has(i));
@@ -320,9 +402,12 @@
       let happy = 0;
       group.forEach((g) => { const cc = G.slots[g], ok = cc.juice === cc.order && !cc.yucky; if (ok) happy++; finish(g, ok); });
       outs.forEach((o) => { if (o >= 0) ancestors(o).forEach((i) => G.par[i].forEach((p) => { if (p < 0) used.add(-1 - p); })); });
+      const cells = new Set();
+      outs.forEach((o) => { if (o >= 0) ancestors(o).forEach((i) => cells.add(i >> 1)); });
       outs.forEach((o) => { if (o >= 0) drainRoute(o); });
+      regen([...cells]); SND.tick();
       if (happy >= 2) { SND.sparkle(); toast(happy + " at once!", 1.6); }
-      swapUsed([...used]);
+      // taps keep their flavours all game (the original's rule); swapUsed() is kept but unused
       return;
     }
   }
@@ -332,22 +417,28 @@
   // on the three taps: one used tap trades with another tap, two or three used taps all move round one place.
   // Of the possible changes, the one that leaves the most waiting orders routable as they are wins, and any
   // order left unroutable gets a fresh path laid (nudge), so no order is ever impossible.
+  // Only a tap that was poured from changes flavour, and no other tap moves (playtest 2). Its new flavour is one
+  // that keeps every waiting order possible (a missing flavour first, so all three stay about); if both other
+  // flavours would leave a waiting order with no tap for it, that tap keeps its flavour this time. Any waiting
+  // order the change leaves with no route gets a fresh path laid.
   function swapUsed(used) {
     if (!used.length || G.over) return;
-    const opts = used.length === 1 ? [0, 1, 2].filter((k) => k !== used[0]).map((k) => [used[0], k])
-      : [[0, 1, 2], [0, 2, 1]];   // a swap pair, or a 3-cycle either way round
-    const apply = (o) => { const t = G.taps.slice(); if (o.length === 2) { [t[o[0]], t[o[1]]] = [t[o[1]], t[o[0]]]; } else { t[o[0]] = G.taps[o[2]]; t[o[1]] = G.taps[o[0]]; t[o[2]] = G.taps[o[1]]; } return t; };
     const waiting = () => G.slots.map((c, s) => [c, s]).filter(([c]) => c && (c.mood === "wait" || c.mood === "worried"));
-    const keep = G.taps;
-    let best = null, bestN = -1;
-    shuffle(opts).forEach((o) => {
-      G.taps = apply.call(null, o);
-      const n = waiting().filter(([c, s]) => route(s, c.order, false)).length;
-      if (n > bestN) { bestN = n; best = G.taps; }
-      G.taps = keep;
+    const possible = (taps) => waiting().every(([c]) => {
+      if (!MIXES[c.order]) return taps.includes(c.order);
+      const [a, b] = MIXES[c.order], ka = [0, 1, 2].filter((k) => taps[k] === a), kb = [0, 1, 2].filter((k) => taps[k] === b);
+      return ka.length && kb.length && (ka.length + kb.length >= 2);
     });
-    const changed = [0, 1, 2].filter((k) => best[k] !== keep[k]);
-    G.taps = best;
+    const changed = [];
+    for (const k of used) {
+      const keep = G.taps.slice(), others = shuffle(["red", "yellow", "blue"].filter((n) => n !== keep[k]))
+        .sort((a, b) => keep.includes(a) - keep.includes(b));   // a flavour no tap has yet goes first
+      const next = others.find((n) => { const t = keep.slice(); t[k] = n; return possible(t); });
+      if (!next) continue;
+      G.tapFx[k] = { from: keep[k], at: G.time };
+      G.taps[k] = next; changed.push(k);
+    }
+    if (!changed.length) return;
     G.swap = { taps: changed, until: G.time + TUNE.swapFlash };
     SND.chime();
     waiting().forEach(([c, s]) => { if (!route(s, c.order, false)) nudge(s, c.order); });
@@ -370,7 +461,7 @@
   const blocked = () => $("help").open || $("settings").open || $("ask").open || turnCard();
   const turnCard = () => matchMedia("(orientation: portrait) and (max-width: 700px)").matches;
   function gameOver() {
-    G.over = true; S.games++; save(); SND.over();
+    G.over = true; S.games++; save(); SND.music.rest(true); SND.over();
     $("over-sub").textContent = `You served ${G.cups} cup${G.cups === 1 ? "" : "s"}. Best: ${S.best}.`;
     setTimeout(() => { $("over").hidden = false; }, 700);
   }
@@ -387,7 +478,7 @@
     G.tipN = G.tipN || 0;
     if (G.time >= TIPS[G.tipN][0]) { toast(TIPS[G.tipN][1], 4); G.tipN++; }
   }
-  function setPaused(v) { paused = v; $("paused").hidden = !v; $("pause-btn").textContent = v ? "Resume" : "Pause"; }
+  function setPaused(v) { paused = v; SND.music.rest(v); $("paused").hidden = !v; $("pause-btn").textContent = v ? "Resume" : "Pause"; }
 
   // ---------------------------------------------------------------- drawing
   const cv = $("cv"), ctx = cv.getContext("2d");
@@ -396,7 +487,7 @@
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const st = $("stage").getBoundingClientRect();   // the play area under the title strip
-    const s = Math.floor(Math.max(16, Math.min((st.height - 4) / R, (st.width - 4) / (C + 5.1), 64)));
+    const s = Math.floor(Math.max(16, Math.min((st.height - 4) / R, (st.width - 4) / (C + 5.1), 80)));
     const total = s * (C + 5.1), x0 = Math.round(st.left + (st.width - total) / 2);
     L = { w, h, s, top: st.top, tx: x0, gx: x0 + Math.round(s * 1.7), gy: Math.round(st.top + (st.height - s * R) / 2) };
     L.cx = L.gx + C * s;
@@ -465,6 +556,16 @@
   function shade(h) { const n = parseInt(h.slice(1), 16); const m = (v) => Math.round(v * 0.55 + 60 * 0.45); return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255) - 20})`; }
   const art = (name, ...a) => { const f = ART()[name]; try { (typeof f === "function" ? f : PH[name]).call(ART(), ctx, ...a); } catch (e) { PH[name](ctx, ...a); } };
 
+  // which ends meet an open neighbour (or a tap spout / glass spout), in the tile's own base directions
+  function joinedFor(r, c, t) {
+    const j = [false, false, false, false];
+    opensFor(t).forEach((d) => {
+      const nr = r + DR[d], nc = c + DC[d];
+      const hit = inside(nr, nc) ? opensFor(T(nr, nc)).includes((d + 2) % 4) : (d === 3 && isTapCell(r, c)) || (d === 1 && isOutCell(r, c));
+      if (hit) j[(d - t.rot + 8) % 4] = true;
+    });
+    return j;
+  }
   function fillsFor(r, c, t) {
     const fills = [null, null, null, null];
     for (let k = 0; k < 2; k++) {
@@ -483,20 +584,26 @@
     for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
       const tl = T(r, c), x = gx + c * s, y = gy + r * s;
       const turn = Math.min(1, (t - tl.turnAt) / 0.12), rot = turn < 1 ? tl.rot - 1 + easeOut(turn) : tl.rot;
-      const pop = Math.min(1, (t - tl.popAt) / 0.3);
-      if (pop < 1) { ctx.save(); const k = 0.7 + 0.3 * easeOut(pop); ctx.translate(x + s / 2, y + s / 2); ctx.scale(k, k); ctx.translate(-x - s / 2, -y - s / 2); }
-      art("tile", x, y, s, tl.kind, rot, fillsFor(r, c, tl));
+      const pop = Math.min(1, (t - tl.popAt) / 0.32);   // fresh tiles pop in with a little overshoot
+      if (pop < 1) { ctx.save(); const k = 0.15 + 0.85 * easeOut(pop) + Math.sin(pop * Math.PI) * 0.12; ctx.translate(x + s / 2, y + s / 2); ctx.scale(k, k); ctx.translate(-x - s / 2, -y - s / 2); }
+      art("tile", x, y, s, tl.kind, rot, fillsFor(r, c, tl), turn < 1 ? null : joinedFor(r, c, tl));
       if (tl.sludge) art("sludge", x, y, s, t);
       if (pop < 1) ctx.restore();
     }
     // taps
     G.taps.forEach((name, k) => {
       const r = TAP_ROWS[k], kk = chWith(r, 0, 3), pouring = kk >= 0 && !!G.wet[cid(r, 0, kk)];
-      art("tap", tx, gy + r * s - s * 0.2, gx - tx, s * 1.4, name, pouring, t);
+      const fx = G.tapFx[k], p = fx ? Math.min(1, (t - fx.at) / 0.45) : 1, bx = tx, by = gy + r * s - s * 0.2, bw = gx - tx, bh = s * 1.4;
+      if (p < 1) {
+        ctx.save(); ctx.globalAlpha = 1 - p; art("tap", bx, by, bw, bh, fx.from, false, t); ctx.restore();
+        const k2 = 0.75 + 0.25 * easeOut(p) + Math.sin(p * Math.PI) * 0.1;
+        ctx.save(); ctx.globalAlpha = p; ctx.translate(bx + bw * 0.45, by + bh / 2); ctx.scale(k2, k2); ctx.translate(-bx - bw * 0.45, -by - bh / 2);
+        art("tap", bx, by, bw, bh, name, pouring, t); ctx.restore();
+      } else art("tap", bx, by, bw, bh, name, pouring, t);
     });
     // friends
     const gw = Math.round(s * 0.72), gh = Math.round(s * 0.95), cs = Math.round(s * 1.45);
-    for (let sl = 0; sl < 4; sl++) {
+    for (let sl = 0; sl < NS; sl++) {
       const c = G.slots[sl], yc = gy + (SLOT_ROWS[sl] + 0.5) * s;
       ctx.save(); ctx.fillStyle = "#7a4e32"; rr(cx, yc - s * 0.12, 8, s * 0.24, 3); ctx.fill(); ctx.restore();   // the outlet spout
       if (!c) continue;
@@ -513,7 +620,12 @@
     // the Swap! warning
     if (G.swap && t < G.swap.until) {
       const left = G.swap.until - t, blink = Math.floor(left * 4) % 2 === 0;
-      G.swap.taps.forEach((k) => chip(tx + (gx - tx) / 2, gy + TAP_ROWS[k] * s - s * 0.35, "Swap!", blink ? "#e0574b" : "#fffaf3", blink ? "#fff" : "#e0574b"));
+      G.swap.taps.forEach((k) => chip(tx + (gx - tx) / 2 - 6, gy + TAP_ROWS[k] * s - s * 0.35, "New juice!", blink ? "#e0574b" : "#fffaf3", blink ? "#fff" : "#e0574b"));
+    }
+    if (G.hint) {   // the soft hint glow
+      const x = gx + G.hint.c * s, y = gy + G.hint.r * s, a = 0.45 + 0.3 * Math.sin(performance.now() / 260);
+      ctx.save(); ctx.globalAlpha = a; ctx.strokeStyle = "#fff6c8"; ctx.lineWidth = 4; rr(x + 3, y + 3, s - 6, s - 6, 9); ctx.stroke();
+      ctx.globalAlpha = a * 0.5; ctx.strokeStyle = "#f2b233"; ctx.lineWidth = 2; rr(x + 1, y + 1, s - 2, s - 2, 10); ctx.stroke(); ctx.restore();
     }
     drawStats();
   }
@@ -522,11 +634,11 @@
     const { s, tx, gx, gy } = L, w = gx - tx - 6, x = tx + 1, f = Math.max(11, Math.round(s * 0.3));
     ctx.save();
     ctx.fillStyle = "#fffaf3"; ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 2;
-    rr(x, gy + 2, w, s * 0.72, 10); ctx.fill(); ctx.stroke();
+    const y0 = gy + s * 1.14; rr(x, y0, w, s * 0.72, 10); ctx.fill(); ctx.stroke();
     ctx.fillStyle = "#5a4636"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ctx.font = `600 ${f + 2}px Fredoka, system-ui, sans-serif`; ctx.fillText(`${G.cups} cup${G.cups === 1 ? "" : "s"}`, x + w / 2, gy + 2 + s * 0.25);
-    ctx.font = `500 ${f - 1}px Fredoka, system-ui, sans-serif`; ctx.fillStyle = "#85705f"; ctx.fillText(`Best ${S.best}`, x + w / 2, gy + 2 + s * 0.53);
-    const y = gy + R * s - s * 0.42, r = Math.min(s * 0.16, w / 8);
+    ctx.font = `600 ${f + 2}px Fredoka, system-ui, sans-serif`; ctx.fillText(`${G.cups} cup${G.cups === 1 ? "" : "s"}`, x + w / 2, y0 + s * 0.23);
+    ctx.font = `500 ${f - 1}px Fredoka, system-ui, sans-serif`; ctx.fillStyle = "#85705f"; ctx.fillText(`Best ${S.best}`, x + w / 2, y0 + s * 0.52);
+    const y = gy + s * 3.5, r = Math.min(s * 0.16, w / 8);
     ctx.fillStyle = "#fffaf3"; rr(x, y - s * 0.3, w, s * 0.6, 10); ctx.fill(); ctx.stroke();
     for (let i = 0; i < 3; i++) {
       const cx2 = x + w / 2 + (i - 1) * r * 2.6;
@@ -565,13 +677,16 @@
   $("ask-no").addEventListener("click", () => ask.close());
   $("ask-yes").addEventListener("click", () => { ask.close(); if (!G.over) { S.games++; save(); } restart(); });
   $("again-btn").addEventListener("click", restart);
-  function restart() { $("over").hidden = true; setPaused(false); newRun(); }
+  function restart() { $("over").hidden = true; setPaused(false); SND.music.restart(); newRun(); }
   $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
   $("help").addEventListener("click", () => $("help").close());
   $("settings-btn").addEventListener("click", () => $("settings").showModal());
   $("opt-sound").checked = S.sound;
   $("opt-sound").addEventListener("change", (e) => { S.sound = e.target.checked; save(); SND.set(S.sound); });
   SND.set(S.sound);
+  $("opt-music").checked = S.music;
+  $("opt-music").addEventListener("change", (e) => { S.music = e.target.checked; save(); SND.music.set(S.music); });
+  SND.music.set(S.music); SND.music.start();
   document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.over) setPaused(true); });
   const ro = new ResizeObserver(layout); ro.observe(cv); ro.observe($("stage"));
   window.addEventListener("resize", layout);
@@ -585,12 +700,12 @@
 
   // test switches (smoke robot, screenshots): ?demo=mid starts a run already under way
   window.__jj = {
-    get G() { return G; }, TUNE, solve, route, tick, settle,
+    get G() { return G; }, TUNE, solve, route, tick, settle, nudge,
     demoMid() {
       $("help").open && $("help").close();
       newRun(); G.cups = 7; G.grumpy = 1; G.tipN = 9; S.best = Math.max(S.best, 12);
-      for (let s = 0; s < 4; s++) arrive(s);
-      G.slots[3].pat = G.slots[3].patMax * 0.25; G.slots[3].mood = "worried";
+      for (let s = 0; s < NS; s++) arrive(s);
+      G.slots[2].pat = G.slots[2].patMax * 0.25; G.slots[2].mood = "worried";
       solve(0); solve(1);
       settle(); G.time = 5; updateBar();
       return 1;

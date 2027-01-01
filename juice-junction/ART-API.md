@@ -17,7 +17,8 @@ plus `tube` (empty tube body) and `yuck` (sludge tint). Missing names fall back 
 - `JJArt.backdrop(ctx, w, h, t)` : whole-screen background behind everything. `t` = seconds (for twinkles etc).
   Called every frame, so cache to an offscreen canvas if it is heavy.
 - `JJArt.board(ctx, x, y, w, h)` : the plate/tray under the tile grid (grid is exactly x,y,w,h).
-- `JJArt.tile(ctx, x, y, s, kind, rot, fills)` : one s x s tube tile.
+- `JJArt.tile(ctx, x, y, s, kind, rot, fills, joined)` : one s x s tube tile. `joined` (optional, base directions like
+  `fills`): true where that end meets an open neighbour, so no joint line is drawn there.
   - `kind`: `"straight"` (open N,S), `"elbow"` (open N,E), `"tee"` (open N,E,S), `"cross"` (all four).
   - `rot`: 0..3 quarter turns CLOCKWISE applied to the base openings. The game animates turns by passing a
     fractional `rot` (e.g. 1.4) mid-turn: rotate the whole drawing by `rot * 90deg` about the tile centre.
@@ -25,8 +26,7 @@ plus `tube` (empty tube body) and `yuck` (sludge tint). Missing names fall back 
     `{ c: "red", a: 0..1, inward: true|false }`: juice in that arm. `a` = how much of the arm (edge to centre) is
     full. `y: true` = this juice went through sludge (draw it murky). `inward: true` = juice entered from the edge, so it fills from the edge toward the centre;
     `false` = it is leaving, filling from the centre out to the edge. `c` is a colour name.
-  - for a cross, juice in N-S and E-W are separate channels (they pass over each other, they don't mix).
-    Draw the N-S tube on top.
+  - a cross is a plain 4-way junction: all four arms join (and mix), drawn as one solid piece like a tee.
 - `JJArt.sludge(ctx, x, y, s, t)` : drawn ON TOP of a tile that holds sludge (a murky blob at the centre,
   must still show the tube under/around it so the player can read the shape).
 - `JJArt.tap(ctx, x, y, w, h, colour, pouring, t)` : a juice tap/barrel on the left edge, its spout on the
