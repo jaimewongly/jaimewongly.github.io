@@ -164,7 +164,7 @@ window.ARCADE_KIND = {
   "trail-ride": "Word ladder",   // TRAIL RIDE
   "hanagrams": "Letter swap",   // HANAGRAMS
   "garden-strands": "Word strands",   // GARDEN STRANDS
-  "marble-run": "Tap-to-turn machine",   // MARBLE MACHINE
+  "marble-run": "Colour-sorting machine",   // MARBLE MACHINE
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // MOON DIALS
   "clockwork-workshop": "Gear train logic",   // CLOCKWORK WORKSHOP
