@@ -25,10 +25,11 @@ LANDSCAPE = {"juice-junction": (844, 390)}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
-    # Juice Junction (2026-12-31): the tube board alone (the game is landscape, so a phone on its side, 844 x 390), a fixed seed
-    # (Math.random held) and a busy moment: a blue wave streaming across under a yellow run
-    "juice-junction": ("juice-junction/?nohelp", """(() => { let q = 12; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; const j = __jj; j.demoMid(); j.G.cups = 16; j.G.slots.forEach((c) => { if (c) { c.stale = false; c.pat = c.patMax * 0.7; c.mood = 'wait'; } }); for (let s = 0; s < 3; s++) j.solve(s); j.settle(); j.step(1.6); return true; })()""",
-     """[125, 47, 520, 331]"""),
+    # Juice Junction (2026-12-31, redone): the whole board with the three juice barrels and their taps on its left edge (the game
+    # is landscape, so a phone on its side, 844 x 390), a fixed seed and a hand-laid board: red and yellow meet at a tee and pour on
+    # as one ORANGE network, blue runs on its own below (glasses held still so nothing is served while it is shot)
+    "juice-junction": ("juice-junction/?nohelp", """(() => { let q = 12; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; const j = __jj; j.demoMid(); const G = j.G; G.taps = ['red','yellow','blue']; G.cups = 16; G.reserve = {}; G.resRoute = {}; const ord = ['purple', 'orange', 'blue']; G.slots.forEach((c, s) => { if (c) { c.order = ord[s]; c.stale = false; c.pat = c.patMax * 0.7; c.mood = 'wait'; c.route = null; c.plan = null; } }); const P = {}; const set = (r, c, kind, rot) => { const t = G.grid[r * 8 + c]; t.kind = kind; t.rot = rot; t.sludge = false; P[r * 8 + c] = 1; };  set(0,0,'straight',1); set(0,1,'straight',1); set(0,2,'elbow',2); set(1,2,'straight',0); set(2,0,'straight',1); set(2,1,'straight',1); set(2,2,'tee',3); set(2,3,'elbow',3); set(1,3,'elbow',1); set(1,4,'straight',1); set(1,5,'elbow',2); set(2,5,'elbow',0); set(2,6,'straight',1); set(2,7,'straight',1);  set(4,0,'straight',1); set(4,1,'straight',1); set(4,2,'straight',1); set(4,3,'elbow',3); set(3,3,'elbow',1); set(3,4,'straight',1); set(3,5,'elbow',2); set(4,5,'elbow',0); set(4,6,'straight',1); set(4,7,'straight',1); G.grid.forEach((t, i) => { t.turnAt = -9; t.popAt = -9; }); j.settle(); j.settle(); G.slots.forEach((c) => { if (c) { c.stale = true; c.mood = 'wait'; } });  return JSON.stringify(G.slots.map((c) => c && c.order)); })()""",
+     """[40, 44, 612, 338]"""),
     # Marble Machine (endless, 2026-12-31): bank machine 10 (a Medium one), two turns fixed, the jars part full, the marbles
     # streaming; the whole machine with its jars on the slim ledge
     "marble-run": ("marble-run/?machine=10", """(() => { MARBLE.fakeDone(9); MARBLE.demoMid(10, 2, 7); document.getElementById('helpBack').hidden = true; document.getElementById('hintLine').textContent = ''; return true; })()""",

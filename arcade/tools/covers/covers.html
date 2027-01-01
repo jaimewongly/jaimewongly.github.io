@@ -629,7 +629,7 @@ if (C === "hive-five") {
 // tools/tile.html pages; they are recipes here now, so every cover comes from the one theme table, wall, shelf and buddy
 // code. Their boards keep the sizes and places Jaime approved (data-keep: the blueprint leaves them be).
 //   marble-run     boards/marble-run.png: Marble Machine, machine 10 part way, the marbles streaming (render_covers.py GAME_BOARDS), 372 high at x 290
-//   juice-junction boards/juice-junction.png: the tube board from the game at 844x390 (render_covers.py GAME_BOARDS, a fixed seed), blue juice streaming through, 236 high at x 290
+//   juice-junction boards/juice-junction.png: the whole board with its three barrels and taps on the left, from the game at 844x390 (render_covers.py GAME_BOARDS, a hand-laid board), an orange network (red + yellow mixed) and a blue one, 232 high at x 232
 //   stained-glass  boards/stained-glass.png: a 7x8 Hard window (seed 23) from ?demo=mid in its gold frame, 3 of 4 lanterns lit, 330 high
 //   jazz-jam       boards/jazz-jam.png: Spotlight Swing on Hard at groove 4 (JAZZ.autoplay + JAZZ.groove(4, true)), 392 high at x 318
 //   trail-ride     boards/trail-ride.png: from trail-ride/tools/cover-board.html (the game's own cliff, COLD to WARM), 330 high at x 290
@@ -654,7 +654,7 @@ if (C === "hive-five") {
 //   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Best in Show summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
 //   icing-on-top   boards/icing-on-top.png: from arcade/tools/covers/icing-on-top-board.html (Pudding & Co., the walnut-and-ivory patisserie, a finished Grand Berry & Vanilla Cream cake on its stand as the win shows it), 318 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
-const NEWER = { "marble-run": [372, 290, 25], "juice-junction": [236, 290, 70], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
+const NEWER = { "marble-run": [372, 290, 25], "juice-junction": [232, 232, 30], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
   "music-box": [330, 292, 24, "shaped"],
   "rain-garden": [330, 285, 28],
