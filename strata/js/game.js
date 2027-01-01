@@ -667,17 +667,17 @@
     return true;
   }
   // deep enough for the next era: nothing is reset. The cliff recolours in place (kind k becomes the new era's kind k),
-  // the place behind scrolls down to the new one, and a small card says where you are, over the top of the cliff and
-  // never in the way of a tap (Jaime 2026-12-31: a fresh board "just when you're getting close" was disorienting)
+  // the place behind scrolls down to the new one, and a small card over the era sign says where you are, never in the
+  // way of a tap (Jaime 2026-12-31: a fresh board "just when you're getting close" was disorienting)
   let eraT = 0;
   function newStratum(zi) {
     const e = F.ERAS[zi], fresh = zi > st.deep;
     dig.zone = zi; if (fresh) st.deep = zi; persist();
     recolour(); updateEra(); SND.layer();
     if (st.bg === "eras") descend(e.id); else drawScene();
-    const ec = $("eraCard"), cr = $("cliff").getBoundingClientRect();
+    const ec = $("eraCard"), cr = $("era").getBoundingClientRect();
     $("ecTitle").textContent = `Down to the ${e.name}`; $("ecLine").textContent = fresh ? "A new place to start a dig" : e.ago;
-    ec.style.top = Math.round(cr.top + 10) + "px"; ec.hidden = false;
+    ec.style.top = Math.round(cr.top - 2) + "px"; ec.hidden = false;
     if (!reduced()) ec.animate([{ transform: "translate(-50%, -8px) scale(.85)", opacity: 0 }, { transform: "translate(-50%, 0) scale(1.04)", opacity: 1, offset: 0.6 }, { transform: "translate(-50%, 0) scale(1)", opacity: 1 }], { duration: 380, easing: "ease-out" });
     clearTimeout(eraT); eraT = setTimeout(() => { ec.hidden = true; }, 2200);
   }

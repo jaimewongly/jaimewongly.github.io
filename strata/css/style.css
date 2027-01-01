@@ -297,7 +297,7 @@ body.juice .board { clip-path: inset(-60px -40px 0 -40px); }
 .zone:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 .nd-ask { font-size: 16px; text-align: center; }
 #newDig .win-btns { flex-wrap: wrap; }
-/* a new era: a small card over the top of the cliff; taps go through it */
+/* a new era: a small card over the era sign; taps go through it */
 .era-card { position: fixed; z-index: 30; left: 50%; transform: translateX(-50%); pointer-events: none; display: flex; flex-direction: column; align-items: center; min-width: 210px;
   background: #d8a874; border: 3px solid var(--outline); border-radius: 14px; box-shadow: 0 4px 0 #a8743f; padding: 4px 18px 6px; color: #4e3220; text-align: center; }
 .era-card b { font-size: 18px; font-weight: 700; white-space: nowrap; } .era-card span { font-size: 14px; font-weight: 500; white-space: nowrap; }

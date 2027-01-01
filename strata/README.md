@@ -10,8 +10,8 @@ Crumble a cliff of rock, free the fossils, rebuild prehistoric skeletons for the
   With no move left, a row rises at once. When a column is full to the top, the cliff caves in and the dig ends.
 - Every row risen is a metre down. Every 25 m is a new era: Ice Age, Cretaceous, Jurassic, Triassic, Permian.
   At an era change nothing is reset: every block stays put and recolours in place, kind k becoming the new era's kind k
-  (a wave of colour down the cliff), the backdrop scrolls down to the new place, and a small card shows over the top of
-  the cliff. Taps carry on throughout. The depth gauge under the era sign counts down and fills up to the next era.
+  (a wave of colour down the cliff), the backdrop scrolls down to the new place, and a small card shows over the era sign.
+  Taps carry on throughout. The depth gauge under the era sign counts down and fills up to the next era.
 - A fossil drops onto the cliff now and then; dig it down to the bottom row to free it. Specials (gold seam, fault
   line, rockfall, thunder stone, crystal, setting stone, ironstone) are explained in the ? help.
 - Clean cliff: dig every block below the dashed bedrock line for a 2,000 jackpot.
