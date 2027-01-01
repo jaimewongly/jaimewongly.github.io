@@ -2,6 +2,9 @@
 
     python tools/smoke/smoke.py                  a full run  -> tools/smoke/out/<date>/report.md + screenshots
     python tools/smoke/smoke.py --only teeny-golf,masyu
+    python tools/smoke/smoke.py --changed --sizes iphone
+                                                 test the games whose folders this branch changed vs origin/main
+                                                 (like --only; committed, uncommitted and new files all count)
     python tools/smoke/smoke.py --ref origin/main   test each game as it is on origin/main (a snapshot; folders untouched)
     python tools/smoke/smoke.py --save-baseline  also copy small screenshots into tools/smoke/baseline/
     python tools/smoke/smoke.py --compare        diff the newest run against the baseline
@@ -12,6 +15,10 @@
                                                  check_versions.py, check_launch.py, check_wins.py, check_collect.py
                                                  and check_props.py
                                                  (they also run by themselves on every run, as a report section)
+
+The LAST line printed is always `SMOKE n/m passed (...)`, so callers can `tail -1` it.
+Recommended default: `--sizes iphone` (about 25 s less per extra size) for any change that cannot alter layout
+(JS logic, sound, colours inside a canvas). Run small + ipad (leave --sizes out) only when CSS or HTML layout changed.
 
 It uses ONE headless browser for the whole run and one small local web server, and stops both when it ends.
 Standard library only, plus Pillow for --save-baseline and --compare.
@@ -562,6 +569,19 @@ def files_check(games, roots, against, outdir):
     return bad_total
 
 
+def changed_games():
+    """(game folder names, note): top-level folders with an index.html touched since this branch left origin/main,
+    counting committed, uncommitted and new files."""
+    base = git(REPO, "merge-base", "origin/main", "HEAD")
+    if not base:
+        raise SystemExit("--changed: can't find origin/main (run `git fetch origin`)")
+    names = set((git(REPO, "diff", "--name-only", base) or "").splitlines()) | set((git(REPO, "ls-files", "--others", "--exclude-standard") or "").splitlines())
+    tops = sorted({n.split("/")[0] for n in names if "/" in n})
+    games = [t for t in tops if os.path.exists(os.path.join(REPO, t, "index.html"))]
+    shared = [t for t in tops if t not in games and t in ("house",)]
+    return games, ("shared folder changed: " + ", ".join(shared) + "; add the games that use it with --only") if shared else ""
+
+
 def newest_run():
     out = os.path.join(HERE, "out")
     runs = sorted(d for d in os.listdir(out) if os.path.isdir(os.path.join(out, d))) if os.path.isdir(out) else []
@@ -575,7 +595,8 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--config", default=os.path.join(HERE, "smoke.config.json"))
     ap.add_argument("--only", help="comma-separated URL paths, e.g. teeny-golf,masyu")
-    ap.add_argument("--sizes", help="comma-separated: iphone,small,ipad")
+    ap.add_argument("--sizes", help="comma-separated: iphone,small,ipad (default: all three). RECOMMENDED: --sizes iphone for any change that cannot alter layout (JS logic, sound, canvas colours); use all three only when CSS/HTML layout changed")
+    ap.add_argument("--changed", action="store_true", help="test the games whose folders changed in this branch vs origin/main (added to --only if both are given)")
     ap.add_argument("--ref", help="test each game at this git ref (e.g. origin/main) from a snapshot")
     ap.add_argument("--include-hidden", action="store_true", help="also test games hidden from the arcade shelf")
     ap.add_argument("--no-hooks", action="store_true", help="skip the forced-win pages")
@@ -615,6 +636,13 @@ def main():
         games = [known.get(d, dict(id=d, name=d, path=d, hidden=False, soon=False)) for d in sorted(os.listdir(REPO))
                  if d != "tools" and os.path.exists(os.path.join(REPO, d, "index.html"))]
         a.no_hooks = True; a.sizes = a.sizes or "iphone"; a.saves = os.path.join(HERE, "__no_saves__")
+    if a.changed:
+        ch, why = changed_games()
+        print(f"--changed: {', '.join(ch) or 'no game folders changed'}" + (f"  ({why})" if why else ""), flush=True)
+        if not ch and not a.only:
+            print("SMOKE 0/0 passed (no changed games; nothing to test)")
+            sys.exit(0)
+        a.only = ",".join(([a.only] if a.only else []) + ch)
     if a.only:
         want = set(a.only.split(","))
         games = [g for g in games if g["path"] in want or g["id"] in want]
@@ -770,6 +798,11 @@ def main():
         compare(outdir, a.threshold)
     if covers_bad:
         print("COVER CHECK FAILED (above): a game is missing its cover, theme, colour or share picture")
+    bad = [r for r in results if not r["ok"]]
+    print(f"SMOKE {len(results) - len(bad)}/{len(results)} passed ({len(games)} game(s), sizes {','.join(s[0] for s in sizes)}, {meta['minutes']} min"
+          + (f"; FAILED: {', '.join(dict.fromkeys(r['path'] + ' ' + r['size'] + ' ' + (r['hook'] or 'start') for r in bad))}" if bad else "")
+          + ("; COVER CHECK FAILED" if covers_bad else "") + ")")
+    if covers_bad:
         sys.exit(1)
 
 

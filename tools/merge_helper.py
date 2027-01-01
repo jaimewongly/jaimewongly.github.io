@@ -24,12 +24,23 @@ What it does, in the helper's worktree:
    and on main, and prints the in-flight line ("... merged+pushed <sha> (arcade vNNN)").
 
 Files it writes are rewritten byte for byte apart from the changed text, so CRLF files stay CRLF.
+Also resolved by itself when merging origin/main in (any file): conflicts that are ONLY `?v=` cache-bust values
+(the higher/newer one wins: 20261231fix beats 20261230best), and tools/smoke/hooks.json (a union of the keys of both
+sides; only the same key edited differently on both sides stops it).
+
+After the push the worktree's tools/smoke/out/<date>/ screenshots are copied into the main checkout's
+tools/smoke/out/<date>/ (never overwriting), then the worktree and its now-empty folder are removed.
+
+The LAST line printed is always `LANDED <sha> <branch>` or `FAILED <reason>` (so callers can `tail -1`).
+(--dry-run and --no-push end with `CHECKED <branch> (...)` instead of LANDED.)
 Exit codes: 0 done, 1 check failed or push refused, 2 conflicts to resolve by hand, 3 bad input.
 """
-import argparse, datetime, os, re, subprocess, sys
+import argparse, datetime, json, os, re, shutil, subprocess, sys, time
 
 CACHE_LINE = re.compile(rb"^(\s*const CACHE\s*=\s*)(.*?)(\d+)(\D*?;?\s*)$")
 ARCADE_CACHE = re.compile(rb'(const CACHE\s*=\s*"arcade-v)(\d+)(")')
+VER_PARAM = re.compile(rb'(\?(?:[^"\'\s&#]*&)?v=)([^"\'\s&#)]+)')
+REASON = []   # why the run failed, for the final FAILED line
 
 
 def run(cwd, *a, check=True):
@@ -93,8 +104,25 @@ def split_conflicts(data):
         yield ("text", b"".join(buf))
 
 
-def resolve_cache_only(data):
-    """The file with every conflict resolved, if each one is only a CACHE line; else None."""
+def ver_key(v):
+    m = re.match(rb"(\d+)(.*)$", v)
+    return (int(m.group(1)), m.group(2)) if m else (-1, v)
+
+
+def merge_ver_lines(lo, lt):
+    """Two lines that differ only in their ?v= values: the line with the higher/newer value in each place. Else None."""
+    vo, vt = list(VER_PARAM.finditer(lo)), list(VER_PARAM.finditer(lt))
+    if not vo or len(vo) != len(vt):
+        return None
+    strip = lambda s: VER_PARAM.sub(lambda m: m.group(1) + b"\0", s)
+    if strip(lo) != strip(lt):
+        return None
+    it = iter(vt)
+    return VER_PARAM.sub(lambda m: m.group(1) + max(m.group(2), next(it).group(2), key=ver_key), lo)
+
+
+def resolve_cache_only(data, sw=True):
+    """The file with every conflict resolved, if each one is only CACHE lines (sw.js files) and/or ?v= lines; else None."""
     parts, res = list(split_conflicts(data)), []
     for p in parts:
         if p[0] == "text":
@@ -106,8 +134,12 @@ def resolve_cache_only(data):
         for lo, lt in zip(ours, theirs):
             if lo == lt:
                 hunk.append(lo); continue
+            eo = lo[len(lo.rstrip(b"\r\n")):]
+            v = merge_ver_lines(lo.rstrip(b"\r\n"), lt.rstrip(b"\r\n"))
+            if v is not None:
+                hunk.append(v + eo); continue
             mo, mt = CACHE_LINE.match(lo.rstrip(b"\r\n")), CACHE_LINE.match(lt.rstrip(b"\r\n"))
-            if not (mo and mt) or mo.group(2) != mt.group(2):
+            if not sw or not (mo and mt) or mo.group(2) != mt.group(2):
                 return None
             n = max(int(mo.group(3)), int(mt.group(3))) + 1
             hunk.append(mo.group(1) + mo.group(2) + str(n).encode() + mo.group(4) + lo[len(lo.rstrip(b"\r\n")):])
@@ -142,6 +174,56 @@ def remerge_eol(wt, f):
                        capture_output=True)
     merged = r.stdout
     return merged.replace(b"\n", b"\r\n") if crlf(theirs) else merged
+
+
+ENTRY = re.compile(r'^\s*("(?:[^"\\]|\\.)*")\s*:\s*(.*?),?\s*$')
+
+
+def hook_entries(data):
+    """{key text: value text} from a one-key-per-line JSON object, in order; None if it isn't shaped that way."""
+    if data is None:
+        return {}
+    lines = [l for l in data.decode("utf-8").replace("\r\n", "\n").split("\n")]
+    while lines and not lines[-1].strip():
+        lines.pop()
+    if len(lines) < 2 or lines[0].strip() != "{" or lines[-1].strip() != "}":
+        return None
+    ent = {}
+    for l in lines[1:-1]:
+        m = ENTRY.match(l)
+        if not m:
+            return None
+        try:
+            json.loads(m.group(2))
+        except ValueError:
+            return None
+        ent[m.group(1)] = m.group(2)
+    return ent
+
+
+def merge_hooks(wt, f):
+    """tools/smoke/hooks.json: the union of both sides' keys (3-way per key). None if the same key was changed differently."""
+    base, ours, theirs = stage(wt, 1, f), stage(wt, 2, f), stage(wt, 3, f)
+    try:
+        b, o, t = hook_entries(base), hook_entries(ours), hook_entries(theirs)
+    except UnicodeDecodeError:
+        return None
+    if o is None or t is None or b is None or ours is None or theirs is None:
+        return None
+    final = {}
+    for k in list(t) + [k for k in o if k not in t] + [k for k in b if k not in t and k not in o]:
+        if k in final:
+            continue
+        vb, vo, vt = b.get(k), o.get(k), t.get(k)
+        if vo == vt: v = vo
+        elif vo == vb: v = vt
+        elif vt == vb: v = vo
+        else: return None
+        final[k] = v
+    body = ",\n".join(f"  {k}: {v}" for k, v in final.items() if v is not None)
+    text = "{\n" + body + "\n}\n"
+    json.loads(text)
+    return text.replace("\n", "\r\n").encode() if theirs.count(b"\r\n") > theirs.count(b"\n") // 2 else text.encode()
 
 
 def game_folders(wt):
@@ -225,19 +307,24 @@ def merge_main(wt, dry):
                 run(wt, "add", "--", f)
                 say(f"  resolved line-ending-only conflict (kept main's endings): {f}")
                 continue
-        fixed = resolve_cache_only(data) if f.endswith("sw.js") else None
+        if f.replace("\\", "/").endswith("tools/smoke/hooks.json"):
+            fixed, what = merge_hooks(wt, f), "hooks.json union of keys"
+        else:
+            fixed, what = resolve_cache_only(data, f.endswith("sw.js")), "CACHE / ?v= only conflict"
         if fixed is None:
             left.append(f)
             continue
         with open(path, "wb") as fh:
             fh.write(fixed)
         run(wt, "add", "--", f)
-        say(f"  resolved CACHE-only conflict: {f}")
+        say(f"  resolved {what}: {f}")
     if left:
-        say("CONFLICTS to resolve by hand (the merge is left in progress):")
+        say("CONFLICTS to resolve by hand (the merge is left in progress). These files have conflicts other than"
+            " CACHE lines, ?v= values or hooks.json keys:")
         for f in left:
             say(f"  {f}")
         say(f"Finish in {wt}: fix them, `git add` them, `git merge --continue`, then run this again.")
+        REASON.append("conflicts in " + ", ".join(left))
         sys.exit(2)
     run(wt, "commit", "--no-edit", "-q")
     say("  merge committed")
@@ -277,6 +364,27 @@ def bump_arcade(wt, dry):
     run(wt, "commit", "-q", "-m", f"arcade CACHE v{want}")
     say(f"  arcade CACHE -> v{want} (committed)")
     return want
+
+
+def save_shots(wt, main_repo):
+    """Copy the worktree's smoke screenshots (tools/smoke/out/<date>/) into the main checkout before the worktree goes.
+    Files already there are left alone (a name clash keeps the main checkout's)."""
+    src = os.path.join(wt, "tools", "smoke", "out")
+    dst = os.path.join(main_repo, "tools", "smoke", "out")
+    if not os.path.isdir(src) or os.path.normcase(os.path.abspath(src)) == os.path.normcase(os.path.abspath(dst)):
+        return
+    n = 0
+    for base, dirs, files in os.walk(src):
+        for fn in files:
+            if fn.endswith(".pid"):
+                continue
+            to = os.path.join(dst, os.path.relpath(os.path.join(base, fn), src))
+            if os.path.exists(to):
+                continue
+            os.makedirs(os.path.dirname(to), exist_ok=True)
+            shutil.copy2(os.path.join(base, fn), to); n += 1
+    if n:
+        say(f"  kept {n} smoke screenshot file(s) in {os.path.relpath(dst, main_repo)}")
 
 
 def restore_eol(wt, dry):
@@ -353,12 +461,15 @@ def main():
             say("  (dry run: check_versions runs on the branch as it is now)")
         if not check_versions(wt):
             say("STOP: check_versions has failures (fix them on the branch, commit, run this again)")
+            REASON.append("check_versions has failures")
             sys.exit(1)
         if not check_props(wt):
             say("STOP: check_props has failures: a page draws a house prop from a file it doesn't load (fix on the branch, commit, run this again)")
+            REASON.append("check_props has failures")
             sys.exit(1)
         if a.dry_run or a.no_push:
             say("dry run done" if a.dry_run else "checks pass; not pushed (--no-push)")
+            say(f"CHECKED {branch} ({'dry run' if a.dry_run else 'not pushed'})")
             return 0
         r = run(wt, "push", "-q", "origin", "HEAD:main", check=False)
         if r.returncode == 0:
@@ -366,19 +477,28 @@ def main():
         say(f"  push refused (main moved?), retrying: {r.stderr.strip().splitlines()[-1] if r.stderr.strip() else ''}")
     else:
         say("STOP: push refused 3 times")
+        REASON.append("push refused 3 times")
         sys.exit(1)
 
     sha = out(wt, "rev-parse", "--short=8", "HEAD")
     say(f"  PUSHED {sha} to main" + (f", arcade-v{ver}; next free v{ver + 1}" if ver else ""))
 
     if not a.keep:
+        save_shots(wt, main_repo)
         r = run(main_repo, "worktree", "remove", "--force", "--force", wt, check=False)
         if r.returncode == 0 or not os.path.isdir(os.path.join(wt, ".git")) and not os.path.isfile(os.path.join(wt, ".git")):
             run(main_repo, "worktree", "prune")
             if run(main_repo, "branch", "-D", branch, check=False).returncode == 0:
                 say(f"  removed worktree and branch {branch}")
+            for _ in range(3):
+                if os.path.isdir(wt):
+                    shutil.rmtree(wt, ignore_errors=True)
+                    if os.path.isdir(wt):
+                        time.sleep(0.5)
             if os.path.isdir(wt):
-                say(f"  NOTE: empty folder left (in use?): {wt}")
+                say(f"  NOTE: folder left behind (in use?): {wt}")
+            else:
+                say(f"  deleted the worktree folder {wt}")
         else:
             say(f"  NOTE: couldn't remove the worktree (a shell or app is inside it?): {wt}\n"
                 f"        later: git worktree remove --force --force \"{wt}\" && git branch -D {branch}")
@@ -393,8 +513,24 @@ def main():
             fh.write(line + "\n")
         say(f"  logged to {a.log}")
     say(line)
+    say(f"LANDED {sha} {branch}")
     return 0
 
 
+def cli():
+    """main(), but the very last line printed is always LANDED ... or FAILED ... (stdout)."""
+    try:
+        code = main()
+    except SystemExit as e:
+        code = e.code
+        if isinstance(code, str):
+            print(code, file=sys.stderr)
+            REASON.append(code.strip().splitlines()[0] if code.strip() else "error")
+            code = 1
+    if code not in (0, None):
+        print("FAILED " + (REASON[-1] if REASON else f"exit code {code}"), flush=True)
+    return code or 0
+
+
 if __name__ == "__main__":
-    sys.exit(main())
+    sys.exit(cli())
