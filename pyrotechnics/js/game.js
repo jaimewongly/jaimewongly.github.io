@@ -158,7 +158,7 @@
 
   // ---------------- a new puzzle ----------------
   async function newPuzzle(opts) {
-    busy = true; won = false; admiring = false; endShow(true); $("win").hidden = true;
+    busy = true; won = false; admiring = false; lastSt = null; endShow(true); $("win").hidden = true;
     store.set("pick", pick); store.del("save"); refresh();
     const seed = opts && opts.seed != null ? opts.seed : null, tok = ++genTok;
     const r = await getPuzzle(seed);
@@ -168,7 +168,7 @@
     if (opts && opts.demo === "win") demoWin();
   }
   function setPuzzle(p, placedIn, t) {
-    puz = p; placed = placedIn || new Array(p.mortars.length).fill(-1); hist = []; sel = 0; focus = -1; ghost = null; hintFlag = -1; won = false; admiring = false; busy = false;
+    lastSt = null; puz = p; placed = placedIn || new Array(p.mortars.length).fill(-1); hist = []; sel = 0; focus = -1; ghost = null; hintFlag = -1; won = false; admiring = false; busy = false;
     document.body.classList.remove("sky", "done"); $("fx").classList.remove("on");
     $("loading").hidden = true; $("board").style.visibility = "visible";
     buildTray();
