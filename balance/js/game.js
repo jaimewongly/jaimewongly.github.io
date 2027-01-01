@@ -194,11 +194,8 @@
   window.addEventListener("resize", () => { fit(); if (level) renderTray(); });
   const toWorld = (cx, cy) => { const r = cv.getBoundingClientRect(); return { x: (cx - r.left - ox) / scale, y: (cy - r.top - oy) / scale }; };
 
-  // One at a time (a twist): only the first `level.order` blocks in the tray can be picked; each block put down
-  // unlocks the next. Once down, a block stays where it is (it can't be moved or turned again), so the order
-  // is the puzzle: leave room for what's coming.
-  const placedCount = () => blocks.filter(b => b.everPlaced).length;
-  const lockedOut = j => !!level.order && j >= level.order + placedCount();
+  // (The "one at a time" twist, where tray blocks unlocked one by one and placed blocks stayed put, was taken out
+  // 2026-12-31 (Jaime: "just kind of annoying"): every block in a level can be picked, moved and turned from the start.)
   // ---------- the tray ----------
   function renderTray() {
     const t = $("tray");
@@ -230,7 +227,7 @@
     }
     const px = trayFit.px;
     t.classList.toggle("wrap", trayFit.wrap);
-    t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}${lockedOut(j) ? " locked" : ""}" data-j="${j}" aria-label="${SAY[b.k] || b.k} block${b.spec.heavy ? ", heavy basalt" : ""}${b.spec.vanish ? ", vanishes" : ""}${lockedOut(j) ? ", locked until you place the ones before it" : ""}">${ART.blockSVG(b.k, b.angle, b.look, 56, px)}</button>`).join("");
+    t.innerHTML = waiting.map(([b, j]) => `<button class="tb${j === selected ? " sel" : ""}${b.state === "held" ? " out" : ""}" data-j="${j}" aria-label="${SAY[b.k] || b.k} block${b.spec.heavy ? ", heavy basalt" : ""}${b.spec.vanish ? ", vanishes" : ""}">${ART.blockSVG(b.k, b.angle, b.look, 56, px)}</button>`).join("");
     if (t.offsetHeight > trayFit.h) { trayFit.h = t.offsetHeight; t.style.minHeight = trayFit.h + "px"; }   // only ever grows within a level
     placeCue();
   }
@@ -262,7 +259,6 @@
   let drag = null;           // { j, id, dx, dy, startX, startY, moved, fromTray }
   const pointers = new Map(); let twist = null;
   function grabFromTray(j, e) {
-    if (lockedOut(j)) { setHint("Locked for now. Put a block down to unlock the next one.", true); return; }
     const b = blocks[j], again = tapped === j;   // a tap on the piece you last tapped turns it
     selected = j; tapped = j;
     drag = { j, id: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, fromTray: true, again, dx: 0, dy: 0, touch: e.pointerType === "touch" };
@@ -304,7 +300,7 @@
     b.state = "world"; b.placedAt = clock(); b.everPlaced = true;
     if (b.k === "grav") { b.flipAt = b.placedAt + FLIP_MS; setHint("The gravity block is about to flip everything. Hold on!", true); }
     SND.turn(); SND.buzz("select");   // a soft let-go; the thud comes when it lands
-    selected = blocks.findIndex((x, j) => x.state === "tray" && !lockedOut(j));
+    selected = blocks.findIndex((x, j) => x.state === "tray");
     renderTray();
     checkAll();
   }
@@ -323,7 +319,7 @@
     if (phase !== "play") return;
     if (held) { Body.setAngle(held.body, held.body.angle + dir * STEP); SND.turn(); SND.buzz("select"); return; }
     const b = blocks[selected];
-    if (b && b.state === "tray" && !lockedOut(selected)) { b.angle += dir * STEP; SND.turn(); SND.buzz("select"); renderTray(); }
+    if (b && b.state === "tray") { b.angle += dir * STEP; SND.turn(); SND.buzz("select"); renderTray(); }
     else setHint("Pick a block in the tray first, or turn one while you hold it.", true);
   }
 
@@ -351,7 +347,6 @@
     const p = toWorld(e.clientX, e.clientY);
     const hit = Query.point(blocks.filter(b => b.state === "world").map(b => b.body), p)[0];
     if (!hit) return;
-    if (level.order) { setHint("In this twist, a block stays where you put it.", true); return; }
     const j = blocks.findIndex(b => b.body === hit);
     // wait to see whether it's a tap (turn it where it is) or a drag (pick it up)
     drag = { j, id: e.pointerId, startX: e.clientX, startY: e.clientY, moved: false, fromTray: false, dx: hit.position.x - p.x, dy: hit.position.y - p.y };

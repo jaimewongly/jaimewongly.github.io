@@ -393,13 +393,21 @@ body { overflow-x: clip; }
 
 /* ---------- Gold Constellations: the sky (2026-12-31 e) ----------
    One calm midnight sky all the way down (the day/night split, the hills and the big sun and moon are retired):
-   soft little stars, and gold constellations in fine lines, a little sun and crescent among them. */
+   soft stars with a few larger sparkles, and big gold constellations in bold lines (bolder 2026-12-31 f). */
 .nm-scene { display: none; }
-body { background: url("../img/sky-gold.svg?v=1") 60px 30px / 520px 520px repeat fixed,
-  url("../img/sky-stars.svg?v=1") 0 0 / 240px 240px repeat fixed,
-  linear-gradient(#0c1224, #141c36 60%, #1c2546) fixed; background-color: #10172a; }
+body { background: url("../img/sky-gold.svg?v=2") 60px 30px / 520px 520px repeat fixed,
+  url("../img/sky-stars.svg?v=2") 0 0 / 240px 240px repeat fixed,
+  #121a31; }
+/* one flat midnight navy all the way down (2026-12-31 f): no gradient, so the bottom never looks un-coloured; the page
+   itself is the same navy, so overscroll and the safe areas match too */
+html { background: #121a31; }
 
 /* the status strip (2026-12-31 e): SOLVED and the clock sit together in the middle with an even gap, instead of
    snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
 .hs-strip { justify-content: center; gap: 4px 8px; }
 .hs-strip .hs-clock { margin-left: 0; }
+
+/* resting (disabled) buttons on the midnight sky (2026-12-31 f): a solid charcoal pill with a muted gold rim and soft
+   cream text, so Undo/Restart read clearly as "not yet" instead of a washed-out cream ghost (this game only) */
+.btn:disabled { background: #2a2a33; color: #b9ae99; border-color: #8c7546; box-shadow: 0 3px 0 #0c0b0e; }
+.btn:disabled svg { opacity: .7; }
