@@ -1,0 +1,514 @@
+// Juice Junction: turn the tubes so juice from the taps reaches each thirsty friend in the colour they want.
+// Endless: it speeds up gently. One canvas; the art comes from js/art.js (JJArt, see ../ART-API.md) with plain
+// placeholders (PH below) for anything it doesn't draw yet.
+(() => {
+  "use strict";
+  const $ = (id) => document.getElementById(id);
+  const KEY = "juice-junction-v1";
+  const R = 7, C = 10;
+  const TAP_ROWS = [1, 3, 5];
+  const SLOT_ROWS = [0, 2, 4, 6];
+  const BIT = { red: 1, yellow: 2, blue: 4 };
+  const NAME = { 1: "red", 2: "yellow", 4: "blue", 3: "orange", 6: "green", 5: "purple", 7: "brown" };
+  const MIXES = { orange: ["red", "yellow"], green: ["yellow", "blue"], purple: ["red", "blue"] };
+  const HEX = { red: "#e8554e", yellow: "#f6c544", blue: "#4f8fe0", orange: "#f39238", green: "#67bd5c", purple: "#a06ad0",
+    brown: "#8a6a4a", tube: "#fffaf3", yuck: "#7d8a4a" };
+  const BASE = { straight: [0, 2], elbow: [0, 1], tee: [0, 1, 2], cross: [0, 1, 2, 3] };
+  const DR = [-1, 0, 1, 0], DC = [0, 1, 0, -1];
+  const Q = new URLSearchParams(location.search);
+
+  // ---------------------------------------------------------------- tuning (all in seconds)
+  const TUNE = {
+    step: (n) => Math.max(0.27, 0.36 - n * 0.004),          // juice moves one tube per step
+    patience: (n) => Math.max(15, 34 - n * 0.7),             // how long a friend waits
+    mix: (n) => Math.min(0.6, 0.15 + n * 0.03),              // chance an order is a mix
+    sludge: (n) => Math.min(7, 2 + Math.floor(n / 4)),       // sludge tiles on the board
+    fill: 1.1,                                               // a glass fills in this long
+    firstSwap: 55, swapGap: [38, 52], swapWarn: 3,
+    arrive: [1.2, 2.6],                                      // a new friend steps up after this long
+    leave: 1.5,                                              // cheer / grumble time before leaving
+  };
+
+  // ---------------------------------------------------------------- saved
+  const blank = () => ({ best: 0, games: 0, sound: true, seenHelp: false });
+  let S;
+  try { const raw = JSON.parse(localStorage.getItem(KEY)); S = Object.assign(blank(), raw && typeof raw === "object" ? raw : {}); } catch (e) { S = blank(); }
+  const save = () => { try { localStorage.setItem(KEY, JSON.stringify(S)); } catch (e) { /* private mode: play on */ } };
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  const pick = (a) => a[Math.floor(Math.random() * a.length)];
+  const shuffle = (a) => { for (let i = a.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [a[i], a[j]] = [a[j], a[i]]; } return a; };
+
+  // ---------------------------------------------------------------- state
+  let G = null;           // the run
+  const NCH = R * C * 2;  // two channels per tile (a cross has two separate tubes)
+  function newRun() {
+    const grid = [];
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) grid.push({ kind: randKind(), rot: Math.floor(Math.random() * 4), sludge: false, turnAt: -9, popAt: -9 });
+    G = {
+      grid, time: 0, cups: 0, grumpy: 0, over: false, overAt: 0,
+      taps: ["red", "yellow", "blue"],
+      wet: new Uint8Array(NCH), wetAt: new Float64Array(NCH), entry: new Int8Array(NCH).fill(-1),
+      col: new Uint8Array(NCH), yuck: new Uint8Array(NCH), par: Array.from({ length: NCH }, () => []),
+      nextTick: 0, slots: [null, null, null, null], slotNext: [0.6, 2.2, 4.2, 7], who: 0,
+      swap: null, nextSwap: TUNE.firstSwap, tipUntil: S.games < 3 ? 12 : 0,
+    };
+    addSludge();
+    shuffle(G.taps);
+    updateBar();
+  }
+  function randKind() { const x = Math.random(); return x < 0.3 ? "straight" : x < 0.68 ? "elbow" : x < 0.9 ? "tee" : "cross"; }
+  const T = (r, c) => G.grid[r * C + c];
+  const inside = (r, c) => r >= 0 && r < R && c >= 0 && c < C;
+  const isTapCell = (r, c) => c === 0 && TAP_ROWS.includes(r);
+  const isOutCell = (r, c) => c === C - 1 && SLOT_ROWS.includes(r);
+
+  // the world directions of a tile's channel k (0=N,1=E,2=S,3=W), or null if it has no channel k
+  function dirs(t, k) {
+    if (t.kind === "cross") return k === 0 ? [t.rot % 2 ? 1 : 0, t.rot % 2 ? 3 : 2].sort() : k === 1 ? [t.rot % 2 ? 0 : 1, t.rot % 2 ? 2 : 3].sort() : null;
+    return k === 0 ? BASE[t.kind].map((d) => (d + t.rot) % 4) : null;
+  }
+  function chWith(r, c, d) { const t = T(r, c); for (let k = 0; k < 2; k++) { const ds = dirs(t, k); if (ds && ds.includes(d)) return k; } return -1; }
+  const cid = (r, c, k) => (r * C + c) * 2 + k;
+  const cell = (id) => { const i = id >> 1; return [Math.floor(i / C), i % C, id & 1]; };
+  function linked(a, b) {   // a feeds b: neighbours with facing openings
+    const [ra, ca, ka] = cell(a), [rb, cb, kb] = cell(b);
+    for (let d = 0; d < 4; d++) if (ra + DR[d] === rb && ca + DC[d] === cb) {
+      const da = dirs(T(ra, ca), ka), db = dirs(T(rb, cb), kb);
+      return !!(da && db && da.includes(d) && db.includes((d + 2) % 4));
+    }
+    return false;
+  }
+  function tapOk(p, id) { const k = -1 - p, [r, c, kk] = cell(id); return c === 0 && r === TAP_ROWS[k] && kk === chWith(r, 0, 3); }
+
+  // ---------------------------------------------------------------- the flow
+  // Drop broken links, then keep only what a tap still reaches (so a closed loop cut off from the taps drains too).
+  function prune() {
+    const kids = Array.from({ length: NCH }, () => []), q = [];
+    for (let id = 0; id < NCH; id++) {
+      if (!G.wet[id]) { G.par[id] = []; continue; }
+      G.par[id] = G.par[id].filter((p) => (p < 0 ? tapOk(p, id) : G.wet[p] && linked(p, id)));
+      G.par[id].forEach((p) => { if (p >= 0) kids[p].push(id); else q.push(id); });
+    }
+    const keep = new Uint8Array(NCH);
+    q.forEach((id) => { keep[id] = 1; });
+    for (let i = 0; i < q.length; i++) kids[q[i]].forEach((k) => { if (!keep[k]) { keep[k] = 1; q.push(k); } });
+    for (let id = 0; id < NCH; id++) if (G.wet[id] && !keep[id]) { G.wet[id] = 0; G.par[id] = []; G.entry[id] = -1; }
+    return kids;
+  }
+  function tick() {
+    prune(); const born = new Map();
+    let sample = null;
+    for (let id = 0; id < NCH; id++) {
+      if (!G.wet[id] || G.wetAt[id] >= G.time - 1e-6) continue;
+      const [r, c, k] = cell(id);
+      for (const d of dirs(T(r, c), k)) {
+        const nr = r + DR[d], nc = c + DC[d];
+        if (!inside(nr, nc)) continue;
+        const nk = chWith(nr, nc, (d + 2) % 4); if (nk < 0) continue;
+        const n = cid(nr, nc, nk);
+        if (!G.wet[n]) { if (!born.has(n)) born.set(n, { par: [], entry: (d + 2) % 4 }); born.get(n).par.push(id); }
+        else if (!G.par[n].includes(id) && !G.par[id].includes(n)) G.par[n].push(id);
+      }
+    }
+    G.taps.forEach((_, k) => {
+      const r = TAP_ROWS[k], kk = chWith(r, 0, 3); if (kk < 0) return;
+      const n = cid(r, 0, kk);
+      if (!G.wet[n]) { if (!born.has(n)) born.set(n, { par: [], entry: 3 }); born.get(n).par.push(-1 - k); }
+      else if (!G.par[n].includes(-1 - k)) G.par[n].push(-1 - k);
+    });
+    born.forEach((b, n) => { G.wet[n] = 1; G.wetAt[n] = G.time; G.par[n] = b.par; G.entry[n] = b.entry; });
+    // colours (and sludge) move one tube per step too, so a mix or a swap creeps downstream. What a tap can't
+    // actually reach is dropped, so an old colour can't linger in a loop.
+    const allow = reach(prune()), col = new Uint8Array(NCH), yk = new Uint8Array(NCH);
+    for (let id = 0; id < NCH; id++) {
+      if (!G.wet[id]) continue;
+      let m = 0, y = T(...cell(id).slice(0, 2)).sludge ? 1 : 0;
+      G.par[id].forEach((p) => { if (p < 0) m |= BIT[G.taps[-1 - p]]; else { m |= G.col[p]; y |= G.yuck[p]; } });
+      m &= allow.col[id]; if (!m) m = allow.col[id];
+      col[id] = m; yk[id] = y & allow.yuck[id];
+      if (born.has(id) && !sample) sample = NAME[m];
+    }
+    G.col = col; G.yuck = yk;
+    if (sample) SND.bubble(sample);
+  }
+  function reach(kids) {
+    const col = new Uint8Array(NCH), yuck = new Uint8Array(NCH);
+    const spread = (starts, f) => { const q = starts.slice(), seen = new Uint8Array(NCH); q.forEach((i) => { seen[i] = 1; }); for (let i = 0; i < q.length; i++) { f(q[i]); kids[q[i]].forEach((k) => { if (!seen[k]) { seen[k] = 1; q.push(k); } }); } };
+    G.taps.forEach((name, k) => {
+      const s = []; for (let id = 0; id < NCH; id++) if (G.wet[id] && G.par[id].includes(-1 - k)) s.push(id);
+      spread(s, (i) => { col[i] |= BIT[name]; });
+    });
+    const s = []; for (let id = 0; id < NCH; id++) if (G.wet[id] && T(...cell(id).slice(0, 2)).sludge) s.push(id);
+    spread(s, (i) => { yuck[i] = 1; });
+    return { col, yuck };
+  }
+  function drainTile(r, c) { for (let k = 0; k < 2; k++) { const id = cid(r, c, k); G.wet[id] = 0; G.par[id] = []; G.entry[id] = -1; } prune(); }
+  // a served glass used up the juice that filled it: that route empties and flows again from the tap
+  function drainRoute(id) {
+    const q = [id], seen = new Set(q);
+    for (let i = 0; i < q.length; i++) G.par[q[i]].forEach((p) => { if (p >= 0 && !seen.has(p)) { seen.add(p); q.push(p); } });
+    q.forEach((i) => { G.wet[i] = 0; G.par[i] = []; G.entry[i] = -1; });
+    prune();
+  }
+  const outlet = (s) => { const r = SLOT_ROWS[s], k = chWith(r, C - 1, 1); return k < 0 ? -1 : cid(r, C - 1, k); };
+
+  // ---------------------------------------------------------------- the solver: can this order be routed?
+  // A path of distinct, sludge-free tiles from a tap into the friend's outlet, where each tile's own shape
+  // allows the turn it makes. A mix needs a second path, from the other tap, into a tee on the first.
+  const EXITS = { straight: (e) => [(e + 2) % 4], cross: (e) => [(e + 2) % 4], elbow: (e) => [(e + 1) % 4, (e + 3) % 4], tee: (e) => [(e + 1) % 4, (e + 2) % 4, (e + 3) % 4], any: (e) => [(e + 1) % 4, (e + 2) % 4, (e + 3) % 4] };
+  function path(sr, sc, se, tr, tc, tx, block, free, budget = 15000) {
+    const used = new Set(block), out = [];
+    const go = (r, c, e) => {
+      if (--budget < 0 || !inside(r, c) || used.has(r * C + c)) return false;
+      const t = T(r, c);
+      if (!free && t.sludge) return false;
+      used.add(r * C + c);
+      const ex = shuffle((free ? EXITS.any : EXITS[t.kind])(e).slice())
+        .sort((a, b) => (Math.abs(r + DR[a] - tr) + Math.abs(c + DC[a] - tc)) - (Math.abs(r + DR[b] - tr) + Math.abs(c + DC[b] - tc)) + (free ? rnd(-1.2, 1.2) : 0));
+      for (const x of ex) {
+        out.push({ r, c, e, x });
+        if (r === tr && c === tc && x === tx) return true;
+        if (go(r + DR[x], c + DC[x], (x + 2) % 4)) return true;
+        out.pop();
+      }
+      used.delete(r * C + c);
+      return false;
+    };
+    return go(sr, sc, se) ? out : null;
+  }
+  function blockFor(s, taps) {   // keep clear of the other taps and the other friends' outlets
+    const b = [];
+    TAP_ROWS.forEach((r, k) => { if (!taps.includes(k)) b.push(r * C); });
+    SLOT_ROWS.forEach((r, i) => { if (i !== s) b.push(r * C + C - 1); });
+    return b;
+  }
+  function route(s, order, free) {
+    const tr = SLOT_ROWS[s], tc = C - 1;
+    if (!MIXES[order]) {
+      const k = G.taps.indexOf(order);
+      const p = path(TAP_ROWS[k], 0, 3, tr, tc, 1, blockFor(s, [k]), free);
+      return p && [p];
+    }
+    const [a, b] = MIXES[order].map((n) => G.taps.indexOf(n));
+    for (const [k1, k2] of [[a, b], [b, a]]) for (let tries = 0; tries < 3; tries++) {
+      const p1 = path(TAP_ROWS[k1], 0, 3, tr, tc, 1, blockFor(s, [k1, k2]), free);
+      if (!p1) break;
+      const idx = shuffle(p1.map((_, i) => i).slice(1));
+      for (const i of idx) {
+        const st = p1[i];
+        if (!free && T(st.r, st.c).kind !== "tee") continue;
+        for (const o of shuffle([0, 1, 2, 3].filter((d) => d !== st.e && d !== st.x))) {
+          const nr = st.r + DR[o], nc = st.c + DC[o];
+          if (!inside(nr, nc)) continue;
+          const p2 = path(TAP_ROWS[k2], 0, 3, nr, nc, (o + 2) % 4, blockFor(s, [k1, k2]).concat(p1.map((q) => q.r * C + q.c)), free, free ? 15000 : 2500);
+          if (p2) { st.third = o; return [p1, p2]; }
+        }
+      }
+    }
+    return null;
+  }
+  function fitRot(kind, need) {
+    for (let rot = 0; rot < 4; rot++) { const open = BASE[kind].map((d) => (d + rot) % 4); if (need.every((d) => open.includes(d)) && (kind === "tee" || kind === "cross" || open.length === need.length)) return rot; }
+    return 0;
+  }
+  // make an order routable: lay a fresh path of the right shapes (turned any old way, so it's still yours to solve)
+  function nudge(s, order) {
+    const ps = route(s, order, true); if (!ps) return false;
+    ps.forEach((p) => p.forEach((st) => {
+      const t = T(st.r, st.c), need = st.third !== undefined ? [st.e, st.x, st.third] : [st.e, st.x];
+      const straight = (st.e + 2) % 4 === st.x;
+      const fits = need.length === 3 ? t.kind === "tee" : straight ? t.kind !== "elbow" : (t.kind === "elbow" || t.kind === "tee");
+      const kind = need.length === 3 ? "tee" : straight ? "straight" : "elbow";
+      if (!fits || t.sludge) { t.kind = kind; t.sludge = false; t.rot = Math.floor(Math.random() * 4); t.popAt = G.time; drainTile(st.r, st.c); }
+    }));
+    return true;
+  }
+  function solve(s) {   // demo / test helper: turn the tiles of one friend's route into place
+    const c = G.slots[s]; if (!c) return false;
+    const ps = route(s, c.order, false); if (!ps) return false;
+    ps.forEach((p) => p.forEach((st) => { const t = T(st.r, st.c); t.rot = fitRot(t.kind, st.third !== undefined ? [st.e, st.x, st.third] : [st.e, st.x]); }));
+    prune();
+    return true;
+  }
+
+  // ---------------------------------------------------------------- friends
+  function arrive(s) {
+    const n = G.cups, mix = Math.random() < TUNE.mix(n);
+    const pool = shuffle(mix ? ["orange", "green", "purple"] : ["red", "yellow", "blue"]).concat(shuffle(mix ? ["red", "yellow", "blue"] : ["orange", "green", "purple"]));
+    let order = pool.find((o) => route(s, o, false));
+    if (!order) { order = pool[0]; nudge(s, order); }
+    const pat = TUNE.patience(n);
+    G.slots[s] = { who: G.who++, order, pat, patMax: pat, fill: 0, juice: null, yucky: false, mood: "wait", at: G.time, leaveAt: 0, poured: false };
+  }
+  function finish(s, happy) {
+    const c = G.slots[s];
+    c.mood = happy ? "happy" : "grumpy"; c.leaveAt = G.time + TUNE.leave;
+    if (happy) { G.cups++; SND.smack(); if (G.cups > S.best) { S.best = G.cups; save(); } addSludge(); }
+    else { G.grumpy++; SND.grumble(); }
+    updateBar();
+  }
+  function addSludge() {
+    let have = G.grid.filter((t) => t.sludge).length;
+    for (let tries = 0; have < TUNE.sludge(G.cups) && tries < 60; tries++) {
+      const r = Math.floor(Math.random() * R), c = 1 + Math.floor(Math.random() * (C - 2)), t = T(r, c);
+      if (t.sludge || G.wet[cid(r, c, 0)] || G.wet[cid(r, c, 1)]) continue;
+      t.sludge = true; t.popAt = G.time; have++;
+    }
+  }
+  function friends(dt) {
+    for (let s = 0; s < 4; s++) {
+      const c = G.slots[s];
+      if (!c) { if (!G.over && G.time >= G.slotNext[s]) arrive(s); continue; }
+      if (c.mood === "happy" || c.mood === "grumpy") {
+        if (G.time >= c.leaveAt) { G.slots[s] = null; G.slotNext[s] = G.time + rnd(...TUNE.arrive); if (G.grumpy >= 3 && !G.over) gameOver(); }
+        continue;
+      }
+      const o = outlet(s), here = o >= 0 && G.wet[o] && G.time - G.wetAt[o] >= stepLen() * 0.9 ? NAME[G.col[o]] : null;
+      // half of a mix they ordered isn't poured yet: they wait for the other juice to join it
+      const flowing = here && !(MIXES[c.order] && MIXES[c.order].includes(here) && !G.yuck[o]);
+      if (flowing) {
+        if (!c.poured) { c.poured = true; SND.pour(); }
+        c.juice = NAME[G.col[o]]; c.yucky = c.yucky || !!G.yuck[o];
+        c.fill = Math.min(1, c.fill + dt / TUNE.fill);
+        if (c.fill >= 1) { const ok = c.juice === c.order && !c.yucky; drainRoute(o); finish(s, ok); }
+      } else {
+        c.pat -= dt;
+        c.mood = c.pat < c.patMax * 0.3 ? "worried" : "wait";
+        if (c.pat <= 0) { c.pat = 0; finish(s, false); }
+      }
+    }
+  }
+  const stepLen = () => TUNE.step(G.cups);
+
+  function swaps() {
+    if (!G.swap && G.time >= G.nextSwap - TUNE.swapWarn) {
+      const [a, b] = shuffle([0, 1, 2]).slice(0, 2);
+      G.swap = { a, b, at: G.nextSwap }; SND.chime();
+    }
+    if (G.swap && G.time >= G.swap.at) {
+      const { a, b } = G.swap; [G.taps[a], G.taps[b]] = [G.taps[b], G.taps[a]];
+      G.swap = null; G.nextSwap = G.time + rnd(...TUNE.swapGap); SND.swap();
+      G.slots.forEach((c, s) => { if (c && c.fill === 0 && (c.mood === "wait" || c.mood === "worried") && !route(s, c.order, false)) nudge(s, c.order); });
+    }
+  }
+
+  // ---------------------------------------------------------------- loop
+  let paused = false, last = 0, L = null;
+  function frame(ts) {
+    requestAnimationFrame(frame);
+    const dt = Math.min(0.1, last ? (ts - last) / 1000 : 0); last = ts;
+    if (!paused && !G.over && !blocked()) {
+      G.time += dt;
+      while (G.time >= G.nextTick) { tick(); G.nextTick += stepLen(); }
+      friends(dt);
+      swaps();
+    }
+    draw();
+  }
+  const blocked = () => $("help").open || $("settings").open || $("ask").open || turnCard();
+  const turnCard = () => matchMedia("(orientation: portrait) and (max-width: 700px)").matches;
+  function gameOver() {
+    G.over = true; S.games++; save(); SND.over();
+    $("over-sub").textContent = `You served ${G.cups} cup${G.cups === 1 ? "" : "s"}. Best: ${S.best}.`;
+    setTimeout(() => { $("over").hidden = false; }, 700);
+  }
+  function updateBar() {
+    $("cups").innerHTML = `Cups served <b>${G.cups}</b> · Best ${S.best}`;
+    $("grumps").innerHTML = "Grumpy " + [0, 1, 2].map((i) => `<i class="${i < G.grumpy ? "on" : ""}"></i>`).join("");
+  }
+  function setPaused(v) { paused = v; $("paused").hidden = !v; $("pause-btn").textContent = v ? "Resume" : "Pause"; }
+
+  // ---------------------------------------------------------------- drawing
+  const cv = $("cv"), ctx = cv.getContext("2d");
+  function layout() {
+    const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
+    cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
+    ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    const st = $("stage").getBoundingClientRect();   // the play area between the title and the buttons
+    const s = Math.floor(Math.max(16, Math.min((st.height - 8) / R, (st.width - 8) / (C + 5.1), 64)));
+    const total = s * (C + 5.1), x0 = Math.round(st.left + (st.width - total) / 2);
+    L = { w, h, s, tx: x0, gx: x0 + Math.round(s * 1.7), gy: Math.round(st.top + (st.height - s * R) / 2) };
+    L.cx = L.gx + C * s;
+  }
+  const ART = () => window.JJArt || {};
+  const hex = (n) => (ART().hex && ART().hex[n]) || HEX[n];
+  const rr = (x, y, w, h, r) => { ctx.beginPath(); ctx.roundRect ? ctx.roundRect(x, y, w, h, r) : ctx.rect(x, y, w, h); };
+  // placeholders: plain shapes at the exact sizes the art gets
+  const PH = {
+    backdrop(c, w, h) { c.fillStyle = "#fbe3cf"; c.fillRect(0, 0, w, h); },
+    board(c, x, y, w, h) { c.fillStyle = "#f3d2b6"; rr(x - 6, y - 6, w + 12, h + 12, 14); c.fill(); c.strokeStyle = "#7a4e32"; c.lineWidth = 3; c.stroke(); },
+    tile(c, x, y, s, kind, rot, fills) {
+      c.save(); c.fillStyle = "#fff4e6"; rr(x + 1, y + 1, s - 2, s - 2, 6); c.fill();
+      c.translate(x + s / 2, y + s / 2); c.rotate(rot * Math.PI / 2);
+      const arms = BASE[kind], half = s / 2;
+      c.lineCap = "butt";
+      const arm = (d, wdt, col) => { c.save(); c.rotate(d * Math.PI / 2); c.strokeStyle = col; c.lineWidth = wdt; c.beginPath(); c.moveTo(0, 0); c.lineTo(0, -half); c.stroke(); c.restore(); };
+      const order = kind === "cross" ? [1, 3, 0, 2] : arms;
+      order.forEach((d) => { arm(d, s * 0.44, "#7a4e32"); });
+      order.forEach((d) => { arm(d, s * 0.3, "#fffaf3"); });
+      if (kind !== "straight" && kind !== "cross") { c.fillStyle = "#fffaf3"; c.beginPath(); c.arc(0, 0, s * 0.15, 0, 7); c.fill(); }
+      order.forEach((d) => {
+        const f = fills && fills[d]; if (!f || f.a <= 0) return;
+        c.save(); c.rotate(d * Math.PI / 2); c.strokeStyle = f.y ? shade(hex(f.c)) : hex(f.c); c.lineWidth = s * 0.22;
+        const a0 = f.inward ? -half : 0, a1 = f.inward ? -half + half * f.a : -half * f.a;
+        c.beginPath(); c.moveTo(0, a0); c.lineTo(0, a1); c.stroke(); c.restore();
+      });
+      c.restore();
+    },
+    sludge(c, x, y, s) { c.save(); c.fillStyle = "rgba(95,110,50,.85)"; c.beginPath(); c.ellipse(x + s / 2, y + s / 2, s * 0.2, s * 0.15, 0, 0, 7); c.fill(); c.fillStyle = "#4d5a28"; c.beginPath(); c.arc(x + s * 0.44, y + s * 0.48, s * 0.04, 0, 7); c.arc(x + s * 0.58, y + s * 0.54, s * 0.03, 0, 7); c.fill(); c.restore(); },
+    tap(c, x, y, w, h, colour, pouring) {
+      c.save(); c.fillStyle = hex(colour); c.strokeStyle = "#7a4e32"; c.lineWidth = 3;
+      rr(x, y, w * 0.72, h, 10); c.fill(); c.stroke();
+      c.fillStyle = "#fffaf3"; rr(x + w * 0.66, y + h / 2 - h * 0.14, w * 0.34, h * 0.28, 4); c.fill(); c.stroke();
+      if (pouring) { c.fillStyle = "#fffaf3"; c.beginPath(); c.arc(x + w * 0.36, y + h * 0.3, 3, 0, 7); c.fill(); }
+      c.restore();
+    },
+    glass(c, x, y, w, h, colour, fill, yucky) {
+      c.save(); c.strokeStyle = "#7a4e32"; c.lineWidth = 2.5;
+      c.beginPath(); c.moveTo(x, y); c.lineTo(x + w, y); c.lineTo(x + w * 0.88, y + h); c.lineTo(x + w * 0.12, y + h); c.closePath();
+      c.fillStyle = "#fffaf3"; c.fill();
+      c.save(); c.clip();
+      if (fill > 0) { c.fillStyle = yucky ? shade(hex(colour)) : hex(colour); c.fillRect(x, y + h * (1 - fill), w, h * fill); }
+      else { c.fillStyle = hex(colour); c.fillRect(x, y + h * 0.42, w, h * 0.2); }
+      c.restore(); c.stroke(); c.restore();
+    },
+    customer(c, x, y, s, who, mood, t) {
+      const fur = ["#c98b5a", "#e7b67c", "#9c7a64", "#f0c9a0", "#b98f7a"][who % 5];
+      const bob = mood === "happy" ? Math.abs(Math.sin(t * 10)) * -4 : Math.sin(t * 2 + who) * 1.2;
+      c.save(); c.translate(x + s / 2, y + s / 2 + bob);
+      c.fillStyle = fur; c.strokeStyle = "#7a4e32"; c.lineWidth = 2.5;
+      c.beginPath(); c.ellipse(0, s * 0.08, s * 0.36, s * 0.4, 0, 0, 7); c.fill(); c.stroke();
+      c.fillStyle = "#5a3b2e";
+      c.beginPath(); c.arc(-s * 0.14, -s * 0.05, s * 0.045, 0, 7); c.arc(s * 0.06, -s * 0.05, s * 0.045, 0, 7); c.fill();
+      c.beginPath(); c.lineWidth = 2;
+      if (mood === "happy") c.arc(-s * 0.04, s * 0.08, s * 0.1, 0.1, Math.PI - 0.1);
+      else if (mood === "grumpy" || mood === "worried") c.arc(-s * 0.04, s * 0.2, s * 0.09, Math.PI + 0.3, -0.3);
+      else { c.moveTo(-s * 0.1, s * 0.13); c.lineTo(s * 0.02, s * 0.13); }
+      c.stroke(); c.restore();
+    },
+    patience(c, x, y, w, h, frac) {
+      c.save(); c.fillStyle = "#fffaf3"; c.strokeStyle = "#7a4e32"; c.lineWidth = 2; rr(x, y, w, h, h / 2); c.fill(); c.stroke();
+      c.fillStyle = frac < 0.3 ? "#e8554e" : "#67bd5c"; rr(x + 2, y + 2, Math.max(0, (w - 4) * frac), h - 4, (h - 4) / 2); c.fill(); c.restore();
+    },
+  };
+  function shade(h) { const n = parseInt(h.slice(1), 16); const m = (v) => Math.round(v * 0.55 + 60 * 0.45); return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255) - 20})`; }
+  const art = (name, ...a) => { const f = ART()[name]; try { (typeof f === "function" ? f : PH[name]).call(ART(), ctx, ...a); } catch (e) { PH[name](ctx, ...a); } };
+
+  function fillsFor(r, c, t) {
+    const fills = [null, null, null, null], half = stepLen() / 2;
+    for (let k = 0; k < 2; k++) {
+      const id = cid(r, c, k), ds = dirs(t, k); if (!ds || !G.wet[id]) continue;
+      const f = (G.time - G.wetAt[id]) / half;
+      ds.forEach((d) => {
+        const inward = d === G.entry[id], a = inward ? Math.min(1, f) : Math.max(0, Math.min(1, f - 1));
+        fills[(d - t.rot + 8) % 4] = { c: NAME[G.col[id]] || "red", a, inward, y: !!G.yuck[id] };
+      });
+    }
+    return fills;
+  }
+  function draw() {
+    if (!L) return;
+    const { s, gx, gy, cx, tx } = L, t = G.time;
+    art("backdrop", L.w, L.h, performance.now() / 1000);
+    art("board", gx, gy, s * C, s * R);
+    for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+      const tl = T(r, c), x = gx + c * s, y = gy + r * s;
+      const turn = Math.min(1, (t - tl.turnAt) / 0.12), rot = turn < 1 ? tl.rot - 1 + easeOut(turn) : tl.rot;
+      const pop = Math.min(1, (t - tl.popAt) / 0.3);
+      if (pop < 1) { ctx.save(); const k = 0.7 + 0.3 * easeOut(pop); ctx.translate(x + s / 2, y + s / 2); ctx.scale(k, k); ctx.translate(-x - s / 2, -y - s / 2); }
+      art("tile", x, y, s, tl.kind, rot, fillsFor(r, c, tl));
+      if (tl.sludge) art("sludge", x, y, s, t);
+      if (pop < 1) ctx.restore();
+    }
+    // taps
+    G.taps.forEach((name, k) => {
+      const r = TAP_ROWS[k], kk = chWith(r, 0, 3), pouring = kk >= 0 && !!G.wet[cid(r, 0, kk)];
+      art("tap", tx, gy + r * s - s * 0.2, gx - tx, s * 1.4, name, pouring, t);
+    });
+    // friends
+    const gw = Math.round(s * 0.72), gh = Math.round(s * 0.95), cs = Math.round(s * 1.55);
+    for (let sl = 0; sl < 4; sl++) {
+      const c = G.slots[sl], yc = gy + (SLOT_ROWS[sl] + 0.5) * s;
+      ctx.save(); ctx.fillStyle = "#7a4e32"; rr(cx, yc - s * 0.12, 8, s * 0.24, 3); ctx.fill(); ctx.restore();   // the outlet spout
+      if (!c) continue;
+      const slide = c.leaveAt ? Math.max(0, (t - (c.leaveAt - 0.45)) / 0.45) : Math.max(0, 1 - (t - c.at) / 0.35);
+      ctx.save(); ctx.globalAlpha = 1 - slide; ctx.translate(slide * s * 1.5, 0);
+      const gX = cx + 10, gY = Math.round(yc - gh / 2);
+      art("glass", gX, gY, gw, gh, c.fill > 0 ? c.juice : c.order, c.fill, c.yucky);
+      if (c.fill > 0) { ctx.save(); ctx.fillStyle = hex(c.order); ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gX + gw / 2, gY - 5, 5, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
+      const cX = gX + gw + 4, cY = Math.max(2, Math.min(L.h - cs - 10, Math.round(yc - cs / 2 - 4)));
+      art("customer", cX, cY, cs, c.who, c.mood, t, c.order);
+      if (c.mood === "wait" || c.mood === "worried") art("patience", cX + cs * 0.12, cY + cs + 1, cs * 0.76, 8, c.pat / c.patMax);
+      ctx.restore();
+    }
+    // the Swap! warning
+    if (G.swap) {
+      const left = G.swap.at - t, blink = Math.floor(left * 4) % 2 === 0;
+      [G.swap.a, G.swap.b].forEach((k) => chip(tx + (gx - tx) / 2, gy + TAP_ROWS[k] * s - s * 0.35, "Swap!", blink ? "#e0574b" : "#fffaf3", blink ? "#fff" : "#e0574b"));
+    }
+    if (t < G.tipUntil && !G.over) chip(gx + s * C / 2, gy + 14, "Tap a tube to turn it. Lead each juice to the friend who wants it.", "#fffaf3", "#5a4636", Math.min(1, (G.tipUntil - t) / 0.8));
+  }
+  function chip(x, y, text, bg, fg, alpha = 1) {
+    ctx.save(); ctx.globalAlpha = alpha; ctx.font = "600 14px Fredoka, system-ui, sans-serif";
+    const w = ctx.measureText(text).width + 20;
+    ctx.fillStyle = bg; ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 2.5; rr(x - w / 2, y - 12, w, 24, 12); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = fg; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText(text, x, y + 1); ctx.restore();
+  }
+  const easeOut = (x) => 1 - (1 - x) * (1 - x);
+
+  // ---------------------------------------------------------------- input
+  cv.addEventListener("pointerdown", (e) => {
+    if (!L || paused || G.over) return;
+    const b = cv.getBoundingClientRect(), x = e.clientX - b.left, y = e.clientY - b.top;
+    const c = Math.floor((x - L.gx) / L.s), r = Math.floor((y - L.gy) / L.s);
+    if (!inside(r, c)) return;
+    e.preventDefault();
+    turnTile(r, c);
+  });
+  function turnTile(r, c) {
+    const t = T(r, c); if (t.kind === "cross") { t.turnAt = G.time; SND.tick(); return; }
+    t.rot = (t.rot + 1) % 4; t.turnAt = G.time; drainTile(r, c); SND.tick();
+  }
+
+  // ---------------------------------------------------------------- buttons
+  const ask = $("ask");
+  $("pause-btn").addEventListener("click", () => setPaused(!paused));
+  $("resume-btn").addEventListener("click", () => setPaused(false));
+  $("restart-btn").addEventListener("click", () => { if (G.cups || G.time > 8) ask.showModal(); else restart(); });
+  $("ask-no").addEventListener("click", () => ask.close());
+  $("ask-yes").addEventListener("click", () => { ask.close(); if (!G.over) { S.games++; save(); } restart(); });
+  $("again-btn").addEventListener("click", restart);
+  function restart() { $("over").hidden = true; setPaused(false); newRun(); }
+  $("help-btn").addEventListener("click", () => { $("help").showModal(); $("help").scrollTop = 0; });
+  $("help").addEventListener("click", () => $("help").close());
+  $("settings-btn").addEventListener("click", () => $("settings").showModal());
+  $("opt-sound").checked = S.sound;
+  $("opt-sound").addEventListener("change", (e) => { S.sound = e.target.checked; save(); SND.set(S.sound); });
+  SND.set(S.sound);
+  document.addEventListener("visibilitychange", () => { if (document.hidden && G && !G.over) setPaused(true); });
+  const ro = new ResizeObserver(layout); ro.observe(cv); ro.observe($("stage"));
+  window.addEventListener("resize", layout);
+
+  newRun();
+  layout();
+  if (!S.seenHelp && !Q.has("nohelp")) { S.seenHelp = true; save(); $("help").showModal(); }
+  if (ART().ornamentSVG) $("orn").innerHTML = ART().ornamentSVG(34);
+  // the art's cached pictures load first (a second at most), so the first frame isn't blank
+  Promise.race([ART().ready ? ART().ready() : 1, new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {}).then(() => { layout(); requestAnimationFrame(frame); });
+
+  // test switches (smoke robot, screenshots): ?demo=mid starts a run already under way
+  window.__jj = {
+    get G() { return G; }, TUNE, solve, route, tick,
+    demoMid() {
+      $("help").open && $("help").close();
+      newRun(); G.cups = 7; G.grumpy = 1; G.tipUntil = 0; S.best = Math.max(S.best, 12);
+      for (let s = 0; s < 4; s++) arrive(s);
+      G.slots[3].pat = G.slots[3].patMax * 0.25; G.slots[3].mood = "worried";
+      solve(0); solve(1);
+      for (let i = 0; i < 14; i++) { G.time += stepLen(); tick(); }
+      G.nextTick = G.time; updateBar();
+      return 1;
+    },
+  };
+  if (Q.get("demo") === "mid") window.__jj.demoMid();
+})();

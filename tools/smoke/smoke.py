@@ -596,6 +596,9 @@ def main():
     if a.only:
         want = set(a.only.split(","))
         games = [g for g in games if g["path"] in want or g["id"] in want]
+        # a new game not on the arcade shelf yet (the hub adds it at launch): --only <folder> still tests it
+        games += [dict(id=d, name=d, path=d, hidden=True, soon=False) for d in sorted(want - {g["path"] for g in games} - {g["id"] for g in games})
+                  if os.path.exists(os.path.join(REPO, d, "index.html"))]
     sizes = [s for s in SIZES if not a.sizes or s[0] in a.sizes.split(",")]
     with open(os.path.join(HERE, "hooks.json"), encoding="utf-8") as f:
         hooks = {k: v for k, v in json.load(f).items() if not k.startswith("_")}

@@ -1,0 +1,60 @@
+/* Juice Junction: a juice bar counter, played sideways. One canvas between the house header and the button bar. */
+:root { --ink: #5a4636; --ink-soft: #85705f; --outline: #7a4e32; --cream: #fffaf3; --accent: #e0574b; --accent-deep: #b93f35; --page: #fbe3cf; }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: var(--ink); background: var(--page); -webkit-tap-highlight-color: transparent; overflow: clip; }
+button { font: inherit; color: inherit; cursor: pointer; }
+#app { height: 100dvh; display: flex; flex-direction: column;
+  padding: max(2px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
+#app > .hf { flex: none; }
+/* the canvas fills the whole screen (the stall backdrop runs behind the title and buttons); #stage only marks the play area */
+#cv { position: fixed; inset: 0; width: 100%; height: 100%; touch-action: none; display: block; z-index: 0; }
+#app { position: relative; z-index: 1; pointer-events: none; overflow-x: clip; }
+.bar { flex-wrap: wrap; justify-content: center; }
+@media (min-width: 600px) { .bar { flex-wrap: nowrap; justify-content: space-between; } }
+#app .hf-btn, #app .btn, #app .chip, #app .hf-plate { pointer-events: auto; }
+#stage { flex: 1; min-height: 0; }
+.bar { flex: none; display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 2px 4px 0; }
+.controls { display: flex; gap: 8px; }
+.btn { border: 2.5px solid var(--outline); min-height: 40px; padding: 0 14px; border-radius: 999px; font-size: 16px; font-weight: 500;
+  background: var(--cream); color: var(--ink); box-shadow: 0 3px 0 #e3c4a8; display: inline-flex; align-items: center; gap: 6px; }
+.btn svg { width: 19px; height: 19px; }
+.btn.primary { background: var(--accent); color: #fff; box-shadow: 0 3px 0 var(--accent-deep); }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 #e3c4a8; }
+.chip { min-width: 120px; font-size: 15px; font-weight: 500; color: var(--ink); background: var(--cream); border: 2px solid var(--outline);
+  border-radius: 999px; padding: 3px 12px; white-space: nowrap; text-align: center; }
+.chip b { font-weight: 600; }
+#grumps { display: inline-flex; align-items: center; justify-content: center; gap: 5px; }
+#grumps i { width: 14px; height: 14px; border-radius: 50%; border: 2px solid var(--outline); background: #fff; display: inline-block; }
+#grumps i.on { background: #8e6fc0; }
+/* pause, game over and the turn-sideways card */
+.cover { position: fixed; inset: 0; z-index: 20; display: grid; place-items: center; background: rgba(122, 78, 50, .28); }
+.cover[hidden] { display: none; }
+.card { background: var(--cream); border: 3px solid var(--outline); border-radius: 24px; padding: 16px 22px 18px; text-align: center; box-shadow: 0 6px 0 #e3c4a8; max-width: min(420px, calc(100% - 32px)); }
+.card h2 { margin: 0 0 4px; color: var(--accent-deep); font-weight: 600; }
+.card p { margin: 6px 0 12px; }
+.turn { display: none; background: var(--page); }
+.turn-art { width: 96px; height: 72px; }
+@media (orientation: portrait) and (max-width: 700px) { .turn { display: grid; } }
+/* dialogs */
+.sheet { border: 3px solid var(--outline); border-radius: 24px; background: var(--cream); color: var(--ink);
+  max-width: min(520px, calc(100% - 24px)); max-height: calc(100dvh - 24px); padding: 14px 20px 16px; box-shadow: 0 6px 0 #e3c4a8; }
+.sheet::backdrop { background: rgba(122, 78, 50, .28); }
+.sheet h2 { margin: 0 0 6px; color: var(--accent-deep); font-weight: 600; }
+.sheet p { margin: 8px 0; line-height: 1.4; }
+.sheet form { text-align: center; margin-top: 10px; }
+.rules { padding-left: 20px; margin: 8px 0; display: grid; gap: 6px; line-height: 1.35; }
+.small-print { font-size: 14px; color: var(--ink-soft); }
+.toggle { display: flex; gap: 12px; align-items: flex-start; margin: 12px 0; font-size: 17px; cursor: pointer; }
+.toggle input { width: 22px; height: 22px; accent-color: var(--accent); margin-top: 2px; flex: none; }
+.toggle small { display: block; font-size: 14px; color: var(--ink-soft); }
+.ask-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
+/* a phone on its side: a slim header with no tagline */
+@media (max-height: 500px) {
+  .hf { padding: 16px 12px 4px; max-width: 640px; }
+  .hf-tag { display: none; }
+  .hf .hf-btn { width: 40px; height: 40px; }
+  .hf-plate { padding: 4px 20px 5px; }
+  .hf-name { font-size: 22px; }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }

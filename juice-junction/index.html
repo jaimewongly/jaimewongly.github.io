@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#fbe3cf">
+  <title>Juice Junction · a juice-pouring rush</title>
+  <meta name="description" content="Juice Junction: turn the tubes to lead red, yellow and blue juice to thirsty friends. Mix two for orange, green or purple, and dodge the sludge.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Juice Junction · a juice-pouring rush">
+  <meta property="og:description" content="Turn the tubes, mix the juice, serve every thirsty friend before they get grumpy.">
+  <meta property="og:url" content="https://jaimewongly.github.io/juice-junction/">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    .hf { --hf-title: #e0574b; --hf-shadow: #efcdb0; }
+    .hf .hf-orn { left: -18px; top: -16px; width: 34px; height: 38px; }
+  </style>
+  <link rel="stylesheet" href="css/style.css?v=20261231a">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M9 8h22l-3 26H12z' fill='%23fffaf3' stroke='%237a4e32' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M10.6 17h18.8l-1.9 17H12.5z' fill='%23f39238'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="cv" aria-label="Juice Junction board"></canvas>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name">Juice Junction</span><span class="hf-tag">a juice-pouring rush</span><span class="hf-orn" aria-hidden="true" id="orn"><svg viewBox="0 0 34 38"><path d="M5 5h24l-3 29H8z" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/><path d="M6.6 15h20.8l-2 19H8.6z" fill="#f39238"/><path d="M22 2l-3 14" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/></svg></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <main id="stage"></main>
+
+    <div class="bar">
+      <span class="chip" id="cups"></span>
+      <div class="controls">
+        <button class="btn" id="pause-btn">Pause</button>
+        <button class="btn" id="restart-btn"><i data-hi="restart"></i> Restart</button>
+      </div>
+      <span class="chip" id="grumps" aria-label="Grumpy friends"></span>
+    </div>
+  </div>
+
+  <div class="cover" id="paused" hidden><div class="card"><h2>Paused</h2><p>The juice waits for you.</p><button class="btn primary" id="resume-btn">Keep pouring</button></div></div>
+  <div class="cover" id="over" hidden><div class="card"><h2>Closing time!</h2><p id="over-sub"></p><button class="btn primary" id="again-btn">Open again</button></div></div>
+  <div class="cover turn" id="turn"><div class="card"><svg viewBox="0 0 80 60" class="turn-art" aria-hidden="true"><rect x="28" y="6" width="24" height="44" rx="5" fill="#fffaf3" stroke="#7a4e32" stroke-width="3"/><path d="M62 40a22 22 0 0 0-8-22" fill="none" stroke="#e0574b" stroke-width="3" stroke-linecap="round"/><path d="M50 16l5 2 0-5" fill="none" stroke="#e0574b" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/></svg><h2>Turn your phone sideways</h2><p>Juice Junction needs the whole counter.</p></div></div>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <ul class="rules">
+      <li><b>Tap a tube to turn it.</b> Juice creeps from the taps on the left through every joined tube.</li>
+      <li>Lead juice to each thirsty friend on the right. The colour on their glass is what they want.</li>
+      <li><b>Mix two juices</b> for orange (red + yellow), green (yellow + blue) or purple (red + blue). Where two juices meet, everything after is mixed. All three make muddy brown, which nobody wants.</li>
+      <li>Keep juice away from <b>sludge</b>: it turns a drink yucky.</li>
+      <li>Watch for <b>Swap!</b>: the taps trade colours.</li>
+    </ul>
+    <p class="small-print">A friend who waits too long, or gets the wrong drink, leaves grumpy. Three grumpy friends and it's closing time. How many cups can you serve?</p>
+    <form method="dialog"><button class="btn primary">Let's pour</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Bubbles, pours and happy slurps.</small></span></label>
+    <form method="dialog"><button class="btn primary">Done</button></form>
+  </dialog>
+
+  <dialog id="ask" class="sheet ask">
+    <p>Start again? This run will be lost.</p>
+    <div class="ask-btns"><button class="btn" id="ask-no">Keep pouring</button><button class="btn primary" id="ask-yes">Start again</button></div>
+  </dialog>
+
+  <script src="../house/js/house-kit.js?v=20261231fixb"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="js/art.js?v=20261231a"></script>
+  <script src="js/sound.js?v=20261231a"></script>
+  <script src="js/game.js?v=20261231a"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
