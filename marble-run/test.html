@@ -1,0 +1,128 @@
+<!DOCTYPE html>
+<html lang="en" data-house-scroll="own">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#2f2140">
+  <title>Marble Machine tests</title>
+  <meta name="robots" content="noindex">
+  <meta name="description" content="Fix the sweet-factory marble machine: turn its parts so every colour of marble rolls into its own jar. A game by Jaime.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Marble Machine">
+  <meta property="og:description" content="Fix the sweet-factory marble machine: turn its parts so every colour of marble rolls into its own jar.">
+  <meta property="og:url" content="https://jaimewongly.github.io/marble-run/">
+  <meta property="og:image" content="https://jaimewongly.github.io/marble-run/og-image.jpg?v=20261231mmsortog">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect x='2' y='2' width='28' height='28' rx='7' fill='%234a3457' stroke='%23e2b65c' stroke-width='2.4'/%3E%3Ccircle cx='16' cy='16' r='8.5' fill='%23e0574b' stroke='%237a4e32' stroke-width='2'/%3E%3Ccircle cx='13' cy='12.6' r='2.3' fill='%23fff'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=20261231mmsorter">
+</head>
+<body>
+  <header class="hf">
+    <div class="hf-side hf-l">
+      <a class="hf-btn" id="arcadeBtn" data-arcade></a>
+      <button class="hf-btn" id="backBtn" aria-label="Back to the machines" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M14.5 5.5L8 12l6.5 6.5" fill="none" stroke="currentColor" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+      <button class="hf-btn" id="helpBtn" aria-label="How to play">?</button>
+    </div>
+    <h1 class="hf-plate"><span class="hf-name">Marble Machine</span><span class="hf-tag" id="plateTag">a sweet-factory marble puzzle</span><span class="hf-orn" id="plateOrn" aria-hidden="true"></span></h1>
+    <div class="hf-side hf-r">
+      <button class="hf-btn" id="setBtn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.3 2.6h3.4l.5 2.6 1.9.8 2.2-1.5 2.4 2.4-1.5 2.2.8 1.9 2.6.5v3.4l-2.6.5-.8 1.9 1.5 2.2-2.4 2.4-2.2-1.5-1.9.8-.5 2.6h-3.4l-.5-2.6-1.9-.8-2.2 1.5-2.4-2.4 1.5-2.2-.8-1.9-2.6-.5v-3.4l2.6-.5.8-1.9-1.5-2.2 2.4-2.4 2.2 1.5 1.9-.8Z" fill="#cfd8e3" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.2" fill="#fffaf3" stroke="#7a4e32" stroke-width="1.6"/></svg></button>
+    </div>
+  </header>
+
+  <!-- the machines -->
+  <main id="menu" class="screen">
+    <div class="menu-top">
+      <button class="btn btn-main" id="goOnBtn">Play</button>
+      <button class="jar-btn" id="jarBtn" aria-label="The marble jar"><svg viewBox="-26 -28 52 54" id="jarArt" aria-hidden="true"></svg><span><b>Marble jar</b><small id="jarCount"></small></span></button>
+    </div>
+    <div id="chapters"></div>
+    <p class="menu-note">Your marbles pour through every machine. A new one joins the jar every three machines.</p>
+  </main>
+
+  <!-- a machine -->
+  <main id="play" class="screen" hidden>
+    <div class="board-wrap" id="boardWrap">
+      <svg id="board" viewBox="0 0 336 456" role="img" aria-label="The machine">
+        <defs><filter id="partShadow" x="-10%" y="-10%" width="120%" height="125%"><feDropShadow dx="0" dy="5" stdDeviation="0" flood-color="#1a1126" flood-opacity=".75"/></filter></defs><g id="bg"></g><g id="parts" filter="url(#partShadow)"></g><g id="marbles"></g><g id="jarMarbles"></g><g id="jarFront"></g><g id="ui"></g><g id="hintFx"></g><g id="fx"></g>
+      </svg>
+      <p class="skip-note" id="skipNote" hidden>Tap to skip</p>
+    </div>
+    <p class="hint-line" id="hintLine"></p>
+    <div class="tools" id="tools"><button class="btn" id="undoBtn"><i data-hi="undo"></i>Undo</button><button class="btn" id="hintBtn"><i data-hi="hint"></i>Hint</button><button class="btn" id="restartBtn"><i data-hi="restart"></i>Restart</button></div>
+    <div class="done" id="done" hidden>
+      <button class="done-x" id="doneX" aria-label="Close and look at the machine"><i data-hi="close"></i></button>
+      <h2 id="doneTitle"></h2>
+      <p id="doneLine"></p>
+      <div class="done-new" id="doneNew" hidden></div>
+      <div class="done-btns">
+        <button class="btn btn-main" id="nextBtn">Next machine</button>
+        <button class="btn" id="againBtn">Play again</button>
+        <button class="btn" id="levelsBtn">Machines</button>
+      </div>
+    </div>
+    <button class="admire-back" id="admireBack" hidden>Show the card</button>
+  </main>
+
+  <div id="toast" class="toast" role="status" aria-live="polite"></div>
+
+  <!-- how to play -->
+  <div class="sheet-back" id="helpBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="helpTitle">
+      <button class="sheet-x" id="helpX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="helpTitle">How to play</h2>
+      <div class="demo" id="demo" aria-hidden="true"></div>
+      <ul class="help-list">
+        <li>The sweet factory's marble machine is <b>almost built</b>, but a few parts are turned the wrong way.</li>
+        <li><b>Tap a part in a dashed socket to turn it.</b> Each tap turns it to its next way.</li>
+        <li><b>Sort the marbles.</b> Each jar's lid shows the colour it wants. A <b>sorter drum</b> sends marbles of its colour out of its side, and every other colour straight down.</li>
+        <li>The <b>rainbow jar</b> takes any colour: red, the colours no drum sorts, and the special marbles from your jar.</li>
+        <li>A wrong colour just tips back out of a jar, and misses roll away and come back round, so try anything you like. <b>Fill every jar</b> to finish the machine.</li>
+        <li><b>Hint</b> lights up a part to turn and shows the way it should face. <b>Undo</b> takes back your last turn.</li>
+      </ul>
+      <button class="btn btn-main" id="helpOk">Let's play</button>
+    </div>
+  </div>
+
+  <!-- the marble jar -->
+  <div class="sheet-back" id="jarBack" hidden>
+    <div class="sheet" role="dialog" aria-modal="true" aria-labelledby="jarTitle">
+      <button class="sheet-x" id="jarX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="jarTitle">The marble jar</h2>
+      <div class="jar-hero" id="jarHero"></div>
+      <p class="jar-lead">Every marble in your jar pours through the machines, mixed in with the factory's glass ones. Pick your favourite for the sign. A new one joins every three machines you finish.</p>
+      <div class="jar-grid" id="jarGrid"></div>
+      <button class="btn btn-main" id="jarOk">Done</button>
+    </div>
+  </div>
+
+  <!-- settings -->
+  <div class="sheet-back" id="setBack" hidden>
+    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="setTitle">
+      <button class="sheet-x" id="setX" aria-label="Close"><i data-hi="close"></i></button>
+      <h2 id="setTitle">Settings</h2>
+      <div class="set-list">
+        <button class="set-row" id="soundRow" role="switch" aria-checked="true"><span class="ico-slot"><i data-hi="sound"></i></span><span class="set-label">Sound</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="musicRow" role="switch" aria-checked="true"><span class="ico-slot"><i data-hi="music"></i></span><span class="set-label">Music</span><span class="switch" aria-hidden="true"><span></span></span></button>
+        <button class="set-row" id="setHelp"><span class="ico-slot">?</span><span class="set-label">How to play</span></button>
+      </div>
+      <button class="btn btn-main" id="setOk">Done</button>
+    </div>
+  </div>
+
+  <script src="../house/js/house-kit.js?v=20261231fixb"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="js/test-levels.js?v=t1"></script>
+  <script src="js/test-engine.js?v=t1"></script>
+  <script src="js/art.js?v=20261231mmsorterb"></script>
+  <script src="js/sound.js?v=20261231mmachc"></script>
+  <script src="js/music.js?v=20261231mmachb"></script>
+  <script src="js/test-game.js?v=t1"></script>
+</body>
+</html>
