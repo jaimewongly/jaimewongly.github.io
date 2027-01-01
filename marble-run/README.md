@@ -2,28 +2,32 @@
 
 (Was Marble Run until 2026-12-31: the folder, the save key and the arcade id stay `marble-run`.)
 
-Fix the sweet factory's marble machine. Each machine is already built on a square plum board, with a few gaps: parts
-in dashed sockets that are turned the wrong way. Tap a gap part to turn it to its next way. Marbles from the player's
-own collection pour out of the big sweet jar all the time; the moment the path joins up they run all the way through,
-down the brass chute and into the jars on the slim cream ledge. Misses just roll out of the machine and fade (they
-come back round from the sweet jar). A machine is done when every jar is full. No stars, no par, no timer.
+Fix the sweet factory's marble machine and sort the marbles. Each machine is already built on a square plum board,
+with a few gaps: parts in dashed sockets that are turned the wrong way. Tap a gap part to turn it to its next way.
+Marbles in several colours pour out of the big sweet jar all the time; sorter drums send their colour out of the side
+and every other colour straight down. Each jar's lid is a darker shade of the colour it wants; the rainbow jar takes
+any colour (red, the colours no drum sorts, and the player's special marbles). A wrong colour tips back out of a jar,
+and misses roll off and come back round. A machine is done when every jar is full. No stars, no par, no timer, and no
+free glow: only Hint lights up a part (colour sorting, 2026-12-31: Jaime found the one-path machines took 3 seconds).
 
 - **Look** (Jaime's picks from the mocks, 2026-12-31): plum-on-plum wall (#2f2140, a darker band low down, soft round
   sweets, no stripes), a plum board (#4a3457) in a BRASS frame (#e2b65c), cream and cherry sweets, a slim cream ledge
   with a lollipop pot and wrapped sweets. No buddy in the game (Blueberry is on the arcade cover only). Flat fills, the
   house outline, no shine streaks.
 - **Parts** (`js/art.js` PARTS, drawn in an 88 x 92 box, mirrored for the other way round): the sweet jar (hopper),
-  candy-cane rails, a hanging swirl lollipop over a sweet-wrapper funnel, a glass sweet tube, a brass elbow pipe. The
-  gaps: the **gumball machine** (top in; out left, down or right: its crank handle points the way) and the **caramel
-  chute** with its tipping kettle (side in; across, or down through the red-flag gate). The gap where the marbles get
-  stuck glows.
-- **Machines** (`js/levels.js`): 24, on three floors: the Gumball Floor (1 to 8, 3x3, 1 or 2 gaps), the Caramel Floor
-  (9 to 16, 3x3, up to 4 gaps and 3 jars) and the Big Machines (17 to 24, 4x4). A floor opens after 6 machines of the
-  one before. Each machine is a short spec: the hopper's cell and way out, then each next cell's way out (`*` = a
-  gap). Each gap starts on a wrong way, and never so that the machine already works.
-- **Tools:** Undo (takes back the last turn), Hint (a bubble over the stuck gap showing the way it should face),
-  Restart. Tips on the hint line for machines 1 to 3 only.
-- **The win** (about 6.5 s, tap to skip after 1.2 s): a cherry lid pops onto each jar, a wave of bounces runs through
+  candy-cane rails, a hanging swirl lollipop over a sweet-wrapper funnel, a glass sweet tube, a brass elbow pipe, and
+  the **sorter drum** (a brass drum with a big window and side spout in its colour). The gaps: the **gumball machine**
+  (glass globe, brass cap and finial, cherry pedestal with a coin plate; its crank points the way out) and the
+  **caramel chute** with its tipping kettle (side in; across, or down through the red-flag gate).
+- **Machines** (`js/levels.js`, written by `tools/machines.py --make`): 24, on three floors (the Gumball Floor 3x3
+  then 4x4, the Caramel Floor 4x4 then 5x5, the Big Machines 5x5). A machine is a tree of parts grown from the hopper:
+  forks (a gap whose ways all lead on into real parts, so the right turn can't be read off the part) and sorters make
+  each colour's way depend on parts further down. `python marble-run/tools/machines.py` checks every machine has
+  exactly one working setting and does not work at the start, and prints the measured difficulty per machine and floor.
+  The game's own `MARBLE.checkLevels(true)` (the smoke hook) checks the same in the browser.
+- **Tools:** Undo (takes back the last turn), Hint (the only glow: it lights a gap that is set wrong on the way of a
+  colour that misses its jar, with a bubble showing the way it should face), Restart. Tips for machines 1 to 3 only.
+- **The win** (about 6.5 s, tap to skip after 1.2 s): each jar's lid hops, a wave of bounces runs through
   the machine from the sweet jar to the jars with rising bell notes, the banner "The machine works!" drops in with
   confetti from every jar and the win tune, then the finale (the parts sway, the jars hop, a big burst). Then the card:
   Next machine, Play again, Machines, and a close button to admire the machine.
