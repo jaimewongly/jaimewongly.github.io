@@ -67,7 +67,7 @@
           <button class="tool" id="eraseBtn"><span class="ico"><i data-hi="sponge"></i></span><span>Erase</span></button>
           <button class="tool" id="checkBtn"><span class="ico"><i data-hi="check"></i></span><span>Check</span></button>
         </div>
-        <div class="tools small"><button class="tool" id="autoBtn" aria-pressed="true" title="Auto notes: the numbers each square's sums allow"><span>Auto notes <b id="autoState">on</b></span></button></div>
+        <div class="tools small"><button class="tool" id="autoBtn" style="display:none" aria-pressed="true" title="Auto notes: the numbers each square's sums allow"><span>Auto notes <b id="autoState">on</b></span></button></div>
       </aside>
     </div>
   </main>
@@ -96,7 +96,7 @@
         <li>Each row or column of white squares (a <b>run</b>) adds up to the clue beside it: the number <b>above</b> the line for a run going across, <b>below</b> the line for a run going down.</li>
         <li>No number appears <b>twice</b> in the same run.</li>
         <li>Tap a clue, or any square, to see the sets of numbers that can make its sums. <b>Undo</b> is always there.</li>
-        <li><b>Auto notes</b> show, in every empty square, the numbers its two sums still allow. Rule one out yourself with <b>Cross out</b> (or hold its number). Switch them off under the board for your own notes.</li>
+        <li><b>Auto notes</b> show, in every empty square, the numbers its two sums still allow. Rule one out yourself with <b>Cross out</b> (or hold its number).</li>
       </ul>
       <p class="keys">Keys: 1–9 to fill · Shift + number or N for notes · arrows to move · Backspace to erase</p>
       <div class="btn-row how-foot"><button class="primary" id="howClose">Let's play!</button></div>
@@ -126,7 +126,7 @@
   <script src="js/art.js?v=20261227cards"></script>
   <script src="js/engine.js?v=20261231logic"></script>
   <script src="js/sound.js?v=20261229drift"></script>
-  <script src="js/game.js?v=20270101noconfirm"></script>
+  <script src="js/game.js?v=20270101noauto"></script>
   <script src="../house/js/props.js?v=20261231fixd"></script>
   <script src="js/scene.js?v=20261229tea"></script>
   <script>TEAROOM.watch();</script>

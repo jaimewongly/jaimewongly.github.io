@@ -218,7 +218,7 @@
   // Auto notes (on by default, Jaime 2026-12-29): every empty square shows the digits its two sums still allow.
   // xout = the auto notes the player crossed out by hand. A crossed-out digit stays hidden until the square's auto
   // notes lose it and gain it back (say a number in its run is erased), then it shows again.
-  let autoOn = store.get("autoNotes", true) !== false;
+  let autoOn = true;   // (2027-01-02) always on: Jaime retired the Auto notes switch; they're simply how the game works
   let xout = new Uint16Array(0), cand = new Uint16Array(0), lastCand = new Uint16Array(0);
   function syncCands(fresh) {
     cand = K.autoNotes(P, vals);
@@ -390,7 +390,7 @@
     $("pencilBtn").setAttribute("aria-pressed", on);
     $("pencilState").textContent = on ? "on" : "off";
     $("play").classList.toggle("pencil-on", on);
-    if (on && autoOn) setTip("Auto notes are on: a number now crosses it out of this square's notes (again brings it back). Holding a number does it too.");
+    if (on && autoOn) setTip("Cross out: a number now crosses it out of this square's notes (again brings it back). Holding a number does it too.");
   }
   function setAuto(on) {
     autoOn = on;
