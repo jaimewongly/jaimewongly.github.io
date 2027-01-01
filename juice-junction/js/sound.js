@@ -116,6 +116,8 @@ window.SND = (() => {
       hum(0.02, 0.45, [120, 108, 116, 96], 0.25);
     },
     // the taps are about to swap: a soft two-note chime
+    // two or more friends served by one pour: a small sparkle on top of their smacks
+    sparkle() { [1568, 1976, 2349].forEach((f, i) => note(f, 0.5 + i * 0.07, 0.25, 0.16)); },
     chime() { note(988, 0, 0.35, 0.3); note(1319, 0.14, 0.45, 0.26); },
     swap() { note(660, 0, 0.12, 0.3, "triangle", 880); note(880, 0.1, 0.12, 0.3, "triangle", 660); },
     // closing time

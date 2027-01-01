@@ -24,7 +24,7 @@
     mix: (n) => Math.min(0.6, 0.15 + n * 0.03),              // chance an order is a mix
     sludge: (n) => Math.min(7, 2 + Math.floor(n / 4)),       // sludge tiles on the board
     fill: 1.1,                                               // a glass fills in this long
-    firstSwap: 55, swapGap: [38, 52], swapWarn: 3,
+    swapFlash: 1.3,                                          // the Swap! blink after a used tap changes flavour
     arrive: [1.2, 2.6],                                      // a new friend steps up after this long
     leave: 1.5,                                              // cheer / grumble time before leaving
   };
@@ -50,7 +50,7 @@
       wet: new Uint8Array(NCH), wetAt: new Float64Array(NCH), entry: new Int8Array(NCH).fill(-1),
       col: new Uint8Array(NCH), yuck: new Uint8Array(NCH), par: Array.from({ length: NCH }, () => []),
       nextTick: 0, slots: [null, null, null, null], slotNext: [0.6, 2.2, 4.2, 7], who: 0,
-      swap: null, nextSwap: TUNE.firstSwap, tipUntil: S.games < 3 ? 12 : 0,
+      swap: null, tipUntil: S.games < 3 ? 12 : 0,
     };
     addSludge();
     shuffle(G.taps);
@@ -145,10 +145,11 @@
   function drainTile(r, c) { for (let k = 0; k < 2; k++) { const id = cid(r, c, k); G.wet[id] = 0; G.par[id] = []; G.entry[id] = -1; } prune(); }
   // a served glass used up the juice that filled it: that route empties and flows again from the tap
   function drainRoute(id) {
-    const q = [id], seen = new Set(q);
-    for (let i = 0; i < q.length; i++) G.par[q[i]].forEach((p) => { if (p >= 0 && !seen.has(p)) { seen.add(p); q.push(p); } });
+    const q = [id], seen = new Set(q), used = new Set();
+    for (let i = 0; i < q.length; i++) G.par[q[i]].forEach((p) => { if (p < 0) used.add(-1 - p); else if (!seen.has(p)) { seen.add(p); q.push(p); } });
     q.forEach((i) => { G.wet[i] = 0; G.par[i] = []; G.entry[i] = -1; });
     prune();
+    return [...used];
   }
   const outlet = (s) => { const r = SLOT_ROWS[s], k = chWith(r, C - 1, 1); return k < 0 ? -1 : cid(r, C - 1, k); };
 
@@ -270,26 +271,76 @@
         if (!c.poured) { c.poured = true; SND.pour(); }
         c.juice = NAME[G.col[o]]; c.yucky = c.yucky || !!G.yuck[o];
         c.fill = Math.min(1, c.fill + dt / TUNE.fill);
-        if (c.fill >= 1) { const ok = c.juice === c.order && !c.yucky; drainRoute(o); finish(s, ok); }
+        c.flowing = true;
+      } else if (c.fill >= 1) {
+        c.flowing = false;   // full and waiting for a glass it shares juice with: patience is paused
       } else {
+        c.flowing = false;
         c.pat -= dt;
         c.mood = c.pat < c.patMax * 0.3 ? "worried" : "wait";
         if (c.pat <= 0) { c.pat = 0; finish(s, false); }
       }
     }
+    pours();
   }
+  function ancestors(id) {
+    const q = [id], seen = new Set(q);
+    for (let i = 0; i < q.length; i++) G.par[q[i]].forEach((p) => { if (p >= 0 && !seen.has(p)) { seen.add(p); q.push(p); } });
+    return seen;
+  }
+  // Full glasses are served together with every glass that shares their juice: one branching pour can fill two or
+  // more friends at once. A full glass waits while a glass it shares juice with is still filling; then they are all
+  // served (each counts), the route drains once, and the taps that poured change flavour once.
+  function pours() {
+    const live = (c) => c && c.mood !== "happy" && c.mood !== "grumpy";
+    for (let s = 0; s < 4; s++) {
+      const c = G.slots[s]; if (!live(c) || c.fill < 1) continue;
+      const anc = ancestors(outlet(s)) , group = [s];
+      let wait = false;
+      for (let s2 = 0; s2 < 4; s2++) {
+        const c2 = G.slots[s2]; if (s2 === s || !live(c2) || c2.fill <= 0) continue;
+        const o2 = outlet(s2); if (o2 < 0) continue;
+        const a2 = ancestors(o2), shared = [...a2].some((i) => anc.has(i));
+        if (!shared) continue;
+        if (c2.fill < 1 && c2.flowing) wait = true; else if (c2.fill >= 1) group.push(s2);
+      }
+      if (wait) continue;
+      const used = new Set(), outs = group.map(outlet);
+      let happy = 0;
+      group.forEach((g) => { const cc = G.slots[g], ok = cc.juice === cc.order && !cc.yucky; if (ok) happy++; finish(g, ok); });
+      outs.forEach((o) => { if (o >= 0) ancestors(o).forEach((i) => G.par[i].forEach((p) => { if (p < 0) used.add(-1 - p); })); });
+      outs.forEach((o) => { if (o >= 0) drainRoute(o); });
+      if (happy >= 2) { SND.sparkle(); G.double = { until: G.time + 1.4, n: happy, y: gyOf(group) }; }
+      swapUsed([...used]);
+      return;
+    }
+  }
+  const gyOf = (group) => group.reduce((a, g) => a + SLOT_ROWS[g], 0) / group.length;
   const stepLen = () => TUNE.step(G.cups);
 
-  function swaps() {
-    if (!G.swap && G.time >= G.nextSwap - TUNE.swapWarn) {
-      const [a, b] = shuffle([0, 1, 2]).slice(0, 2);
-      G.swap = { a, b, at: G.nextSwap }; SND.chime();
-    }
-    if (G.swap && G.time >= G.swap.at) {
-      const { a, b } = G.swap; [G.taps[a], G.taps[b]] = [G.taps[b], G.taps[a]];
-      G.swap = null; G.nextSwap = G.time + rnd(...TUNE.swapGap); SND.swap();
-      G.slots.forEach((c, s) => { if (c && c.fill === 0 && (c.mood === "wait" || c.mood === "worried") && !route(s, c.order, false)) nudge(s, c.order); });
-    }
+  // A tap that was just poured from changes flavour straight away (like the original game). The three flavours stay
+  // on the three taps: one used tap trades with another tap, two or three used taps all move round one place.
+  // Of the possible changes, the one that leaves the most waiting orders routable as they are wins, and any
+  // order left unroutable gets a fresh path laid (nudge), so no order is ever impossible.
+  function swapUsed(used) {
+    if (!used.length || G.over) return;
+    const opts = used.length === 1 ? [0, 1, 2].filter((k) => k !== used[0]).map((k) => [used[0], k])
+      : [[0, 1, 2], [0, 2, 1]];   // a swap pair, or a 3-cycle either way round
+    const apply = (o) => { const t = G.taps.slice(); if (o.length === 2) { [t[o[0]], t[o[1]]] = [t[o[1]], t[o[0]]]; } else { t[o[0]] = G.taps[o[2]]; t[o[1]] = G.taps[o[0]]; t[o[2]] = G.taps[o[1]]; } return t; };
+    const waiting = () => G.slots.map((c, s) => [c, s]).filter(([c]) => c && (c.mood === "wait" || c.mood === "worried"));
+    const keep = G.taps;
+    let best = null, bestN = -1;
+    shuffle(opts).forEach((o) => {
+      G.taps = apply.call(null, o);
+      const n = waiting().filter(([c, s]) => route(s, c.order, false)).length;
+      if (n > bestN) { bestN = n; best = G.taps; }
+      G.taps = keep;
+    });
+    const changed = [0, 1, 2].filter((k) => best[k] !== keep[k]);
+    G.taps = best;
+    G.swap = { taps: changed, until: G.time + TUNE.swapFlash };
+    SND.chime();
+    waiting().forEach(([c, s]) => { if (!route(s, c.order, false)) nudge(s, c.order); });
   }
 
   // ---------------------------------------------------------------- loop
@@ -301,7 +352,6 @@
       G.time += dt;
       while (G.time >= G.nextTick) { tick(); G.nextTick += stepLen(); }
       friends(dt);
-      swaps();
     }
     draw();
   }
@@ -388,7 +438,7 @@
     },
     patience(c, x, y, w, h, frac) {
       c.save(); c.fillStyle = "#fffaf3"; c.strokeStyle = "#7a4e32"; c.lineWidth = 2; rr(x, y, w, h, h / 2); c.fill(); c.stroke();
-      c.fillStyle = frac < 0.3 ? "#e8554e" : "#67bd5c"; rr(x + 2, y + 2, Math.max(0, (w - 4) * frac), h - 4, (h - 4) / 2); c.fill(); c.restore();
+      c.fillStyle = frac < 0.25 ? "#e8554e" : frac < 0.55 ? "#f2b233" : "#5fba4f"; rr(x + 2, y + 2, Math.max(0, (w - 4) * frac), h - 4, (h - 4) / 2); c.fill(); c.restore();
     },
   };
   function shade(h) { const n = parseInt(h.slice(1), 16); const m = (v) => Math.round(v * 0.55 + 60 * 0.45); return `rgb(${m(n >> 16)},${m((n >> 8) & 255)},${m(n & 255) - 20})`; }
@@ -442,10 +492,11 @@
       ctx.restore();
     }
     // the Swap! warning
-    if (G.swap) {
-      const left = G.swap.at - t, blink = Math.floor(left * 4) % 2 === 0;
-      [G.swap.a, G.swap.b].forEach((k) => chip(tx + (gx - tx) / 2, gy + TAP_ROWS[k] * s - s * 0.35, "Swap!", blink ? "#e0574b" : "#fffaf3", blink ? "#fff" : "#e0574b"));
+    if (G.swap && t < G.swap.until) {
+      const left = G.swap.until - t, blink = Math.floor(left * 4) % 2 === 0;
+      G.swap.taps.forEach((k) => chip(tx + (gx - tx) / 2, gy + TAP_ROWS[k] * s - s * 0.35, "Swap!", blink ? "#e0574b" : "#fffaf3", blink ? "#fff" : "#e0574b"));
     }
+    if (G.double && t < G.double.until) chip(cx + s * 1.6, gy + (G.double.y + 0.5) * s, G.double.n + " at once!", "#fffaf3", "#e0574b", Math.min(1, (G.double.until - t) / 0.4));
     if (t < G.tipUntil && !G.over) chip(gx + s * C / 2, gy + 14, "Tap a tube to turn it. Lead each juice to the friend who wants it.", "#fffaf3", "#5a4636", Math.min(1, (G.tipUntil - t) / 0.8));
   }
   function chip(x, y, text, bg, fg, alpha = 1) {

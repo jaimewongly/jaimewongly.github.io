@@ -533,7 +533,7 @@
     ctx.save();
     ctx.fillStyle = "#fff3dc"; ctx.strokeStyle = O; ctx.lineWidth = 1.6; rr(ctx, x, y, w, h, h / 2); ctx.fill(); ctx.stroke();
     const p = 2, iw = (w - 2 * p) * frac;
-    if (iw > .5) { ctx.fillStyle = frac < .3 ? "#d9806a" : "#a9744c"; rr(ctx, x + p, y + p, Math.max(h - 2 * p, iw), h - 2 * p, (h - 2 * p) / 2); ctx.fill(); }
+    if (iw > .5) { ctx.fillStyle = frac < .25 ? "#e8554e" : frac < .55 ? "#f2b233" : "#5fba4f"; rr(ctx, x + p, y + p, Math.max(h - 2 * p, iw), h - 2 * p, (h - 2 * p) / 2); ctx.fill(); }
     ctx.restore();
   }
 
