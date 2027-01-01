@@ -22,6 +22,7 @@
   const T = (window.WEIGH_THEMES = window.WEIGH_THEMES || {});
   const BASE = "../beetle-match/img/";
   let list = null;
+  const ROS_Y = {"golden":62,"stag":59,"atlas":60,"goliath":62,"jewel":61,"scarab":65,"ironclad":65,"rainbow-stag":61,"ladybird":66,"tortoise":64,"rhino":59,"violin":60,"weevil":59,"fungus":63,"hercules":59,"frog-legged":64,"rosalia":63,"milkweed":63,"giraffe-weevil":59,"tiger":63,"firefly":65,"silver-chafer":62,"mirror-stag":60,"cardinal":61,"ladybird-lemon":66,"ladybird-cream":66,"ladybird-twin":66,"dung":60,"picasso":62,"desert-blue":65,"ladybird-pink":66,"ladybird-eyed":66,"ladybird-steel":66,"giraffe-stag":59,"elephant":59,"five-horned":59,"rainbow-scarab":61,"christmas":63,"japanese":63,"cockchafer":62,"sun":65,"fiddler":65,"glorious":63,"harlequin":60,"starry-sky":63,"jewel-spotted":61,"click":62,"rove":60,"violet-ground":62,"net-winged":63,"bombardier":64,"burying":65,"colorado":63,"acorn-weevil":59,"tortoise-target":64,"tortoise-teddy":64,"pie-dish":66,"diving":62,"whirligig":70,"trilobite":63,"tamamushi":61,"hairy-jewel":64,"golden-jewel":62,"tortoise-green":64,"tortoise-spotted":64,"tortoise-palmetto":67,"titan":66,"wallace":61,"musk":63,"elderberry":63,"sabertooth":58,"golden-stag":64,"eastern-hercules":61,"minotaur":69,"manticora":59,"diamond-weevil":59,"easter-egg-weevil":64,"bearded-weevil":61,"flower-gralli":60,"hermit":67,"rose-chafer":65,"figeater":64,"june-ten-lined":62,"rosemary":63,"asparagus":63,"calligrapher":64,"lily":62,"dogbane":63,"malachite":63,"splendid-tiger":60,"ground-golden":63,"fog-basking":66,"oil":64,"bess":64,"headlight":62,"checkered":62,"silver-water":61,"screech":64,"sunburst-diving":62,"reed":61};
   function load() {
     if (list) return list;
     list = fetch(BASE + "beetles.json").then((r) => r.json()).then((a) => a.filter((b) => b && b.id && b.svg && b.name)
@@ -311,9 +312,10 @@
     prize: (x, y, k) => rosette(x, y, 17 * k),
     // the win card's picture: the champion with a small rosette pinned on its wing cases, inside its body
     cardPic(champ) {
-      const r = 12;
+      // the rosette sits on the wing cases, lower-middle of each beetle's own body (ROS_Y: its centre, in the beetle's
+      // 100 x 100 box, worked out from each drawing's head-to-foot extent), never up on the head or shoulders
+      const r = 12, y = 8 + (ROS_Y[champ.id] || 60);
       return `<ellipse cx="66" cy="110" rx="46" ry="7" fill="#e6dccb"/><image href="${champ.src}" x="16" y="8" width="100" height="100"/>` +
-        `<g transform="translate(66 62)"><circle cx="1.2" cy="1.8" r="${r * 1.02}" fill="#1c1410" opacity="0.3"/>${rosette(0, 0, r, "small")}</g>`;
-    },
-  };
+        `<g transform="translate(66 ${y})"><circle cx="1.2" cy="1.8" r="${r * 1.02}" fill="#1c1410" opacity="0.3"/>${rosette(0, 0, r, "small")}</g>`;
+    },  };
 })();

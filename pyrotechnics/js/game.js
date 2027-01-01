@@ -129,7 +129,7 @@
       if (!st && hintFlag === m) A.hintRing(c, q, r);
     }
     geo.flame = A.match(c, puz.w, puz.h, puz.mortars[puz.start][0], puz.mortars[puz.start][1]);
-    if (st && st.all) puz.mortars.forEach(([q, r], m) => { const [x, y] = A.mid(q, r); FINALE.bloom(c, x, y - 6, 42 * 0.85, 0.5, puz.sol[m], 11 + m, [FINALE.COL[puz.sol[m]]].concat(FINALE.FIRE)); });
+    if (st && st.all) { c.save(); c.globalCompositeOperation = "lighter"; puz.mortars.forEach(([q, r], m) => { const [x, y] = A.mid(q, r); FINALE.burst(c, { type: FINALE.TYPES[puz.sol[m]], x, y: y - 4, s: 0.3, seed: 11 + m }, 0.55); }); c.restore(); }
   }
 
   // ---------------- the tray and the strip ----------------
@@ -168,7 +168,7 @@
   }
   function setPuzzle(p, placedIn, t) {
     puz = p; placed = placedIn || new Array(p.mortars.length).fill(-1); hist = []; sel = 0; focus = -1; ghost = null; hintFlag = -1; won = false; admiring = false; busy = false;
-    document.body.classList.remove("sky"); $("fx").classList.remove("on");
+    document.body.classList.remove("sky", "done"); $("fx").classList.remove("on");
     $("loading").hidden = true; $("board").style.visibility = "visible";
     buildTray();
     const b = bests()[bestKey()]; clock.reset(t || 0); clock.best = b == null ? null : b; clock.start(t || 0);
@@ -255,71 +255,81 @@
     setTimeout(() => startShow(), 500);
   }
 
-  // The show: one continuous build. A spark runs up the fuse, the chain goes off across the board, the board
-  // fades away, and the whole sky above Sunville fills with bursts, ending on one huge one.
+  // The show: one continuous build, "follow the chain". A spark runs up the fuse; then every shell rises from its real
+  // mortar, in the real chain order, and bursts in its own type over the fading board; the grand finale's rockets are
+  // already climbing as the last chain shell goes off, so the sky is never empty. js/finale-art.js draws the fireworks.
   const rnd = (seed) => C.rng(seed);
+  const RISE = 0.45, FIN = [   // the grand finale's fixed sky slots: x, y (on the 390 x ~520 sky), type, size, colours
+    [60, 130, "willow", 0.95], [335, 130, "spinner", 1], [105, 335, "ring", 1], [290, 350, "cross", 1], [200, 200, "peony", 1.15, ["pink", "gold"]],
+    [40, 270, "peony", 0.6, ["teal", "white"]], [355, 250, "peony", 0.6, ["gold", "pink"]], [150, 70, "peony", 0.5, ["white", "gold"]],
+    [255, 75, "peony", 0.5, ["pink", "gold"]], [195, 350, "willow", 0.8], [70, 380, "spinner", 0.7], [320, 400, "ring", 0.7]];
+  const stage = FINALE.stage();
   function startShow() {
     if (!puz || !won) return;
-    const ch = C.chain(puz, puz.sol), n = puz.mortars.length;
-    let D = 0; ch.depth.forEach((d) => { if (d > D) D = d; });
-    const step = Math.min(1.1, 5.5 / Math.max(1, D)), T0 = 0.9, rb = $("board").getBoundingClientRect();
-    const pos = (m) => { const [x, y] = mid(m); return [rb.left + x * geo.k, rb.top + y * geo.k]; };
-    const ev = [];   // chain bursts, in firing order
-    const rank = {};
-    ch.order.forEach((m) => { const d = ch.depth[m]; rank[d] = (rank[d] || 0) + 1; ev.push({ m, t: T0 + d * step + (rank[d] - 1) * 0.07 }); });
-    const fireT = {}; ev.forEach((e) => { fireT[e.m] = e.t; });
-    const comets = [];   // from each firing mortar to every mortar its sparks reach
-    ev.forEach((e) => { for (let k = 0; k < n; k++) if (k !== e.m && (puz.lit[e.m][puz.sol[e.m]] >> k & 1)) comets.push({ a: e.m, b: k, t0: e.t, t1: Math.max(e.t + 0.25, fireT[k] === undefined ? e.t + step * 0.85 : Math.min(fireT[k], e.t + step * 0.95)) }); });
-    const skyStart = T0 + D * step + 1.0, END = Math.max(13.5, skyStart + 4.5);
-    const W = innerWidth, H = innerHeight, r = rnd(991), sky = [], N = 46, span = END - 1.3 - skyStart;
-    for (let k = 0; k < N; k++) {
-      const f = Math.pow((k + 1) / N, 1.7), grow = 0.55 + 0.45 * (k / N);
-      sky.push({ t: skyStart + span * f, x: W * (0.08 + r() * 0.84), y: townTop * (0.1 + r() * 0.62), R: Math.min(W, townTop) * 0.2 * grow, kind: [4, 0, 1, 2, 3, 4][k % 6], seed: 500 + k, life: 3.0, far: k < N * 0.4, crackle: [4, 0, 1, 2, 3, 4][k % 6] === 2 || k % 6 === 0 });
-    }
-    for (let k = 0; k < 5; k++) sky.push({ t: END - 1.6 + k * 0.12, x: W * (0.15 + k * 0.175), y: townTop * (0.25 + (k % 2) * 0.3), R: Math.min(W, townTop) * 0.27, kind: 4, seed: 700 + k, life: 3.0, crackle: true });
-    sky.push({ t: END - 0.9, x: W / 2, y: townTop * 0.42, R: Math.min(W, townTop) * 0.5, kind: 4, seed: 777, life: 3.4, big: true, crackle: true });
-    sky.sort((a, b) => a.t - b.t);
-    show = { ev, comets, sky, pos, fireT, END, skyStart, T0, t0: performance.now(), done: 0, firedCount: -1, soundK: 0, skyK: 0, fuseSound: false, raf: 0, skipAt: GRACE / 1000, fadeOn: false, msx: pos(puz.start), mm: [rb.left + geo.flame[0] * geo.k, rb.top + geo.flame[1] * geo.k], last: 0 };
+    const ch = C.chain(puz, puz.sol), order = ch.order.slice(), n = order.length, rb = $("board").getBoundingClientRect();
+    const W = innerWidth, H = innerHeight, S = Math.min(W / 390, 1.6), dx = (W - 390 * S) / 2, T0 = 0.6;
+    const gap = n > 1 ? Math.min(0.4, 3.2 / (n - 1)) : 0, P = FINALE.PAL;
+    const mortarPx = (m) => { const [x, y] = mid(m); return [rb.left + x * geo.k, rb.top + y * geo.k]; };
+    const shots = order.map((m, i) => {
+      const [mx, my] = mortarPx(m), type = FINALE.TYPES[puz.sol[m]], bt = T0 + RISE + i * gap;
+      return { m, type, t: bt, rt: RISE, x: mx, y: Math.max(townTop * 0.18, my - 125 * S), fx: mx, fy: my, s: 0.72, seed: 100 + i * 7, kind: "chain" };
+    });
+    const lastT = shots.length ? shots[shots.length - 1].t : T0;
+    const Tf = lastT + 0.2;   // the finale's first burst lands 0.2 s after the last chain shell
+    FIN.forEach((q, i) => {
+      const x = dx + q[0] * S, y = q[1] * townTop / 520, cols = q[4] && q[4].map((k) => P[k]);
+      shots.push({ type: q[2], t: Tf + i * 0.1, rt: RISE, x, y, fx: x + (q[0] < 195 ? 12 : -12) * S, fy: townTop + 8 * S, s: q[3], cols, seed: 300 + i * 7, kind: "fin", i, big: i === 4 });
+    });
+    const END = Math.max(...shots.map((q) => q.t + FINALE.LIFE[q.type])) + 0.2;
+    const msx = mortarPx(puz.start), flame = [rb.left + geo.flame[0] * geo.k, rb.top + geo.flame[1] * geo.k];
+    show = { shots, END, T0, S, dx, flame, msx, t0: performance.now(), firedCount: -1, raf: 0, skipAt: GRACE / 1000, fadeOn: false, fuseSound: false, ema: 16, q: 2, last: 0 };
     SND.restore();
     $("fx").classList.add("on"); $("skip").hidden = true;
     show.raf = requestAnimationFrame(frame);
   }
   function frame() {
     if (!show) return;
-    const t = (performance.now() - show.t0) / 1000;
+    const now = performance.now(), t = (now - show.t0) / 1000;
+    if (show.last) { show.ema = show.ema * 0.9 + (now - show.last) * 0.1; show.q = show.ema > 36 ? 0 : show.ema > 26 ? 1 : 2; }   // a slow phone drops the glow
+    show.last = now;
     drawShow(Math.min(t, show.END), t < show.END);
     if (t >= show.skipAt && $("skip").hidden && t < show.END) $("skip").hidden = false;
     if (t >= show.END) { finishShow(); return; }
     show.raf = requestAnimationFrame(frame);
   }
+  // the whole picture at show time t; live = the real thing (sounds, board redraws), not the frozen last frame
   function drawShow(t, live) {
-    const s = show, c = fctx, d = geo.d, W = innerWidth, H = innerHeight;
-    c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H);
-    // the spark up the fuse
-    if (t < s.T0) {
+    const s = show, W = innerWidth, H = innerHeight, d = geo.d;
+    const L = stage.begin(W, H, s.q ? Math.min(d, 2) : 1);
+    L.save(); L.translate(s.dx, 0); L.scale(s.S, s.S);
+    const X = (px) => (px - s.dx) / s.S, Y = (py) => py / s.S;
+    if (t < s.T0) {   // the spark up the fuse, from the match's flame to the first mortar
       if (live && !s.fuseSound) { s.fuseSound = true; SND.fuse(s.T0); }
-      const p = t / s.T0; FINALE.comet(c, s.mm[0], s.mm[1], s.msx[0], s.msx[1], Math.min(0.999, p), "#ffe9a0", 5);
+      FINALE.rise(L, X(s.flame[0]), Y(s.flame[1]), X(s.msx[0]), Y(s.msx[1]), Math.min(0.999, t / s.T0), FINALE.PAL.gold);
     }
-    s.comets.forEach((k) => { if (t >= k.t0 && t < k.t1) { const a = s.pos(k.a), b = s.pos(k.b); FINALE.comet(c, a[0], a[1], b[0], b[1], (t - k.t0) / (k.t1 - k.t0), A.TYPE_COL[puz.sol[k.a]], 4); } });
-    let fired = new Set();
-    s.ev.forEach((e, i) => {
-      if (t >= e.t) {
-        fired.add(e.m); const p = (t - e.t) / 2.1, [x, y] = s.pos(e.m), ty = puz.sol[e.m];
-        FINALE.bloom(c, x, y, geo.cs * 2.4, p, ty, 11 + e.m, [A.TYPE_COL[ty]].concat(A.FIRE));
-        if (live && i >= s.soundK) { SND.pop(i, i / Math.max(1, s.ev.length - 1)); s.soundK = i + 1; }
+    let fired = 0;
+    s.shots.forEach((b) => {
+      const u = (t - (b.t - b.rt)) / b.rt;
+      if (u > 0 && u < 1) {
+        FINALE.rise(L, X(b.fx), Y(b.fy), X(b.x), Y(b.y), u, FINALE.RISEC[b.type]);
+        if (live && !b.w) { b.w = 1; if (b.kind === "chain" || b.i % 2 === 0) SND.launch(b.rt, b.kind === "chain" ? 0.5 : 0.65); }
+      }
+      if (u > 0 && b.kind === "chain") fired++;
+      if (t >= b.t) {
+        FINALE.burst(L, { type: b.type, x: X(b.x), y: Y(b.y), s: b.s, seed: b.seed, cols: b.cols }, t - b.t);
+        if (live && !b.s2) { b.s2 = 1; SND.boom({ far: b.kind === "chain", big: !!b.big, crackle: b.type === "willow" || b.type === "peony", gain: b.kind === "chain" ? 0.7 : b.big ? 1 : 0.85 }); }
       }
     });
-    if (fired.size !== s.firedCount) { s.firedCount = fired.size; draw({ fired }); }
-    if (t >= s.skyStart - 0.5 && !s.fadeOn) { s.fadeOn = true; document.body.classList.add("sky"); }
-    s.sky.forEach((b, i) => {
-      const rt = 0.6;   // the rocket rises first
-      if (t >= b.t - rt && t < b.t) { FINALE.comet(c, b.x, townTop, b.x, b.y, (t - (b.t - rt)) / rt, "#fff1c0", 3); if (live && !b.w) { b.w = 1; SND.launch(rt, b.far ? 0.5 : 0.8); } }
-      if (t >= b.t) { FINALE.bloom(c, b.x, b.y, b.R, (t - b.t) / b.life, b.kind, b.seed); if (live && !b.s) { b.s = 1; SND.boom({ far: !!b.far, big: !!b.big, crackle: !!b.crackle, gain: b.big ? 1 : 0.85 }); } }
-    });
+    L.restore();
+    const c = fctx; c.setTransform(d, 0, 0, d, 0, 0); c.clearRect(0, 0, W, H); stage.end(c, s.q);
+    if (fired !== s.firedCount) {   // each shell that lifts off empties its mortar on the fading board
+      s.firedCount = fired; const set = new Set(); s.shots.forEach((b) => { if (b.kind === "chain" && t >= b.t - b.rt) set.add(b.m); }); draw({ fired: set });
+    }
+    if (!s.fadeOn && t >= s.T0 - 0.1) { s.fadeOn = true; document.body.classList.add("sky"); }
   }
   function finishShow() {
     const s = show; cancelAnimationFrame(s.raf); drawShow(s.END, false); $("skip").hidden = true;
-    document.body.classList.add("sky"); draw({ fired: new Set(), all: true });
+    document.body.classList.add("sky", "done"); draw({ fired: new Set(), all: true });
     SND.done();
     show = { ...s, over: true, raf: 0 }; setTimeout(() => { if (show && show.over && !admiring) showCard(); }, 350);
   }
@@ -341,19 +351,21 @@
     $("win").hidden = false; cardAt = performance.now(); admiring = false;
   }
   $("win").addEventListener("click", (e) => { if (e.target.id === "win" && performance.now() - cardAt > 400) $("admire-btn").click(); });
-  $("admire-btn").addEventListener("click", () => { $("win").hidden = true; admiring = true; $("fx").classList.remove("on"); document.body.classList.remove("sky"); draw({ fired: new Set(), all: true }); });
+  $("admire-btn").addEventListener("click", () => { $("win").hidden = true; admiring = true; $("fx").classList.remove("on"); document.body.classList.remove("sky", "done"); draw({ fired: new Set(), all: true }); });
   $("win-new-btn").addEventListener("click", () => { newPuzzle(); });
 
   // ---------------- dialogs ----------------
   let askYes = null;
-  function ask(text, yes, cb) { $("ask-text").textContent = text; $("ask-yes").textContent = yes; askYes = cb; $("ask").showModal(); }
+  // open a sheet at its top: focus the heading (not the last button), then reset the scroll
+  function openSheet(d) { d.showModal(); const h = d.querySelector("h2"); if (h) { h.tabIndex = -1; h.focus({ preventScroll: true }); } d.scrollTop = 0; requestAnimationFrame(() => { d.scrollTop = 0; }); }
+  function ask(text, yes, cb) { $("ask-text").textContent = text; $("ask-yes").textContent = yes; askYes = cb; openSheet($("ask")); }
   $("ask-yes").addEventListener("click", () => { $("ask").close(); const f = askYes; askYes = null; if (f) f(); });
   $("ask-no").addEventListener("click", () => $("ask").close());
   const progress = () => puz && !won && hist.length > 0;
   // New puzzle sheet: size and difficulty live here, so the play screen keeps its room (and the town)
   let tmp = null;
   const paintSeg = () => { $("size-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.size === tmp.size))); $("diff-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.diff === tmp.diff))); };
-  function openNew() { tmp = { size: pick.size, diff: pick.diff }; paintSeg(); $("ns-warn").hidden = !progress(); $("newsheet").showModal(); }
+  function openNew() { tmp = { size: pick.size, diff: pick.diff }; paintSeg(); $("ns-warn").hidden = !progress(); openSheet($("newsheet")); }
   $("size-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tmp.size = b.dataset.size; paintSeg(); } });
   $("diff-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tmp.diff = b.dataset.diff; paintSeg(); } });
   $("ns-no").addEventListener("click", () => $("newsheet").close());
@@ -361,7 +373,7 @@
   $("new-btn").addEventListener("click", openNew);
   $("undo-btn").addEventListener("click", undo); $("hint-btn").addEventListener("click", hint); $("restart-btn").addEventListener("click", restart);
   const help = $("help");
-  $("help-btn").addEventListener("click", () => { help.showModal(); help.scrollTop = 0; });
+  $("help-btn").addEventListener("click", () => openSheet(help));;
   help.addEventListener("click", () => help.close());
   $("how-shells").innerHTML = [["Ring", "lights the 8 squares exactly 2 away, jumping over anything in between."], ["Cross", "sparks run along its row and column until a cloud, lighting every mortar they pass."],
     ["Willow", "sparks fall straight down until a cloud."], ["Spinner", "sparks run along the diagonals until a cloud. Medium and Hard only."]]
@@ -369,7 +381,7 @@
   const opts = store.get("opts", { sound: true });
   SND.setOn(opts.sound !== false); $("opt-sound").checked = SND.on;
   $("opt-sound").addEventListener("change", () => { SND.setOn($("opt-sound").checked); opts.sound = SND.on; store.set("opts", opts); });
-  $("set-btn").addEventListener("click", () => $("settings").showModal());
+  $("set-btn").addEventListener("click", () => openSheet($("settings")));
   HOUSE_CLOCK.mountSwitch($("settings").querySelector("form").parentNode, $("settings").querySelector("form"));
 
   // ---------------- test switches ----------------
@@ -390,7 +402,7 @@
   const boot = () => {
     if (saved && saved.puz && seed == null && !demo) { pick = saved.pick || pick; setPuzzle(C.unpack(saved.puz), saved.placed, saved.t); }
     else newPuzzle({ seed, demo });
-    if (!Q.has("nohelp") && !store.get("seen", false)) { store.set("seen", true); help.showModal(); }
+    if (!Q.has("nohelp") && !store.get("seen", false)) { store.set("seen", true); openSheet(help); }
   };
   layout(); boot();
 })();
