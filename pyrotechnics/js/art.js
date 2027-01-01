@@ -119,10 +119,12 @@ window.ART = (() => {
     [106, 172, 240, 304].forEach((x) => { s += shrub(x - 9, B + 3); });
     return s;
   }
+  const stripScale = (W, H) => Math.max(0.5, Math.min(W / 390, H / 844, 1.5));
+  const townGap = (W, H) => 150 * stripScale(W, H);   // the room the game leaves above the buttons so the town shows
   let townImg = null, townKey = "";
   // paints the whole page backdrop; returns the y where the sky ends (the finale blooms above it)
   function backdrop(c, W, H, dpr, cb) {
-    const s = Math.max(0.5, Math.min(W / 390, H / 700, 1.5));   // the strip's scale
+    const s = stripScale(W, H);   // the strip's scale
     const g = c.createLinearGradient(0, 0, 0, H);
     g.addColorStop(0, "#1f2a6b"); g.addColorStop(0.45, "#6a3b8e"); g.addColorStop(0.72, "#d4567f"); g.addColorStop(1, "#f59a5a");
     c.fillStyle = g; c.fillRect(0, 0, W, H);
@@ -217,5 +219,5 @@ window.ART = (() => {
     return `<svg viewBox="-4 -6 78 92" width="78" height="92" aria-hidden="true">${g}</svg>`;
   }
 
-  return { INK, CREAM, KINDS, TYPE_NAME, TYPE_COL, FIRE, SC, CS, setScale, backdrop, boardSize, mid, frame, tint, dots, cloud, mortar, hintRing, match, link, chipSvg, shell };
+  return { townGap, INK, CREAM, KINDS, TYPE_NAME, TYPE_COL, FIRE, SC, CS, setScale, backdrop, boardSize, mid, frame, tint, dots, cloud, mortar, hintRing, match, link, chipSvg, shell };
 })();
