@@ -89,7 +89,8 @@ window.MR_ART = (() => {
     `<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" fill="${c}" stroke="${O}" stroke-width="2"/><path d="M${x + 2} ${y - 5}Q${x + 7} ${y} ${x + 3} ${y + 5}" stroke="${cd}" stroke-width="2.4" fill="none"/>`;
   // a plain brass rail held by small ruby clamps (2026-12-31: replaces the candy-cane rails; no stripes)
   const clamp = ([x, y]) => `<rect x="${f1(x - 3.5)}" y="${f1(y - 7.5)}" width="7" height="15" rx="2.5" fill="${C.ruby}" stroke="${O}" stroke-width="1.8"/>` + `<circle cx="${f1(x)}" cy="${f1(y)}" r="1.5" fill="${C.brassL}"/>`;
-  const rail = (d, clamps = [], w = 8) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 4.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.brass}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` + clamps.map(clamp).join("");
+  // the rail runs on the marbles' line (y = PY), so it meets the pipe ends of the parts beside it exactly
+  const rail = (d, clamps = [], w = 10) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 4.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.brass}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` + clamps.map(clamp).join("");
   const stick = (d) => `<path d="${d}" stroke="${O}" stroke-width="6.4" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${CREAM}" stroke-width="3" stroke-linecap="round" fill="none"/>`;
   const leg = (d) => `<path d="${d}" stroke="${O}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${C.brassD}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
   const collar = (x, y, vert) => (vert ? R(x - 11.5, y - 3.5, 23, 7, C.brassL, 2, 2) : R(x - 3.5, y - 11.5, 7, 23, C.brassL, 2, 2));
@@ -107,15 +108,15 @@ window.MR_ART = (() => {
     },
     // a brass rail on legs: the marble rolls along the top (left to right)
     cane() {
-      let s = leg("M-26 24V40M26 24V40") + R(-33, 38, 14, 6, C.brassL, 2, 1.8) + R(19, 38, 14, 6, C.brassL, 2, 1.8);
-      s += rail("M-46 19H40Q48 19 48 11Q48 4 42 4", [[-26, 19], [26, 19]]);
+      let s = leg("M-26 15V40M26 15V40") + R(-33, 38, 14, 6, C.brassL, 2, 1.8) + R(19, 38, 14, 6, C.brassL, 2, 1.8);
+      s += rail("M-48 10H48", [[-26, 10], [26, 10]]);
       return { svg: s, route: [[-44, PY], [46, PY]] };
     },
     // a hanging swirl lollipop the marbles brush past, then a sweet-wrapper funnel down (left in, down out)
     lolly() {
       let s = stick("M0 -46V-16");
       s += Ci(0, -17, 20, C.rose, 2.4) + `<path d="M0 -17m-4 0a4 4 0 1 1 4 4a9 9 0 1 1 -9 -9a13 13 0 1 1 13 13" fill="none" stroke="${CREAM}" stroke-width="4.4" stroke-linecap="round"/>` + Ci(0, -17, 20, "none", 2.4);
-      s += rail("M-46 19H-15", [[-32, 19]]);
+      s += rail("M-48 10H-15", [[-32, 10]]);
       s += pipe("M0 32V48", C.brass, 16) + P("M-17 16H17L7 34H-7Z", C.wrap) + `<path d="M8 17H15L6 32H2Z" fill="${C.wrapD}"/>` + P("M-17 16H17L7 34H-7Z", "none") + L("M-10 22H10", C.wrapD, 1.4);
       return { svg: s, route: [[-44, PY], [-14, PY], [-4, 18], [0, 30], [0, 46]] };
     },
@@ -137,8 +138,8 @@ window.MR_ART = (() => {
       // a proper gumball machine (glow-up 2026-12-31): a round glass globe under a brass cap with a ball finial beside
       // the inlet, coloured gumballs inside, a shapely cherry pedestal with a brass coin plate, and a chunky crank whose
       // handle points the way the marbles come out
-      const side = outS === "E";
-      let s = side ? pipe("M14 12H48", C.brass, 18) + collar(36, 10) : pipe("M0 30V48", C.brass, 18) + collar(0, 41, true);
+      const side = outS === "E", sk = Array.isArray(skins) && skins.length ? skins : ["g-pink", "g-blue", "g-sun", "g-green", "ruby", "g-plum", "g-orange", "g-sun", "g-pink", "g-green"];
+      let s = side ? pipe("M14 10H48", C.brass, 18) + collar(36, 10) : pipe("M0 30V48", C.brass, 18) + collar(0, 41, true);
       s += pipe("M0 -48V-38", C.brass, 14);
       const gid = "gg" + (++mid);
       s += `<clipPath id="${gid}"><circle cx="0" cy="-12" r="21.5"/></clipPath>` + Ci(0, -12, 23, C.glass, 2.6);
