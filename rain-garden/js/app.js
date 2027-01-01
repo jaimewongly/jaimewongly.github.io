@@ -268,12 +268,106 @@
     return pt.matrixTransform(m.inverse());
   }
   board.addEventListener("click", (ev) => {
+    if (performance.now() < noClickUntil) return;   // the click that ends a drag is not a tap
     if (!game || game.solved || show) return;
     const q = svgPoint(ev); if (!q) return;
     const p = game.puzzle, c = Math.floor(q.x / CELL), r = Math.floor(q.y / CELL);
     if (c < 0 || r < 0 || c >= p.C || r >= p.R) return;
     tapCell(r * p.C + c);
   });
+  /* ---------- dragging (added 2027-01-01; tapping works as before) ----------
+     Drag a new can from the Cans left chip onto a free cell, or drag a placed can to another free cell, or off the
+     garden to pick it up. The can floats above the finger (64 px touch, 30 px mouse) and the cell under it lights up
+     with the stream it would start. Dropping anywhere else cancels. A 6 px move starts a drag, so taps stay taps. */
+  let noClickUntil = 0, drag = null;
+  const DRAG_GAP = 6;
+  const cellAt = (x, y) => {
+    const q = svgPoint({ clientX: x, clientY: y }); if (!q) return -1;
+    const p = game.puzzle, c = Math.floor(q.x / CELL), r = Math.floor(q.y / CELL);
+    return (c < 0 || r < 0 || c >= p.C || r >= p.R) ? -1 : r * p.C + c;
+  };
+  const dropOk = (j) => {
+    if (j < 0 || !game) return false;
+    const p = game.puzzle;
+    if (p.beds.some((b) => b[0] === j) || game.cans.includes(j)) return false;
+    return drag.from >= 0 || game.cans.length < p.cans;
+  };
+  function dragDown(ev, from) {
+    if (ev.button > 0 || drag || !game || game.solved || show) return;
+    if (from < 0 && game.cans.length >= game.puzzle.cans) return;
+    drag = { id: ev.pointerId, from, x0: ev.clientX, y0: ev.clientY, on: false, touch: ev.pointerType !== "mouse", ghost: null, hi: null, to: -1 };
+    window.addEventListener("pointermove", dragMove);
+    window.addEventListener("pointerup", dragUp);
+    window.addEventListener("pointercancel", dragUp);
+  }
+  function dragStart() {
+    snapFlow();
+    drag.on = true;
+    const p = game.puzzle, m = board.getScreenCTM(), px = m ? m.a * CELL : 50, size = Math.round(px * 1.5);
+    const g = document.createElement("div");
+    g.className = "drag-ghost";
+    g.style.width = g.style.height = size + "px";
+    g.innerHTML = `<svg viewBox="-34 -34 68 68" width="100%" height="100%" aria-hidden="true">${ART.can(0, 0, "R", 1)}</svg>`;
+    document.body.appendChild(g);
+    drag.ghost = g; drag.size = size;
+    document.body.classList.add("dragging");
+    if (drag.from >= 0) { const c = layers.cans.querySelector(`.can[data-i="${drag.from}"]`); if (c) c.style.opacity = "0.3"; }
+    tip("");
+  }
+  function dragShow(ev) {
+    const lift = drag.touch ? 64 : 30, cx = ev.clientX, cy = ev.clientY - lift;
+    drag.ghost.style.transform = `translate(${(cx - drag.size / 2).toFixed(1)}px, ${(cy - drag.size / 2).toFixed(1)}px)`;
+    const j = cellAt(cx, cy);
+    if (j === drag.to) return;
+    drag.to = j;
+    if (drag.hi) { drag.hi.remove(); drag.hi = null; }
+    if (!dropOk(j)) return;
+    const p = game.puzzle, g = el("g", { class: "drop" }, layers.fx), [x, y] = ART.cell((j / p.C) | 0, j % p.C);
+    el("rect", { x: x - CELL / 2 + 2, y: y - CELL / 2 + 2, width: CELL - 4, height: CELL - 4, rx: 10 }, g);
+    const pts = ART.streamPts(p, Garden.path(p, j));
+    el("path", { class: "drop-path", d: "M" + pts.map((q) => q.map((v) => v.toFixed(1)).join(",")).join(" L") }, g);
+    drag.hi = g;
+  }
+  function dragMove(ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    if (!drag.on) {
+      if (Math.hypot(ev.clientX - drag.x0, ev.clientY - drag.y0) < DRAG_GAP) return;
+      dragStart();
+    }
+    ev.preventDefault();
+    dragShow(ev);
+  }
+  function dragUp(ev) {
+    if (!drag || ev.pointerId !== drag.id) return;
+    const d = drag; drag = null;
+    window.removeEventListener("pointermove", dragMove);
+    window.removeEventListener("pointerup", dragUp);
+    window.removeEventListener("pointercancel", dragUp);
+    if (!d.on) return;
+    noClickUntil = performance.now() + 400;
+    if (d.hi) d.hi.remove();
+    d.ghost.remove();
+    document.body.classList.remove("dragging");
+    const src = d.from >= 0 ? layers.cans.querySelector(`.can[data-i="${d.from}"]`) : null;
+    if (src) src.style.opacity = "";
+    if (ev.type === "pointercancel" || !game || game.solved) return;
+    drag = d;   // dropOk reads drag.from
+    const to = d.to, ok = dropOk(to), off = to < 0;
+    drag = null;
+    let did = false;
+    if (d.from >= 0 && off) { tapCell(d.from); did = true; }                       // off the garden: pick it back up
+    else if (ok && d.from >= 0) { tapCell(d.from); tapCell(to); did = true; }      // move: undo steps it back like two taps
+    else if (ok) { tapCell(to); did = true; }
+    if (did && window.cozyHaptic) cozyHaptic("light");
+  }
+  board.addEventListener("pointerdown", (ev) => {
+    if (!game || game.solved || show) return;
+    const i = cellAt(ev.clientX, ev.clientY);
+    if (i >= 0 && game.cans.includes(i)) { if (ev.pointerType === "mouse") ev.preventDefault(); dragDown(ev, i); }
+  });
+  $("cans-left").addEventListener("pointerdown", (ev) => { if (ev.pointerType === "mouse") ev.preventDefault(); dragDown(ev, -1); });
+  document.addEventListener("selectstart", (ev) => { if (drag) ev.preventDefault(); });
+
   function tapCell(i) {
     const p = game.puzzle, bed = p.beds.find((b) => b[0] === i);
     if (bed) { peekBed(bed); return; }

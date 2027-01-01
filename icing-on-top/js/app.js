@@ -102,6 +102,7 @@
   const ORDER_AT = [322, 17];   // the card hangs as big as it can: its lower left corner stays just clear of the biggest cake's back edge
   let G = {}, TX = null;
   function buildBoard() {
+    snapDrop();
     board.innerHTML = "";
     G = {};
     TX = ART.defs(P());
@@ -342,6 +343,7 @@
   }
   function stopShow() {
     if (!show) return;
+    snapDrop();
     cancelAnimationFrame(show.raf); show.timers.forEach(clearTimeout);
     document.removeEventListener("pointerdown", show.skip, true);
     document.removeEventListener("keydown", show.skip, true);
@@ -374,12 +376,69 @@
     S.sparks = SPARKS.map(([x, y, r, c]) => { const w = el("g", { visibility: "hidden" }, g); w.innerHTML = ART.sparkle(r, c ? "#f6efe3" : gold); return { x, y: WIN_CY + y - 46, w }; });
     S.cream = cream;
   }
+  // Snapshot and grow: the stage (a busy SVG of patterns, clips and lace) would be re-rasterised every frame of the grow, which
+  // is choppy on phones. So the cake is drawn ONCE into a canvas at its final size and only that canvas is moved and scaled
+  // (a GPU-composited CSS transform). If anything goes wrong or it isn't ready in time, the old vector path runs.
+  let SNAP = null;
+  function snapDrop() {
+    if (SNAP) { SNAP.dead = true; if (SNAP.lay) SNAP.lay.remove(); }
+    SNAP = null;
+    if (G.stage) G.stage.removeAttribute("visibility");
+  }
+  function snapPrepare() {
+    snapDrop();
+    try {
+      const p = P(), kk = k(), fs = (WIN_K[p.size] || 1.2) / kk;
+      const r = board.getBoundingClientRect(), wr = wrap.getBoundingClientRect();
+      if (!(r.width > 0) || !window.XMLSerializer || !window.Blob || !window.URL || !URL.createObjectURL) return;
+      const bb = G.cake.getBBox(), pad = 6, x = bb.x - pad, y = bb.y - pad, w = bb.width + 2 * pad, h = bb.height + 2 * pad;
+      if (!(w > 0 && h > 0)) return;
+      const ppu = r.width / W;
+      let dpr = Math.min(3, window.devicePixelRatio || 1);
+      const cssW = w * fs * ppu, cssH = h * fs * ppu;
+      dpr = Math.min(dpr, 2600 / Math.max(cssW, cssH));
+      const cw = Math.max(1, Math.round(cssW * dpr)), ch = Math.max(1, Math.round(cssH * dpr));
+      const ser = new XMLSerializer();
+      const xml = `<svg xmlns="${SVGNS}" viewBox="${f2(x)} ${f2(y)} ${f2(w)} ${f2(h)}" width="${cw}" height="${ch}">${ser.serializeToString(G.defs)}${ser.serializeToString(G.cake)}</svg>`
+        // the lace and stand outlines are non-scaling strokes (a width in screen pixels): widen them to this canvas's pixels
+        .replace(/<(?:circle|path|ellipse)\b[^>]*vector-effect="non-scaling-stroke"[^>]*>/g, (tag) => tag.replace(/stroke-width="([\d.]+)"/, (m, n) => `stroke-width="${f2(n * dpr)}"`));
+      const url = URL.createObjectURL(new Blob([xml], { type: "image/svg+xml;charset=utf-8" }));
+      const lay = document.createElement("div");
+      lay.style.cssText = `position:absolute;left:${r.left - wr.left}px;top:${r.top - wr.top}px;width:${r.width}px;height:${r.height}px;overflow:hidden;border-radius:13px;pointer-events:none;visibility:hidden`;
+      const cv = document.createElement("canvas");
+      cv.width = cw; cv.height = ch;
+      cv.style.cssText = `position:absolute;left:0;top:0;width:${cssW}px;height:${cssH}px;transform-origin:0 0;will-change:transform`;
+      lay.appendChild(cv); wrap.appendChild(lay);
+      const sn = SNAP = { lay, cv, x, y, fs, ppu, bw: r.width, ready: false, on: false, dead: false };
+      const img = new Image();
+      img.onload = () => {
+        try { if (!sn.dead) { cv.getContext("2d").drawImage(img, 0, 0, cw, ch); sn.ready = true; } } catch (e) { sn.dead = true; }
+        URL.revokeObjectURL(url);
+      };
+      img.onerror = () => { sn.dead = true; URL.revokeObjectURL(url); };
+      img.src = url;
+    } catch (e) { SNAP = null; }
+  }
+  // true when the canvas is carrying the grow this frame (so the vector stage is left alone)
+  function snapGrow(on, sc, cy) {
+    const sn = SNAP;
+    if (!sn || sn.dead || !sn.ready || Math.abs(board.getBoundingClientRect().width - sn.bw) > 1) on = false;
+    if (!on) {
+      if (sn && sn.on) { sn.on = false; sn.lay.style.visibility = "hidden"; G.stage.removeAttribute("visibility"); }
+      return false;
+    }
+    if (!sn.on) { sn.on = true; sn.lay.style.visibility = "visible"; G.stage.setAttribute("visibility", "hidden"); }
+    const m = sc / sn.fs;
+    sn.cv.style.transform = `translate3d(${((CX + sn.x * sc) * sn.ppu).toFixed(2)}px,${((cy + sn.y * sc) * sn.ppu).toFixed(2)}px,0) scale(${m.toFixed(4)})`;
+    return true;
+  }
   function render(t) {
     const p = P(), kk = k(), wk = WIN_K[p.size] || 1.2;
     // the order card is unclipped and lifted away, then the cake steps forward on its stand
     G.order.setAttribute("transform", orderAt(ease(t / T.away)));
     const g = ease((t - T.spin0) / (T.tilt1 - T.spin0)), sc = lerp(1, wk / kk, g);
-    G.stage.setAttribute("transform", `translate(${CX} ${f2(lerp(CY, WIN_CY, g))}) scale(${f2(sc)})`);
+    const cyy = lerp(CY, WIN_CY, g);
+    if (!snapGrow(t > T.spin0 && t < T.tilt1, sc, cyy)) G.stage.setAttribute("transform", `translate(${CX} ${f2(cyy)}) scale(${f2(sc)})`);
     // a warm glow rises behind it, and swells a little near the end
     const gl = ease((t - T.tilt0) / (T.tilt1 - T.tilt0)), sw = 1 + 0.05 * ease((t - T.glide0) / (T.glide1 - T.glide0));
     G.glow.setAttribute("visibility", gl > 0 ? "visible" : "hidden");
@@ -416,6 +475,7 @@
     const LEAD = 0.55;   // the last layer settles first
     if (reduceMotion()) { render(T.end + 1); setTimeout(toCard, 700); return; }
     render(-LEAD);
+    snapPrepare();
     Sfx.win(Object.assign({ lead: LEAD, n: S.order.length }, T));
     const t0 = performance.now(), timers = [];
     const frame = () => { const t = (performance.now() - t0) / 1000 - LEAD; render(t); if (t >= T.end) { toCard(); return; } show.raf = requestAnimationFrame(frame); };
