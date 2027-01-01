@@ -1965,7 +1965,7 @@
   $("pauseCard").querySelectorAll("[data-steer]").forEach((b) => b.addEventListener("click", () => { opts.steer = b.dataset.steer; save(); syncSteerUI(); if (opts.steer === "tilt") { askTilt(); calibrate(); } }));
   $("snd").addEventListener("change", (e) => { opts.sound = e.target.checked; SND.on = opts.sound; save(); });
   $("snd2").addEventListener("change", (e) => { opts.sound = e.target.checked; SND.on = opts.sound; save(); $("snd").checked = opts.sound; });
-  $("helpBtn").addEventListener("click", () => $("help").showModal());
+  $("helpBtn").addEventListener("click", () => { const d = $("help"), h = $("helpTitle"); d.showModal(); if (h) { h.tabIndex = -1; h.style.outline = "none"; h.focus({ preventScroll: true }); } d.scrollTop = 0; });
   function syncSteerUI() {
     document.body.dataset.steer = opts.steer; document.body.dataset.device = coarse ? "touch" : "desk";
     document.querySelectorAll("[data-steer]").forEach((b) => b.setAttribute("aria-pressed", String(b.dataset.steer === opts.steer)));
