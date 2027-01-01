@@ -247,7 +247,7 @@
     $("play").classList.remove("waiting"); $("loading").hidden = true;
     $("winOverlay").classList.add("hidden");
     buildBoard($("board"), P, false);
-    setTip(!firstTips.on ? "" : !store.get("wins", 0) && !ok ? "Tap a clue to see which numbers can make it." : "Tap a square, then a number. Tap a clue to see its number sets.");
+    setTip("");   // (2027-01-02) no opening tip: players read the help first (Jaime)
     render();
     startTimer();
     window.scrollTo(0, 0);
@@ -390,7 +390,6 @@
     $("pencilBtn").setAttribute("aria-pressed", on);
     $("pencilState").textContent = on ? "on" : "off";
     $("play").classList.toggle("pencil-on", on);
-    if (on && autoOn) setTip("Cross out: a number now crosses it out of this square's notes (again brings it back). Holding a number does it too.");
   }
   function setAuto(on) {
     autoOn = on;
