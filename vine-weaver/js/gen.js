@@ -145,6 +145,71 @@
     return { n: found, nodes, aborted };
   }
 
+  // ---------------------------------------------------------------- logic only (2026-12-31)
+  // Works a trellis out the way a person does, never guessing, one slat at a time (used, not used, or open):
+  // - the pot and bud pegs take one slat, every other peg two: a peg with its slats already full drops the rest;
+  //   a peg with only just enough open slats left uses them all;
+  // - a knot turns: it uses one slat across and one up-down, so when one of a pair is out the other is in;
+  // - a slat that would close a ring, or join pot to bud before every peg is on, is out;
+  // - `peek` (Hard): a short look ahead: if using (or not using) a slat breaks a peg right beside it within two
+  //   quick rounds, it is the other way.
+  // A trellis is only handed out when this finishes it, so there is always a sure next slat (and one answer).
+  function logic(P, peek = false) {
+    const { C, R, start, end } = P, n = C * R, G = grid(C, R);
+    const knot = new Uint8Array(n); (P.knots || []).forEach((k) => { knot[k] = 1; });
+    const blocked = new Set((P.gaps || []).map(([a, b]) => Math.min(a, b) * n + Math.max(a, b)));
+    const E = [], at = G.map(() => []);
+    for (let a = 0; a < n; a++) for (const b of G[a]) if (a < b && !blocked.has(a * n + b)) { at[a].push(E.length); at[b].push(E.length); E.push([a, b]); }
+    const need = (v) => (v === start || v === end ? 1 : 2);
+    const horiz = (e) => E[e][1] === E[e][0] + 1;
+    const par = new Int32Array(n);
+    const find = (x) => { while (par[x] !== x) { par[x] = par[par[x]]; x = par[x]; } return x; };
+    function run(st, rounds) {
+      for (let changed = true; changed && rounds-- > 0;) {
+        changed = false;
+        for (let v = 0; v < n; v++) {
+          let on = 0, un = 0;
+          for (const e of at[v]) { if (st[e] === 1) on++; else if (st[e] < 0) un++; }
+          if (on > need(v) || on + un < need(v)) return false;
+          if (un && on === need(v)) { for (const e of at[v]) if (st[e] < 0) st[e] = 0; changed = true; }
+          else if (un && on + un === need(v)) { for (const e of at[v]) if (st[e] < 0) st[e] = 1; changed = true; }
+          if (knot[v]) for (const hz of [true, false]) {
+            const pair = at[v].filter((e) => horiz(e) === hz);
+            const pOn = pair.filter((e) => st[e] === 1).length, pUn = pair.filter((e) => st[e] < 0).length;
+            if (pOn > 1 || pOn + pUn < 1) return false;
+            if (pOn === 1 && pUn) { for (const e of pair) if (st[e] < 0) st[e] = 0; changed = true; }
+            else if (!pOn && pUn === 1) { for (const e of pair) if (st[e] < 0) st[e] = 1; changed = true; }
+          }
+        }
+        if (changed) continue;
+        // no rings, and pot and bud only joined at the very end
+        for (let v = 0; v < n; v++) par[v] = v;
+        let onCount = 0;
+        for (let e = 0; e < E.length; e++) if (st[e] === 1) { const a = find(E[e][0]), b = find(E[e][1]); if (a === b) return false; par[a] = b; onCount++; }
+        if (onCount === n - 1) return find(start) === find(end);
+        if (find(start) === find(end)) return false;
+        for (let e = 0; e < E.length; e++) if (st[e] < 0) {
+          const a = find(E[e][0]), b = find(E[e][1]);
+          const joinsEnds = (a === find(start) && b === find(end)) || (a === find(end) && b === find(start));
+          if (a === b || (joinsEnds && onCount + 1 < n - 1)) { st[e] = 0; changed = true; }
+        }
+      }
+      return true;
+    }
+    const st = new Int8Array(E.length).fill(-1);
+    if (!run(st, Infinity)) return { ok: false };
+    let peeks = 0;
+    for (let again = true; again && peek;) {
+      again = false;
+      for (let e = 0; e < E.length && !again; e++) if (st[e] < 0) for (const v of [1, 0]) {
+        const t = Int8Array.from(st); t[e] = v;
+        if (!run(t, 2)) { st[e] = 1 - v; peeks++; if (!run(st, Infinity)) return { ok: false }; again = true; break; }
+      }
+    }
+    return { ok: st.every((x) => x >= 0), peeks, st, E };
+  }
+  const logicSolves = (P, peek) => logic(P, peek).ok;
+
   const unique = (P, cap) => { const r = count(P, 2, cap); return r.n === 1 && !r.aborted; };
 
   // ---------------------------------------------------------------- the maker
@@ -175,16 +240,18 @@
       const G = grid(C, R);
       for (let a = 0; a < n; a++) for (const b of G[a]) if (a < b && !used.has(a * n + b)) gaps.push([a, b]);
       const P = { C, R, start, end, knots, gaps };
-      if (!unique(P, 2e6)) continue;
+      // logic only (no guessing): Easy by the peg and knot rules alone, Medium and Hard may use the short look ahead
+      const fair = (Q) => logicSolves(Q, diff !== "easy");
+      if (!fair(P)) continue;
       // take gaps away first (a full trellis looks best), then knots
       for (const g of shuffle(gaps.slice(), rand)) {
         const trial = Object.assign({}, P, { gaps: P.gaps.filter((x) => x !== g) });
-        if (unique(trial, 300000)) P.gaps = trial.gaps;
+        if (fair(trial)) P.gaps = trial.gaps;
       }
       const all = P.knots.slice();
       for (const k of shuffle(all.slice(), rand)) {
         const trial = Object.assign({}, P, { knots: P.knots.filter((x) => x !== k) });
-        if (unique(trial, 300000)) P.knots = trial.knots;
+        if (fair(trial)) P.knots = trial.knots;
       }
       // give some knots back on the easier sizes (still unique: more clues never add answers)
       const spare = shuffle(all.filter((k) => !P.knots.includes(k)), rand);
@@ -199,6 +266,6 @@
     return null;
   }
 
-  const api = { SIZES, rng, grid, dirOf, randomPath, count, unique, make };
+  const api = { SIZES, rng, grid, dirOf, randomPath, count, unique, logic, logicSolves, make };
   root.VW_GEN = api;
 })(typeof self !== "undefined" ? self : this);

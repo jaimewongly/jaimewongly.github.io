@@ -27,11 +27,12 @@ body {
   /* the night jungle (glow-up 2026-12-31, the hibiscus wallpaper made dense and lush): img/jungle-back.svg is layer on layer of
      monstera, banana and palm leaves in five greens with vines; img/jungle-pops.svg lays the glowing tiki torches, hibiscus
      and fireflies over it. Two carved tikis rise out of the leaves in the bottom corners, each lit by a torch: the Shouter
-     (natural wood, an open O shout) and the Two-Face (ochre, bull horns). The two tiles are different sizes (560 and 640), so the pattern never lines up into a grid. */
-  background-image: url("../img/tiki-l.svg?v=1"), url("../img/tiki-r.svg?v=1"), url("../img/jungle-pops.svg?v=1"), url("../img/jungle-back.svg?v=1");
-  background-size: auto 170px, auto 170px, 640px 640px, 560px 560px;
-  background-position: left bottom, right bottom, 30px 10px, center top;
-  background-repeat: no-repeat, no-repeat, repeat, repeat;
+     (natural wood, an open O shout) and the Two-Face (ochre, bull horns). Between them, img/jungle-floor.svg fills the bottom
+     middle with a low hibiscus bush, leaves along the edge and a torch either side. The two tiles are different sizes (560 and 640), so the pattern never lines up into a grid. */
+  background-image: url("../img/tiki-l.svg?v=1"), url("../img/tiki-r.svg?v=1"), url("../img/jungle-floor.svg?v=1"), url("../img/jungle-pops.svg?v=1"), url("../img/jungle-back.svg?v=1");
+  background-size: auto 170px, auto 170px, auto 128px, 640px 640px, 560px 560px;
+  background-position: left bottom, right bottom, center bottom, 30px 10px, center top;
+  background-repeat: no-repeat, no-repeat, no-repeat, repeat, repeat;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior: none;
 }
@@ -184,8 +185,8 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
   .win-card p { font-size: 19.5px; }
 }
 /* the two tikis: smaller on short phones (they peek out under the hint), a little bigger on iPads (they sit below the board) */
-@media (max-height: 700px) { body { background-size: auto 118px, auto 118px, 640px 640px, 560px 560px; } }
-@media (min-width: 700px) and (min-height: 700px) { body { background-size: auto 232px, auto 232px, 640px 640px, 560px 560px; } }
+@media (max-height: 700px) { body { background-size: auto 118px, auto 118px, auto 92px, 640px 640px, 560px 560px; } }
+@media (min-width: 700px) and (min-height: 700px) { body { background-size: auto 232px, auto 232px, auto 170px, 640px 640px, 560px 560px; } }
 /* iPad held sideways: the buttons sit in a column on the left and the board takes the full height on the right */
 @media (min-width: 1000px) and (min-height: 700px) and (orientation: landscape) {
   #app { display: grid; justify-content: center; align-content: center; column-gap: 48px;
@@ -215,3 +216,7 @@ button:focus-visible { outline: 3px solid var(--accent); outline-offset: 2px; }
 /* the win's "Tap to skip" chip (after the 1.2 s grace) */
 .skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
   font-size: 14px; font-weight: 500; color: var(--ink); background: #fffaf3; border: 2px solid var(--outline); border-radius: 999px; padding: 2px 12px; opacity: .92; }
+/* the status strip (2026-12-31 c): the pills sit together in the middle with an even gap, instead of
+   snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
+#app > .hs-strip { justify-content: center; gap: 4px 8px; }
+#app > .hs-strip .hs-clock { margin-left: 0; }
