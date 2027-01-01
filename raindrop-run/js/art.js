@@ -91,23 +91,26 @@ window.ART = (function () {
     s += `<path d="M-14 ${y1 - 9}l5 -2M16 ${y0 + 12}l6 2" stroke="${g}" stroke-width="1.8" stroke-linecap="round"/>`;
     return s;
   }
-  // the ledge: a slab of sandstone slanting right across the cell, high on one side and low on the other (k 1: low on
-  // the right, so the water leaves by the right; -1: by the left). A bold arrow along it shows the way. Drawn from
-  // mirrored numbers, never with a mirroring transform.
+  // the ledge: a right-angle elbow pipe in the same stone as the straight pipe. Its mouth opens UP at the top centre; the
+  // water drops in, turns 90 degrees and leaves by the open end on the low side at pipe height (k 1: by the right, -1: by
+  // the left). Drawn from mirrored numbers, never with a mirroring transform.
   function leafChute(k, c, wet) {
-    const [b, g, l] = c, X = (x) => f1(x * k);
-    // the top face runs from (-46, -44) down to (46, 0); the slab is 20 thick, its ends cut square
-    let s = `<path d="M${X(-30)} 40Q${X(10)} 34 ${X(40)} 40" fill="none" stroke="#22325a" stroke-width="7" stroke-linecap="round"/>`;
-    s += `<path d="M${X(-47)} -44L${X(47)} 0L${X(47)} 20L${X(-47)} -24Z" fill="${b}" ${ol(2.8)}/>`;
-    s += `<path d="M${X(-45)} -42L${X(45)} 1L${X(45)} 6L${X(-45)} -36Z" fill="${l}"/>`;
-    s += `<path d="M${X(-45)} -30L${X(45)} 13L${X(45)} 18L${X(-45)} -25Z" fill="${g}"/>`;
-    s += `<path d="M${X(-47)} -44L${X(47)} 0L${X(47)} 20L${X(-47)} -24Z" fill="none" ${ol(2.8)}/>`;
-    // chips and a strata line in the stone, a tuft of moss on the high end
-    s += `<path d="M${X(-30)} -27L${X(-14)} -19.5M${X(18)} -4L${X(26)} -0.5" stroke="${g}" stroke-width="1.8" stroke-linecap="round"/>`;
-    s += `<path d="M${X(-46)} -44Q${X(-40)} -51 ${X(-33)} -44Q${X(-28)} -49 ${X(-22)} -41" fill="#8fc070" ${ol(1.8)}/>`;
-    if (wet) s += `<path d="M${X(-4)} -24L${X(44)} -2" stroke="${WATER}" stroke-width="5" stroke-linecap="round"/>`;
-    // the sign: the drip comes DOWN, turns sharply at the slab and goes out the low side
-    s += elbow([[[-28 * k, -48], [-28 * k, -6], [34 * k, -6]]], 0.95);
+    const [b, g, l] = c, X = (x) => f1(x * k), y0 = SY - 17, y1 = SY + 15;
+    const body = `M${X(-16)} -49H${X(16)}V${y0}H${X(47)}V${y1}H${X(-8)}Q${X(-16)} ${y1} ${X(-16)} ${y1 - 8}Z`;
+    let s = `<path d="${body}" fill="${b}" ${ol(2.8)}/>`;
+    // a lit top edge along the outer run, a shaded underside
+    s += `<path d="M${X(-13)} -46V${y1 - 10}" stroke="${l}" stroke-width="4" stroke-linecap="round" fill="none"/><path d="M${X(19)} ${y0 + 3}H${X(44)}" stroke="${l}" stroke-width="4" stroke-linecap="round"/>`;
+    s += `<path d="M${X(-4)} ${y1 - 4}H${X(42)}" stroke="${g}" stroke-width="3" stroke-linecap="round"/>`;
+    // the hollow channel inside the bend
+    const ch = `M0 -44V${SY}H${X(40)}`;
+    s += `<path d="${ch}" fill="none" stroke="${O}" stroke-width="19" stroke-linecap="round" stroke-linejoin="round"/><path d="${ch}" fill="none" stroke="${wet ? WATER : "#1d2b4c"}" stroke-width="15" stroke-linecap="round" stroke-linejoin="round"/>`;
+    // the two open ends: the mouth facing up, the outlet at the side
+    s += `<ellipse cx="0" cy="-47" rx="16" ry="6.5" fill="${l}" ${ol(2.4)}/><ellipse cx="0" cy="-47" rx="10.5" ry="3.4" fill="${wet ? WATER_D : "#14203a"}"/>`;
+    s += `<ellipse cx="${X(44)}" cy="${SY - 1}" rx="6.5" ry="16" fill="${l}" ${ol(2.4)}/><ellipse cx="${X(44)}" cy="${SY - 1}" rx="3.2" ry="10.5" fill="${wet ? WATER_D : "#14203a"}"/>`;
+    // iron bands near each end
+    s += `<rect x="-19" y="-39" width="38" height="7" rx="2" fill="#8a93a8" ${ol(2)}/><rect x="${X(34) - 3.5}" y="${y0 - 2}" width="7" height="${y1 - y0 + 4}" rx="2" fill="#8a93a8" ${ol(2)}/>`;
+    // the sign: the drip comes DOWN, turns sharply and goes out the low side
+    s += elbow([[[0, -30], [0, SY], [24 * k, SY]]], 0.8);
     return s;
   }
   // the splitter: a cut crystal standing on its point, its peak parts the drip into two runs down its two faces
@@ -375,14 +378,14 @@ window.ART = (function () {
 
   /* ---------- the water's path through a cell ---------- */
   // a stream from the side it comes in to where it goes (cell-local, centred on 0, 0). Returns the path's d.
-  // Side water always runs at the pipe's level (SY), so streams join up from cell to cell. On a ledge the drip lands on
-  // its top face and runs straight down the slant; on the crystal it runs down its two faces.
+  // Side water always runs at the pipe's level (SY), so streams join up from cell to cell. On a ledge the drip drops into
+  // its mouth, turns the corner and runs out its side; on the crystal it runs down its two faces.
   function streamPath(seg, type) {
     const from = seg.from, to = seg.to, ax = from === "W" ? -50 : 50;
     if (to === "S") return from === "N" ? "M0 -50V50" : `M${ax} ${SY}Q0 ${SY} 0 50`;
     if (to === "W" || to === "E") {
       const bx = to === "W" ? -50 : 50;
-      return from === "N" ? `M0 -50V-28L${bx} ${SY}` : `M${ax} ${SY}H${bx}`;
+      return from === "N" ? `M0 -50V${SY - 10}Q0 ${SY} ${to === "W" ? -10 : 10} ${SY}H${bx}` : `M${ax} ${SY}H${bx}`;
     }
     if (to === "WE") return "M0 -50V-36";   // the crystal: onto its peak (the two branches are splitBranches)
     // it stops here: in the pool, on the lantern, in the basin, or on a boulder or a piece's back
