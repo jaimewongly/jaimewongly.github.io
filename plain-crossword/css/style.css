@@ -308,7 +308,7 @@ body.playing .shelf-foot { display: none; }
 mark.hl { background: #ffdf85; color: inherit; border-radius: 4px; padding: 0 1px; box-decoration-break: clone; -webkit-box-decoration-break: clone; }
 .menu button { border: 0; background: none; text-align: left; padding: 10px 12px; min-height: 44px; border-radius: 10px; font-weight: 700; }
 .menu button:hover { background: var(--peach-soft); }
-.hint-line { margin: 0; min-height: 22px; text-align: center; color: var(--ink-soft); font-size: 15px; max-width: 600px; padding: 0 8px; }
+.hint-line { margin: 0; min-height: 40px; text-align: center; color: var(--ink-soft); font-size: 15px; max-width: 600px; padding: 0 8px; }
 .hint-line b { color: var(--ink); }
 /* the host, thinking, beside a hint */
 .hint-host { display: inline-block; width: 44px; height: 44px; vertical-align: middle; margin: -6px 8px -4px 0; background: var(--paper); border: 2.5px solid var(--accent-deep); border-radius: 50%; }
@@ -581,3 +581,6 @@ p.all-done[hidden] { display: none; }
 .toast .hi { width: 1.15em; height: 1.15em; vertical-align: -0.2em; }
 html { overflow-x: hidden; overscroll-behavior: none; }
 body { overflow-x: clip; }
+
+/* narrow phones: a hint can run to three lines, so hold that much and the clue lists below never jump */
+@media (max-width: 360px) { .hint-line { min-height: 60px; } }

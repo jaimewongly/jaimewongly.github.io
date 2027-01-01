@@ -116,7 +116,7 @@
   function fitBoard() {
     if (!geo) return;
     const ar = (geo.gw + 2 * geo.M) / (geo.gh + 2 * geo.M);
-    const top = wrap.getBoundingClientRect().top, below = document.querySelector(".tools").offsetHeight + document.querySelector(".hint-slot").offsetHeight + 40;
+    const top = document.querySelector("#play-screen > .top").getBoundingClientRect().bottom + scrollY, below = document.querySelector(".tools").offsetHeight + document.querySelector(".hint-slot").offsetHeight + 40;
     const landscape = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
     const availH = landscape ? innerHeight - 64 : Math.max(220, innerHeight - top - below);
     const big = innerWidth >= 700 && innerHeight >= 700;
