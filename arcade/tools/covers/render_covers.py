@@ -165,6 +165,11 @@ def main():
                 shot = b.cmd("Page.captureScreenshot", format="png", clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3], "scale": 1})
                 open(os.path.join(HERE, "boards", id + ".png"), "wb").write(base64.b64decode(shot["data"]))
                 e = errors(b); print("board", id, "ok" if not e else e, flush=True)
+        if boards:   # the boards now match the games' current look: stamp them for check_covers' stale warning
+            try:
+                import check_covers
+                check_covers.stamp([i for i in (ids or list(LIVE_BOARDS) + list(GAME_BOARDS)) if i in LIVE_BOARDS or i in GAME_BOARDS])
+            except Exception as ex: print("stamp skipped:", ex)
         b.cmd("Emulation.setDeviceMetricsOverride", width=480, height=480, deviceScaleFactor=1, mobile=False)
         for id in ids:
             b.take_events()
