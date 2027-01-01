@@ -116,11 +116,9 @@
   }
   // the dispenser's globe holds only this machine's colours
   function gumPart(inS, outS) {
-    const p = A.part("gum", inS, outS), cols = L ? L.classes.filter((k) => A.COLS[k]) : [];
-    if (!cols.length) return p;
-    let k = 0;
-    const svg = p.svg.replace(/(<g clip-path="url\(#gg\d+\)">)(.*?)(<\/g>)/, (m, a, mid, b) => a + mid.replace(/fill="#[0-9a-fA-F]{6}"/g, () => `fill="${A.COLS[cols[k++ % cols.length]][0]}"`) + b);
-    return { svg, route: p.route };
+    // small swirl marbles, the same look as the rolling ones
+    const cols = L ? L.classes.filter((k) => A.COLS[k]) : [];
+    return A.part("gum", inS, outS, cols.length ? { skins: cols.map((k) => "g-" + k) } : undefined);
   }
   const partSvg = (kind, inS, outS, ins) => (kind === "trough" ? switchPart(inS, outS) : kind === "lolly" ? joinPart(ins || inS, inS) : kind === "elbow" ? elbowPart(outS) : kind === "gum" ? gumPart(inS, outS) : A.part(kind, inS, outS));
   function partAt(i, out, inn) {

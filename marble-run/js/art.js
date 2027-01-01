@@ -134,7 +134,7 @@ window.MR_ART = (() => {
       return { svg: s, route: [[0, -46], [0, -2], ...quad([0, -2], [0, PY], [12, PY], 4), [44, PY]] };
     },
     // GAP: the gumball machine. Top in; out left, down or right. Its crank handle points where the marbles go.
-    gum(inS, outS) {
+    gum(inS, outS, skins) {
       // a proper gumball machine (glow-up 2026-12-31): a round glass globe under a brass cap with a ball finial beside
       // the inlet, coloured gumballs inside, a shapely cherry pedestal with a brass coin plate, and a chunky crank whose
       // handle points the way the marbles come out
@@ -143,7 +143,7 @@ window.MR_ART = (() => {
       s += pipe("M0 -48V-38", C.brass, 14);
       const gid = "gg" + (++mid);
       s += `<clipPath id="${gid}"><circle cx="0" cy="-12" r="21.5"/></clipPath>` + Ci(0, -12, 23, C.glass, 2.6);
-      s += `<g clip-path="url(#${gid})">` + [[-12, 4, COLS.pink[0]], [0, 6, COLS.blue[0]], [12, 4, COLS.sun[0]], [-17, -6, COLS.green[0]], [-6, -4, C.red], [6, -5, COLS.plum[0]], [17, -7, COLS.orange[0]], [-11, -15, COLS.sun[0]], [1, -16, COLS.pink[0]], [12, -17, COLS.green[0]]].map(([x, y, c]) => Ci(x, y, 5.6, c, 1.5)).join("") + `</g>`;
+      s += `<g clip-path="url(#${gid})">` + [[-12, 4], [0, 6], [12, 4], [-17, -6], [-6, -4], [6, -5], [17, -7], [-11, -15], [1, -16], [12, -17]].map(([x, y], k) => `<g transform="translate(${x} ${y})">${marble(sk[k % sk.length], k * 47, 5.6)}</g>`).join("") + `</g>`;
       s += `<path d="M13 -28A21 21 0 0 1 20 -14" fill="none" stroke="${C.glassD}" stroke-width="3" stroke-linecap="round"/>` + Ci(0, -12, 23, "none", 2.6);
       s += P("M-15 -31Q-15 -40 0 -40Q15 -40 15 -31Z", C.brass, 2.4) + R(-17, -33, 34, 5, C.brassL, 2.5, 2) + Ci(13, -42, 3.6, C.brassL, 1.8);
       s += P("M-14 9Q-14 6 -11 6H11Q14 6 14 9L20 30Q21 34 17 34H-17Q-21 34 -20 30Z", C.red, 2.4) + `<path d="M8 8L12 8L17 31L12 31Z" fill="${C.redD}"/>`;
@@ -185,7 +185,7 @@ window.MR_ART = (() => {
     let mir = false, i = inS, o = outS;
     if (kind === "sorter") { mir = extra.side === "W"; if (o === "W") o = "E"; }
     else if (i === "E" || (i === "N" && o === "W")) { mir = true; i = i === "E" ? "W" : i; o = o === "W" ? "E" : o; }
-    const p = PARTS[kind](i, o, extra && extra.colour);
+    const p = PARTS[kind](i, o, extra && (extra.skins || extra.colour));
     return { svg: mir ? `<g transform="scale(-1 1)">${p.svg}</g>` : p.svg, route: mir ? p.route.map(([x, y]) => [-x, y]) : p.route };
   }
   // where the marbles heap up in the horn's mouth (for the hopper's own drawing, before mirroring)
