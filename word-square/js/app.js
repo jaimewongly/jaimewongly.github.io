@@ -157,7 +157,11 @@
   let lastOk = null;
   function drawAll() {
     const p = P(), n = p.n, ok = runs.map((ru) => full2(ru) && WordGrid.isWord(runWord(p, game.place, ru)));
-    const inWord = new Set(); runs.forEach((ru, k) => { if (ok[k]) ru.cells.forEach((c) => inWord.add(c)); });
+    // green only when EVERY word through a square is a real word (2026-12-31 jumpfix: a square in one good column went
+    // green even though its row was not a word, so a wrong row could look all green)
+    const inWord = new Set(), bad = new Set();
+    runs.forEach((ru, k) => ru.cells.forEach((c) => { if (ok[k]) inWord.add(c); else bad.add(c); }));
+    bad.forEach((c) => inWord.delete(c));
     let t = "";
     for (let i = 0; i < n * n; i++) {
       if (p.sol[i] === "#") continue;
@@ -201,7 +205,9 @@
       h += `<button class="seed${out ? " gone" : ""}${t === selSeed ? " sel" : ""}" data-t="${t}" ${out ? 'aria-hidden="true" tabindex="-1"' : `aria-label="Seed ${p.tray[t]}"`}><span>${out ? "" : p.tray[t]}</span></button>`;
     }
     trayEl.innerHTML = h;
-    trayEl.style.setProperty("--cols", String(Math.min(p.tray.length, p.n <= 3 ? 7 : 8)));
+    const cols = Math.min(p.tray.length, p.n <= 3 ? 7 : 8);
+    trayEl.style.setProperty("--cols", String(cols));
+    trayEl.style.setProperty("--rows", String(Math.ceil(p.tray.length / cols)));   // fixed rows: the tray keeps its full height as seeds leave it (2026-12-31 jumpfix: a 2-row tray dropped to 1 and the bed jumped)
   }
 
   /* ---------- planting ---------- */
