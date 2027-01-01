@@ -109,7 +109,7 @@ window.ART = (() => {
   }
   function townSvg() {   // the five real town buildings, recoloured, in the mock's 390x844 frame (transparent behind)
     // small bushes first, tucked BEHIND the buildings as accents in the gaps (Jaime: an accent, not drawn over them)
-    let s = [98, 169, 240, 305].map((x) => `<g transform="translate(${x} ${B + 2}) scale(0.5)">${shrub(-15.5, 0)}</g>`).join("");
+    let s = [94, 173, 236, 315].map((x) => `<g transform="translate(${x} ${B + 2}) scale(0.7)">${shrub(-15.5, 0)}</g>`).join("");
     const T = window.TOWN_ART;
     if (T && T.BUILDINGS) PL.forEach(([p, id, x, k]) => {
       try {
