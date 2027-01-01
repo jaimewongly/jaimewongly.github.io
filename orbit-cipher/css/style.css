@@ -185,7 +185,7 @@ button { cursor: pointer; }
 @media (max-width: 520px) {
   #app { padding-left: 8px; padding-right: 8px; }
   .pickers { flex-wrap: nowrap; gap: 6px; }
-  #size-seg { flex: 0 1 auto; } #diff-seg { flex: 1 1 auto; }
+  #diff-seg { flex: 1 1 auto; }
   .seg { min-width: 0; padding: 3px 4px; }
   .seg button { font-size: 0.86rem; padding: 0 6px; min-height: 36px; }
   .tools { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; }
@@ -258,7 +258,7 @@ button { cursor: pointer; }
   .hf .hf-orn { left: -12px; top: -12px; width: 28px; height: 28px; }
   .pickers { flex-wrap: nowrap; gap: 6px; }
   .seg { min-width: 0; padding: 2px 3px; box-shadow: 0 2px 0 #b98222; }
-  #size-seg { flex: 0 1 auto; } #diff-seg { flex: 1 1 auto; }
+  #diff-seg { flex: 1 1 auto; }
   .seg button { min-height: 40px; min-width: 40px; font-size: 0.8rem; padding: 0 4px; }
   .chart-btn .ct-word { display: none; }
   #play-screen > .console { grid-row: 2; gap: 4px; padding: 5px 8px 4px; }

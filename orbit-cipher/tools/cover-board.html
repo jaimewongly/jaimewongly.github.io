@@ -15,7 +15,7 @@
   const q = new URLSearchParams(location.search);
   let p, pos;
   for (let seed = +(q.get("seed") || 31); ; seed++) {
-    p = Orrery.generate(q.get("size") || "large", q.get("diff") || "medium", seed);
+    p = Orrery.generate(q.get("diff") || "hard", seed);   // four rings, as on the cover
     const way = Orrery.solution(p, p.start);
     pos = p.start.slice(); way.slice(0, -2).forEach((i) => { pos = Orrery.press(pos, p.levers[i], p.n); });
     const home = pos.filter((k, i) => k === p.goal[i]).length;

@@ -258,30 +258,58 @@ window.THEMES = (() => {
     if (kind === "sleepy") return seg(cx, cy, r, 176, 4);
     return seg(cx, cy, r, 206, 334);
   }
-  function eyesSvg(th, sp, body, brow) {
-    const O = th.O, F = sp.face, W = [], P = [], L = [];
+  // mood (2026-12-31, Jaime: happy and not-happy monsters looked too alike after the redesign): "worry" gives the
+  // same eyes sad lids, raised worried brows and a sweat drop (the unsure face); the happy face is grinSvg below.
+  // pos collects every eye [x, y, r, side], so those two can sit their brows and closed eyes on the real eyes.
+  function eyesSvg(th, sp, body, brow, mood, pos = []) {
+    const O = th.O, F = sp.face, W = [], P = [], L = [], worry = mood === "worry";
     const eye = (cx, cy, r, side, pupil, lids) => {
+      pos.push([cx, cy, r, side]);
       W.push(`<circle cx="${cx}" cy="${cy}" r="${r}" fill="${th.eye}" stroke="${O}" stroke-width=".42"/>`);
       const p = pupil || F.pupil;
       if (p === "dot") P.push(`<circle cx="${cx}" cy="${f(cy + r * .25)}" r="${f(r * .4)}" fill="${O}"/>`);
       else if (p === "bar") P.push(`<ellipse cx="${cx}" cy="${f(cy + r * .22)}" rx="${f(r * .55)}" ry="${f(r * .22)}" fill="${O}"/>`);
       else P.push(`<ellipse cx="${cx}" cy="${f(cy + r * .22)}" rx="${f(r * .2)}" ry="${f(r * .58)}" fill="${O}"/>`);
-      const lk = lids || F.lids;
+      let lk = lids || F.lids;
+      if (worry && lk && lk !== "none" && lk !== "top") lk = "sad";
       if (lk && lk !== "none") L.push(`<path class="skin" d="${lidSeg(cx, cy, r, lk, side)}" fill="${body}" stroke="${O}" stroke-width=".42" stroke-linejoin="round"/>`);
     };
     switch (F.eyes) {
       case "cyclops": eye(0, -1.1, 2.55, 0, null, "top"); break;
       case "three": eye(-2.5, -.5, 1.5, -1); eye(2.5, -.5, 1.5, 1); eye(0, -3.1, 1.15, 0, null, "top"); break;
       case "mismatch": eye(-2.3, -1.2, 2.1, -1); eye(2.6, -.6, 1.3, 1); break;
-      case "carved": W.push([-1, 1].map(s => `<path d="M${2.4 * s} -2.9L${s * 4} 0H${s * .8}Z" fill="${th.eye}" stroke="${O}" stroke-width=".42" stroke-linejoin="round"/>`).join("")); break;
-      case "hollow": W.push([-1, 1].map(s => `<ellipse cx="${2.1 * s}" cy="-1" rx="1.45" ry="1.95" fill="${O}"/>`).join("")); P.push([-1, 1].map(s => `<circle cx="${2.1 * s + .2 * s}" cy="-.6" r=".55" fill="${th.eye}"/>`).join("")); break;
+      case "carved": pos.push([-2.4, -1.1, 1.6, -1], [2.4, -1.1, 1.6, 1]); W.push([-1, 1].map(s => `<path d="M${2.4 * s} -2.9L${s * 4} 0H${s * .8}Z" fill="${th.eye}" stroke="${O}" stroke-width=".42" stroke-linejoin="round"/>`).join("")); break;
+      case "hollow": pos.push([-2.1, -1, 1.7, -1], [2.1, -1, 1.7, 1]); W.push([-1, 1].map(s => `<ellipse cx="${2.1 * s}" cy="-1" rx="1.45" ry="1.95" fill="${O}"/>`).join("")); P.push([-1, 1].map(s => `<circle cx="${2.1 * s + .2 * s}" cy="-.6" r=".55" fill="${th.eye}"/>`).join("")); break;
       case "squint": eye(-2.2, -.6, 1.45, -1, null, "none"); eye(2.2, -.6, 1.45, 1, null, "none");
-        L.push(`<path class="brow" d="M-4.4-2.9Q0-2.5 4.4-2.9L4.1-1.1Q2.2-.2 0-1.3-2.2-.2-4.1-1.1Z" fill="${brow}" stroke="${O}" stroke-width=".42" stroke-linejoin="round"/>`); break;
+        if (!worry) L.push(`<path class="brow" d="M-4.4-2.9Q0-2.5 4.4-2.9L4.1-1.1Q2.2-.2 0-1.3-2.2-.2-4.1-1.1Z" fill="${brow}" stroke="${O}" stroke-width=".42" stroke-linejoin="round"/>`); break;
       case "frog": W.push([-1, 1].map(s => `<circle class="skin" cx="${2.5 * s}" cy="-2" r="2.05" fill="${body}" stroke="${O}" stroke-width=".42"/>`).join(""));
         eye(-2.5, -2, 1.45, -1, "bar", "sleepy"); eye(2.5, -2, 1.45, 1, "bar", "sleepy"); break;
       default: eye(-2.2, -1, 1.8, -1); eye(2.2, -1, 1.8, 1);
     }
+    if (worry) {   // brows whose inner ends lift (over the side eyes, or one peaked brow over a lone eye), and a sweat drop
+      const side = pos.filter(e => e[3]), br = side.length ? side : pos;
+      L.push(`<path class="worry-brow" d="${br.map(([cx, cy, r, s]) => s ? `M${f(cx + s * r * .95)} ${f(cy - r - .35)}L${f(cx - s * r * .45)} ${f(cy - r - 1.7)}`
+        : `M${f(cx - r)} ${f(cy - r - .25)}L${f(cx)} ${f(cy - r - 1.05)}L${f(cx + r)} ${f(cy - r - .25)}`).join("")}" fill="none" stroke="${O}" stroke-width=".55" stroke-linecap="round" stroke-linejoin="round"/>`);
+      const x = Math.max(...pos.map(e => e[0] + e[2])) + .75, y = Math.min(...pos.map(e => e[1] - e[2])) + .9;
+      L.push(`<path class="sweat" d="M${f(x)} ${f(y)}q-.85 1.2-.85 1.75a.85.85 0 0 0 1.7 0q0-.55-.85-1.75Z" fill="#bfe3f5" stroke="${O}" stroke-width=".3" stroke-linejoin="round"/>`);
+    }
     return W.join("") + `<g class="look">${P.join("")}</g>` + L.join("");
+  }
+  // the happy face (2026-12-31, Jaime: the ^ ^ eyes and cheeks were too cutesy; keep the monsters' own faces): its
+  // own eyes and lids stay, and its mouth becomes a big wide toothy monster grin with its own teeth (fangs, tusks,
+  // a jaw of teeth, the pumpkin's carved grin). A filled grin against the growing one's flat line.
+  function grinSvg(th, sp) {
+    const O = th.O, T = th.tooth, tline = `fill="${T}" stroke="${O}" stroke-width=".22" stroke-linejoin="round"`, k = sp.face.mouth;
+    if (k === "carved") return openSvg(th, sp, "carved");
+    const gob = `<path d="M-3 1.1Q0 1.9 3 1.1 2.7 4.1 0 4.1T-3 1.1Z" fill="${O}" stroke="${O}" stroke-width=".35" stroke-linejoin="round"/>`;
+    const top = `<path d="${teethRow(-2.15, 2.15, 1.42, .52, 7)}" fill="${T}"/>`;
+    const fangs = `<path d="M-2.05 1.32-1.72 2.85-1.35 1.44ZM2.05 1.32 1.72 2.85 1.35 1.44Z" ${tline}/>`;
+    const tusks = `<path d="M-1.95 3.8-1.68 2.15-1.25 3.95ZM1.95 3.8 1.68 2.15 1.25 3.95Z" ${tline}/>`;
+    if (k === "hollow") return `<path d="M-2.8 1.2Q0 2 2.8 1.2 2.5 4 0 4T-2.8 1.2Z" fill="${O}"/>`;
+    if (k === "jaw") return gob + top + `<path d="${teethRow(-1.5, 1.5, 4.02, -.5, 5)}" fill="${T}"/>`;
+    if (k === "tusks" || k === "underbite") return gob + top + tusks;
+    if (k === "cat") return gob + top + fangs + `<path d="M-.5.3H.5L0 .85Z" fill="${sp.deep}" stroke="${O}" stroke-width=".25" stroke-linejoin="round"/>`;
+    return gob + top + fangs;
   }
   function marksSvg(th, sp, full) {
     const O = th.O, ex = sp.face.extra || [], deep = full ? sp.deep : sp.fill, lt = sp.light2 || sp.light; let h = "";
@@ -293,10 +321,28 @@ window.THEMES = (() => {
     if (ex.includes("warts")) h += `<circle cx="-3.6" cy="1.4" r=".42" fill="${lt}" stroke="${deep}" stroke-width=".22"/><circle cx="3.9" cy="-3" r=".34" fill="${lt}" stroke="${deep}" stroke-width=".2"/>`;
     return h;
   }
-  // the resting mouths (a growing monster keeps its mouth shut: "shut")
+  // a growing monster's closed mouth, in its own character (2026-12-31, Jaime: the wide toothy grin must only ever
+  // mean "exactly right"): always a straight line or a downturn, never an upward curve or an open mouth
+  function restSvg(th, sp) {
+    const O = th.O, T = th.tooth, tline = `fill="${T}" stroke="${O}" stroke-width=".22" stroke-linejoin="round"`, k = sp.face.mouth;
+    const line = (w = 1.6, y = 2.55) => `<path d="M${-w} ${y}H${w}" fill="none" stroke="${O}" stroke-width=".5" stroke-linecap="round"/>`;
+    switch (k) {
+      case "fangs": return line(1.7) + `<path d="M-1.2 2.55-.95 3.5-.7 2.55ZM1.2 2.55.95 3.5.7 2.55Z" ${tline}/>`;   // two fangs poking down
+      case "carved": return `<path d="M-2.3 2.2H2.3V2.8H-2.3Z" fill="${th.eye}" stroke="${O}" stroke-width=".42" stroke-linejoin="round"/>`;   // a straight carved slit
+      case "hollow": return `<ellipse cy="2.6" rx="1.1" ry=".36" fill="${O}"/>`;   // a small shut slot
+      case "tusks": return line(1.6, 2.75) + `<path d="M-1.25 2.75-1.05 1.75-.75 2.75ZM1.25 2.75 1.05 1.75.75 2.75Z" ${tline}/>`;   // tusks poking up
+      case "underbite": return line(1.7, 2.75) + `<path d="M-1.3 2.75-1.1 2-.85 2.75ZM1.3 2.75 1.1 2 .85 2.75Z" ${tline}/>`;   // lower fangs up
+      case "cat": return `<path d="M-.5 1.1H.5L0 1.65Z" fill="${sp.deep}" stroke="${O}" stroke-width=".25" stroke-linejoin="round"/>` + line(1.1, 2.4) + `<path d="M.35 2.4.6 3.15.85 2.4Z" ${tline}/>`;
+      case "jaw": return line(1.9) + `<path d="${teethRow(-1.2, 1.2, 2.55, .55, 3)}" fill="${T}" stroke="${O}" stroke-width=".2" stroke-linejoin="round"/>`;   // a clenched row of teeth
+      case "frown": return `<path d="M-1.7 2.9Q0 2 1.7 2.9" fill="none" stroke="${O}" stroke-width=".5" stroke-linecap="round"/><path d="M.6 2.5.85 3.3 1.1 2.62Z" ${tline}/>`;   // its grumpy frown
+      default: return line(1.45) + `<path d="M.45 2.55.7 3.35.95 2.55Z" ${tline}/>`;   // calm and flat, one fang
+    }
+  }
+  // the resting mouths (a growing monster keeps its mouth shut: restSvg)
   function mouthSvg(th, sp, kind) {
     const O = th.O, T = th.tooth, tline = `fill="${T}" stroke="${O}" stroke-width=".22" stroke-linejoin="round"`, body = sp.fill;
     switch (kind) {
+      case "shut": return `<path d="M-1.45 2.55H1.45" fill="none" stroke="${O}" stroke-width=".5" stroke-linecap="round"/><path d="M.45 2.55.7 3.35.95 2.55Z" ${tline}/>`;   // calm and flat: never a smile
       case "carved": return `<path d="M-3.3 1.3L-2.3 2.1-1.2 1.5 0 2.3 1.2 1.5 2.3 2.1 3.3 1.3Q3 3.9 0 4 -3 3.9-3.3 1.3Z" fill="${th.eye}" stroke="${O}" stroke-width=".42" stroke-linejoin="round"/><path d="M-1.3 4 -.9 3.1-.4 3.95ZM.6 3.95 1 3.1 1.4 3.9Z" fill="${body}"/>`;
       case "frown": return `<path d="M-2.4 3.3Q0 1.6 2.4 3.3" fill="none" stroke="${O}" stroke-width=".6" stroke-linecap="round"/><path d="M-1.75 2.7-1.45 3.85-1.05 2.4ZM1.75 2.7 1.45 3.85 1.05 2.4Z" ${tline}/>`;
       case "underbite": return `<path d="M-2.7 1.9Q0 2.6 2.7 1.9 2.4 3.9 0 3.95-2.4 3.9-2.7 1.9Z" fill="${O}"/><path d="M-1.9 3.55-1.55 1.55-1.15 3.65ZM1.9 3.55 1.55 1.55 1.15 3.65Z" ${tline}/>`;
@@ -351,7 +397,7 @@ window.THEMES = (() => {
     for (const k of sp.feats) { if (chosen.length >= want) break; if (!(avoid || []).some(r => fbox(k, g).some(b => hit(b, r)))) chosen.push(k); }
     g.tail = chosen.some(k => /tail/.test(k));
     for (const k of chosen) { const fn = TOP[k] || SIDE[k] || LOW[k]; over += fn(g, c, th, body); }
-    if (o.face) s += `<g transform="translate(${f(ox + dot.x / 2 * cs)} ${f(oy + dot.y / 2 * cs)}) scale(${f(cs / 10)})">${eyesSvg(th, sp, body, c.deep)}${marksSvg(th, sp, full)}${full ? mouthSvg(th, sp, sp.face.mouth) : mouthSvg(th, sp, "shut")}</g>`;
+    if (o.face) s += `<g transform="translate(${f(ox + dot.x / 2 * cs)} ${f(oy + dot.y / 2 * cs)}) scale(${f(cs / 10)})">${eyesSvg(th, sp, body, c.deep)}${marksSvg(th, sp, full)}${full ? mouthSvg(th, sp, sp.face.mouth) : restSvg(th, sp)}</g>`;
     return { body: s, over };
   }
 
@@ -834,8 +880,8 @@ window.THEMES = (() => {
       // the eye pairs, for the googly-eye rain on the win card: each type's own eyes, in the colour given
       eyes: th.species.map(sp => ({ name: sp.name, look: .35, svg: (c) => eyesSvg(th, sp, c.fill, c.deep || c.fill) })),
       creature: (sp, cells, dot, cs, ox, oy, full, avoid, o) => creature(th, sp, cells, dot, cs, ox, oy, full, avoid, o),
-      faceBox, eyesSvg: (sp, body, brow) => eyesSvg(th, sp, body, brow), marksSvg: (sp, full) => marksSvg(th, sp, full),
-      mouthSvg: (sp) => mouthSvg(th, sp, sp.face.mouth), shutSvg: (sp) => mouthSvg(th, sp, "shut"), openSvg: (sp) => openSvg(th, sp, sp.face.mouth),
+      faceBox, eyesSvg: (sp, body, brow, mood) => eyesSvg(th, sp, body, brow, mood), grinSvg: (sp) => grinSvg(th, sp), marksSvg: (sp, full) => marksSvg(th, sp, full),
+      mouthSvg: (sp) => mouthSvg(th, sp, sp.face.mouth), shutSvg: (sp) => restSvg(th, sp), openSvg: (sp) => openSvg(th, sp, sp.face.mouth),
       room: {
         bed: (w, h, bubble, find) => th.bed(th, w, h, bubble, find, lf), bedGeom: th.bedGeom, lf,
         yard: (w, h, k, gy, moonX) => th.yard(th, w, h, k, gy, moonX), top: th.top ? (w, k) => th.top(th, w, k) : null,

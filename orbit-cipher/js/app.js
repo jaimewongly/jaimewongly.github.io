@@ -11,7 +11,7 @@
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test pages never save
   const MOCK = +Q.get("mock") || 0;   // the ring-count mock-up: ?demo=mid&mock=5 (never saved)
-  if (MOCK) { for (const d in Orrery.DIFFS) Orrery.DIFFS[d].rings.mock = MOCK; Orrery.SIZES.push("mock"); }
+  if (MOCK) for (const d in Orrery.DIFFS) Orrery.DIFFS[d].rings = MOCK;
   /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
      Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
      Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
@@ -47,12 +47,36 @@
 
   /* ---------- saved data ---------- */
   function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
-  const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
+  const store = Object.assign({ diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken orreries are dropped
   {
     const obj = (v) => v && typeof v === "object" && !Array.isArray(v);
-    if (!["small", "large"].includes(store.size)) store.size = "small";
+    // the ring-count picker went on 2026-12-31 (Easy and Medium are three rings, Hard four of the same notches): saves
+    // keyed "<size>-<diff>" move to "<diff>". Solved counts of both sizes add up; a best time and an orrery in play
+    // carry over only from the size that plays the same as now (three-ring Easy and Medium); the rest start fresh.
+    {
+      const same = { "large-easy": "easy", "small-medium": "medium" };
+      ["stats", "bestTimes", "games", "next"].forEach((f) => {
+        const old = store[f];
+        if (!obj(old) || !Object.keys(old).some((k) => k.includes("-"))) return;
+        const out = {};
+        for (const k in old) {
+          if (!k.includes("-")) { out[k] = old[k]; continue; }
+          const diff = k.split("-")[1];
+          if (!DIFF_NAME[diff]) continue;
+          if (f === "stats") {
+            const a = obj(old[k]) ? old[k] : {}, b = out[diff] || (out[diff] = { solved: 0, perfect: 0 });
+            b.solved += a.solved | 0; b.perfect += a.perfect | 0;
+          } else if (same[k] && !(diff in out)) {
+            out[diff] = old[k];
+            if (f === "games" && obj(out[diff])) out[diff].key = diff;
+          }
+        }
+        store[f] = out;
+      });
+      delete store.size;
+    }
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
     ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
@@ -75,24 +99,23 @@
     for (const k in store.stats) { const s = store.stats[k]; if (!obj(s)) { delete store.stats[k]; continue; } s.solved = s.solved | 0; s.perfect = s.perfect | 0; }
     for (const k in store.bestTimes) if (!(store.bestTimes[k] > 0)) delete store.bestTimes[k];
   }
-  const keyOf = () => `${MOCK ? "mock" : store.size}-${store.diff}`;
-  const sizeOf = () => (MOCK ? "mock" : store.size);
+  const keyOf = () => (MOCK ? `mock-${store.diff}` : store.diff);
 
   /* ---------- game state ---------- */
   let game = null;   // { key, puzzle, pos, presses, hints, solved }
   let dist = null, disp = [], geo = null, layers = {}, show = null, opened = false;
   function persist() { if (game) { if (!game.solved && clock.running) game.t = clock.sec; store.games[game.key] = game; saveStore(); } }
-  // the house clock (house-clock.js): TIME and this size + difficulty's BEST; it pauses by itself while the tab is
-  // hidden or a pop-up is open, and the seconds are kept with the orrery (bests in store.bestTimes["<size>-<diff>"])
+  // the house clock (house-clock.js): TIME and this difficulty's BEST; it pauses by itself while the tab is
+  // hidden or a pop-up is open, and the seconds are kept with the orrery (bests in store.bestTimes["<diff>"])
   const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
 
-  // the next orrery for this size and difficulty is made ahead and kept in the save, so New puzzle is instant
+  // the next orrery for this difficulty is made ahead and kept in the save, so New puzzle is instant
   function makeAhead() {
     const k = keyOf();
     if (DEMO || store.next[k]) return;
     setTimeout(() => {
       if (store.next[k]) return;
-      try { store.next[k] = Orrery.generate(sizeOf(), store.diff, (Math.random() * 2 ** 32) >>> 0); saveStore(); } catch (e) { /* made when needed instead */ }
+      try { store.next[k] = Orrery.generate(store.diff, (Math.random() * 2 ** 32) >>> 0); saveStore(); } catch (e) { /* made when needed instead */ }
     }, 400);
   }
   function freshGame(p) { return { key: keyOf(), puzzle: p, pos: p.start.slice(), presses: [], hints: 0, solved: false, t: 0 }; }
@@ -101,7 +124,7 @@
     stopShow(); Sfx.stopWin(); clock.reset(0);
     let p = seed == null ? store.next[k] : null;
     delete store.next[k];
-    if (!p || !Orrery.valid(p)) p = Orrery.generate(sizeOf(), store.diff, seed != null ? seed >>> 0 : (Math.random() * 2 ** 32) >>> 0);
+    if (!p || !Orrery.valid(p)) p = Orrery.generate(store.diff, seed != null ? seed >>> 0 : (Math.random() * 2 ** 32) >>> 0);
     startGame(freshGame(p), wasOpen && !reduceMotion());
   }
   function startGame(g, closing) {
@@ -210,7 +233,7 @@
     const p = game.puzzle, box = $("console");
     box.innerHTML = p.levers.map((L, i) => {
       const what = L.map((t) => `${PL[p.planets[t.r]].name}${t.s === 2 ? " two notches" : t.s < 0 ? " backwards" : ""}`).join(", ");
-      return `<button class="lever" data-i="${i}" aria-label="Lever ${ROMAN[i]}: turns the ${what}">${ART.lever(i, L, p.planets)}<span class="lv-count" aria-hidden="true"></span><span class="lv-ptr" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 2h14L10 14Z" fill="#f2cf72" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg></span></button>`;
+      return `<button class="lever" data-i="${i}" aria-label="Lever ${ROMAN[i]}: turns ${what}">${ART.lever(i, L, p.planets)}<span class="lv-count" aria-hidden="true"></span><span class="lv-ptr" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 2h14L10 14Z" fill="#f2cf72" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg></span></button>`;
     }).join("");
     box.classList.toggle("done", !!game.solved);
     fitBoard();
@@ -353,7 +376,7 @@
     const names = ls.map((i) => ROMAN[i]);
     const list = names.length === 1 ? `Lever ${names[0]} turns` : `Levers ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} turn`;
     const far = away === 0 ? "It's home." : `It's ${away} notch${away === 1 ? "" : "es"} from home, going onwards.`;
-    tip(`${list} the ${PL[p.planets[r]].name}. ${far}`, 4500);
+    tip(`${list} ${PL[p.planets[r]].name}. ${far}`, 4500);
   }
 
   /* ---------- the gaps on the planets (on unless switched off on the How to play card) ---------- */
@@ -452,7 +475,7 @@
     if (fresh) store.chart.push(c.id);
     game.sky = c.id;
     game.t = clock.stop();
-    const prevBest = store.bestTimes[game.key] || null;   // this size + difficulty's best before this win (the card's line)
+    const prevBest = store.bestTimes[game.key] || null;   // this difficulty's best before this win (the card's line)
     if (game.t > 0 && !(store.bestTimes[game.key] <= game.t)) store.bestTimes[game.key] = game.t;
     clock.best = store.bestTimes[game.key] || null;
     persist();
@@ -796,12 +819,9 @@
   });
   const modalOpen = () => [...document.querySelectorAll(".modal")].some((m) => !m.hidden);
   function syncPickers() {
-    const R = (sz) => Orrery.ringCount(sz, store.diff);
-    document.querySelectorAll("#size-seg button").forEach((b) => { b.setAttribute("aria-checked", String(b.dataset.size === store.size)); b.textContent = `${R(b.dataset.size)} rings`; });
     document.querySelectorAll("#diff-seg button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.diff === store.diff)));
   }
   function switchTo(change) { snap(); persist(); stopShow(); Sfx.stopWin(); Object.assign(store, change); saveStore(); openCurrent(); }
-  document.querySelectorAll("#size-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.size !== store.size || !game) switchTo({ size: b.dataset.size }); }; });
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
   window.addEventListener("pagehide", () => { snap(); persist(); });
 
@@ -829,10 +849,9 @@
   /* ---------- start ---------- */
   if (DEMO) {
     store.seenHow = true; store.games = {}; store.next = {};
-    if (["small", "large"].includes(Q.get("size"))) store.size = Q.get("size");
     if (DIFF_NAME[Q.get("diff")]) store.diff = Q.get("diff");
     syncPickers();
-    const p = Orrery.generate(sizeOf(), store.diff, +(Q.get("seed") || 4242));
+    const p = Orrery.generate(store.diff, +(Q.get("seed") || 4242));
     const g = freshGame(p);
     if (DEMO === "mid" || DEMO === "win" || DEMO === "solved") {
       // a few presses along a shortest way home, two presses from the end
