@@ -1,7 +1,7 @@
 /* Raindrop Run: the puzzle. Rain clouds sit over a garden grid; their rain falls straight down by gravity, and the
  * pieces you set into the empty cells steer it: a leaf turns falling rain to one side, a gutter carries sideways water
  * along, a splitter sends rain both ways at once, a bucket catches a stream. Every flower needs exactly one stream
- * (two flood it), and nothing may splash a paper lantern or a sleeping caterpillar. Water that runs off the garden's
+ * (two flood it), and nothing may splash a paper lantern. Water that runs off the garden's
  * edge or down into the pond at the bottom is fine.
  *
  * How water moves. A stream is in a cell, going down, left or right; it never goes up, so the garden is worked out one
@@ -15,7 +15,7 @@
  *   "B" bucket       catches anything
  *   "#" a rock       anything stops (a harmless puddle)
  *   "F" a flower     drinks anything (wants exactly one stream)
- *   "X" a lantern, "C" a sleeping caterpillar: anything that reaches them splashes them (a try that fails)
+ *   "X" a lantern: anything that reaches it splashes it (a try that fails)
  * Streams that meet add up: two streams falling into one cell leave it as a stream of two, and that floods a flower.
  *
  * A puzzle: { w, h, cells, clouds: [col], tray: { L, R, G, S, B: count }, sol: [[cell, type]], size, diff, seed }.
@@ -23,10 +23,10 @@
  * the player places are an array the length of the board ("" or a type), never written into cells.
  *
  * Making a puzzle. Clouds and a few rocks go down at random, then pieces are planted one by one where the rain runs,
- * flowers go where the planted streams run, and a lantern or a caterpillar goes where the rain would fall with no
+ * flowers go where the planted streams run, and a lantern goes where the rain would fall with no
  * pieces at all. Then the solver searches every way of placing the tray's pieces (a piece only does anything where
  * the water reaches it, so it searches row by row, putting pieces only where the water runs). If it finds another
- * answer, or a way to win without using every piece, a lantern or caterpillar goes on a cell that answer wets and the
+ * answer, or a way to win without using every piece, a lantern goes on a cell that answer wets and the
  * puzzle doesn't; that repeats until the answer is the only one and every piece in the tray is needed. */
 self.Rain = (function () {   // self: the page, or the worker that makes puzzles
   "use strict";
@@ -47,9 +47,8 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
     { name: "first", types: "LR", guards: "X", rocks: [0, 0], fixed: [0, 0], need: "X", clouds: [1, 1], pieces: [2, 2], flowers: [1, 1] },   // (with nothing to keep dry, no garden has only one answer)
     { name: "lantern", types: "LR", guards: "X", rocks: [0, 0], fixed: [0, 0], need: "X" },
     { name: "rock", types: "LR", guards: "X", rocks: [1, 2], fixed: [0, 0], need: "#" },
-    { name: "caterpillar", types: "LR", guards: "CX", rocks: [0, 2], fixed: [0, 0], need: "C" },
-    { name: "gutter", types: "LRG", guards: "XC", rocks: [0, 2], fixed: [0, 0], need: "G" },
-    { name: "screwed", types: "LRG", guards: "XC", rocks: [1, 2], fixed: [1, 1], need: "fixed" },
+    { name: "gutter", types: "LRG", guards: "X", rocks: [0, 2], fixed: [0, 0], need: "G" },
+    { name: "screwed", types: "LRG", guards: "X", rocks: [1, 2], fixed: [1, 1], need: "fixed" },
   ];
   const BUDGET = 400000;   // solver steps: far more than a real puzzle needs, a safety stop
 
@@ -109,7 +108,7 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
           let to;
           if (t === ".") to = "S";
           else if (t === "F") to = "drink";
-          else if (t === "X" || t === "C") to = "splash";
+          else if (t === "X") to = "splash";
           else if (t === "B") to = "catch";
           else if (t === "G") to = from === "W" ? "E" : from === "E" ? "W" : "stop";
           else if (t === "L") to = from === "N" ? "W" : "stop";
@@ -120,7 +119,7 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
         });
         const tot = R.inN[c] + R.inW[c] + R.inE[c];
         if (t === "F") drink[i] = tot;
-        else if (t === "X" || t === "C") splash.push(i);
+        else if (t === "X") splash.push(i);
         else if (t === "B") catches.push(i);
         else if (t !== ".") { if (segs.some((s) => s.i === i && s.to === "stop")) stops.push(i); }
         if (t === ".") tS[c] = Math.min(...ins.map((x) => x[2])) + 1;
@@ -181,7 +180,7 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
         for (let c = 0; c < w && ok; c++) {
           const t = R.T[c], tot = R.inN[c] + R.inW[c] + R.inE[c];
           if (t === "F" && tot !== 1) ok = false;
-          else if ((t === "X" || t === "C") && tot) ok = false;
+          else if ((t === "X") && tot) ok = false;
         }
         if (ok) down(r + 1, R.outS, used + inRow.length);
         // or add one more piece where the water runs in this row
@@ -216,7 +215,7 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
   function tryMake(size, diff, r, lesson) {
     const S = SIZES[size], D = DIFFS[diff], w = S.w, h = S.h, N = w * h;
     const LS = lesson != null ? LESSONS[lesson] : null;
-    const types = LS ? LS.types : D.types, guardKinds = LS ? LS.guards : "XC";
+    const types = LS ? LS.types : D.types, guardKinds = LS ? LS.guards : "X";
     const cells = new Array(N).fill(".");
     const nc = between(r, (LS && LS.clouds) || D.clouds[size]);
     const cols = [...Array(w).keys()];
@@ -296,14 +295,13 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
     for (let i = 0; i < N; i++) if (pl[i]) { sol.push([i, pl[i]]); tray[pl[i]] = (tray[pl[i]] || 0) + 1; }
     P.cells = cells.join(""); P.tray = tray;
     if (sol.length < PC[0] || sol.length > PC[1]) return null;
-    // a lantern or a caterpillar where the rain would fall with no pieces placed (but not where the answer's water runs)
+    // a lantern where the rain would fall with no pieces placed (but not where the answer's water runs)
     const sol0 = sim(P, pl), base = sim(P, null);
     const guardCell = (cands) => {
       if (!cands.length) return false;
       if (!guardKinds) return false;
       const i = pick(r, cands);
-      // a lesson's new keep-dry thing comes first (the caterpillar lesson's first guard is a caterpillar)
-      cells[i] = guardKinds.length === 1 || (LS && guards === 0) ? guardKinds[0] : r() < 0.5 ? "X" : "C"; P.cells = cells.join("");
+      cells[i] = "X"; P.cells = cells.join("");   // (the keep-dry thing is always a lantern now; Baba the bear was removed 2026-12-31)
       return true;
     };
     const free = (wetA) => { const out = []; for (let i = 0; i < N; i++) if (wetA[i] && !sol0.wet[i] && cells[i] === "." && !pl[i]) out.push(i); return out; };
@@ -343,9 +341,10 @@ self.Rain = (function () {   // self: the page, or the worker that makes puzzles
   // a saved puzzle is only used if it's whole (a damaged save never breaks the game)
   function valid(p) {
     try {
+      if (p && typeof p.cells === "string") p.cells = p.cells.replace(/C/g, "X");   // an older save with Baba: he is a lantern now (same rule)
       if (!p || typeof p !== "object" || !SIZES[p.size] || !DIFFS[p.diff]) return false;
       const S = SIZES[p.size];
-      if (p.w !== S.w || p.h !== S.h || typeof p.cells !== "string" || p.cells.length !== p.w * p.h || /[^.#FXCLRGSB]/.test(p.cells)) return false;
+      if (p.w !== S.w || p.h !== S.h || typeof p.cells !== "string" || p.cells.length !== p.w * p.h || /[^.#FXLRGSB]/.test(p.cells)) return false;
       if (!Array.isArray(p.clouds) || !p.clouds.length || !p.clouds.every((c) => Number.isInteger(c) && c >= 0 && c < p.w)) return false;
       if (!p.tray || typeof p.tray !== "object" || !Array.isArray(p.sol)) return false;
       const pl = new Array(p.w * p.h).fill(""), cnt = {};

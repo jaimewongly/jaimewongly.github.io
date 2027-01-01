@@ -8,7 +8,7 @@
 own water: it follows every stream from its cloud one cell at a time (a splitter sends a copy each way), adding up what
 reaches each cell, so it never uses the game's row-by-row sweep. With that water it tries every way of filling the
 garden's open cells with the tray's pieces, cell by cell in reading order, and keeps a filling only while each finished
-row is right (every piece in it gets wet, every flower in it gets exactly one stream, no lantern or caterpillar in it
+row is right (every piece in it gets wet, every flower in it gets exactly one stream, no lantern in it
 gets any). A dry piece does nothing, so every win with a dry piece is a smaller win too, and is found that way. The
 puzzle passes if exactly one win uses the whole tray, it is the game's answer, and no win leaves pieces over (so every
 piece is needed). Also checked: the game's own water agrees, the garden doesn't win with no pieces, the saved-game
@@ -33,7 +33,7 @@ and size.</p>
       else if (t === "L") { if (dir === "D") go(r, c - 1, "L", n); }
       else if (t === "R") { if (dir === "D") go(r, c + 1, "R", n); }
       else if (t === "S") { if (dir === "D") { go(r, c - 1, "L", n); go(r, c + 1, "R", n); } }
-      // rocks, buckets, flowers, lanterns and caterpillars keep what reaches them
+      // rocks, buckets, flowers, lanterns keep what reaches them
     }
     p.clouds.forEach((c) => go(0, c, "D", 1));
     return into;
@@ -104,7 +104,6 @@ and size.</p>
         if (kinds.some((t) => !LS.types.includes(t))) why.push(`a piece the lesson doesn't use (${kinds.join("")})`);
         if (/[LRGSB]/.test(p.cells) && !LS.fixed[1]) why.push("a screwed-down piece too early");
         if (/X/.test(p.cells) && !LS.guards.includes("X")) why.push("a lantern too early");
-        if (/C/.test(p.cells) && !LS.guards.includes("C")) why.push("a caterpillar too early");
         if (/#/.test(p.cells) && !LS.rocks[1]) why.push("a rock too early");
         if (LS.need && !(LS.need === "fixed" ? /[LRGSB]/.test(p.cells) : LS.need === "G" ? p.tray.G : p.cells.includes(LS.need))) why.push(`no ${LS.need}: the lesson's new thing is missing`);
       }
