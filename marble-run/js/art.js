@@ -212,10 +212,10 @@ window.MR_ART = (() => {
       Ci(x, y + 20, 8.5, W.lamp, 2.2) + Ci(x, y + 20, 3.4, "#fff6d6", 0) + R(x - 5.5, y + 27, 11, 5, C.brassD, 2, 2) + Ci(x, y + 35, 2, C.brass, 1.6);
   }
   // gold scrollwork: a flat curl with a leaf, drawn for the top-left corner and mirrored (sx, sy = 1 or -1)
-  function scroll(x, y, sx, sy) {
-    const d = "M0 0C10 0 16 6 16 13C16 19 11 22 7 20C3 18 4 12 8 12M0 0C0 10 6 16 13 16";
-    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${sx} ${sy})"><path d="${d}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${W.gold}" stroke-width="2.4" stroke-linecap="round"/>` +
-      P("M2 2Q9 3 10 8Q4 8 2 2Z", W.gold, 1.6) + `</g>`;
+  function scroll(x, y, sx, sy, k = 1) {
+    const d = "M0 0C12 0 20 7 20 16C20 23 14 27 9 24C5 22 6 15 11 15M0 0C0 12 7 20 16 20", inner = "M5 3C12 4 16 9 16 15M3 5C4 12 8 16 14 17";
+    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${sx * k} ${sy * k})"><path d="${d}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${W.gold}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="${inner}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/><path d="${inner}" fill="none" stroke="${W.gold}" stroke-width="1.5" stroke-linecap="round"/>` + P("M1 1Q9 2 10 8Q3 8 1 1Z", W.gold, 1.6) + `</g>`;
   }
   // a string of little pennants from a to b, sagging
   function flags(a, b, n, sag) {
@@ -246,10 +246,16 @@ window.MR_ART = (() => {
     s += R(11, 11, w - 22, sill - 11, W.board, 12, 2.4) + `<rect x="17" y="17" width="${w - 34}" height="${sill - 23}" rx="8" fill="none" stroke="${W.boardLine}" stroke-width="1.6"/>`;
     // the lower panel: two painted side panels with gold pinstripes, and the name plate in the middle
     const py = sill + 6, ph = bot - sill - 14, nw = Math.min(190, w * 0.46), nx = w / 2 - nw / 2, side = nx - 30;
-    [20, w - 20 - side].forEach((x) => { s += R(x, py, side, ph, W.bodyD, 5, 1.8) + `<rect x="${f1(x + 4)}" y="${f1(py + 4)}" width="${f1(side - 8)}" height="${f1(ph - 8)}" rx="3" fill="none" stroke="${W.gold}" stroke-width="1.4"/>`; });
+    // each side panel: a painted motif of three marbles on a little brass rail
+    [20, w - 20 - side].forEach((x, q) => {
+      const cx = x + side / 2, ry = py + ph - 5;
+      s += R(x, py, side, ph, W.bodyD, 5, 1.8) + `<rect x="${f1(x + 4)}" y="${f1(py + 4)}" width="${f1(side - 8)}" height="${f1(ph - 8)}" rx="3" fill="none" stroke="${W.gold}" stroke-width="1.4"/>`;
+      s += `<path d="M${f1(cx - 30)} ${f1(ry)}H${f1(cx + 30)}" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M${f1(cx - 30)} ${f1(ry)}H${f1(cx + 30)}" stroke="${C.brass}" stroke-width="2.4" stroke-linecap="round"/>`;
+      (q ? ["g-sun", "g-blue", "g-pink"] : ["g-pink", "g-green", "g-plum"]).forEach((sk, i) => { s += `<g transform="translate(${f1(cx + (i - 1) * 17)} ${f1(ry - 7.5)})">${marble(sk, i * 60, 7.2)}</g>`; });
+    });
     s += R(nx, py - 2, nw, ph + 4, W.gold, 7, 2.2) + R(nx + 4, py + 2, nw - 8, ph - 4, "#fff4e0", 5, 1.6) +
       `<text x="${w / 2}" y="${f1(py + ph / 2 + 6.5)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="18" font-weight="600" fill="${W.trim}">The Marble Show</text>`;
-    s += scroll(-1, bot - 7, 1, -1) + scroll(w + 1, bot - 7, -1, -1) + scroll(nx - 6, py + ph / 2 - 6, -1, 1) + scroll(nx + nw + 6, py + ph / 2 - 6, 1, 1);
+    s += scroll(-1, bot - 5, 1, -1, 1.25) + scroll(w + 1, bot - 5, -1, -1, 1.25) + scroll(nx - 4, py + ph / 2 - 7, -1, 1, 0.8) + scroll(nx + nw + 4, py + ph / 2 - 7, 1, 1, 0.8);
     // the awning: a band with marquee bulbs, a row of scallops over the top of the board, a lamp at each corner and a
     // string of pennants down each side
     const x0 = -16, x1 = w + 16, m = Math.round((x1 - x0) / 38), sw = (x1 - x0) / m;
