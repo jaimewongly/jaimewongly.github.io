@@ -1,9 +1,9 @@
-/* Chain Reaction offline helper: keeps a copy of this game on the device so it plays with no internet.
+/* Pyrotechnics offline helper: keeps a copy of this game on the device so it plays with no internet.
  * It only looks after this game's own folder (plus its font and the shared house files). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
-const PREFIX = "chain-reaction-v";
-const CACHE = PREFIX + "2";
-const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "../house/css/house-status.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "../house/js/house-clock.js", "js/gen.js", "js/art.js", "js/sound.js", "js/game.js", "js/worker.js" ];
+const PREFIX = "pyrotechnics-v";
+const CACHE = PREFIX + "3";
+const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "../house/css/house-status.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "../house/js/house-clock.js", "js/gen.js", "js/finale-art.js", "../arcade/js/town-art.js", "js/art.js", "js/sound.js", "js/game.js", "js/worker.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
