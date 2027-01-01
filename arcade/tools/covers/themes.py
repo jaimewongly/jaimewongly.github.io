@@ -76,7 +76,7 @@ T = {
   "kakuro": (18, 'lay("dumpling", "leaf")', {"w": "#a8452f", "i": "#bc5940", "g": "#e3ab5c", "T": 136, "dark": 1}, (50, 81)),   # Dim Sums: the teahouse's persimmon-lacquer wall (glow-up 10, 2026-12-29; the tan steamer board pops on it)
   "double-bubble-frosting": (338, 'lay("cupcake", "heart")', (66, 89), (60, 86)),
   # the five newer games (folded in from their own tile pages 2026-12-29)
-  "marble-run": (285, 'lay("marble", "bonbon")', {"w": "#2f2140", "i": "#46325a", "g": "#e2b65c", "T": 136, "dark": 1}, (38, 85)),   # MARBLE MACHINE (2026-12-31): the sweet factory's plum-on-plum wall, marbles and wrapped sweets (the brass-framed board pops on it)
+  "marble-run": (285, 'lay("marble", "pennant", "spark")', {"w": "#d3c1e4", "i": "#bfa6da"}, (38, 85)),   # MARBLE MACHINE (2026-12-31): the sweet factory's plum-on-plum wall, marbles and wrapped sweets (the brass-framed board pops on it)
   "stained-glass": (228, 'lay("pane", "gem")', (46, 87), (44, 85)),   # the window's navy glass, washed light (the gold frame and jewels pop on it)
   "jazz-jam":        (228, '[["notes", 34, 38, -8, 1.05], ["note", 104, 30, 10, .95], ["notes", 100, 100, 12, .9], ["note", 36, 104, -6, .9], ["dot", 70, 70]]', {"w": "#2a345e", "i": "#3b467a", "T": 136, "dark": 1}, (38, 84)),   # the lounge's navy stage
   "trail-ride":      (25,  'lay("shoe", "cactus", "spark")', {"w": "#f6d2b6"}, (60, 82)),   # the desert trail
