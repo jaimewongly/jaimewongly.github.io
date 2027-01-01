@@ -40,6 +40,8 @@ window.MR_ART = (() => {
   // the factory's plain glass marbles: every machine streams these, mixed with the special marbles in the player's jar,
   // so the stream is always colourful (Jaime, 2026-12-31)
   const GLASS = { "g-blue": ["#5b9bd5", "#4680b8"], "g-green": ["#6cc17a", "#4fa25e"], "g-sun": ["#f5c84c", "#dba92e"], "g-pink": ["#f08cb0", "#d66d93"], "g-plum": ["#a98ad8", "#8a6bbc"], "g-orange": ["#f39a5b", "#d97d3e"] };
+  // the sorting colours: [the marble, the darker shade its jar lid wears]
+  const COLS = { pink: ["#f08cb0", "#c9577f"], blue: ["#5b9bd5", "#2f6aa3"], sun: ["#f5c84c", "#c99516"], green: ["#6cc17a", "#3f8c4d"], plum: ["#a98ad8", "#6e4fa3"], orange: ["#f39a5b", "#c2652a"] };
   let mid = 0;
   function marble(skin, spin = 0, r = 10) {
     const id = "mc" + (++mid), k = r / 9;
@@ -116,14 +118,34 @@ window.MR_ART = (() => {
     },
     // GAP: the gumball machine. Top in; out left, down or right. Its crank handle points where the marbles go.
     gum(inS, outS) {
+      // a proper gumball machine (glow-up 2026-12-31): a round glass globe under a brass cap with a ball finial beside
+      // the inlet, coloured gumballs inside, a shapely cherry pedestal with a brass coin plate, and a chunky crank whose
+      // handle points the way the marbles come out
       const side = outS === "E";
-      let s = side ? pipe("M12 10H48", C.brass, 18) + collar(34, 10) : pipe("M0 26V48", C.brass, 18) + collar(0, 38, true);
-      s += Ci(0, -14, 24, C.glass, 2.4);
-      [[-10, -4, C.caramel], [7, -3, C.rose], [-1, 6, C.red], [13, 5, CREAM], [-15, 6, "#e9a3c9"], [-4, -17, C.caramel], [11, -17, C.red], [-15, -14, CREAM], [3, -28, C.rose]].forEach(([x, y, c]) => { s += Ci(x, y, 5.2, c, 1.6); });
-      s += Ci(0, -14, 24, "none", 2.4) + R(-9, -43, 18, 7, C.red, 2, 2);
-      s += P("M-19 8H19L23 31H-23Z", C.red) + `<path d="M11 10L18 10L21 29L13 29Z" fill="${C.redD}"/>` + P("M-19 8H19L23 31H-23Z", "none");
-      s += Ci(0, 19, 7, C.brassL, 2) + `<g class="crank" transform="translate(0 19) rotate(${side ? 0 : 90})">${R(0, -2.6, 16, 5.2, CREAM, 2.4, 1.9)}${Ci(16, 0, 3.8, CREAM, 1.9)}</g>`;
-      return { svg: s, route: side ? [[0, -46], [0, -36], [-6, -26], [4, -14], [-2, 2], [10, PY], [44, PY]] : [[0, -46], [0, -36], [-6, -26], [4, -14], [-2, 2], [0, 46]] };
+      let s = side ? pipe("M14 12H48", C.brass, 18) + collar(36, 10) : pipe("M0 30V48", C.brass, 18) + collar(0, 41, true);
+      s += pipe("M0 -48V-38", C.brass, 14);
+      const gid = "gg" + (++mid);
+      s += `<clipPath id="${gid}"><circle cx="0" cy="-12" r="21.5"/></clipPath>` + Ci(0, -12, 23, C.glass, 2.6);
+      s += `<g clip-path="url(#${gid})">` + [[-12, 4, COLS.pink[0]], [0, 6, COLS.blue[0]], [12, 4, COLS.sun[0]], [-17, -6, COLS.green[0]], [-6, -4, C.red], [6, -5, COLS.plum[0]], [17, -7, COLS.orange[0]], [-11, -15, COLS.sun[0]], [1, -16, COLS.pink[0]], [12, -17, COLS.green[0]]].map(([x, y, c]) => Ci(x, y, 5.6, c, 1.5)).join("") + `</g>`;
+      s += `<path d="M13 -28A21 21 0 0 1 20 -14" fill="none" stroke="${C.glassD}" stroke-width="3" stroke-linecap="round"/>` + Ci(0, -12, 23, "none", 2.6);
+      s += P("M-15 -31Q-15 -40 0 -40Q15 -40 15 -31Z", C.brass, 2.4) + R(-17, -33, 34, 5, C.brassL, 2.5, 2) + Ci(13, -42, 3.6, C.brassL, 1.8);
+      s += P("M-14 9Q-14 6 -11 6H11Q14 6 14 9L20 30Q21 34 17 34H-17Q-21 34 -20 30Z", C.red, 2.4) + `<path d="M8 8L12 8L17 31L12 31Z" fill="${C.redD}"/>`;
+      s += R(-8, 10, 16, 7.5, C.brassL, 2.5, 1.7) + `<rect x="-4.5" y="12.6" width="9" height="2.4" rx="1.2" fill="${O}"/>` + [-11, 11].map((x) => Ci(x, 25, 1.9, CREAM, 0)).join("");
+      s += P("M-14 9Q-14 6 -11 6H11Q14 6 14 9L20 30Q21 34 17 34H-17Q-21 34 -20 30Z", "none", 2.4) + R(-22, 31, 44, 6, C.brassD, 3, 2);
+      s += `<g class="crank" transform="translate(0 24) rotate(${side ? 0 : 90})">${R(0, -3.2, 16, 6.4, CREAM, 3, 2)}${Ci(17, 0, 5, C.cream, 2)}</g>` + Ci(0, 24, 6.2, C.brass, 2.2) + Ci(0, 24, 2, O, 0);
+      return { svg: s, route: side ? [[0, -46], [0, -34], [-6, -24], [4, -12], [-2, 2], [12, PY], [44, PY]] : [[0, -46], [0, -34], [-6, -24], [4, -12], [-2, 2], [0, 46]] };
+    },
+    // a sorter drum (top in): marbles of its colour roll out the side (right, before mirroring), every other colour
+    // drops straight through. The drum's big window and its side spout show the colour; the bottom spout is plain brass.
+    sorter(inS, outS, colour) {
+      const col = COLS[colour] || COLS.pink, down = outS === "S";
+      let s = pipe("M0 -48V-26", C.brass, 15) + pipe("M0 22V48", C.brass, 16) + collar(0, 40, true);
+      s += pipe("M18 10H48", col[0], 16) + collar(38, 10);
+      s += Ci(0, -2, 27, C.brass, 2.6) + `<path d="M-19 -21A27 27 0 0 1 19 -21" fill="none" stroke="${C.brassL}" stroke-width="3"/>`;
+      [0, 60, 120, 180, 240, 300].forEach((a) => { const t = (a * Math.PI) / 180; s += Ci(f1(22 * Math.cos(t)), f1(-2 + 22 * Math.sin(t)), 1.8, C.brassD, 0); });
+      s += Ci(0, -2, 16.5, col[0], 2.4) + Ci(0, -2, 9.5, CREAM, 2) + Ci(0, -2, 5, col[1], 1.6);
+      s += P("M26 -1L33 -6L33 4Z", col[1], 2);
+      return { svg: s, route: down ? [[0, -46], [0, -28], [-3, -12], [0, 4], [0, 46]] : [[0, -46], [0, -28], [4, -10], [14, PY], [44, PY]] };
     },
     // GAP: the caramel chute with its tipping kettle. Side in; across, or down through the gate.
     trough(inS, outS) {
@@ -141,10 +163,11 @@ window.MR_ART = (() => {
     },
   };
   // a part facing any way: parts are drawn coming in from the left or the top; the others are mirrored
-  function part(kind, inS, outS) {
+  function part(kind, inS, outS, extra) {
     let mir = false, i = inS, o = outS;
-    if (i === "E" || (i === "N" && o === "W")) { mir = true; i = i === "E" ? "W" : i; o = o === "W" ? "E" : o; }
-    const p = PARTS[kind](i, o);
+    if (kind === "sorter") { mir = extra.side === "W"; if (o === "W") o = "E"; }
+    else if (i === "E" || (i === "N" && o === "W")) { mir = true; i = i === "E" ? "W" : i; o = o === "W" ? "E" : o; }
+    const p = PARTS[kind](i, o, extra && extra.colour);
     return { svg: mir ? `<g transform="scale(-1 1)">${p.svg}</g>` : p.svg, route: mir ? p.route.map(([x, y]) => [-x, y]) : p.route };
   }
   // where the marbles heap up inside the sweet jar (for the hopper's own drawing, before mirroring)
@@ -168,12 +191,21 @@ window.MR_ART = (() => {
   const badge = (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})">${Ci(0, 0, 10, CREAM, 2.2)}<path d="M-4.8 1.7A5.2 5.2 0 1 1 1 5.2" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round"/><path d="M-7.3 -1.2L-4.8 2.7L-1.5 0" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>`;
   // a big sweet jar the marbles fill: w wide, h tall, its top at y
   const JAR_W = 72, JAR_H = 74;
-  function bigJar(x, top, lid) {
+  // the lid wears the jar's colour, a darker shade of the marbles it wants; the rainbow jar's lid has every colour's band
+  function bigJar(x, top, want) {
     const w = JAR_W, bot = top + JAR_H;
     const body = `M${x - w / 2} ${top + 14}Q${x - w / 2} ${top + 5} ${x - w / 2 + 8} ${top + 5}H${x + w / 2 - 8}Q${x + w / 2} ${top + 5} ${x + w / 2} ${top + 14}V${bot - 10}Q${x + w / 2} ${bot} ${x + w / 2 - 10} ${bot}H${x - w / 2 + 10}Q${x - w / 2} ${bot} ${x - w / 2} ${bot - 10}Z`;
+    let lid;
+    if (want === "rainbow") {
+      const id = "rb" + (++mid), bands = ["#e0566a", COLS.orange[0], COLS.sun[0], COLS.green[0], COLS.blue[0], COLS.plum[0]];
+      lid = `<clipPath id="${id}"><rect x="${x - 33}" y="${top - 8}" width="66" height="15" rx="5.5"/></clipPath><g clip-path="url(#${id})">${bands.map((c, k) => `<rect x="${f1(x - 33 + k * 11)}" y="${top - 8}" width="11.2" height="15" fill="${c}"/>`).join("")}</g>` + R(x - 33, top - 8, 66, 15, "none", 5.5, 2.4) + Ci(x, top - 0.5, 4.5, CREAM, 2);
+    } else {
+      const c = (COLS[want] || [C.red, C.redD])[1];
+      lid = R(x - 33, top - 8, 66, 15, c, 5.5, 2.4) + [-22, -11, 0, 11, 22].map((d) => Ci(x + d, top - 0.5, 2.2, CREAM, 0)).join("");
+    }
     return {
       back: `<ellipse cx="${x}" cy="${bot + 1}" rx="${w / 2 + 4}" ry="4.5" fill="#1a1126"/>` + P(body, C.glass) + `<rect x="${x + w / 2 - 14}" y="${top + 12}" width="8" height="${JAR_H - 24}" rx="4" fill="${C.glassD}"/>`,
-      front: P(body, "none") + `<g class="jar-lid${lid ? " on" : ""}" style="transform-origin:${x}px ${top}px">${R(x - 33, top - 6, 66, 12, C.red, 5, 2.4)}${[-22, -11, 0, 11, 22].map((d) => Ci(x + d, top, 2.2, CREAM, 0)).join("")}</g>`,
+      front: P(body, "none") + `<g class="jar-lid" style="transform-origin:${x}px ${top}px">${lid}</g>`,
     };
   }
   // the spots inside a jar, from the bottom up (4 to a row, 3 rows)
@@ -183,11 +215,12 @@ window.MR_ART = (() => {
     return out;
   }
   // the slim cream ledge the jars stand on, with a lollipop pot and two wrapped sweets at the ends
-  function ledge(w, y) {
+  // the slim shelf under the jars; its little lollipop pot and wrapped sweets only sit where no jar is (free = [left, right])
+  function ledge(w, y, free = [true, true]) {
     let s = R(2, y, w - 4, 11, "#f6e2c8", 4, 2.6) + L(`M10 ${y + 4}H${w - 10}`, "#e8cfae", 1.4);
     const lx = 22, ly = y;
-    s += [[-7, C.rose], [0, C.caramel], [7, C.red]].map(([d, c], k) => stick(`M${lx + d} ${ly - 24}V${ly - 42 - k * 3}`) + Ci(lx + d, ly - 46 - k * 3, 7, c, 2)).join("") + R(lx - 12, ly - 26, 24, 26, C.glass, 5, 2.2);
-    s += wrapped(w - 34, ly - 7, C.caramel, C.caramelD) + wrapped(w - 18, ly - 15, C.red, C.redD);
+    if (free[0]) s += [[-7, C.rose], [0, C.caramel], [7, C.red]].map(([d, c], k) => stick(`M${lx + d} ${ly - 24}V${ly - 42 - k * 3}`) + Ci(lx + d, ly - 46 - k * 3, 7, c, 2)).join("") + R(lx - 12, ly - 26, 24, 26, C.glass, 5, 2.2);
+    if (free[1]) s += wrapped(w - 34, ly - 7, C.caramel, C.caramelD) + wrapped(w - 18, ly - 15, C.red, C.redD);
     return s;
   }
 
@@ -199,10 +232,10 @@ window.MR_ART = (() => {
   const sparkle = (s = 1) => `<path transform="scale(${s})" d="M0 -7L1.8 -1.8L7 0L1.8 1.8L0 7L-1.8 1.8L-7 0L-1.8 -1.8Z" fill="#fff3b0" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`;
   // a floor's little picture on the menu
   function floorIcon(k) {
-    if (k === 1) return `<svg viewBox="-40 -48 80 80">${PARTS.gum("N", "S").svg}</svg>`;
+    if (k === 1) return `<svg viewBox="-40 -50 80 90">${PARTS.gum("N", "S").svg}</svg>`;
     if (k === 2) return `<svg viewBox="-48 -50 96 80">${PARTS.trough("W", "E").svg}</svg>`;
-    return `<svg viewBox="-40 -48 80 80">${PARTS.lolly().svg}</svg>`;
+    return `<svg viewBox="-36 -42 84 84">${PARTS.sorter("N", "E", "blue").svg}</svg>`;
   }
 
-  return { O, C, PY, MARBLES, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon };
+  return { O, C, COLS, PY, MARBLES, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon };
 })();

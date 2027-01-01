@@ -74,7 +74,7 @@
   // ---------- puzzles from the worker ----------
   let worker = null, wid = 0; const waiting = new Map();
   try {
-    worker = new Worker("js/worker.js?v=20261231ng");
+    worker = new Worker("js/worker.js?v=20261231nowhatif");
     worker.onmessage = (e) => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); if (f) f(e.data.puzzle); };
     worker.onerror = () => { worker = null; };
   } catch (e) { worker = null; }
@@ -368,8 +368,6 @@
     "no-room": "A sock here would have no room for a partner in its drawer.",
     "other-drawer": "A pair stays in one drawer, so this sock's partner can't be across the drawer's edge.",
     "drawer-only-ways": "I counted every way this drawer can hold its 2 socks. These squares come out the same every time.",
-    "trial-not-sock": "If this were a sock, things go wrong a few steps later, so it stays empty.",
-    "trial-sock": "If this were empty, things go wrong a few steps later, so it must be a sock.",
     "peek": "Here's a little peek at the answer.",
     "wrong-sock": "Oops, this sock doesn't belong here, so I took it out.",
     "wrong-dot": "This square actually needs a sock, so I cleared the dot."

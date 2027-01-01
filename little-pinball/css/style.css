@@ -7,7 +7,7 @@
 html, body { margin: 0; height: 100%; }
 html { overflow-x: hidden; overscroll-behavior: none; }   /* the house overflow-clip pattern (body clips below) */
 body {
-  background: #f3e2c6; color: var(--text);
+  background: #2a2358; color: var(--text);
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   overscroll-behavior: none; -webkit-user-select: none; user-select: none; -webkit-touch-callout: none;
   overflow-x: clip;
@@ -105,3 +105,15 @@ dialog.sheet form { display: flex; justify-content: center; margin: 0; }
 /* The house "Tap anywhere to bring the sound back" reminder: here it goes up under the header, over the chips,
    so it never covers the flippers or any of the table (the house default is the bottom of the screen). */
 :root { --house-wake-top: calc(env(safe-area-inset-top) + 82px); }   /* used by the house kit: data-banner="under-header" */
+
+/* The fairground round the table (the carousel table, 2026-12-31): a dusk page, a big-top canopy hem along the top,
+   a few faint stars; the header title in circus letters, every other one cherry or royal blue; a ticket on the left. */
+body { background-color: #2a2358; background-image: url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%2278%22%20height%3D%2244%22%20viewBox%3D%220%200%2078%2044%22%3E%3Cpath%20d%3D%22M0%200H78V14Q58.5%2036%2039%2014Q19.5%2036%200%2014Z%22%20fill%3D%22%233a63d1%22%20stroke%3D%22%237a4e32%22%20stroke-width%3D%222.2%22/%3E%3Cpath%20d%3D%22M8%200H31V20Q19.5%2030%208%2020Z%22%20fill%3D%22%235a80e6%22/%3E%3Ccircle%20cx%3D%2219.5%22%20cy%3D%2227%22%20r%3D%223.8%22%20fill%3D%22%23ffd34e%22%20stroke%3D%22%237a4e32%22%20stroke-width%3D%221.3%22/%3E%3Ccircle%20cx%3D%2258.5%22%20cy%3D%2227%22%20r%3D%223.8%22%20fill%3D%22%23fff6e4%22%20stroke%3D%22%237a4e32%22%20stroke-width%3D%221.3%22/%3E%3C/svg%3E"), url("data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A//www.w3.org/2000/svg%22%20width%3D%22150%22%20height%3D%22170%22%20viewBox%3D%220%200%20150%20170%22%3E%3Cpath%20d%3D%22M30%2037L32.35%2042.76L38.56%2043.22L33.8%2047.24L35.29%2053.28L30%2050L24.71%2053.28L26.2%2047.24L21.44%2043.22L27.65%2042.76Z%22%20fill%3D%22%233b3275%22/%3E%3Cpath%20d%3D%22M106%2085L107.82%2089.49L112.66%2089.84L108.95%2092.96L110.11%2097.66L106%2095.1L101.89%2097.66L103.05%2092.96L99.34%2089.84L104.18%2089.49Z%22%20fill%3D%22%233b3275%22/%3E%3Cpath%20d%3D%22M60%20137L61.29%20140.22L64.76%20140.45L62.09%20142.68L62.94%20146.05L60%20144.2L57.06%20146.05L57.91%20142.68L55.24%20140.45L58.71%20140.22Z%22%20fill%3D%22%233b3275%22/%3E%3C/svg%3E"); background-repeat: repeat-x, repeat; background-position: top left, 0 0; }
+.hf { --hf-title: #d33a3f; --hf-shadow: #15103a; }
+.hf-plate { position: relative; }
+.hf .hf-orn { left: -24px; top: -20px; width: 34px; height: 34px; }
+.hf-name .tl { display: inline-block; }
+.hf-name .tl0, .hf-name .tl2 { color: #d33a3f; } .hf-name .tl1, .hf-name .tl3 { color: #3a63d1; }
+.hf-name .tl0 { transform: rotate(-4deg); } .hf-name .tl1 { transform: translateY(-1.5px) rotate(3deg); }
+.hf-name .tl2 { transform: rotate(-3deg); } .hf-name .tl3 { transform: translateY(1.5px) rotate(4deg); }
+.chip { border-color: #f2b632; box-shadow: 0 3px 0 #15103a; }
