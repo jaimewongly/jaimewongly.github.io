@@ -82,7 +82,7 @@ T = {
   "trail-ride":      (25,  'lay("shoe", "cactus", "spark")', {"w": "#f6d2b6"}, (60, 82)),   # the desert trail
   "bath-time":       (219, 'lay("duck", "bubble")', {"w": "#cfdcf3"}, (50, 84)),   # the harbour's bath blue
   "raindrop-run":    (226, 'lay("raindrop", "gem")', (44, 85), (40, 82)),   # DRIP DROP (2026-12-31): the grotto's slate blue, washed light, with drips and crystals (the dark cave board pops on it)
-  "snail-mail":      (96,  'lay("snail", "leaf")', (40, 84), (36, 81)),   # the damp garden lawn after the rain
+  "turtle-tilt":     (150, 'lay("lotus", "leaf")', (38, 83), (34, 81)),   # TURTLE TILT (was Snail Mail, 2027-01-01): the jungle pond's deep green, washed light (the pale stones, turquoise water and pink lotus pop on it)
   "orbit-cipher":    (218, 'lay("planet", "spark")', (50, 86), (40, 85)),   # the painted ceiling's lapis, washed light (the gold rim pops on it)
   "shunting-yard":   (200, 'lay("wagon", "tree")', (52, 86), (44, 82)),   # the Rocky Mountain sky behind the heritage line (A3, Jaime's pick 2026-12-30; the green yard pops on it)
   "vine-weaver":     (30,  'lay("leaf", "sprout")', (64, 78, 13), (54, 80)),   # the greenhouse's honey timber bars, washed light, with the ivy's leaves (backdrop B, Jaime's pick 2026-12-30; its glass teal would sit 6 deg from Balance on the shelf)

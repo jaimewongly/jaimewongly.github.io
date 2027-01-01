@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2027-01-01", items: [
+    "Snail Mail is Turtle Tilt now! The same tilting puzzle, in a jungle pond: tilt the stepping stones and every turtle slides at once, until it bumps into a boulder, a stump, a log or another turtle. Get each one home to its own lily pool, and Camel brings every turtle a lotus. Your saved gardens are all still there.",
     "A new game at the Fairground: Pyrotechnics! Drop shells (Ring, Cross, Willow and Spinner) into the mortars so one match sets off the whole sky in a single chain, then watch the fireworks go up. Every puzzle is new, on Easy, Medium or Hard and a small or big sky.",
   ] },
   { date: "2026-12-31", items: [

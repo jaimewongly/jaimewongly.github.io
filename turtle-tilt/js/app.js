@@ -1,9 +1,9 @@
-/* Snail Mail: the garden, tilting, saving, hints and the win show (Camel the postman brings every snail a letter, the
- * sun comes out and a rainbow arches over the garden). */
+/* Turtle Tilt (it was Snail Mail until 2027-01-01): the garden, tilting, saving, hints and the win show (Camel the postman brings every turtle
+ * a lotus blossom, the sun comes out and a rainbow arches over the garden). */
 (function () {
   "use strict";
   const SVGNS = "http://www.w3.org/2000/svg";
-  const STORE = "snail-mail-v1";
+  const STORE = "turtle-tilt-v1", OLD_STORE = "snail-mail-v1";   // the game was Snail Mail: the first visit carries that save over
   const $ = (id) => document.getElementById(id);
   const board = $("board"), wrap = $("board-wrap");
   const reduceMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
@@ -14,7 +14,13 @@
   const WORD = { up: "up", down: "down", left: "left", right: "right" };
 
   /* ---------- saved data ---------- */
-  function loadStore() { try { return JSON.parse(localStorage.getItem(STORE)) || {}; } catch (e) { return {}; } }
+  function loadStore() {
+    try {
+      let raw = localStorage.getItem(STORE);
+      if (raw === null) { raw = localStorage.getItem(OLD_STORE); if (raw !== null && !DEMO) localStorage.setItem(STORE, raw); }   // migrate the Snail Mail save
+      return JSON.parse(raw) || {};
+    } catch (e) { return {}; }
+  }
   const store = Object.assign({ size: "small", diff: "easy", sound: true, games: {}, next: {}, stats: {}, bestTimes: {} }, loadStore());
   function saveStore() { if (DEMO) return; try { localStorage.setItem(STORE, JSON.stringify(store)); } catch (e) { /* full or blocked */ } }
   // a damaged save never stops the game: unknown settings go back to the defaults, broken gardens are dropped
@@ -77,7 +83,7 @@
     const p = store.next[k];
     delete store.next[k];
     if (p && Garden.valid(p)) { startGame(freshGame(p)); return; }
-    tip("Raking a new garden...");
+    tip("Filling a new pond garden...");
     busy = true; syncButtons();
     make(store.size, store.diff, newSeed()).then((q) => { if (mine !== making) return; busy = false; startGame(freshGame(q)); });
   }
@@ -89,7 +95,7 @@
     clock.best = store.bestTimes[game.key] || null;
     if (game.solved) clock.reset(game.t || 0); else clock.start(game.t || 0);
     if (game.solved) finishedLook();
-    else tip(game.moves.length ? "" : "Swipe the garden, or tap an arrow, to tilt it. Every snail slides at once.", 6000);
+    else tip(game.moves.length ? "" : "Swipe the garden, or tap an arrow, to tilt it. Every turtle slides at once.", 6000);
     updateStatus();
     persist();
     makeAhead();
@@ -586,7 +592,7 @@
     // two snails in a little row of garden: tilt right and they slide until they bump the stone
     const g = (x, s) => `<g transform="translate(${x} 50)">${s}</g>`;
     let s = `<rect x="0" y="0" width="500" height="100" fill="${ART.GRASS}"/>`;
-    for (let x = 1; x < 5; x++) s += `<path d="M${x * 100} 6V94" stroke="#97c87d" stroke-width="2.4"/>`;
+    for (let x = 1; x < 5; x++) s += `<path d="M${x * 100} 6V94" stroke="#566b5a" stroke-width="2.4"/>`;
     s += g(450, ART.block("o", 0)) + g(350, ART.mat(1)) + g(350, ART.mailbox(1)) + g(50, ART.snail(0)) + g(150, ART.snail(1));
     s += `<rect x="0" y="0" width="500" height="100" fill="none" stroke="#7a4e32" stroke-width="3"/>`;
     s += `<g transform="translate(170 -40)"><path d="M0 0H120" stroke="#7a4e32" stroke-width="9" stroke-linecap="round"/><path d="M0 0H120" stroke="#fff4e0" stroke-width="4" stroke-linecap="round"/><path d="M116 -12L136 0 116 12Z" fill="#fff4e0" stroke="#7a4e32" stroke-width="3" stroke-linejoin="round"/></g>`;
@@ -609,15 +615,6 @@
   HOUSE_CLOCK.mountSwitch($("how-sws"));   // "Show the clock", one switch for the whole arcade, beside the marks switch
 
   /* ---------- buttons ---------- */
-  function ask(text, yes) {
-    $("confirm-text").textContent = text;
-    $("confirm-modal").hidden = false;
-    $("confirm-yes").onclick = () => { $("confirm-modal").hidden = true; yes(); };
-    $("confirm-no").onclick = () => { $("confirm-modal").hidden = true; };
-    $("confirm-no").focus();
-  }
-  $("confirm-modal").addEventListener("click", (ev) => { if (ev.target === $("confirm-modal")) $("confirm-modal").hidden = true; });
-  const inProgress = () => game && !game.solved && game.moves.length > 0;
   $("undo-btn").onclick = undo;
   $("restart-btn").onclick = restart;
   $("hint-btn").onclick = hint;
@@ -628,12 +625,9 @@
   }
   $("sound-btn").onclick = () => { store.sound = !store.sound; saveStore(); syncSound(); if (store.sound) Sfx.tap(); };
   syncSound();
-  $("new-btn").onclick = () => {
-    if (inProgress()) ask("Start a new puzzle? This one will be lost.", () => { delete store.games[keyOf()]; newGame(); });
-    else { delete store.games[keyOf()]; newGame(); }
-  };
+  $("new-btn").onclick = () => { delete store.games[keyOf()]; newGame(); };   // New acts at once, with no "are you sure" (house rule)
   $("win-new-btn").onclick = () => { closeWinCard(); delete store.games[keyOf()]; newGame(); };
-  $("admire-btn").onclick = () => { closeWinCard(); tip("Every snail has its letter. Tap New for another garden.", 4000); };
+  $("admire-btn").onclick = () => { closeWinCard(); tip("Every turtle is home. Tap New for another garden.", 4000); };
   // a tap anywhere around the win card closes it, the same as Admire it (wins.md); a tap on the card does nothing
   $("win-modal").addEventListener("click", (ev) => {
     if (ev.target !== $("win-modal") || performance.now() - cardAt < 400) return;
@@ -642,8 +636,7 @@
   const KEYS = { ArrowUp: "up", ArrowDown: "down", ArrowLeft: "left", ArrowRight: "right", w: "up", s: "down", a: "left", d: "right" };
   document.addEventListener("keydown", (ev) => {
     if (ev.key === "Escape") {
-      if (!$("confirm-modal").hidden) $("confirm-no").click();
-      else if (!$("win-modal").hidden) $("admire-btn").click();
+      if (!$("win-modal").hidden) $("admire-btn").click();
       else if (!$("how-modal").hidden) closeHow();
       return;
     }
@@ -662,63 +655,67 @@
   document.querySelectorAll("#diff-seg button").forEach((b) => { b.onclick = () => { if (b.dataset.diff !== store.diff || !game) switchTo({ diff: b.dataset.diff }); }; });
   window.addEventListener("pagehide", () => { snap(); persist(); });
 
-  // the sky after the rain behind the header (glow-up 2026-12-29): a flat pale sky, far hills along its foot, and
-  // cream house clouds only where they touch no button, picker or sign
-  function sky(w) {
-    const st = document.querySelector(".hs-strip"); if (!st) return "";
-    const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
-    const wr = wrap.getBoundingClientRect(), r = Garden.rng(77);
-    const foot = side ? st.getBoundingClientRect().bottom + 10 : Math.max(st.getBoundingClientRect().bottom + 18, wr.top + 4);
-    if (foot < 60) return "";
-    const hx1 = side ? wr.left + 10 : w + 4;   // sideways the hills stop behind the garden's rim
-    const yAt = (x) => foot - 16 + Math.sin(x / 70 + 1.3) * 6 + Math.sin(x / 31) * 2.5;
-    let hill = `M-4 ${foot + 30}L-4 ${yAt(-4).toFixed(1)}`; for (let x = 0; x <= hx1; x += 8) hill += `L${x} ${yAt(x).toFixed(1)}`; hill += `L${hx1} ${foot + 30}Z`;
-    let out = `<rect width="${w}" height="${(foot + 20).toFixed(0)}" fill="#d9edf0"/><path d="${hill}" fill="#bfdea8" stroke="#7a4e32" stroke-width="2.5" stroke-linejoin="round"/>`;
-    const busy = [...document.querySelectorAll(".hf-btn, .hf-plate, .seg, .hs-new, .hs-chip")].map((e) => e.getBoundingClientRect()).filter((b) => b.width);
-    const free = (x, y, cw, ch) => x > 2 && x + cw < w - 2 && y > 2 && y + ch < foot - 18 && busy.every((b) => x + cw + 6 < b.left || x - 6 > b.right || y + ch + 5 < b.top || y - 5 > b.bottom);
-    // two cloud shapes, the first try big, then smaller ones
-    const CL = ["M-30 0Q-30 -14 -14 -13Q-6 -28 10 -20Q30 -20 30 0Z", "M-31 0Q-33 -11 -21 -12Q-17 -24 -4 -21Q4 -30 16 -21Q31 -22 30 0Z"];
-    let n = 0;
-    for (let k = 0; k < 260 && n < Math.max(3, Math.round(w / 200)); k++) {
-      const cw = (n === 0 && k < 120 ? 66 + r() * 24 : 30 + r() * 26), ch = cw * 32 / 66, x = r() * (w - cw), y = 4 + r() * Math.max(1, foot - 26 - ch);
-      if (!free(x, y, cw, ch)) continue;
-      busy.push({ left: x - 16, right: x + cw + 16, top: y - 8, bottom: y + ch + 8 }); n++;
-      out += `<svg x="${x.toFixed(0)}" y="${y.toFixed(0)}" width="${cw.toFixed(0)}" height="${ch.toFixed(0)}" viewBox="-33 -30 66 32"><path d="${CL[n % 2]}" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.2" stroke-linejoin="round"/></svg>`;
+  /* ---------- the jungle round the garden: baked pictures, placed and scaled (js/jungle.js, img/jg-*.webp) ----------
+   * The top band (behind the header) and the bottom band (under the garden) are pictures, not live drawings, so the page stays
+   * light: only a few big palms and the two hanging pothos sway, each a flat picture turned by the browser's compositor, and
+   * four leaves drift down. Nothing here ever moves over the pieces. */
+  const JG = window.JUNGLE;
+  const jgRoots = {};
+  function jgEl(tag, cls, css, parent, html) { const e = document.createElement(tag); if (cls) e.className = cls; if (css) e.style.cssText = css; if (html) e.innerHTML = html; parent.appendChild(e); return e; }
+  const jgImg = (file, x, y, w, h, parent) => { const e = jgEl("img", "jg-img", `left:${x}px;top:${y}px;width:${w}px;height:${h}px`, parent); e.alt = ""; e.decoding = "async"; e.draggable = false; e.src = file; return e; };
+  function jgSprite(sp, parent) {
+    const c = sp.c, at = JG.atlas;
+    return jgEl("i", "jg-sp amb-sway", `left:${(sp.cx + c.dx).toFixed(1)}px;top:${(sp.y + c.dy).toFixed(1)}px;width:${c.w}px;height:${c.h}px;background-size:${at[1]}px ${at[2]}px;background-position:${-c.ax / JG.S}px ${-c.ay / JG.S}px;transform-origin:${(-c.dx).toFixed(1)}px ${(-c.dy).toFixed(1)}px;animation-delay:${sp.d}s`, parent);
+  }
+  // one band (kind "roof" or "mead") at design scale: variant v, copies 2m+1 wide (every other copy mirrored), rebuilt only when that changes
+  function jgBuild(kind, v, m) {
+    const root = jgRoots[kind] || (jgRoots[kind] = jgEl("div", "jg-root", "", $("page-wall"))), B = JG[v], W = B.W;
+    root.innerHTML = "";
+    for (let i = -m; i <= m; i++) {
+      const c = jgEl("div", "jg-c", `left:${i * W}px;width:${W}px;${i & 1 ? "transform:scaleX(-1);" : ""}`, root);
+      if (kind === "roof") {
+        jgImg(B.roofBg, 0, 0, W, JG.roof.H, c);
+        B.roofSp.filter((sp) => sp.y >= 0).forEach((sp) => jgSprite(sp, c));
+        jgImg(B.roofFront, 0, 0, W, JG.roof.H, c);
+        B.roofSp.filter((sp) => sp.y < 0).forEach((sp) => jgSprite(sp, c));
+        B.leaves.forEach((l) => jgEl("span", "jg-leaf amb-leaf", `left:${l.x - 14}px;top:${l.y - 9}px;--dx:${l.dx}px;--dy:${l.dy}px;animation-duration:${l.dur}s;animation-delay:${l.del}s`, c, `<svg viewBox="-14 -9 28 18" width="28" height="18">${ART.leaf(0, 0, l.rot, l.c, 0.85, "#7a4e32")}</svg>`));
+      } else {
+        jgImg(B.meadBg, 0, 0, W, JG.mead.B + 6, c);
+        B.meadSp.forEach((sp) => jgSprite(sp, c));
+        jgEl("div", "jg-floor", `left:0;top:${JG.mead.B}px;width:${W}px`, c);
+        jgImg(B.meadFront, 0, -JG.mead.above, W, JG.mead.B + JG.mead.below + JG.mead.above, c);
+      }
     }
-    return out;
+    root.dataset.key = `${v}|${m}`;
+    return root;
   }
-
-  // the garden beyond the planter, in the spare space under the garden (upright) or under the buttons (sideways)
-  function scene(w, h) {
-    if (!geo) return "";
-    const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
-    const wr = wrap.getBoundingClientRect(), pad = $("tilt-pad").getBoundingClientRect(), tools = document.querySelector(".tools").getBoundingClientRect();
-    let x0 = 0, x1 = w, y0, y1;
-    if (side) { y0 = tools.bottom + 6; y1 = h - 4; if (wr.left < 160) return ""; }   // the lawn runs on behind the garden
-    else { y0 = wr.bottom + 4; y1 = pad.top - 2; }
-    const band = y1 - y0;
-    if (band < 44 || x1 - x0 < 160) return "";
-    return ART.meadow(x0, y0, x1 - x0, band, h);
+  // put a band on screen: scale s, its plants' foot line at y (screen px), centred; or hide it (s = 0)
+  function jgPlace(kind, s, footY, designFoot, designW) {
+    let root = jgRoots[kind];
+    if (!s || !JG) { if (root) root.hidden = true; return; }
+    const vw = innerWidth, v = vw / s <= 500 ? "n" : "w", W = JG[v].W, m = Math.max(0, Math.ceil((vw / s - W) / (2 * W)));
+    if (!root || root.dataset.key !== `${v}|${m}`) root = jgBuild(kind, v, m);
+    root.hidden = false;
+    root.style.transform = `translate(${((vw - W * s) / 2).toFixed(1)}px,${(footY - s * designFoot).toFixed(1)}px) scale(${s.toFixed(4)})`;
   }
-
-  /* ---------- the wall: a damp garden lawn with fallen leaves and a few raindrops ---------- */
+  const sideLayout = () => matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
+  // the top band grows up from behind the garden's far edge; the bottom band from behind its near edge
   function drawWall() {
-    const w = innerWidth, h = innerHeight, svg = $("page-wall"), r = Garden.rng(5151);
-    let s = `<rect width="${w}" height="${h}" fill="#cfe5c0"/>`;
-    for (let i = 0; i < Math.ceil((w * h) / 90000) + 3; i++) {
-      const x = r() * w, y = r() * h, rr = 60 + r() * 90;
-      s += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${rr.toFixed(0)}" ry="${(rr * 0.7).toFixed(0)}" fill="${i % 2 ? "#c7e0b6" : "#d5e9c8"}"/>`;
+    const w = innerWidth, h = innerHeight;
+    // top
+    let foot = 0;
+    const st = document.querySelector(".hs-strip");
+    if (st) { const side = sideLayout(), wr = wrap.getBoundingClientRect(); foot = side ? st.getBoundingClientRect().bottom + 10 : Math.max(st.getBoundingClientRect().bottom + 18, wr.top + 4); if (foot < 60) foot = 0; }
+    jgPlace("roof", foot ? foot / JG.roof.foot : 0, foot + 12, JG.roof.B);
+    // bottom
+    let band = 0, y0 = 0;
+    if (geo) {
+      const side = sideLayout(), wr = wrap.getBoundingClientRect(), pad = $("tilt-pad").getBoundingClientRect(), tools = document.querySelector(".tools").getBoundingClientRect();
+      let y1;
+      if (side) { y0 = tools.bottom + 6; y1 = h - 4; if (wr.left < 160) y1 = 0; } else { y0 = wr.bottom + 4; y1 = pad.top - 2; }
+      band = y1 - y0; if (band < 44 || w < 160) band = 0;
     }
-    const n = Math.ceil((w * h) / 9000);
-    for (let i = 0; i < n; i++) {
-      const x = r() * w, y = r() * h, t = r();
-      if (t < 0.4) s += ART.leaf(x, y, r() * 180, ART.WALL_LEAVES[Math.floor(r() * 4)], 0.8 + r() * 0.4, "#a9a372");   // solid, softly coloured (no see-through)
-      else if (t < 0.7) s += `<path transform="translate(${x.toFixed(0)} ${y.toFixed(0)}) scale(0.55)" d="M0-10C4 -4.5 7.5-0.5 7.5 3.2A7.5 7.5 0 0 1-7.5 3.2C-7.5-0.5-4-4.5 0-10Z" fill="#b9d8e6"/>`;
-      else s += `<circle cx="${x.toFixed(1)}" cy="${y.toFixed(1)}" r="${(1.4 + t * 1.4).toFixed(2)}" fill="#b6d3a4"/>`;
-    }
-    s += sky(w) + scene(w, h);
-    svg.setAttribute("viewBox", `0 0 ${w} ${h}`);
-    svg.innerHTML = s;
+    jgPlace("mead", band ? (band + 20) / (JG.mead.band + 20) : 0, y0 + band + 22, JG.mead.B);
   }
   drawWall();
   $("orn").innerHTML = ART.ornament();
@@ -738,14 +735,14 @@
       way.slice(0, Math.max(0, way.length - (+Q.get("left") || 2))).forEach((d) => { g.pos = Garden.tilt(p, g.pos, d); g.moves.push(d); });
     }
     startGame(g);
-    if (DEMO === "solved") setTimeout(() => window.__snail.solveIt(true), 0);
+    if (DEMO === "solved") setTimeout(() => window.__turtle.solveIt(true), 0);
   } else {
     openCurrent();
     if (!store.seenHow) { openHow(); store.seenHow = true; saveStore(); }
   }
 
   // test hooks (the smoke robot, the checker and the console)
-  window.__snail = {
+  window.__turtle = {
     get game() { return game; }, store, tilt, undo, hint, restart,
     // play a shortest way home, one tilt at a time (or all at once with instant)
     solveIt(instant) {

@@ -73,7 +73,7 @@ R = {
     'shunting-yard': {},
     'sliding-vines': {},
     'slitherlink': {"compose": 1, "bminA": 0.03, "bgdrop": "#board, .board, .boardwrap, #wrap, .board-wrap"},
-    'snail-mail': {"zoom": 0.62, "zoomOn": "#board", "dy": 30},
+    'turtle-tilt': {"zoom": 0.62, "zoomOn": "#board", "dy": 30},
     'snowfall-stars': {"compose": 1, "bminA": 0.01, "bgdrop": "#board-wrap, #board, .board", "flat": [0, 0.55]},
     'snug-lunch': {"compose": 1, "go": ["t:^Bento", "t:^Pack"]},
     'sock-drawer': {"compose": 1, "go": []},

@@ -47,7 +47,7 @@ options, and "How to play" may appear here too. Toggles are house chips; flip on
 
 ## Play-screen controls (every puzzle game, consistency pass 2026-12-30)
 
-Top to bottom: header, **pickers**, **status strip**, board, tip line, **tool row**. Reference: Fish Tanks, Snail Mail.
+Top to bottom: header, **pickers**, **status strip**, board, tip line, **tool row**. Reference: Fish Tanks, Turtle Tilt (was Snail Mail).
 
 - **Pickers** live on the play screen (no menu-first screen for an endless game): the size row, then the
   difficulty row. Changing one opens that board as it was left, or a fresh one.
@@ -96,8 +96,8 @@ toy box). Shapes that ARE the game (clues, suits, rules) are not marks.
 - One localStorage key for the whole arcade: `cozy.colour-marks` = `"on"` shows them; anything else hides them.
   It starts with `cozy.`, so Move my progress carries it.
 - Each game with marks reads it when it draws, and has a small **"Colour-blind marks"** switch: in How to play's
-  footer (Snail Mail, Baba's Rail Yard, Stained Glass: a quiet `button.cb-sw[role=switch][aria-checked]` with a
-  `span.sw` pill, copy the CSS from `snail-mail/css/style.css`) or in an existing Settings sheet (Hive Five, Yarn
+  footer (Turtle Tilt, Baba's Rail Yard, Stained Glass: a quiet `button.cb-sw[role=switch][aria-checked]` with a
+  `span.sw` pill, copy the CSS from `turtle-tilt/css/style.css`) or in an existing Settings sheet (Hive Five, Yarn
   Paws). The switch writes `"on"`/`"off"` and redraws.
 - With marks off the piece must still look finished: put a plain detail where the mark was (a roof hatch, a spiral,
   a wax seal), never a hole.

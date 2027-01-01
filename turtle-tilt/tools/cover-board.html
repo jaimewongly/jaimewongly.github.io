@@ -1,17 +1,16 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Snail Mail: cover board</title>
+<head><meta charset="utf-8"><title>Turtle Tilt: cover board</title>
 <style>html, body { margin: 0; background: transparent; } #board { display: block; width: 600px; height: 600px; overflow: visible; }</style></head>
 <body>
 <!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a small Medium garden two tilts
-     from the end, one snail already home with its flag up, the snails on three different rows. ?seed= picks another garden. -->
+     from the end, one turtle already home (its pool rippling), the turtles on three different rows. ?seed= picks another garden. -->
 <svg id="board"></svg>
-<script src="../../house/js/props.js"></script>
 <script src="../js/garden.js"></script>
 <script src="../js/art.js"></script>
 <script>
 (function () {
-  // the first garden from ?seed= on that has exactly one snail home two tilts from the end, with a pot and a log in it
+  // the first garden from ?seed= on that has exactly one turtle home two tilts from the end, with a stump and a log in it
   const q = new URLSearchParams(location.search);
   let p, pos;
   for (let seed = +(q.get("seed") || 12); ; seed++) {

@@ -1,9 +1,9 @@
 <!DOCTYPE html>
 <html lang="en">
-<head><meta charset="utf-8"><title>Snail Mail: puzzle check</title>
+<head><meta charset="utf-8"><title>Turtle Tilt: puzzle check</title>
 <style>body { font: 14px/1.4 system-ui, sans-serif; margin: 20px; } pre { white-space: pre-wrap; }</style></head>
 <body>
-<h1>Snail Mail: puzzle check</h1>
+<h1>Turtle Tilt: puzzle check</h1>
 <p>Makes gardens at every difficulty and size and proves each one with a second, separate solver. This checker has its
 own tilt: every snail tries to step one cell at a time, over and over, until none of them can move (a snail that steps
 onto moss stops there), so it never uses the game's front-snail-first slide. With that tilt it searches every position
@@ -92,7 +92,7 @@ check accepts it, and the walkable cells are all joined up. Add <code>?n=200</co
   }
   lines.unshift(bad ? `${bad} PROBLEMS` : "ALL GOOD: every garden solvable from anywhere, every par proved by a second solver");
   out.textContent = lines.join("\n");
-  document.title = bad ? "Snail Mail check: PROBLEMS" : "Snail Mail check: ALL GOOD";
+  document.title = bad ? "Turtle Tilt check: PROBLEMS" : "Turtle Tilt check: ALL GOOD";
 })();
 </script>
 </body>

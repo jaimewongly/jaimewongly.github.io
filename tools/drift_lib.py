@@ -7,7 +7,8 @@ import os, re, subprocess
 
 TOOLS = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(TOOLS)
-NOT_GAMES = {"arcade", "house", "tools", "docs", "sound-lab"}
+# snail-mail is only a redirect page to /turtle-tilt/ now (the game was renamed 2027-01-01); add a folder here when it is left as a redirect
+NOT_GAMES = {"arcade", "house", "tools", "docs", "sound-lab", "snail-mail"}
 
 
 def read(path):

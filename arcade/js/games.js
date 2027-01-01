@@ -22,6 +22,18 @@
 // HIDDEN: games taken off the arcade (Jaime's pick, 2026-12-20). They keep their entries, tiles and card-kit
 // lines below; delete an id here to bring that game back. Hidden games get no tile, no chip count, no search
 // result and no offline pre-load.
+// Renamed games keep their hearts, "played" marks and ribbons: the first time an arcade page loads after Snail Mail became
+// Turtle Tilt (2027-01-01), its old id is moved to the new one in the arcade's own keys.
+(function () {
+  try {
+    ["arcade.played", "arcade.favs", "arcade.updSeen", "arcade.freshPop"].forEach((k) => {
+      const raw = localStorage.getItem(k); if (!raw) return;
+      const m = JSON.parse(raw); if (!m || typeof m !== "object" || !("snail-mail" in m)) return;
+      if (!("turtle-tilt" in m)) m["turtle-tilt"] = m["snail-mail"];
+      delete m["snail-mail"]; localStorage.setItem(k, JSON.stringify(m));
+    });
+  } catch (e) { /* private mode: nothing to move */ }
+})();
 window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cookie-rush", "cozy-kitchen"];  // cookie-rush and cozy-kitchen retired by Jaime 2026-12-21 (cozy-kitchen: "not polished enough ... now that we have Cookie Box"); their pages stay online
 
 
@@ -64,7 +76,7 @@ window.ARCADE_ADDED = {
   "shunting-yard": "2026-12-29",   // SHUNTING YARD
   "rain-garden": "2026-12-29",   // RAIN GARDEN
   "vine-weaver": "2026-12-30",   // VINE WEAVER
-  "snail-mail": "2026-12-29",   // SNAIL MAIL
+  "turtle-tilt": "2026-12-29",   // TURTLE TILT (was SNAIL MAIL)
   "music-box": "2026-12-29",   // MUSIC BOX
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
   "tide-pools": "2026-12-29",   // TIDE POOLS
@@ -173,7 +185,7 @@ window.ARCADE_KIND = {
   "shunting-yard": "Train shunting",   // SHUNTING YARD
   "rain-garden": "Water flow counting",   // RAIN GARDEN
   "vine-weaver": "Vine path puzzle",   // VINE WEAVER
-  "snail-mail": "Tilt maze",   // SNAIL MAIL
+  "turtle-tilt": "Tilt maze",   // TURTLE TILT
   "seating-plan": "Seating logic",   // SEATING PLAN
   "pyrotechnics": "Fireworks chain puzzle",   // PYROTECHNICS
   "weigh-in": "Weighing logic",   // WEIGH-IN
@@ -217,7 +229,7 @@ window.ARCADE_PLACE = {
   "orbit-cipher": "observatory",   // MOON DIALS: the observatory's own painted ceiling
   "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
   "vine-weaver": "windmill",   // VINE WEAVER: a garden trellis on a brick wall, with the other garden games by the windmill
-  "snail-mail": "windmill",   // SNAIL MAIL: the snails live in the garden by the windmill
+  "turtle-tilt": "windmill",   // TURTLE TILT: the turtles live in the jungle pond by the windmill
   "seating-plan": "cottage",   // SEATING PLAN: a dinner party in the cottage dining room (friends round the table at home; the Bakery is for shops and baking)
   "icing-on-top": "bakery",   // ICING ON TOP: a boutique bakery counter, sugar stencils on cakes
   "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
@@ -308,7 +320,7 @@ window.ARCADE_ORDER = [
   "seating-plan",   // SEATING PLAN: with the other cottage games
   "stained-glass",   // STAINED GLASS
   "clockwork-workshop",   // CLOCKWORK WORKSHOP: beside Stained Glass, the other castle puzzle
-  "snail-mail",   // SNAIL MAIL: between two blues on the shelf (Teeny Golf's green is too close)
+  "turtle-tilt",   // TURTLE TILT (was SNAIL MAIL): between two blues on the shelf (Teeny Golf's green is too close)
   "little-pinball",
   "raindrop-run",   // RAINDROP RUN: a rainy blue between Little Pinball's red and Parcel Post's caramel
   "parcel-post",
@@ -570,12 +582,14 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("tide-pools-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} beach${n === 1 ? "" : "es"} cleared`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
-  // SNAIL MAIL (2026-12-29): tilt the garden after the rain and every snail slides at once, until it bumps into something;
-  // get each one onto its own mailbox, and Camel the postman brings the letters. Endless. Saves in snail-mail-v1: stats =
+  // TURTLE TILT (was SNAIL MAIL, 2026-12-29; the jungle-pond reskin and rename 2027-01-01): tilt the pond and every turtle slides at once,
+  // until it bumps into something; get each one onto its own lily pool, and Camel brings a lotus for each. Endless. The folder moved to
+  // /turtle-tilt/ (/snail-mail/ redirects); the save moved from snail-mail-v1 to turtle-tilt-v1 (the game copies it on the first visit,
+  // so read() looks at the new key and then the old). Saves in turtle-tilt-v1: stats =
   // { "<size>-<diff>": { solved, perfect } } (perfect = on par; no longer shown since 2026-12-30, no scoring), games = the
   // garden in play for each size and difficulty.
-  { id: "snail-mail", name: "Snail Mail", url: "/snail-mail/", img: "img/snail-mail.jpg", saves: ["snail-mail-"], blurb: "Tilt the garden and every snail slides at once. Get each one home to its own mailbox.", color: "#cbe0bd", tags: ["puzzle"],
-    read: (s) => { const d = s.json("snail-mail-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
+  { id: "turtle-tilt", name: "Turtle Tilt", url: "/turtle-tilt/", img: "img/turtle-tilt.jpg", saves: ["turtle-tilt-", "snail-mail-"], blurb: "Tilt the pond and every turtle slides at once. Get each one home to its own lily pool.", color: "#bedfcf", tags: ["puzzle"], aka: "Snail Mail",
+    read: (s) => { const d = s.json("turtle-tilt-v1") || s.json("snail-mail-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} solved`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.moves) && g.moves.length > 0) }; } },
   // PUDDING & CO. (2026-12-31): dust sugar through stencils, in the right order, until the cake matches the order card.

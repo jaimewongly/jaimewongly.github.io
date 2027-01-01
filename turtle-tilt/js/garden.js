@@ -1,12 +1,12 @@
-/* Snail Mail: the puzzle. A garden grid after the rain; tilting it slides every snail at once until it bumps into the
- * garden's edge, a stone, a flower pot, a log or another snail (sticky moss stops a snail on the spot). Each snail must
+/* Turtle Tilt: the puzzle. A garden grid after the rain; tilting it slides every snail at once until it bumps into the
+ * garden's edge, a boulder, a tree stump, a log or another snail (sticky moss stops a snail on the spot). Each snail must
  * end on its own mailbox. Puzzles are made from a random garden: a breadth-first search over every way the snails can
  * be tilted finds the positions they can reach, and the mailboxes go where the snails can first be found after the
  * right number of tilts, so the fewest tilts is known exactly. Only gardens with no dead ends are kept: from anywhere
  * the snails can get to, they can still get home (so the Hint always works and nothing is ever lost).
  *
  * A puzzle: { w, h, cells, start: [cell], homes: [cell], best, size, diff, seed }. cells is a string, one letter a cell,
- * row by row: "." grass, "~" a puddle (grass to a snail), "m" moss (sticky), "o" a stone, "p" a flower pot, "l" a log. */
+ * row by row: "." grass, "~" a puddle (grass to a snail), "m" moss (sticky), "o" a boulder, "p" a tree stump, "l" a log. */
 self.Garden = (function () {   // self: the page, or the worker that makes gardens
   "use strict";
   const DIRS = { up: [0, -1], right: [1, 0], down: [0, 1], left: [-1, 0] };

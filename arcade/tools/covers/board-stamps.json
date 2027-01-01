@@ -229,10 +229,6 @@
   "slitherlink/js/art.js": "f3f07d5b763e"
  },
  "snack-snake": {},
- "snail-mail": {
-  "snail-mail/css/style.css": "bd28a561a385",
-  "snail-mail/js/art.js": "1b760102ad5e"
- },
  "snowfall-stars": {
   "snowfall-stars/css/style.css": "96a5484a5ab6",
   "snowfall-stars/js/art.js": "8c4b1588910c"
@@ -314,6 +310,10 @@
   "trench-lights/css/collect.css": "b9aae074be26",
   "trench-lights/css/style.css": "3354d17aeb17",
   "trench-lights/js/art.js": "47864d982b2c"
+ },
+ "turtle-tilt": {
+  "turtle-tilt/css/style.css": "eba28b56586c",
+  "turtle-tilt/js/art.js": "167e6c2f8b76"
  },
  "vine-weaver": {
   "vine-weaver/css/style.css": "9cd1eff6eebc",

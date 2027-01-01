@@ -128,9 +128,8 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   // Moon Dials: a ringed planet, the ring tilted, its front half crossing the body (a wall-coloured gap keeps it clear)
   planet: (c, w) => `<g transform="rotate(-16)"><ellipse rx="15" ry="4.6" fill="none" stroke="${c}" stroke-width="2.8"/><circle r="8.2" fill="${c}"/>` +
     `<path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${w}" stroke-width="5.4"/><path d="M-15 0 A15 4.6 0 0 0 15 0" fill="none" stroke="${c}" stroke-width="2.8"/></g>`,
-  // Snail Mail: a little snail, side on (shell, body and eye stalks in one tone, the spiral in the wall colour)
-  snail: (c, w) => `<path d="M-14 9C-15 6 -12 5 -8 5H6C7 0 8 -5 10 -7 13 -10 17 -9 17 -4 17 1 16 5 16 9Z" fill="${c}"/><path d="M11 -7L9 -13M14 -7L16 -13" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>` +
-    `<circle cx="9" cy="-13.5" r="2.4" fill="${c}"/><circle cx="16.4" cy="-13.5" r="2.4" fill="${c}"/><circle cx="-3" cy="-1" r="9.5" fill="${c}"/><path d="M1.5 -1A4.5 4.5 0 0 0 -7.5 -1A6 6 0 0 0 4.5 -1" fill="none" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
+  // Turtle Tilt: a simple top-down lotus, seven petals in one tone round a wall-coloured eye
+  lotus: (c, w) => `<g fill="${c}">` + [0, 1, 2, 3, 4, 5, 6].map((k) => `<path transform="rotate(${(k * 51.4).toFixed(1)})" d="M0 -3.5C-6.5 -6.5 -6.5 -15 0 -17.5C6.5 -15 6.5 -6.5 0 -3.5Z"/>`).join("") + `</g><circle r="3.6" fill="${w}"/>`,
   // Drip Drop (was Raindrop Run): a single drip
   raindrop: (c, w) => `<path d="M0 -13C-6 -4 -9 1 -9 5A9 9 0 0 0 9 5C9 1 6 -4 0 -13Z" fill="${c}"/><path d="M-4.5 3A4.5 4.5 0 0 0 -1 7.5" fill="none" stroke="${w}" stroke-width="2" stroke-linecap="round"/>`,
   squig: (c) => `<path d="M-14 3 C-8 -12 -3 -12 0 2 C3 15 8 15 14 -2" fill="none" stroke="${c}" stroke-width="4.5" stroke-linecap="round"/>`,
@@ -215,7 +214,7 @@ const CTHEME = {
   "trail-ride": { w: "#f6d2b6", i: "#f3c19b", m: lay("shoe", "cactus", "spark") },   // card #edcdb6
   "bath-time": { w: "#cfdcf3", i: "#b7caed", m: lay("duck", "bubble") },   // card #c2d0eb
   "raindrop-run": { w: "#c8d0ea", i: "#a2b1e2", m: lay("raindrop", "gem") },   // card #bfc7e3
-  "snail-mail": { w: "#d3e7c6", i: "#b9dea1", m: lay("snail", "leaf") },   // card #cbe0bd
+  "turtle-tilt": { w: "#c3e4d4", i: "#9edbbd", m: lay("lotus", "leaf") },   // card #bedfcf
   "orbit-cipher": { w: "#c9d7ed", i: "#a2bbe6", m: lay("planet", "spark") },   // card #c9d5e8
   "shunting-yard": { w: "#c9e1ee", i: "#a1d0e8", m: lay("wagon", "tree") },   // card #bdd8e5
   "vine-weaver": { w: "#ebc7a3", i: "#e6a665", m: lay("leaf", "sprout") },   // card #e8ccb0
@@ -638,7 +637,7 @@ if (C === "hive-five") {
 //   trail-ride     boards/trail-ride.png: from trail-ride/tools/cover-board.html (the game's own cliff, COLD to WARM), 330 high at x 290
 //   bath-time      boards/bath-time.png: from bath-time/tools/cover-board.html (the harbour mid-game), 318 square at x 287
 //   raindrop-run   boards/raindrop-run.png: from raindrop-run/tools/cover-board.html (Drip Drop's grotto: a small Medium cave one piece from done, Baba asleep, the drips running), 330 high at x 292
-//   snail-mail     boards/snail-mail.png: from snail-mail/tools/cover-board.html (a small Medium garden two tilts from home), 318 square at x 287
+//   turtle-tilt    boards/turtle-tilt.png: from turtle-tilt/tools/cover-board.html (a small Medium pond garden two tilts from home), 318 square at x 287
 //   orbit-cipher   boards/orbit-cipher.png: from orbit-cipher/tools/cover-board.html (a 4-ring Medium ceiling two presses from solved), 318 round at x 280
 //   shunting-yard  boards/shunting-yard.png: from shunting-yard/tools/cover-board.html (a Medium 6-car yard part way), 330 high at x 292
 //   music-box      boards/music-box.png: from music-box/tools/cover-board.html (an 8-beat Medium tune two thirds pinned, lid open), 330 high at x 292
@@ -658,7 +657,7 @@ if (C === "hive-five") {
 //   icing-on-top   boards/icing-on-top.png: from arcade/tools/covers/icing-on-top-board.html (Pudding & Co., the walnut-and-ivory patisserie, a finished Grand Berry & Vanilla Cream cake on its stand as the win shows it), 318 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [372, 290, 25], "pyrotechnics": [340, 300, 20], "juice-junction": [232, 232, 30], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
-  "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
+  "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "turtle-tilt": [318, 287, 40, "shaped"],
   "music-box": [330, 292, 24, "shaped"],
   "rain-garden": [330, 285, 28],
   "shunting-yard": [330, 292, 26],
@@ -840,9 +839,9 @@ if (NEWER[C]) {
       await load(CODE + "rain-garden/js/garden.js"); await load(CODE + "rain-garden/js/art.js");
       const held = `<g transform="translate(160 186) scale(1.45)">${ART.can(0, 0, "R")}</g>`;
       castArt(CAST.hazel.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
-    } else if (C === "snail-mail") {
-      // Daisy, bare, holding up a letter for the snails (Snail Mail's own envelope, with the coral snail's heart) in her right paw
-      await load(CODE + "snail-mail/js/art.js");
+    } else if (C === "turtle-tilt") {
+      // Daisy, bare, holding up a pink lotus for the turtles (Turtle Tilt's own blossom, the one Camel throws) in her right paw
+      await load(CODE + "turtle-tilt/js/art.js");
       const held = `<g transform="translate(164 186) rotate(-8) scale(1.45)">${ART.envelope(0)}</g>`;
       castArt(CAST.daisy.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "music-box") {

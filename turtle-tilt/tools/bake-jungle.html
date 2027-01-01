@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Turtle Tilt: bake the jungle</title>
+<style>html,body{margin:0;background:transparent}svg{display:block}</style>
+</head>
+<body>
+<!-- Draws the jungle round the board from the house plant registry (house/js/plants*.js) so tools/bake-jungle.py can photograph it
+     into img/*.webp and write js/jungle.js. Nothing here ships to players. Serve the repo, then:  python turtle-tilt/tools/bake-jungle.py
+     ?part=NAME draws one part at 1:1 design pixels (the script takes it at 2x). -->
+<script src="../../house/js/sea-kit.js"></script><script src="../../house/js/plant-kit.js"></script><script src="../../house/js/plants.js"></script><script src="../../house/js/plants-1.js"></script><script src="../../house/js/plants-2.js"></script><script src="../../house/js/plants-3.js"></script><script src="../../house/js/plants-4.js"></script>
+<script src="../js/art.js"></script>
+<script>
+(function () {
+  "use strict";
+  const f1 = (n) => Math.round(n * 10) / 10;
+  const rngOf = ART.rngOf;
+  // the design sizes (a 390x844 phone): the roof's foot and the meadow's band, and the two band widths (phone, wide)
+  const FOOT0 = 216, BAND0 = 135, VARS = { n: 390, w: 820 };
+  const HR = FOOT0 + 24, BR = FOOT0 + 12;          // the roof element: its height and where its plants stand
+  const BM = BAND0 + 22, HM_BELOW = 130, HM_ABOVE = 30;   // the meadow element: y 0 = the top of its ground, plants stand on y = BM
+  const wash = (x, y, w, h, a) => `<rect x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" fill="#14382c" opacity="${a}"/>`;
+  const plant = (id, cx, baseY, h) => {
+    const P = window.PLANTS; if (!P || !P.get(id)) return "";
+    const v = P.view(id, { bare: true }), [, , vw, vh] = v.vb, k = h / vh, wpx = vw * k;
+    return `<svg x="${f1(cx - wpx / 2)}" y="${f1(baseY - h)}" width="${f1(wpx)}" height="${f1(h)}" viewBox="${v.vb.join(" ")}" overflow="visible">${v.body}</svg>`;
+  };
+  const hang = (id, cx, topY, h) => {
+    const P = window.PLANTS; if (!P || !P.get(id)) return "";
+    const v = P.view(id, { bare: true }), [, , vw, vh] = v.vb, k = h / vh, wpx = vw * k;
+    return `<svg x="${f1(cx - wpx / 2)}" y="${f1(topY)}" width="${f1(wpx)}" height="${f1(h)}" viewBox="${v.vb.join(" ")}" overflow="visible">${v.body}</svg>`;
+  };
+  const ROOF_BACK = [["treefern", 0.1, 1.2], ["fanpalm", 0.5, 1.25], ["banana", 0.9, 1.2], ["alocasia", 0.3, 0.9], ["travellerspalm", 0.72, 1.15]];
+  const ROOF_FRONT = [["monstera", 0.06, 0.78], ["strelitzia", 0.36, 0.86], ["heliconia", 0.64, 0.9], ["philodendron", 0.93, 0.85], ["rubbertree", 0.2, 0.7], ["calathea", 0.5, 0.5], ["anthurium", 0.8, 0.55], ["bostonfern", 0.0, 0.62], ["birdsnestfern", 0.14, 0.5], ["alocasia", 0.03, 0.8], ["bromeliad", 0.27, 0.45], ["bostonfern", 0.58, 0.45], ["orchid", 0.99, 0.6], ["birdsnestfern", 0.72, 0.5]];
+  const ROOF_HANG = [["pothos", 0.2, 130], ["pothos", 0.82, 115]];
+  const MEAD_BACK = [["fanpalm", 0.5, 1.15], ["travellerspalm", 0.14, 1.1], ["banana", 0.88, 1.1], ["treefern", 0.33, 1.0], ["alocasia", 0.7, 0.95], ["fanpalm", 0.0, 1.0], ["banana", 0.22, 1.0], ["treefern", 1.0, 1.0]];
+  const MEAD_FRONT = [["bostonfern", 0.24, 0.52], ["birdsnestfern", 0.6, 0.5], ["bromeliad", 0.78, 0.52], ["orchid", 0.43, 0.62], ["monstera", 0.08, 0.72], ["anthurium", 0.95, 0.55], ["calathea", 0.5, 0.42], ["heliconia", 0.33, 0.8], ["strelitzia", 0.68, 0.78], ["bostonfern", 0.0, 0.6], ["alocasia", 0.04, 0.85], ["philodendron", 0.16, 0.6], ["bromeliad", 0.52, 0.5], ["rubbertree", 0.82, 0.62], ["orchid", 0.99, 0.6]];
+  const FLOOR_IDS = ["bostonfern", "birdsnestfern", "maidenhair", "calathea", "bromeliad"];
+  const LEAF_COLS = ["#d9c86a", "#b9c24f", "#a8b84a", "#dccb72"];
+
+  const svg = (W, H, x0, y0, body) => `<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="${x0} ${y0} ${W} ${H}">${body}</svg>`;
+  const glows = (r, n, W, y0, ys, a) => { let s = ""; for (let k = 0; k < n; k++) { const rx = (n === 7 ? 20 : 18) + r() * (n === 7 ? 34 : 30); s += `<ellipse cx="${f1(r() * W)}" cy="${f1(y0 + r() * ys)}" rx="${f1(rx)}" ry="${f1(rx * 0.55)}" fill="#e9e08a" opacity="${a}"/>`; } return s; };
+
+  // ---- the roof: deep blue-green base with light dapples and a wash, then the plants ----
+  function roofBg(W) { return `<rect width="${W}" height="${f1(HR)}" fill="#1d4a3a"/>` + glows(rngOf(77), 7, W, 0, FOOT0 * 0.8, 0.11) + wash(0, 0, W, HR, 0.34); }
+  function roofFront(W) { return ROOF_FRONT.map(([id, f, hk]) => plant(id, W * f, BR, FOOT0 * hk)).join(""); }
+  function roofLeaves(W) {   // the four drifting leaves: numbers only (the game draws them live)
+    const r = rngOf(77); glows(r, 7, W, 0, FOOT0 * 0.8, 0.11);
+    const out = [];
+    for (let k = 0; k < 4; k++) { const x = W * (0.12 + 0.24 * k + r() * 0.1), y = 8 + r() * 30, dx = (r() - 0.5) * 70, dy = 90 + r() * 60, dur = 20 + r() * 8, del = -r() * 20, rot = r() * 180; out.push({ x: f1(x), y: f1(y), dx: f1(dx), dy: f1(dy), dur: f1(dur), del: f1(del), rot: f1(rot), c: LEAF_COLS[k] }); }
+    return out;
+  }
+  // ---- the meadow: base + wash, then the plants, then the floor ferns ----
+  function meadBg(W) { return `<rect x="0" y="0" width="${W}" height="${f1(BM + 6)}" fill="#1d4a3a"/>` + glows(rngOf(808), 6, W, 0, BAND0, 0.1) + wash(0, 0, W, BM + 6, 0.34); }
+  function meadFront(W) {
+    const r = rngOf(808); glows(r, 6, W, 0, BAND0, 0.1);
+    let s = MEAD_FRONT.map(([id, f, hk]) => plant(id, W * f, BM, (BAND0 + 20) * hk)).join("");
+    for (let k = 0; k < 40; k++) { const x = (k + r() * 0.8) * W / 40, by = BM + 26 + r() * 70, h = 54 + r() * 34; s += plant(FLOOR_IDS[k % 5], x, by, h); }
+    return s;
+  }
+  // ---- the wall tile: leaf scatter that wraps at its edges so it tiles ----
+  function wallTile(T) {
+    const r = rngOf(5151), GL = [["#2b6a55", "#1f5443"], ["#336f4f", "#275c42"], ["#3a7a52", "#2b5e44"], ["#2a5f4a", "#1d4a3a"]];
+    let s = `<rect width="${T}" height="${T}" fill="#1d4a3a"/>`, body = "";
+    const n = Math.ceil(T * T / 1500);
+    for (let i = 0; i < n; i++) { const c = GL[i % 4], x = r() * T, y = r() * T, k = r(); body += k < 0.7 ? ART.tleaf(x, y, (r() - 0.5) * 360, 36 + r() * 60, 13 + r() * 9, c[0], c[1], "#173d2e", 1.5) : ART.frond(x, y, (r() - 0.5) * 300, 40 + r() * 40, 8, "#173d2e", c[0], 2.6); }
+    for (let dx = -1; dx <= 1; dx++) for (let dy = -1; dy <= 1; dy++) s += `<g transform="translate(${dx * T} ${dy * T})">${body}</g>`;
+    for (let i = 0; i < Math.ceil(T * T / 30000); i++) { const x = r() * T, y = r() * T; s += `<ellipse cx="${x.toFixed(0)}" cy="${y.toFixed(0)}" rx="${(30 + r() * 40).toFixed(0)}" ry="${(16 + r() * 20).toFixed(0)}" fill="#f3d27a" opacity="0.10"/>`; }
+    return s;
+  }
+
+  // ---- the swaying sprites: one plant alone on a transparent 700x800 sheet, its foot (or hook) at a known spot ----
+  const SW = 700, SH = 800, AX = 350, AY_FOOT = 720, AY_HOOK = 40;
+  const sprites = {}, place = { roof: { n: [], w: [] }, mead: { n: [], w: [] } };
+  const key = (kind, id, h) => `${kind}-${id}-${Math.round(h)}`;
+  function addSprite(kind, id, h) { const k = key(kind, id, h); if (!sprites[k]) sprites[k] = { key: k, kind, id, h: f1(h), anchor: [AX, kind === "hang" ? AY_HOOK : AY_FOOT], wash: kind !== "hang" }; return k; }
+  ["n", "w"].forEach((v) => {
+    const W = VARS[v];
+    ROOF_BACK.forEach(([id, f, hk], j) => place.roof[v].push({ s: addSprite("stand", id, FOOT0 * hk), cx: f1(W * f), y: f1(BR), delay: f1(-(j * 1.7)) }));
+    ROOF_HANG.forEach(([id, f, h], j) => place.roof[v].push({ s: addSprite("hang", id, h), cx: f1(W * f), y: -6, delay: f1(-[1, 2.6][j]) }));
+    MEAD_BACK.forEach(([id, f, hk], j) => place.mead[v].push({ s: addSprite("stand", id, (BAND0 + 20) * hk), cx: f1(W * f), y: f1(BM), delay: f1(-(j * 1.9)) }));
+  });
+  function spriteSvg(sp) {
+    const body = sp.kind === "hang" ? hang(sp.id, AX, AY_HOOK, sp.h) : plant(sp.id, AX, AY_FOOT, sp.h);
+    return svg(SW, SH, 0, 0, body);
+  }
+
+  const parts = [];
+  ["n", "w"].forEach((v) => {
+    const W = VARS[v];
+    parts.push({ name: `r-bg-${v}`, W, H: f1(HR), svg: svg(W, f1(HR), 0, 0, roofBg(W)) });
+    parts.push({ name: `r-front-${v}`, W, H: f1(HR), svg: svg(W, f1(HR), 0, 0, roofFront(W)) });
+    parts.push({ name: `m-bg-${v}`, W, H: f1(BM + 6), svg: svg(W, f1(BM + 6), 0, 0, meadBg(W)) });
+    parts.push({ name: `m-front-${v}`, W, H: f1(BM + HM_BELOW + HM_ABOVE), svg: svg(W, f1(BM + HM_BELOW + HM_ABOVE), 0, -HM_ABOVE, meadFront(W)) });
+  });
+  parts.push({ name: "wall", W: 512, H: 512, svg: svg(512, 512, 0, 0, wallTile(512)) });
+  Object.values(sprites).forEach((sp) => parts.push({ name: "sp:" + sp.key, W: SW, H: SH, svg: spriteSvg(sp) }));
+
+  window.BAKE = {
+    meta: {
+      FOOT0, BAND0, HR, BR, BM, HM_ABOVE, HM_BELOW, VARS, SW, SH,
+      sprites: Object.values(sprites), place, leaves: { n: roofLeaves(VARS.n), w: roofLeaves(VARS.w) },
+      parts: parts.map((p) => ({ name: p.name, W: p.W, H: p.H })),
+    },
+    show(name) { const p = parts.find((q) => q.name === name); document.body.innerHTML = p.svg; return [p.W, p.H]; },
+  };
+  const q = new URLSearchParams(location.search).get("part");
+  if (q) window.BAKE.show(q);
+})();
+</script>
+</body>
+</html>
