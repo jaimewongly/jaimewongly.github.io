@@ -127,6 +127,7 @@
       const [q, r] = puz.mortars[m], spent = st && (st.all || st.fired.has(m)), lit = st ? true : !!(ch.lit >> m & 1);
       A.mortar(c, q, r, st ? (spent ? -1 : puz.sol[m]) : placed[m], lit, m === puz.start);
       if (!st && hintFlag === m) A.hintRing(c, q, r);
+      if (!st && dragHover === m) A.dropRing(c, q, r);
     }
     geo.flame = A.match(c, puz.w, puz.h, puz.mortars[puz.start][0], puz.mortars[puz.start][1]);
     if (st && st.all) { c.save(); c.globalCompositeOperation = "lighter"; puz.mortars.forEach(([q, r], m) => { const [x, y] = A.mid(q, r); FINALE.burst(c, { type: FINALE.TYPES[puz.sol[m]], x, y: y - 4, s: 0.3, seed: 11 + m }, 0.55); }); c.restore(); }
@@ -148,7 +149,7 @@
       b.setAttribute("aria-label", A.TYPE_NAME[t] + ", " + l + " left");
     });
     HOUSE_STATUS.chip($("left-chip"), [["Shells left", shellsLeft()]]);
-    $("undo-btn").disabled = !hist.length || won; $("restart-btn").disabled = !hist.length || won; $("hint-btn").disabled = won || busy;
+    $("undo-btn").disabled = !hist.length || won; $("restart-btn").disabled = !placed.some((t) => t >= 0) || won; $("hint-btn").disabled = won || busy;
   }
 
   // ---------------- saving ----------------
@@ -177,7 +178,7 @@
 
   // ---------------- playing ----------------
   function place(m, t, quiet) {
-    placed[m] = t; hist.push({ m, from: -1, to: t }); focus = m; hintFlag = -1;
+    hist.push({ m, from: placed[m], to: t }); placed[m] = t; focus = m; hintFlag = -1;
     if (!quiet) SND.place();
     refresh(); draw(); save(); checkWin();
   }
@@ -187,11 +188,14 @@
   }
   function undo() {
     if (won || busy || !hist.length) return;
-    const e = hist.pop(); placed[e.m] = e.from; focus = -1; hintFlag = -1; SND.take(); refresh(); draw(); save();
+    const e = hist.pop(); if (e.bulk) e.bulk.forEach((q) => { placed[q.m] = q.t; }); else placed[e.m] = e.from; focus = -1; hintFlag = -1; SND.take(); refresh(); draw(); save();
   }
   function restart() {
     if (won || busy || !hist.length) return;
-    ask("Take every shell back out? The puzzle stays the same.", "Restart", () => { placed.fill(-1); hist = []; focus = -1; hintFlag = -1; sel = 0; refresh(); draw(); save(); });
+    // straight away, no confirm: Undo brings every shell back
+    const was = []; placed.forEach((t, m) => { if (t >= 0) was.push({ m, t }); });
+    if (!was.length) return;
+    placed.fill(-1); hist.push({ bulk: was }); focus = -1; hintFlag = -1; sel = 0; SND.take(); refresh(); draw(); save();
   }
   function mortarAtPoint(e) {
     const r = $("board").getBoundingClientRect(), x = (e.clientX - r.left) / geo.k - 12, y = (e.clientY - r.top) / geo.k - 12;
@@ -199,18 +203,23 @@
     if (x < 0 || y < 0 || ix >= puz.w || iy >= puz.h) return -1;
     return puz.at[iy * puz.w + ix];
   }
-  let downM = -2;
+  let downM = -2, dragHover = -1, drag = null, noClick = 0, downXY = null;
   $("board").addEventListener("pointerdown", (e) => {
     if (busy || won || show) { if (won && admiring && !show) showCard(); return; }
-    downM = mortarAtPoint(e);
+    downM = mortarAtPoint(e); downXY = [e.clientX, e.clientY];
     if (downM >= 0 && placed[downM] < 0 && sel >= 0 && leftOf(sel) > 0) { ghost = { m: downM, t: sel }; draw(); }
   });
   $("board").addEventListener("pointermove", (e) => {
+    if (drag) return;
+    if (downM >= 0 && placed[downM] >= 0 && downXY && Math.hypot(e.clientX - downXY[0], e.clientY - downXY[1]) > 10) {   // pull a loaded shell out of its mortar
+      const t = placed[downM]; take(downM); downM = -2; beginDrag(t, e); return;
+    }
     if (!ghost) return;
     const m = mortarAtPoint(e);
     if (m >= 0 && placed[m] < 0 && m !== ghost.m) { ghost = { m, t: sel }; draw(); }
   });
   const endPress = (e, cancel) => {
+    if (drag) return;
     if (busy || won || show || downM === -2) { ghost = null; downM = -2; return; }
     const m = mortarAtPoint(e), g = ghost; ghost = null;
     if (!cancel) {
@@ -221,7 +230,45 @@
   };
   $("board").addEventListener("pointerup", (e) => endPress(e, false));
   $("board").addEventListener("pointercancel", (e) => endPress(e, true));
-  $("tray").addEventListener("click", (e) => { const b = e.target.closest(".shell-btn"); if (!b || b.disabled || won) return; sel = +b.dataset.t; SND.pick(); refresh(); });
+
+  // ---- drag a shell (from the tray, or out of a mortar) onto a mortar. The shell rides above the finger; the
+  // mortar under it lights up with its spread preview; letting go on a mortar loads it, anywhere else cancels.
+  const mortarAtXY = (x, y) => {
+    const r = $("board").getBoundingClientRect(), bx = (x - r.left) / geo.k - 10, by = (y - r.top) / geo.k - 10, ix = Math.floor(bx / 42), iy = Math.floor(by / 42);
+    if (bx < 0 || by < 0 || ix >= puz.w || iy >= puz.h) return -1;
+    return puz.at[iy * puz.w + ix];
+  };
+  function beginDrag(t, e) {
+    const el = document.createElement("div"); el.className = "drag-shell"; el.innerHTML = A.chipSvg(A.KINDS[t], null, false);
+    document.body.appendChild(el);
+    drag = { t, el, lift: e.pointerType === "mouse" ? 30 : 64, id: e.pointerId };
+    sel = t; ghost = null; focus = -1; refresh(); moveDrag(e); SND.pick();
+    addEventListener("pointermove", moveDrag); addEventListener("pointerup", endDrag); addEventListener("pointercancel", endDrag);
+  }
+  function moveDrag(e) {
+    if (!drag) return;
+    const x = e.clientX, y = e.clientY - drag.lift;
+    drag.el.style.transform = `translate(${x - 39}px, ${y - 46}px)`;
+    const m = mortarAtXY(x, y), ok = m >= 0;
+    if (m !== dragHover) { dragHover = ok ? m : -1; ghost = ok ? { m, t: drag.t } : null; draw(); }
+  }
+  function endDrag(e) {
+    if (!drag) return;
+    removeEventListener("pointermove", moveDrag); removeEventListener("pointerup", endDrag); removeEventListener("pointercancel", endDrag);
+    const d = drag, m = e.type === "pointercancel" ? -1 : mortarAtXY(e.clientX, e.clientY - d.lift);
+    drag = null; d.el.remove(); dragHover = -1; ghost = null; downM = -2; noClick = performance.now();
+    if (m >= 0 && !won && !busy && leftOf(d.t) > 0) place(m, d.t); else { refresh(); draw(); }
+  }
+  let trayDown = null;
+  $("tray").addEventListener("pointerdown", (e) => {
+    const b = e.target.closest(".shell-btn"); if (!b || b.disabled || won || busy || show) return;
+    trayDown = { t: +b.dataset.t, x: e.clientX, y: e.clientY };
+  });
+  addEventListener("pointermove", (e) => {
+    if (trayDown && !drag && Math.hypot(e.clientX - trayDown.x, e.clientY - trayDown.y) > 8) { const t = trayDown.t; trayDown = null; if (leftOf(t) > 0) beginDrag(t, e); }
+  });
+  addEventListener("pointerup", () => { trayDown = null; }); addEventListener("pointercancel", () => { trayDown = null; });
+  $("tray").addEventListener("click", (e) => { if (performance.now() - noClick < 400) return; const b = e.target.closest(".shell-btn"); if (!b || b.disabled || won) return; sel = +b.dataset.t; SND.pick(); refresh(); });
 
   // ---------------- hint: fill one correct shell, or flag a wrong one ----------------
   function hint() {
@@ -365,7 +412,7 @@
   // New puzzle sheet: size and difficulty live here, so the play screen keeps its room (and the town)
   let tmp = null;
   const paintSeg = () => { $("size-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.size === tmp.size))); $("diff-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.diff === tmp.diff))); };
-  function openNew() { tmp = { size: pick.size, diff: pick.diff }; paintSeg(); $("ns-warn").hidden = !progress(); openSheet($("newsheet")); }
+  function openNew() { tmp = { size: pick.size, diff: pick.diff }; paintSeg(); openSheet($("newsheet")); }
   $("size-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tmp.size = b.dataset.size; paintSeg(); } });
   $("diff-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tmp.diff = b.dataset.diff; paintSeg(); } });
   $("ns-no").addEventListener("click", () => $("newsheet").close());
@@ -389,7 +436,7 @@
     const ord = C.chain(puz, puz.sol).order; ord.slice(0, Math.ceil(ord.length / 2)).forEach((m) => { placed[m] = puz.sol[m]; hist.push({ m, from: -1, to: puz.sol[m] }); });
     focus = ord[Math.ceil(ord.length / 2) - 1]; sel = -1; refresh(); draw();
   }
-  function demoWin() { puz.sol.forEach((t, m) => { placed[m] = t; hist.push({ m, from: -1, to: t }); }); refresh(); draw(); checkWin(); return 1; }
+  function demoWin() { puz.sol.forEach((t, m) => { hist.push({ m, from: placed[m], to: t }); placed[m] = t; }); refresh(); draw(); checkWin(); return 1; }
   const whenReady = (f) => () => new Promise((ok) => { const t0 = Date.now(), iv = setInterval(() => { if ((puz && !busy) || Date.now() - t0 > 8000) { clearInterval(iv); ok(puz ? f() : 0); } }, 100); });
   window.__pyro = { demoMid: whenReady(demoMid), demoWin: whenReady(demoWin), get puz() { return puz; }, get placed() { return placed; }, state: () => ({ won, busy, show: !!show, over: !!(show && show.over) }), skipNow() { if (show) { show.skipAt = 0; skip(); } } };
 

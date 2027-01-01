@@ -120,7 +120,7 @@ window.ART = (() => {
     return s;
   }
   const stripScale = (W, H) => Math.max(0.5, Math.min(W / 390, H / 844, 1.5));
-  const townGap = (W, H) => 150 * stripScale(W, H);   // the room the game leaves above the buttons so the town shows
+  const townGap = (W, H) => 122 * stripScale(W, H);   // the room the game leaves above the buttons so the town shows
   let townImg = null, townKey = "";
   // paints the whole page backdrop; returns the y where the sky ends (the finale blooms above it)
   function backdrop(c, W, H, dpr, cb) {
@@ -150,8 +150,8 @@ window.ART = (() => {
   }
 
   // ---------------- the board (reference units; 1 square = 42) ----------------
-  const o = { x: 12, y: 12 };   // where the first square starts, in the board canvas
-  const boardSize = (cols, rows) => ({ w: cols * CS + 24, h: rows * CS + 72 });
+  const o = { x: 10, y: 10 };   // where the first square starts, in the board canvas
+  const boardSize = (cols, rows) => ({ w: cols * CS + 20, h: rows * CS + 40 });
   const sqx = (col) => o.x + col * CS, sqy = (row) => o.y + row * CS;
   const mid = (col, row) => [o.x + col * CS + CS / 2, o.y + row * CS + CS / 2];
   const rrect = (c, x, y, w, h, r) => { c.beginPath(); c.moveTo(x + r, y); c.arcTo(x + w, y, x + w, y + h, r); c.arcTo(x + w, y + h, x, y + h, r); c.arcTo(x, y + h, x, y, r); c.arcTo(x, y, x + w, y, r); c.closePath(); };
@@ -187,17 +187,22 @@ window.ART = (() => {
   function hintRing(c, col, row) { const [x, y] = mid(col, row), s = CS - 3; c.save(); c.setLineDash([5, 4]); c.lineWidth = 3; c.strokeStyle = "#ff8fb1"; rrect(c, x - s / 2 - 2, y - s / 2 - 2, s + 4, s + 4, 11); c.stroke(); c.restore(); }
   // the big match in the gutter under the board, head below the first mortar's column; a straight glowing fuse
   // runs up through the empty squares into the mortar. Returns where the flame is, for the show's spark.
+  // the match sits in the frame's bottom edge, under the first mortar (head overlapping the frame, stick along the edge),
+  // with its flame and glowing fuse reaching up to the mortar. Returns where the flame is, for the show's spark.
+  const MS = 0.66;
   function match(c, cols, rows, startCol, startRow) {
-    const mx = o.x + startCol * CS + CS / 2, my = o.y + rows * CS + 36, flip = mx > (cols * CS + 24) * 0.55;
-    draw(c, image("match" + (flip ? "F" : ""), [-100, -64, 200, 100], matchSvg(flip), true), mx - 100, my - 64, 200, 100);
-    const topY = my - 46, botY = o.y + (startRow + 1) * CS - 6;
+    const mx = o.x + startCol * CS + CS / 2, my = o.y + rows * CS + 12, flip = mx > (cols * CS + 20) * 0.55;
+    draw(c, image("match" + (flip ? "F" : ""), [-100, -64, 200, 100], matchSvg(flip), true), mx - 100 * MS, my - 64 * MS, 200 * MS, 100 * MS);
+    const topY = my - 44 * MS, botY = o.y + (startRow + 1) * CS - 8;
     if (topY > botY) {   // start mortar above the bottom row: a straight fuse through the squares between
-      c.lineCap = "round"; c.strokeStyle = INK; c.lineWidth = 6; c.beginPath(); c.moveTo(mx, topY); c.lineTo(mx, botY); c.stroke();
-      c.strokeStyle = GOLD; c.lineWidth = 3.6; c.beginPath(); c.moveTo(mx, topY); c.lineTo(mx, botY); c.stroke();
-      c.strokeStyle = "#fff6c8"; c.lineWidth = 1.4; c.beginPath(); c.moveTo(mx, topY); c.lineTo(mx, botY); c.stroke();
+      c.lineCap = "round"; c.strokeStyle = INK; c.lineWidth = 5; c.beginPath(); c.moveTo(mx, topY); c.lineTo(mx, botY); c.stroke();
+      c.strokeStyle = GOLD; c.lineWidth = 3; c.beginPath(); c.moveTo(mx, topY); c.lineTo(mx, botY); c.stroke();
+      c.strokeStyle = "#fff6c8"; c.lineWidth = 1.2; c.beginPath(); c.moveTo(mx, topY); c.lineTo(mx, botY); c.stroke();
     }
-    return [mx, my - 20];
+    return [mx, my - 20 * MS];
   }
+  // the mortar a dragged shell is over
+  function dropRing(c, col, row) { const [x, y] = mid(col, row), s = CS - 3; c.save(); c.lineWidth = 3.5; c.strokeStyle = CREAM; c.shadowColor = "#fff6c8"; c.shadowBlur = 10; rrect(c, x - s / 2 - 2, y - s / 2 - 2, s + 4, s + 4, 11); c.stroke(); c.restore(); }
   function link(c, x0, y0, x1, y1) { c.strokeStyle = "#ffd95a"; c.globalAlpha = 0.6; c.lineWidth = 1.6; c.lineCap = "round"; c.setLineDash([1, 5]); c.beginPath(); c.moveTo(x0, y0); c.lineTo(x1, y1); c.stroke(); c.setLineDash([]); c.globalAlpha = 1; }
 
   // ---------------- the tray chips and the help pictures (inline SVG strings) ----------------
@@ -219,5 +224,5 @@ window.ART = (() => {
     return `<svg viewBox="-4 -6 78 92" width="78" height="92" aria-hidden="true">${g}</svg>`;
   }
 
-  return { townGap, INK, CREAM, KINDS, TYPE_NAME, TYPE_COL, FIRE, SC, CS, setScale, backdrop, boardSize, mid, frame, tint, dots, cloud, mortar, hintRing, match, link, chipSvg, shell };
+  return { townGap, INK, CREAM, KINDS, TYPE_NAME, TYPE_COL, FIRE, SC, CS, setScale, backdrop, boardSize, mid, frame, tint, dots, cloud, mortar, hintRing, dropRing, match, link, chipSvg, shell };
 })();

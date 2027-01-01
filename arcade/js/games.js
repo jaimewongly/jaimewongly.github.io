@@ -31,6 +31,7 @@ window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cooki
 window.ARCADE_ADDED = {
   "weigh-in": "2026-12-31",   // WEIGH-IN
   "icing-on-top": "2026-12-31",   // ICING ON TOP
+  "pyrotechnics": "2027-01-01",   // PYROTECHNICS
   "seating-plan": "2026-12-30",   // SEATING PLAN
   "sliding-vines": "2026-12-30",   // HEDGE SLIDE
   "word-square": "2026-12-30",   // WORD SQUARE GARDEN
@@ -174,6 +175,7 @@ window.ARCADE_KIND = {
   "vine-weaver": "Vine path puzzle",   // VINE WEAVER
   "snail-mail": "Tilt maze",   // SNAIL MAIL
   "seating-plan": "Seating logic",   // SEATING PLAN
+  "pyrotechnics": "Fireworks chain puzzle",   // PYROTECHNICS
   "weigh-in": "Weighing logic",   // WEIGH-IN
   "icing-on-top": "Stencil layering",   // ICING ON TOP
   "music-box": "Melody logic",   // MUSIC BOX
@@ -236,6 +238,7 @@ window.ARCADE_PLACE = {
   "little-pinball": "fair",   // a classic pinball table at the fair
   "bonk-a-clown": "fair",   // a knockdown booth is a fairground stall
   "juice-junction": "fair",   // JUICE JUNCTION: a juice stand at the fairground
+  "pyrotechnics": "fair",   // PYROTECHNICS: a fireworks night over the fairground
   "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
   "shunting-yard": "station",   // SHUNTING YARD: the railway station's own goods yard, with Baba (Choo-Choo Circuit) driving
   "little-lagoons": "harbour", "double-bubble": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
@@ -292,6 +295,7 @@ window.ARCADE_ORDER = [
   "weigh-in",   // BEST IN SHOW: with the Fairground games
   "bonk-a-clown",
   "juice-junction",   // JUICE JUNCTION: a fairground juice stand beside the booth
+  "pyrotechnics",   // PYROTECHNICS: fireworks over the Fairground, beside the juice stand
   "sock-drawer",
   "double-bubble",
   "sunny-stacks",
@@ -595,6 +599,11 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("seating-plan-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "dinner" : "dinners"} served`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.seat) && g.seat.some((f) => f >= 0)) }; } },
+  // Pyrotechnics (launched 2027-01-01): a fireworks chain puzzle. Drop shells (Ring, Cross, Willow, Spinner) into the mortars so one match sets off the whole
+  // sky; endless, Easy/Medium/Hard and Small/Big. Saves in pyrotechnics-save (the game in progress) and pyrotechnics-best (best times by size and difficulty).
+  { id: "pyrotechnics", name: "Pyrotechnics", url: "/pyrotechnics/", img: "img/pyrotechnics.jpg", saves: ["pyrotechnics-"], blurb: "Load every mortar with the right shell so one match sets off the whole sky in a single chain.", color: "#c1c4e1", tags: ["puzzle"],
+    read: (s) => { const b = s.json("pyrotechnics-best") || {}, n = Object.keys(b).length, v = s.json("pyrotechnics-save");
+      return { stats: [n && `${n} ${n === 1 ? "sky" : "skies"} lit`], cont: !!(v && v.puz) }; } },
   // MUSIC BOX (2026-12-29): pin a tune to a music-box drum from arrow tags (up or down a step, a leap, the same note)
   // and note counts; then the box plays it. Endless. Saves in music-box-v1: stats = { "<size>-<diff>": { solved } },
   // book = the finished tunes (newest first), games = the drum in play for each size and difficulty.

@@ -374,7 +374,7 @@
 
   // ---------------------------------------------------------------- the win: up to the lookout, the flag, the sparkles
   // No stars or par since 2026-12-30 (Jaime: more fun to just play and experiment): every finish plays the full show
-  // that a par finish used to get (the card at about 6.5 s), with a big gold sparkle where the sheriff's star was.
+  // that a par finish used to get (the card at about 6.5 s), with the gold sheriff's star (back 2027-01-01, Jaime: "we need the sheriff star!").
   let winTimers = [], flagRaf = 0, winT0 = 0;
   const GRACE = 1200;   // the house grace: the tap that made the last word can't skip the win
   function later(ms, f) { winTimers.push(setTimeout(f, ms)); }
@@ -428,19 +428,16 @@
     };
     requestAnimationFrame(step);
   }
-  // a big four-point gold sparkle (radius 100 units; the shape that took the sheriff's star's place on 2026-12-30)
-  const BIG_SPARK = "M0 -100 L24 -24 L100 0 L24 24 L0 100 L-24 24 L-100 0 L-24 -24 Z";
-  const bigSparkle = (r) => `<path d="${BIG_SPARK}" transform="scale(${(r / 100).toFixed(3)})" fill="#ffd45e" stroke="#7a4e32" stroke-width="${(260 / r).toFixed(2)}" stroke-linejoin="round"/>`;
   function stampSparkle() {
     const x = W / 2, y = L.FL - 72;
-    let g = `<g class="stamp-in"><g transform="translate(${x} ${y})">${bigSparkle(24)}</g></g>`;
+    let g = `<g class="stamp-in"><g transform="translate(${x} ${y})">${TrailArt.sheriff(0, 0, 22)}</g></g>`;
     [[-40, -8], [38, -14], [-26, 22], [30, 20], [0, -34]].forEach(([dx, dy], i) => {
       g += `<g class="spark" style="animation-delay:${0.25 + i * 0.07}s"><path transform="translate(${x + dx} ${y + dy})" d="M0 -6 L1.6 -1.6 L6 0 L1.6 1.6 L0 6 L-1.6 1.6 L-6 0 L-1.6 -1.6 Z" fill="#fff3b0" stroke="#7a4e32" stroke-width="1.4" stroke-linejoin="round"/></g>`;
     });
     $("fx").innerHTML = g;
   }
   // ---------------------------------------------------------------- the showcase (Jaime, 2026-12-28)
-  // Every finish since 2026-12-30 (it was the par finish's gold sheriff's star); now a big gold four-point sparkle.
+  // Every finish since 2026-12-30 gets the gold sheriff's star (a four-point sparkle stood in 12-30 to 01-01).
   // The sparkle glides from its stamp on the cliff to the middle of the screen, grows to about 45% of the screen
   // width with a little overshoot, tilts back and forth as if being admired, with flat rays turning behind it, flat
   // four-point sparkles twinkling round it and a lighter band sweeping across its face. Then the result card comes
@@ -465,7 +462,7 @@
       if (b.width) from = { x: b.left + b.width / 2, y: b.top + b.height / 2, r: 22 * (m ? m.a : 1) };
       stamp.style.visibility = "hidden";   // the sparkle lifts off the cliff; from here on it belongs to the card
     }
-    const O = "#7a4e32", d = BIG_SPARK, balls = [];
+    const O = "#7a4e32", { d, balls } = TrailArt.sheriffShape(0, 0, 100);
     let rays = "";
     for (let i = 0; i < 16; i++) {
       const a = (i * Math.PI) / 8, w = i % 2 ? 0.09 : 0.12, r1 = 124, r2 = i % 2 ? 180 : 212;
@@ -578,7 +575,7 @@
   function showDone(quiet) {
     const t = T(), n = steps();
     $("dock").hidden = true; $("done").hidden = false;
-    $("doneStar").innerHTML = `<svg viewBox="-26 -26 52 52"><path d="M-3 22 V-22" stroke="#7a4e32" stroke-width="5" stroke-linecap="round"/><path d="M-1 -20 h20 l-5 7 l5 7 h-20 Z" fill="#e0574b" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/></svg>`;
+    $("doneStar").innerHTML = `<svg viewBox="-26 -26 52 52">${TrailArt.sheriff(0, 0, 21)}</svg>`;
     $("doneTitle").textContent = "Made it to the top!";
     $("doneLine").innerHTML = `${n} step${n === 1 ? "" : "s"}.` +
       pathLine(t.words) + bestLine(t, n);
