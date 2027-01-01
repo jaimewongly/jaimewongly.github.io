@@ -10,7 +10,9 @@ FAIL  an own copy of a house file (house-kit.js, house-frame.css, ...) instead o
 WARN  index.html doesn't load one of the four house files from ../house/;
       no `overflow-x: clip` (the overflow-clip lines in game-ui.md);
       a `navigator.vibrate` call (the website never buzzes);
-      the browser's own confirm() or alert() (use a house sheet).
+      the browser's own confirm() or alert() (use a house sheet);
+      a "are you sure" / "start over?" / "restart?" / "new game?" ask wired to Restart or New
+      (style-guide.md tool row: they act straight away; CONFIRM_OK lists the real exceptions).
 See docs/playbooks/game-ui.md and DRIFT.md.
 """
 import os, re, sys
@@ -21,6 +23,11 @@ HOUSE_FILES = ["house-kit.js", "house-icons.js", "house-base.css", "house-frame.
 NO_FRAME = {"racer", "sunny-slice-pizzeria"}   # DRIFT.md: these two have no frame on purpose for now
 # emoji pictographs, dingbats (✓ ✗ ★ ♥ ☀ ...), the media symbols (⏸ ⏩) and the emoji variation selector
 EMOJI = re.compile("[\U0001F000-\U0001FAFF\u2600-\u27BF\u2B50\u2B55\u23E9-\u23FA\u231A\u231B\uFE0F]")
+
+
+CONFIRM_OK = {"sunny-slice-pizzeria"}   # its Start over wipes a whole save, so it may ask
+ASK_WORDS = re.compile(r"are you sure|start\b[^<>?.]{0,20}\bover\?|restart\b[^<>?.]{0,20}\?|(?:a )?new game\?|fresh rack\?", re.I)
+RESTART_NEW = re.compile(r"restart|start.?over|new.?game|newBtn|btnNew|\bnewPuzzle|\bnewRound|newGame|reset", re.I)
 
 
 def keep_lines(m):   # a removed comment leaves its line breaks, so line numbers stay true
@@ -72,6 +79,22 @@ def check(folder):
         warns.append("navigator.vibrate")
     if re.search(r"(?<![\w.$])(?:window\.)?(?:confirm|alert)\s*\(", code):
         warns.append("browser confirm()/alert()")
+    if folder not in CONFIRM_OK:
+        ask = []   # dialog wording in markup or script (comments are stripped), or a confirm() next to a restart/new name
+        for f in files:
+            if f.endswith(".css") or f.endswith(".min.js") or os.sep + "vendor" + os.sep in f or os.sep + "tools" + os.sep in f:
+                continue
+            if not (f.endswith((".html", ".js"))):
+                continue
+            src = strip_comments(read(f), f.endswith(".html"))
+            name = os.path.relpath(f, root).replace(os.sep, "/")
+            for m in ASK_WORDS.finditer(src):
+                ask.append(f"{name}:{src.count(chr(10), 0, m.start()) + 1} \"{m.group(0)}\"")
+            for m in re.finditer(r"(?<![\w.$])(?:window\.)?confirm\s*\(", src):
+                if RESTART_NEW.search(src[max(0, m.start() - 300):m.end() + 300]):
+                    ask.append(f"{name}:{src.count(chr(10), 0, m.start()) + 1} confirm()")
+        if ask:
+            warns.append(f"asks before Restart/New ({len(ask)}): " + ", ".join(ask[:3]) + (" ..." if len(ask) > 3 else ""))
     return fails, warns
 
 
