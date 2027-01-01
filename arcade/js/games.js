@@ -606,8 +606,8 @@ window.ARCADE_GAMES = [
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);
       return { stats: [n && `${n} ${n === 1 ? "wall" : "walls"} finished`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.place) && g.place.some(Boolean)) }; } },
   // MOON DIALS (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
-  // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<size>-<diff>":
-  // { solved, perfect } } (perfect = in the fewest presses), games = the orrery in play for each size and difficulty.
+  // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<diff>":
+  // { solved, perfect } } (keyed "<size>-<diff>" before 2026-12-31), games = the orrery in play for each difficulty.
   { id: "orbit-cipher", name: "Moon Dials", url: "/orbit-cipher/", img: "img/orbit-cipher.jpg", saves: ["orbit-cipher-"], blurb: "Pull the brass levers to turn the painted rings, and line every planet up with its silhouette.", color: "#c9d5e8", tags: ["puzzle"], aka: "Orbit Cipher",
     read: (s) => { const d = s.json("orbit-cipher-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.solved | 0), 0);

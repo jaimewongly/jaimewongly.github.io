@@ -30,27 +30,29 @@
   // colour alone: a ringed planet, a striped planet, a crescent moon, a cratered planet and a little rayed sun.
   const PLANETS = ["ringed", "striped", "moon", "crater", "sun"];
 
-  // Difficulty rules. rings: how many rings for each size. notches: per ring, outermost first. steps: the turns a
-  // lever may give a ring. group: how many rings one lever turns. minD: the fewest presses must be at least this.
+  // Difficulty rules. rings: how many rings (no size picker since 2026-12-31: Easy and Medium are three rings, Hard is
+  // four, and every ring of a difficulty has the same notches, so Hard is more levers to think about, not wrap-around
+  // sums). notches: per ring, outermost first. steps: the turns a lever may give a ring. group: how many rings one
+  // lever turns. minD / maxD: the fewest presses must be in this range.
   const DIFFS = {
     easy: {
-      rings: { small: 2, large: 3 }, levers: () => 3, notches: (R) => Array(R).fill(6),
+      rings: 3, levers: () => 3, notches: (R) => Array(R).fill(6),
       steps: [1], need: [], group: (R) => (R === 2 ? [1, 2] : [2, 2]),
       minD: (R) => (R === 2 ? 4 : 5), maxD: (R) => (R === 2 ? 8 : 10), scramble: [6, 12],
     },
     medium: {
-      rings: { small: 3, large: 4 }, levers: (R) => R, notches: (R) => Array(R).fill(8),
+      rings: 3, levers: (R) => R, notches: (R) => Array(R).fill(8),
       steps: [1, 1, 2], need: [2], group: () => [2, 3],
       minD: (R) => (R === 3 ? 7 : 8), maxD: () => 16, scramble: [12, 24],
     },
     hard: {
-      rings: { small: 3, large: 4 }, levers: (R) => R, notches: (R) => (R === 3 ? [12, 8, 6] : [12, 8, 6, 4]),
+      rings: 4, levers: (R) => R, notches: (R) => Array(R).fill(8),
       steps: [1, 1, 2, -1], need: [-1, 2], group: () => [2, 3],
-      minD: (R) => (R === 3 ? 9 : 10), maxD: () => 18, scramble: [16, 32],
+      minD: () => 11, maxD: () => 16, scramble: [16, 32],
     },
   };
-  const SIZES = ["small", "large"];
-  const ringCount = (size, diff) => DIFFS[diff].rings[size];
+  // how many rings a difficulty has; ringCount(size, diff) from before the picker went still works (the size is ignored)
+  const ringCount = (a, b) => DIFFS[DIFFS[a] ? a : b].rings;
 
   // ---------- states ----------
   // A position is one whole number: the notches of every ring, mixed-radix (ring 0 changes fastest).
@@ -124,15 +126,17 @@
     return null;
   }
 
-  function generate(size, diff, seed) {
-    const D = DIFFS[diff], R = ringCount(size, diff), r = rng(seed);
+  // generate(diff, seed); the older generate(size, diff, seed) still works (the size is ignored)
+  function generate(diff, seed, seed2) {
+    if (!DIFFS[diff]) { diff = seed; seed = seed2; }
+    const D = DIFFS[diff], R = ringCount(diff), r = rng(seed);
     const n = D.notches(R);
     for (let attempt = 0; attempt < 300; attempt++) {
       const levers = makeLevers(r, D, R);
       if (!levers) continue;
       const goal = n.map((k) => Math.floor(r() * k));
       const planets = PLANETS.slice().sort(() => r() - 0.5).slice(0, R);
-      const p = { v: 1, size, diff, seed, n, goal, levers, planets };
+      const p = { v: 2, diff, seed, n, goal, levers, planets };
       const dist = distances(p);
       // the hardest position these levers allow must reach this difficulty's smallest count
       let far = 0; for (const d of dist.values()) if (d > far) far = d;
@@ -153,15 +157,16 @@
         return p;
       }
     }
-    throw new Error(`no orrery for ${size} ${diff} seed ${seed}`);
+    throw new Error(`no orrery for ${diff} seed ${seed}`);
   }
 
   // a saved orrery is checked before it is trusted (a damaged save never stops the game)
   function valid(p) {
     const int = Number.isInteger, arr = Array.isArray;
-    if (!p || typeof p !== "object" || !DIFFS[p.diff] || !SIZES.includes(p.size)) return false;
-    const R = ringCount(p.size, p.diff);
-    if (!arr(p.n) || p.n.length !== R || !p.n.every((k) => int(k) && k >= 2 && k <= 24)) return false;
+    if (!p || typeof p !== "object" || !DIFFS[p.diff]) return false;
+    // the difficulty's own rings and notches (an orrery from the old size picker or the old mixed-notch Hard is dropped)
+    const R = ringCount(p.diff), want = DIFFS[p.diff].notches(R);
+    if (!arr(p.n) || p.n.length !== R || !p.n.every((k, i) => k === want[i])) return false;
     const inRange = (a) => arr(a) && a.length === R && a.every((x, i) => int(x) && x >= 0 && x < p.n[i]);
     if (!inRange(p.goal) || !inRange(p.start)) return false;
     if (!arr(p.planets) || p.planets.length !== R || !p.planets.every((x) => PLANETS.includes(x))) return false;
@@ -170,6 +175,6 @@
     return int(p.best) && fewest(p, p.start) === p.best;
   }
 
-  const api = { rng, PLANETS, DIFFS, SIZES, ringCount, encode, decode, press, solved, distances, fewest, bestLevers, solution, generate, valid, mod };
+  const api = { rng, PLANETS, DIFFS, ringCount, encode, decode, press, solved, distances, fewest, bestLevers, solution, generate, valid, mod };
   root.Orrery = api;
 })(typeof self !== "undefined" ? self : this);
