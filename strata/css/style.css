@@ -66,6 +66,8 @@ main { max-width: 560px; margin: 0 auto; padding: 0 10px calc(10px + env(safe-ar
 /* the text buttons under the cliff (below the row chip) */
 .tools { display: flex; gap: 8px; justify-content: center; margin-top: 16px; }
 .tools .btn { min-height: 40px; font-size: 15.5px; padding: 0 18px; }
+/* small phones (320 wide): tighten the gaps above the cliff so the New dig button stays on screen */
+@media (max-width: 359px) { main { gap: 4px; } .seg button { min-height: 32px; } }
 
 /* ---------- the cliff: the dug hollow, and the blocks ---------- */
 /* the dug hollow has a little texture: faint sediment lines, pebbles and one ammonite curl, tone on tone in every era

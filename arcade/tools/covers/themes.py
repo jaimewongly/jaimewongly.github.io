@@ -3,7 +3,8 @@ usage: python arcade/tools/covers/themes.py [--check]   (--check only prints the
 A wall and card colour comes from the game's own board and cover as it reads at a glance (Jaime, 2026-12-29).
 Each row: id: (hue, motif JS or None, wall overrides, card overrides).
   wall: S,L of the light wall (default 52, 85); dark walls give an explicit hex (and ink).
-  card: hsl(hue, S, L): muted family, L 80 to 85, S 35 to 55, yellows up to 85.
+  card: hsl(hue, S, L): muted family, L 80 to 85, S 35 to 55, yellows up to 85; or an exact "#rrggbb" kept as is.
+Files are written back with their own line endings (games.js is CRLF), so an unchanged table leaves them byte-identical.
 """
 import colorsys, re, sys
 import os
@@ -96,7 +97,7 @@ T = {
   "clockwork-workshop": (38, 'lay("gear", "dot")', {"w": "#6b5530", "i": "#7f6840", "g": "#d9b467", "T": 136, "dark": 1}, (36, 82)),   # the clockmaker's deep bronze-gold damask wall (Jaime picked it 2026-12-30 over teal, blue, gold and navy)
   "sliding-vines":   (86,  'lay("leaf", "flower")', (42, 83), (40, 80)),   # the leafy green of the vines and the hedge behind the trellis (the cedar pergola and cream letters pop on it)
   "word-square":     (16,  'lay("sprout", "seed")', (64, 85), (56, 81)),
-  "seating-plan":    (140, 'lay("leaf", "dot")', (26, 82), (24, 80)),   # SEATING PLAN: the dining room's sage wallpaper with its sprigs, washed light (the cream cloth and the warm room pop on it)   # the terracotta flagstone patio round the raised bed (the cedar bed pops on it)
+  "seating-plan":    (140, 'lay("leaf", "dot")', (26, 82), "#e3d3bb"),   # SEATING PLAN: the dining room's sage wallpaper with its sprigs, washed light (the cream cloth and the warm room pop on it); its card stays the linen that matches the Navy & Rust room (ad7125a7, 12-30)
   "weigh-in":        (98,  'lay("beetle", "flower")', (46, 84), (40, 80)),   # BEST IN SHOW: the summer fair meadow round the show tent (the cream cloth and brass scales pop on it)
   "icing-on-top":    (26,  'lay("swirl", "spark")', (44, 84), (40, 81)),   # ICING ON TOP: the warm latte of Pudding & Co.'s walnut and ivory, with sugar swirls and the win's sparkles (the berry cake pops on it)
 }
@@ -107,6 +108,7 @@ OWN_WALL = {}
 def card(id):
     if id in OWN: return hsl(*OWN[id])
     h, m, w, c = T[id]
+    if isinstance(c, str): return c   # an exact card colour, kept as is
     s, l = c or (46, 83)
     return hsl(h, s, l)
 
@@ -120,6 +122,14 @@ def walls(id):
     s, l, dl = (list(w) + [9])[:3]
     return {"w": hsl(h, s, l), "i": hsl(h, min(100, s + 8), l - dl)}
 
+def _read(p):
+    """The file's text with its own line endings untouched, and the ending it uses."""
+    s = open(p, encoding="utf-8", newline="").read()
+    return s, ("\r\n" if "\r\n" in s else "\n")
+
+def _write(p, s):
+    with open(p, "w", encoding="utf-8", newline="") as f: f.write(s)
+
 def write():
     rows = []
     for id in T:
@@ -129,16 +139,17 @@ def write():
         if m: parts.append("m: " + m)
         rows.append(f'  "{id}": {{ {", ".join(parts)} }},   // card {card(id)}{"  DARK" if d.get("dark") else ""}')
     js = "const CTHEME = {\n" + "\n".join(rows) + "\n};\n"
-    p = WT + "/arcade/tools/covers/covers.html"; s = open(p, encoding="utf-8").read()
+    p = WT + "/arcade/tools/covers/covers.html"; s, eol = _read(p)
+    js = js.replace("\n", eol)
     s = re.sub(r"(// THEME-TABLE-BEGIN[^\n]*\n)[\s\S]*?(// THEME-TABLE-END)", lambda mm: mm[1] + js + mm[2], s)
-    open(p, "w", encoding="utf-8", newline="\n").write(s)
-    g = WT + "/arcade/js/games.js"; s = open(g, encoding="utf-8").read()
+    _write(p, s)
+    g = WT + "/arcade/js/games.js"; s, eol = _read(g)
     n = 0
     for id in list(T) + list(OWN):
         pat = re.compile(r'(id: "' + re.escape(id) + r'"[\s\S]*?color: ")(#[0-9a-fA-F]{6})(")')
         s, k = pat.subn(lambda mm: mm[1] + card(id) + mm[3], s, count=1); n += k
         if not k: print("NO COLOR FOR", id)
-    open(g, "w", encoding="utf-8", newline="\n").write(s)
+    _write(g, s)
     print("wrote", len(T), "themes,", n, "card colours")
 
 def check():
