@@ -244,9 +244,16 @@
   // a part's moving body, and its arrow on top if it has one
   const bodies = (i) => [...document.querySelectorAll(`#parts .part[data-i="${i}"] .pbody, #ui .part-top[data-i="${i}"] .pbody`)];
   function drawJars() {
-    let s = "";
-    jarCols().forEach((c) => { jarIn[c].forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})">${A.marble(m.skin, m.spin, 8)}</g>`; }); });
-    $("jarMarbles").innerHTML = s;
+    // the marbles at rest in the jars: one drawing per marble look (four turns of its swirl), then a light <use> each,
+    // so a filling jar adds one element per marble
+    let s = "", defs = "";
+    const made = {};
+    jarCols().forEach((c) => { jarIn[c].forEach((m) => {
+      const q = Math.round(((m.spin % 360) + 360) % 360 / 90) % 4, id = `jm-${m.skin}-${q}`;
+      if (!made[id]) { made[id] = 1; defs += `<g id="${id}">${A.marble(m.skin, q * 90, 8)}</g>`; }
+      s += `<use href="#${id}" x="${f1(m.x)}" y="${f1(m.y)}"/>`;
+    }); });
+    $("jarMarbles").innerHTML = (defs ? `<defs>${defs}</defs>` : "") + s;
     $("jarFront").innerHTML = jarCols().map((c) => G.jars[c].front).join("");
   }
   // the heap in the horn: every colour this machine pours
