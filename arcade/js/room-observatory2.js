@@ -853,7 +853,7 @@
         snd.tone(2637, 0, .25, { type: "sine", vol: .08 });
         return;
       }
-      thread(nx[0], nx[1]); chime(at); lit.add(i); at++;
+      host.buzz("light"); thread(nx[0], nx[1]); chime(at); lit.add(i); at++;
       const [x, y] = P(i); burst(x, y, 4);
       drawStars(); replay(starsG.querySelector(`[data-shape="${i}"]`), "sg-pop"); setHint();
       if (at >= steps.length) { busy = true; later(reveal, red ? 250 : 700); }
@@ -884,7 +884,7 @@
         if (!red) later(shooting, 6000);
       };
       skip = end;
-      if (red) { chime(0); chime(2, .3); chime(4, .6); end(); return; }
+      if (red) { host.buzz("success"); chime(0); chime(2, .3); chime(4, .6); end(); return; }
       requestAnimationFrame(() => requestAnimationFrame(() => art.setAttribute("opacity", "1")));
       // each star, left to right, rings a note of a little tune; then the threads shine, the name, a shooting star
       const ord = f.st.map((_, i) => i).sort((a, b) => P(a)[0] - P(b)[0]);
@@ -892,7 +892,7 @@
       const t1 = 600 + ord.length * 260;
       later(() => linesG.querySelectorAll("path").forEach((p, k) => { p.style.animationDelay = (k * .06) + "s"; p.classList.add("sg-shine"); }), t1);
       later(ribbon, t1 + 300);
-      later(() => { snd.notes([[1568, 0, 1], [1319, 1, 1], [1568, 2, 1], [2093, 3, 3]], 200, { type: "sine", vol: .2 }); shooting(true); }, t1 + 600);
+      later(() => { host.buzz("success"); snd.notes([[1568, 0, 1], [1319, 1, 1], [1568, 2, 1], [2093, 3, 3]], 200, { type: "sine", vol: .2 }); shooting(true); }, t1 + 600);
       later(() => { for (let k = 0; k < 6; k++) { const a = k / 6 * Math.PI * 2 + .3, d = RAD * .66; burst(Math.cos(a) * d, Math.sin(a) * d * .82, 4, k % 2 ? st.star : "#f5ecd6"); } }, t1 + 1300);
       later(end, t1 + 3000);
     }
@@ -900,8 +900,8 @@
       const onDome = host.pick("figure").id === f.id;
       row.innerHTML = (onDome ? "" : `<button type="button" class="sg-btn" id="sg-hang">Hang it in the dome</button>`) + `<button type="button" class="sg-btn main" id="sg-next">Next constellation</button>`;
       const hang = row.querySelector("#sg-hang");
-      if (hang) hang.addEventListener("click", () => { host.setPick("figure", f.id); chime(4); chime(6, .15); hang.remove(); host.say(friendG, [`${f.name} is up in the dome now!`]); });
-      row.querySelector("#sg-next").addEventListener("click", () => { host.hush(); load(fi + 1); });
+      if (hang) hang.addEventListener("click", () => { host.buzz("light"); host.setPick("figure", f.id); chime(4); chime(6, .15); hang.remove(); host.say(friendG, [`${f.name} is up in the dome now!`]); });
+      row.querySelector("#sg-next").addEventListener("click", () => { host.buzz("light"); host.hush(); load(fi + 1); });
     }
     // a shooting star across the view now and then: tap it and make a wish
     function shooting(once) {
@@ -917,6 +917,7 @@
     function wish(e) {
       const p = svg.createSVGPoint(); p.x = e.clientX; p.y = e.clientY; const q = p.matrixTransform(view.getScreenCTM().inverse());
       const g = e.target.closest("g"); if (g) g.remove();
+      host.buzz("medium");
       [2093, 2349, 2637, 3136].forEach((fq, k) => snd.tone(fq, k * .07, .6, { type: "sine", vol: .16 }));
       burst(q.x, q.y, 7, "#fff3d6");
       host.say(friendG, ["Make a wish!", "A shooting star! Did you wish?", "Wish granted (probably)!"]);

@@ -1166,7 +1166,7 @@
     const timers = [], later = (f, ms) => timers.push(setTimeout(f, ms));
     function choose(id) {
       const st = steps[step], o = st.list.find((x) => x.id === id); if (!o) return;
-      cur[st.id] = o; pop = KEY[st.id]; paint();
+      host.buzz("light"); cur[st.id] = o; pop = KEY[st.id]; paint();
       if (st.id === "dFrost") snd.notes([[523, 0, .5], [659, .5, .5], [784, 1, .8]], 260);
       else if (st.id === "dSprinkle") [0, .12, .24, .36, .48, .6].forEach((t, i) => snd.tone(1200 + i * 120, .25 + t, .05, { vol: .22 }));
       else if (st.id === "dTopper") { snd.tone(520, .4, .12, { type: "triangle", slide: 380 }); }
@@ -1184,7 +1184,7 @@
       if (b.id === "bk-done") {
         steps.forEach((s) => host.setPick(s.id, cur[s.id].id));
         host.setPick("dMade", "yes"); host.setPick("stand2", "mine");
-        pop = "done"; paint();
+        host.buzz("success"); pop = "done"; paint();
         snd.notes([[523, 0, .5], [659, .5, .5], [784, 1, .5], [1047, 1.5, 1.2]], 200);
         host.say(el.querySelector("#bk-cup"), ["On the middle stand it goes!", "Ta-da! It's on display."], { stay: true });
         b.textContent = "See it in the Bakery"; b.id = "bk-see";

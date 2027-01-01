@@ -995,11 +995,12 @@
         pot.classList.add("pour");
         later(() => { st.classList.add("on"); lv.style.transform = "scale(1)"; }, 480);
         later(() => { st.classList.remove("on"); pot.classList.remove("pour"); $("bn-steam").style.opacity = 1; }, 1900);
-        later(() => { pouring = false; host.sound.notes([[784, 0, 1], [988, 1, 1], [1175, 2, 2]], 220, { vol: .2 }); host.say($("bn-anchor"), [t.tea.note], { stay: 2800 }); }, 2100);
+        later(() => { pouring = false; host.buzz("medium"); host.sound.notes([[784, 0, 1], [988, 1, 1], [1175, 2, 2]], 220, { vol: .2 }); host.say($("bn-anchor"), [t.tea.note], { stay: 2800 }); }, 2100);
       }));
     }
     function choose(id) {
       if (pouring) return;
+      host.buzz("light");
       if (step === "tea") { t.tea = TEAS.find((x) => x.id === id); pour(); return; }
       if (step === "cup") { t.cup = TEACUPS.find((x) => x.id === id); stage(); tiles(); host.sound.tone(660, 0, .14, { vol: .2 }); return; }
       t[id] = !t[id]; stage(); tiles();
@@ -1011,7 +1012,7 @@
       } else host.sound.tone(id === "milk" ? 523 : id === "lemon" ? 880 : 784, 0, .2, { vol: .2 });
     }
     $("bn-done").addEventListener("click", () => {
-      host.setPick("tea", t.tea.id); host.setPick("teacup", t.cup.id);
+      host.buzz("success"); host.setPick("tea", t.tea.id); host.setPick("teacup", t.cup.id);
       ["milk", "sugar", "lemon"].forEach((k) => host.setPick(k, t[k] ? "yes" : "no")); host.setPick("mintleaf", t.mint ? "yes" : "no");
       host.setPick("cup", "mine"); host.sound.notes([[659, 0, 1], [784, 1, 1], [1047, 2, 2]], 200, { vol: .2 }); host.back();
     });

@@ -677,7 +677,7 @@
     const onKart = (x, y) => x > KX - 170 && x < KX + 190 && y > KY - 190 && y < KY + 10;
     function rub(x, y) {
       if (!onKart(x, y)) return;
-      const now = performance.now(), noise = now - lastSound > 160; if (noise) lastSound = now;
+      const now = performance.now(), noise = now - lastSound > 160; if (noise) { lastSound = now; host.buzz("light"); }
       if (tool === "soap") {
         // the lather builds: the more suds already here, the bigger the new bubbles, over a soft foam patch
         const near = suds.filter((b) => Math.hypot(b.x - x, b.y - y) < 30).length, k = Math.min(1.4, 1 + near * .15);
@@ -714,7 +714,7 @@
       if (!done && !mud.length && !suds.length && sparks >= 5) finish();
     }
     function finish() {
-      done = true;
+      done = true; host.buzz("success");
       host.sound.notes([[523, 0, .8], [523, 1, .8], [784, 2, 2]], 240, { type: "square", vol: .12 });
       if (live) { kin.setAttribute("class", "ga-hop"); const gl = add(sparkG, `<path d="M${KX + 40},${KY - 96} h16 l-30,58 h-16Z M${KX + 66},${KY - 96} h7 l-30,58 h-7Z" fill="#e9ddbe" opacity=".5"/>`);
         setTimeout(() => { kin.removeAttribute("class"); gl.remove(); }, 1900); }
@@ -730,7 +730,7 @@
     sv.addEventListener("pointermove", (e) => { if (!down) return; const p = pt2(e); if (!p) return; if (!lastP || Math.hypot(p.x - lastP.x, p.y - lastP.y) > 16) { lastP = p; rub(p.x, p.y); } });
     const up = () => { down = false; lastP = null; };
     sv.addEventListener("pointerup", up); sv.addEventListener("pointercancel", up); sv.addEventListener("pointerleave", up);
-    host.el.querySelectorAll("[data-tool]").forEach((b) => b.addEventListener("click", () => setTool(b.dataset.tool)));
+    host.el.querySelectorAll("[data-tool]").forEach((b) => b.addEventListener("click", () => { host.buzz("light"); setTool(b.dataset.tool); }));
     reset(); setTool("soap");
     return () => { if (ro) ro.disconnect(); };
   }

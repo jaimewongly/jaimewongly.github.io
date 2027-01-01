@@ -1347,10 +1347,10 @@
       booth(false);
       $("st-panel").innerHTML = `<p class="st-msg">Where would you like to go?</p><div class="st-row" id="st-row"></div><div class="st-btns"><button type="button" class="st-btn" id="st-buy">Get a ticket</button></div>`;
       const draw = () => { $("st-row").innerHTML = TRIPS.map((t) => `<button type="button" class="rm-tile${t.id === trip.id ? " on" : ""}" data-id="${t.id}" aria-pressed="${t.id === trip.id}"><span class="rm-tile-pic"><svg viewBox="0 0 80 80" aria-hidden="true">${posterTile(POSTERS.find((p) => p.id === t.id), api)}</svg></span><span class="rm-tile-t">${t.place}</span></button>`).join("");
-        $("st-row").querySelectorAll("[data-id]").forEach((b) => b.addEventListener("click", () => { trip = TRIPS.find((x) => x.id === b.getAttribute("data-id")); host.sound.tone(660, 0, .12, { vol: .18 }); draw(); })); };
+        $("st-row").querySelectorAll("[data-id]").forEach((b) => b.addEventListener("click", () => { trip = TRIPS.find((x) => x.id === b.getAttribute("data-id")); host.buzz("light"); host.sound.tone(660, 0, .12, { vol: .18 }); draw(); })); };
       draw();
       $("st-buy").addEventListener("click", () => {
-        booth(true); host.setPick("trip", trip.id);
+        host.buzz("medium"); booth(true); host.setPick("trip", trip.id);
         host.sound.notes([[523, 0, 1], [659, 1, 1], [784, 2, 1]], 260, { vol: .2 });
         requestAnimationFrame(() => requestAnimationFrame(() => { const tk = $("st-tk"); if (tk) tk.style.transform = "translateY(0)"; }));
         later(() => { host.say($("st-sign"), [`One ticket to ${trip.place}! All aboard, platform one.`], { stay: 3000 }); }, 700);
@@ -1438,10 +1438,10 @@
         if (TH.dusk) { const dk = Math.max(0, Math.min(1, (p - END * .3) / (END * .7))); sky.setAttribute("fill", dk < .5 ? mixC(TH.sky[0], "#c49aa8", dk * 2) : mixC("#c49aa8", TH.sky[1], dk * 2 - 1)); $("st-dusk").setAttribute("opacity", (dk * .5).toFixed(2)); $("st-dusk2").setAttribute("opacity", (dk * .4).toFixed(2)); }
         else sky.setAttribute("fill", mixC(TH.sky[0], TH.sky[1], t));
       };
-      host.sound.tone(880, 0, .45, { type: "sine", vol: .2, slide: 940 }); host.sound.tone(1108, .05, .4, { type: "sine", vol: .14 });
+      host.buzz("medium"); host.sound.tone(880, 0, .45, { type: "sine", vol: .2, slide: 940 }); host.sound.tone(1108, .05, .4, { type: "sine", vol: .14 });
       let t0 = performance.now(), lastClack = 0, done = false;
       const arrive = () => {
-        if (done) return; done = true; cancelAnimationFrame(raf); place(END);
+        if (done) return; done = true; host.buzz("success"); cancelAnimationFrame(raf); place(END);
         const sk = $("st-skip"); if (sk) sk.remove();
         host.sound.notes([[784, 0, 1], [659, 1, 1], [523, 2, 2]], 180, { vol: .2 });
         host.say($("st-sky"), [trip.hello], { stay: 3600 });

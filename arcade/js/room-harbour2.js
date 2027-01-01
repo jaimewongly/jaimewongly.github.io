@@ -1063,7 +1063,7 @@
     let kind = FOODS[0].id;
     el.querySelectorAll("[data-food]").forEach((b) => b.addEventListener("click", () => {
       kind = b.getAttribute("data-food"); el.querySelectorAll("[data-food]").forEach((q) => { const on = q === b; q.classList.toggle("on", on); q.setAttribute("aria-pressed", on); });
-      snd.tone(900, 0, .05, { vol: .15 });
+      host.buzz("light"); snd.tone(900, 0, .05, { vol: .15 });
     }));
     const hint = (t) => { el.querySelector("#hf-hint").textContent = t; };
     // a fish: its group (moved every frame), the wiggle wrapper, its face (turned the way it swims)
@@ -1090,7 +1090,7 @@
     // the food in the water: flakes flutter down, pellets sink to the gravel, shrimp wiggle slowly about
     const bits = [];
     function sprinkle(x, y) {
-      x = clamp(x, 24, TW - 24);
+      x = clamp(x, 24, TW - 24); host.buzz("light");
       const k = FOODS.find((q) => q.id === kind), n = k.id === "pellets" ? 4 : k.id === "shrimp" ? 3 : 6;
       snd.tone(1400, 0, .05, { vol: .2 }); snd.tone(1700, .06, .05, { vol: .2 });
       for (let i = 0; i < n; i++) {
@@ -1132,9 +1132,9 @@
       if (b.bites > 0) return;
       b.g.remove(); bits.splice(bits.indexOf(b), 1);
       if (b.kind === f.fav) {
-        wiggle(f); love(f.x, f.y - f.size * .42); snd.notes([[660, 0, .4], [880, .4, .6]], 300);
+        host.buzz("medium"); wiggle(f); love(f.x, f.y - f.size * .42); snd.notes([[660, 0, .4], [880, .4, .6]], 300);
         const nm = f === fishes[0] ? fi.name : f.p.name, FN = FOODS.find((q) => q.id === f.fav).name.toLowerCase();
-        if (!f.loved) { f.loved = true; hint(`${nm} loves ${FN}!`); if (Math.random() < .6) talk(f, `${nm} loves ${FN}!`, now); }
+        if (!f.loved) { f.loved = true; host.buzz("success"); hint(`${nm} loves ${FN}!`); if (Math.random() < .6) talk(f, `${nm} loves ${FN}!`, now); }
         else if (Math.random() < .25) talk(f, f === fishes[0] ? LINES[Math.floor(Math.random() * LINES.length)] : `${nm} says yum!`, now);
       }
     }
@@ -1199,7 +1199,7 @@
     // a tapped pebble rocks on the gravel and lets out a few small bubbles
     function pebble(pe, x) {
       if (pe && !red) { pe.setAttribute("class", ""); void pe.getBoundingClientRect(); pe.setAttribute("class", "hf-rock"); }
-      blub(x, SAND - 2, 3); snd.tone(rnd(500, 700), 0, .12, { type: "sine", slide: 760, vol: .25 });
+      host.buzz("light"); blub(x, SAND - 2, 3); snd.tone(rnd(500, 700), 0, .12, { type: "sine", slide: 760, vol: .25 });
     }
     svg.addEventListener("click", (e) => {
       startle();

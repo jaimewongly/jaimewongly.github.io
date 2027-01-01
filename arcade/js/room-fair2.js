@@ -970,7 +970,7 @@
     // ---- the toss ----
     function toss(t) {
       const b = hitOf(t), col = RING_COLS[(RINGS - left) % RING_COLS.length];
-      flying = true; left--; handRing(); pegRings(); aim = null;
+      host.buzz("light"); flying = true; left--; handRing(); pegRings(); aim = null;
       const [ex, ey] = endOf(t, b), mx = (START[0] + ex) / 2, my = Math.min(START[1], ey) - 70 - t.p * 40;
       if (snd) snd.hush(0, .22, { freq: 900, q: .7, vol: .08 });
       const fly = $("rt-fly"), dur = reduced ? 0 : 620, t0 = performance.now();
@@ -992,6 +992,7 @@
       requestAnimationFrame(slide);
       const first = !won.some((w) => w.b === b);
       const after = () => {
+        host.buzz("medium");
         if (snd) { snd.tone(1175, 0, .12, { type: "triangle", vol: .16 }); snd.notes([[784, 1, 1], [988, 2, 1], [1175, 3, 2]], 300, { vol: .14 }); }
         cheer();
         if (first) {
@@ -1034,7 +1035,7 @@
     // ---- the win: every prize you won comes down to the counter on a ribbon board, the clowns cheer, a fanfare plays.
     // It is long and showy; a tap skips to the end. Then: put a prize in your room, toss again, or go back. ----
     function show() {
-      ended = true; handRing();
+      ended = true; handRing(); host.buzz("success");
       let prizes = won.slice();
       if (!prizes.length) { const b = bottles.find((x) => x.ri === 1); prizes = [{ b, prize: b.prize, slot: "treat", gift: true }]; }
       const g = $("rt-show"), n = prizes.length, w = Math.min(84, 330 / n), x0 = 195 - (n - 1) * w / 2;

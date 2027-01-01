@@ -400,7 +400,7 @@
     // 1. pet (Jaime 2026-12-27: "hardly animated"): its eyes squeeze shut happily, its ears fold back, its head tilts
     // into your hand, it leans in with a contented little wiggle, and hearts and a sparkle float up
     function pet() {
-      settle(); busy = "pet"; st.pet = true; st.happy = true; drawHam();
+      host.buzz("light"); settle(); busy = "pet"; st.pet = true; st.happy = true; drawHam();
       replay($("pose"), `${NS}-petwig`);
       floaters([heart(258, 214, 1.4, "#e0909a"), sparkle(300, 240, 12), heart(170, 200, 1.1, "#d98490"), heart(224, 160, 1.25, "#e0909a")], 240);
       if (snd) { snd.tone(1320, 0, .09, { vol: .2 }); snd.tone(1760, .11, .12, { vol: .18 }); snd.tone(990, .5, .3, { type: "sine", vol: .14, slide: 1180 }); }
@@ -411,7 +411,7 @@
     // filling up, the snack smaller each time; when it is gone, a last chew, then it thinks of it happily.
     // Without the close-up art (hamster-closeup.js), the old simple munch.
     function feed(id) {
-      settle(); busy = "snack"; const sn = SNACKS.find((x) => x.id === id) || SNACKS[0];
+      host.buzz("light"); settle(); busy = "snack"; const sn = SNACKS.find((x) => x.id === id) || SNACKS[0];
       const g = mk(`<g transform="translate(316 346)"><g class="${m("drop")}"><g id="${NS}bite">${snack(sn.id, 1.25)}</g></g></g>`);
       $("front").appendChild(g);
       if (snd) snd.tone(880, 0, .1, { vol: .14, slide: 660 });
@@ -419,7 +419,7 @@
         st.eat = null; st.munch = false; st.happy = true; drawHam();
         think(`<g transform="translate(-15 0)">${heart(0, 0, .8)}</g><g transform="translate(17 0)">${snack(sn.id, .75)}</g>`, 2600);
         talk([sn.line], 2400);
-        if (snd) { snd.tone(1046, 0, .14, { vol: .16 }); snd.tone(1318, .12, .2, { vol: .14 }); }
+        host.buzz("medium"); if (snd) { snd.tone(1046, 0, .14, { vol: .16 }); snd.tone(1318, .12, .2, { vol: .14 }); }
         later(2600, () => { st.happy = false; drawHam(); busy = null; });
       };
       if (!window.HAMSTER_CLOSEUP) {
@@ -458,7 +458,7 @@
     function setBow(style, col) {
       if (style) host.setPick("hambow", style);
       if (col) { host.setPick("hambowc", col); if (bowOf().bow === "none") host.setPick("hambow", "tie"); }
-      if (busy) settle();
+      host.buzz("light"); if (busy) settle();
       st.happy = true; drawHam(); replay($("pose"), `${NS}-puff`);
       later(1200, () => { st.happy = false; drawHam(); });
       if (snd) { snd.tone(1568, 0, .1, { vol: .14 }); snd.tone(2093, .09, .14, { vol: .1 }); }
@@ -507,7 +507,7 @@
     }
     // 4. a bath in a big teacup: in it hops, bubbles and a gentle scrub, out again, a shake, a towel, fluffy fur
     function bath() {
-      settle(); busy = "bath";
+      host.buzz("light"); settle(); busy = "bath";
       const cupBack = `<g class="${m("cupin")}"><ellipse cx="205" cy="302" rx="112" ry="20" fill="#94b6b2" ${S(3)}/><path d="M118,300 C150,292 260,292 292,300" fill="none" stroke="#b9d6d3" stroke-width="5" stroke-linecap="round"/></g>`;
       const bubbles = [[122, 298, 13], [154, 288, 10], [266, 292, 12], [292, 302, 9], [200, 284, 9], [238, 282, 11]].map(([x, y, r], i) =>
         `<g class="${m("bob")}" style="--dx:${i % 2 ? 6 : -6}px;animation-delay:${(i * .25).toFixed(2)}s"><circle cx="${x}" cy="${y}" r="${r}" fill="#f5ecd6" ${S(2.2)}/><path d="M${x - r * .5},${y - r * .1} A${r * .5},${r * .5} 0 0 1 ${x - r * .05},${y - r * .5}" fill="none" stroke="#94b6b2" stroke-width="2" stroke-linecap="round"/></g>`).join("");
@@ -545,6 +545,7 @@
                 later(reduced ? 1000 : 2000, () => {
                   $("front").innerHTML = ""; st.fluffy = true; st.happy = true; drawHam();
                   replay($("pose"), `${NS}-puff`);
+                  host.buzz("success");
                   talk(["So fluffy!", "Squeaky clean!", "Fresh as a daisy!"], 2400);
                   if (snd) snd.notes([[1046, 0, .5], [1318, .5, .5], [1568, 1, 1]], 180, { vol: .14 });
                   // then the fluff settles back down
@@ -562,7 +563,7 @@
       [784, 8, 1], [988, 9, 1], [1175, 10, 1], [1318, 11, 1], [1175, 12, 1], [1046, 13, 1], [1568, 14, 2]];
     const BASS = [[196, 0, 2], [247, 2, 2], [262, 4, 2], [196, 6, 2], [196, 8, 2], [247, 10, 2], [294, 12, 2], [392, 14, 2]];
     function dance(force) {
-      settle(); busy = "dance"; dances++;
+      host.buzz("medium"); settle(); busy = "dance"; dances++;
       // the surprise: never the first dance; by the third at the latest; then now and then
       const surprise = force === true || (!discoSeen ? dances >= 3 || (dances === 2 && Math.random() < .5) : Math.random() < .35);
       st.happy = true; drawHam();

@@ -799,7 +799,7 @@
         done: "All potted! It's on your bench now." }[step]);
     }
     function scoop() {
-      busy = true; const tr = $("pb-tr"); $("pb-trs").setAttribute("opacity", "0");
+      host.buzz("light"); busy = true; const tr = $("pb-tr"); $("pb-trs").setAttribute("opacity", "0");
       tr.style.transform = "translate(60px,300px) rotate(-10deg)"; $("pb-scoop").setAttribute("opacity", "1");
       snd.hush(0, .25, { freq: 900, vol: .12 });
       later(() => { tr.style.transform = `translate(${PX - 64}px,${BENCH - 110}px) rotate(70deg)`; }, 420);
@@ -807,22 +807,23 @@
       later(() => { tr.style.transform = trHome; $("pb-trs").setAttribute("opacity", ".18"); busy = false; if (soil >= 3) { step = "plant"; opts(); } say(); }, 1250);
     }
     function water() {
-      busy = true; const c = $("pb-can"), d = $("pb-drops");
+      host.buzz("light"); busy = true; const c = $("pb-can"), d = $("pb-drops");
       c.style.transform = `translate(${PX + 92}px,${BENCH - 183}px) rotate(-40deg)`;   // the rose over the pot, the spout tipped down
       later(() => { d.classList.add("on"); snd.hush(0, .7, { freq: 2600, vol: .16 }); }, 520);
       later(() => {
-        d.classList.remove("on"); grown++; drawPlant(true);
+        d.classList.remove("on"); grown++; host.buzz("medium"); drawPlant(true);
         snd.notes(grown === 3 ? [[523, 0, 1], [659, 1, 1], [784, 2, 2]] : [[523, 0, 1], [659, 1, 1]], 300);
       }, 1300);
       later(() => {
         c.style.transform = canHome; busy = false;
-        if (grown >= 3) { step = "done"; host.setPick("pot", pot); host.setPick("potplant", plant); cheer(); snd.notes([[784, 0, 1], [988, 1, 2]], 320); opts(); }
+        if (grown >= 3) { step = "done"; host.setPick("pot", pot); host.setPick("potplant", plant); host.buzz("success"); cheer(); snd.notes([[784, 0, 1], [988, 1, 2]], 320); opts(); }
         say();
       }, 1650);
     }
     svg.addEventListener("click", () => { if (busy) return; if (step === "soil") scoop(); else if (step === "water") water(); });
     $("pb-opts").addEventListener("click", (e) => {
       const b = e.target.closest && e.target.closest("button"); if (!b || busy) return;
+      host.buzz("light");
       if (b.id === "pb-again") { step = "pot"; pot = null; soil = 0; plant = null; grown = 0; drawPot(); drawPlant(); opts(); say(); snd.tone(587, 0, .12); return; }
       if (b.getAttribute("data-pot")) { pot = b.getAttribute("data-pot"); if (step === "pot") step = "soil"; drawPot(true); opts(); say(); snd.tone(523, 0, .12); return; }
       if (b.getAttribute("data-plant")) { plant = b.getAttribute("data-plant"); grown = 0; step = "water"; drawPlant(true); opts(); say(); snd.tone(659, 0, .14); }

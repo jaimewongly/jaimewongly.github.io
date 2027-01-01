@@ -304,6 +304,8 @@
       pick: (slotId) => api().pick(slotId), setPick: (slotId, optId) => R.setPick(room, slotId, optId),
       say: (anchor, lines, o) => say(anchor, lines, Object.assign({ key: "act" }, o || {}), $("rm-act")),
       hush: () => hush(),
+      // a tiny haptic tap for the iPhone app (window.cozyHaptic: "light", "medium", "success"); silent on the website
+      buzz: (k) => { try { if (window.cozyHaptic) window.cozyHaptic(k); } catch (x) { /* fine */ } },
       back: () => { location.href = roomUrl; },
       // fit(box, svg, { w, h, maxH }): the scene picture fills its box. The scene is drawn in 0 0 w h; where the box
       // is taller than that (a phone held upright), the picture grows UPWARD to at most maxH tall (draw the wall or

@@ -1255,7 +1255,7 @@
       if (mood >= 1) host.setPick("mood", "happy");
     }
     function stroke() {
-      strokes++;
+      host.buzz("light"); strokes++;
       setMood(strokes >= 4 ? 2 : 1);
       happy();
       [[-40, 150], [0, 140], [40, 150]].forEach(([dx, y], i) => float(`<path d="${heartPath(165 + dx, y, 2.2)}" fill="#c98478" ${S(2)}/>`, 165 + dx, y, dx * .4, i * .15));
@@ -1266,7 +1266,7 @@
     }
     function hum() {
       if (humming) return;
-      humming = true; $("ca-hum").disabled = true;
+      host.buzz("light"); humming = true; $("ca-hum").disabled = true;
       $("ca-cap").textContent = "La la la... a soft lullaby...";
       // a little tune of our own: soft sine notes, slow (it follows the town's sound switch)
       if (snd) snd.notes([[392, 0, 1], [330, 1, 1], [392, 2, 2], [440, 4, 1], [392, 5, 1], [330, 6, 2], [294, 8, 1], [330, 9, 1], [262, 10, 3]], 96, { type: "sine", vol: .22 });
@@ -1280,7 +1280,7 @@
           `<circle cx="226" cy="168" r="7" fill="#f5ecd6" ${S(2.2)}/><circle cx="242" cy="146" r="10" fill="#f5ecd6" ${S(2.2)}/>` +
           `<path d="M250,96 C236,96 232,70 252,64 C250,40 280,30 296,42 C310,22 346,28 350,50 C374,50 382,80 364,92 C376,112 350,130 332,120 C318,138 282,134 276,118 C256,126 238,112 250,96Z" fill="#f5ecd6" ${S(2.6)}/>` +
           `<g transform="translate(304 82)">${dreamArt(dr.id, api)}</g></g>`;
-        $("ca-cap").textContent = dr.text;
+        host.buzz("success"); $("ca-cap").textContent = dr.text;
         if (snd) snd.tone(784, 0, .5, { type: "sine", vol: .12 });
       }, reduced ? 1200 : 4400);
     }
