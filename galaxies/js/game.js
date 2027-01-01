@@ -175,13 +175,11 @@
   // (2026-12-31: its worried brows and sweat drop now sit with the eyes, in the eye layer, where they show)
   const HMM = `<g class="hmm"><path class="wob" d="M-2.4 3.9q.6-.9 1.2 0t1.2 0t1.2 0t1.2 0"/></g>`;
   // the three moods, readable at a glance (2026-12-31, Jaime: after the redesign happy and not-happy looked too alike):
-  //  - happy (exactly right, .on): eyes shut in happy arcs, a big open smile, rosy cheeks, a soft glow round the face;
+  //  - happy (exactly right, .on): its own eyes and a big wide toothy monster grin (Jaime: not the cutesy ^ ^ face);
   //  - unsure (closed in, balanced, wrong shape): sad lids, raised worried brows, a sweat drop, a wobbly mouth;
   //  - growing: its own open eyes and a calm flat mouth.
-  // The face layer holds the mouths; each eye holds its three looks (.lid, .joy, .worry) and wears the same classes.
-  const HALO = `<circle class="halo" r="5.8" fill="url(#joyglow)"/>`;
-  const GLOW = `<defs><radialGradient id="joyglow"><stop offset="0" stop-color="#fffbe8" stop-opacity=".34"/><stop offset=".6" stop-color="#fffbe8" stop-opacity=".14"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient></defs>`;
-  const eyeLooks = (sp, body, brow) => `<g class="joy">${TH.joySvg(sp, sp.fill)}</g><g class="worry">${TH.eyesSvg(sp, body, brow, "worry")}</g>`;
+  // The face layer holds the mouths; each eye holds its two looks (.lid, .worry) and wears the same classes.
+  const eyeLooks = (sp, body, brow) => `<g class="worry">${TH.eyesSvg(sp, body, brow, "worry")}</g>`;
   const specOf = d => TH.species[col[d] % TH.species.length];
   function buildBoard() {
     const W = n * U, svg = $("svg"), D = P.dots.length;
@@ -195,12 +193,12 @@
     for (let i = 1; i < n; i++) grid += `M${i * U} .6V${n * U - .6}M.6 ${i * U}H${n * U - .6}`;
     for (let d = 0; d < D; d++) {
       const [x, y] = eyeXY(d), sp = specOf(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="marks"></g><g class="fin">${HALO}<g class="shut">${TH.smileSvg(sp)}</g><g class="open">${TH.openSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}</g>`;
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="fin"><g class="shut">${TH.grinSvg(sp)}</g><g class="open">${TH.openSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}<g class="marks"></g></g>`;   // marks (noses, freckles) over the wide grin
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
       eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyesSvg(sp, sp.light, sp.fill)}</g>${eyeLooks(sp, sp.light, sp.fill)}</g>`;
     }
-    svg.innerHTML = `${GLOW}<rect class="field" width="${W}" height="${W}"/><path class="grid" d="${grid}"/><g id="bodies"></g><g id="feats"></g><g>${flashes}</g><g>${bads}</g><g>${faces}</g><g>${eyes}</g>`;
+    svg.innerHTML = `<rect class="field" width="${W}" height="${W}"/><path class="grid" d="${grid}"/><g id="bodies"></g><g id="feats"></g><g>${flashes}</g><g>${bads}</g><g>${faces}</g><g>${eyes}</g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
     el = { flash: pick(".flash", "k", n * n), bad: pick(".bad", "k", n * n), face: pick(".face", "d", D), eye: pick(".eye", "d", D), bodies: $("bodies"), feats: $("feats") };
     el.look = el.eye.map(e => [...e.querySelectorAll(".look")]);
@@ -1070,7 +1068,7 @@
       const x = m.eye[0] * U / 2, y = m.eye[1] * U / 2, sp = TH.species[m.col % TH.species.length], full = !!m.fin;
       const r = TH.creature(sp, cells[d], { x: m.eye[0], y: m.eye[1] }, U, 0, 0, full, boxes.filter((_, j) => j !== d), { id: `mh${++miniN}` });
       bodies += r.body; over += r.over;
-      faces += `<g class="face ${m.face || ""}" transform="translate(${x} ${y})"><g class="marks">${TH.marksSvg(sp, full)}</g><g class="fin">${HALO}<g class="shut">${TH.smileSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}</g>`;
+      faces += `<g class="face ${m.face || ""}" transform="translate(${x} ${y})"><g class="fin"><g class="shut">${TH.grinSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}<g class="marks">${TH.marksSvg(sp, full)}</g></g>`;
       eyes += `<g class="eye${m.sel ? " sel" : ""} ${m.face || ""}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-delay:${-d * 1.7}s">${TH.eyesSvg(sp, full ? sp.fill : sp.light, full ? sp.deep : sp.fill)}</g>${eyeLooks(sp, full ? sp.fill : sp.light, full ? sp.deep : sp.fill)}</g>`;
     });
     const rot = b.spin ? ` transform="rotate(${b.spin.angle} ${b.spin.x} ${b.spin.y})"` : "";
