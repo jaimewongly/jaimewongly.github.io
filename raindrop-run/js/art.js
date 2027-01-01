@@ -63,6 +63,20 @@ window.ART = (function () {
     return `<path d="M${f1(x1)} ${f1(y1)}L${f1(hx)} ${f1(hy)}" stroke="${O}" stroke-width="${f1(8 * w)}" stroke-linecap="round"/><path d="M${f1(x1)} ${f1(y1)}L${f1(hx)} ${f1(hy)}" stroke="${CREAM}" stroke-width="${f1(4 * w)}" stroke-linecap="round"/><path d="${head}" fill="${CREAM}" ${ol(2.2)}/>`;
   };
 
+  // a right-angle arrow sign: cream with a thin brown edge. lines: polylines [[x, y], ...] (they may share a start, as
+  // the crystal's two runs share one stem); each ends in a head pointing the way its last leg goes.
+  const elbow = (lines, w = 1) => {
+    const cut = lines.map((pts) => {
+      const [x2, y2] = pts[pts.length - 1], [x1, y1] = pts[pts.length - 2], a = Math.atan2(y2 - y1, x2 - x1), c = Math.cos(a), n = Math.sin(a);
+      return { pts: pts.slice(0, -1).concat([[x2 - c * 9 * w, y2 - n * 9 * w]]), x2, y2, c, n };
+    });
+    const d = (l) => "M" + l.pts.map(([x, y]) => `${f1(x)} ${f1(y)}`).join("L");
+    let s = cut.map((l) => `<path d="${d(l)}" fill="none" stroke="${O}" stroke-width="${f1(8 * w)}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+    s += cut.map((l) => `<path d="${d(l)}" fill="none" stroke="${CREAM}" stroke-width="${f1(4 * w)}" stroke-linecap="round" stroke-linejoin="round"/>`).join("");
+    return s + cut.map((l) => { const hx = l.x2 - l.c * 9 * w, hy = l.y2 - l.n * 9 * w;
+      return `<path d="M${f1(l.x2 + l.c * 4 * w)} ${f1(l.y2 + l.n * 4 * w)}L${f1(hx - l.n * 8 * w)} ${f1(hy + l.c * 8 * w)}L${f1(hx + l.n * 8 * w)} ${f1(hy - l.c * 8 * w)}Z" fill="${CREAM}" ${ol(2.2)}/>`; }).join("");
+  };
+
   // the pipe: a carved stone pipe straight across the cell, open at both ends (you can see the dark hollow inside),
   // a channel cut along its top so the water shows running through it, an iron band near each end
   function gutter(c, wet) {
@@ -92,7 +106,8 @@ window.ART = (function () {
     s += `<path d="M${X(-30)} -27L${X(-14)} -19.5M${X(18)} -4L${X(26)} -0.5" stroke="${g}" stroke-width="1.8" stroke-linecap="round"/>`;
     s += `<path d="M${X(-46)} -44Q${X(-40)} -51 ${X(-33)} -44Q${X(-28)} -49 ${X(-22)} -41" fill="#8fc070" ${ol(1.8)}/>`;
     if (wet) s += `<path d="M${X(-4)} -24L${X(44)} -2" stroke="${WATER}" stroke-width="5" stroke-linecap="round"/>`;
-    s += arrowIn(-30 * k, -19.5, 36 * k, 11.5, 0.95);
+    // the sign: the drip comes DOWN, turns sharply at the slab and goes out the low side
+    s += elbow([[[-28 * k, -48], [-28 * k, -6], [34 * k, -6]]], 0.95);
     return s;
   }
   // the splitter: a cut crystal standing on its point, its peak parts the drip into two runs down its two faces
@@ -104,7 +119,8 @@ window.ART = (function () {
     s += `<path d="M0 -32L46 2L22 36H-22L-46 2Z" fill="none" ${ol(2.8)}/>`;
     s += `<path d="M-30 -6l8 -6" stroke="#f3edff" stroke-width="3" stroke-linecap="round"/>`;
     if (wet) s += `<path d="M-4 -32L-40 -6M4 -32L40 -6" stroke="${WATER}" stroke-width="4.4" stroke-linecap="round"/>`;
-    s += arrowIn(-10, 20, -40, 20, 0.85) + arrowIn(10, 20, 40, 20, 0.85);
+    // the sign: one arrow comes DOWN from the top, and splits into two right-angle arrows out each side
+    s += elbow([[[0, -48], [0, 20], [-38, 20]], [[0, 20], [38, 20]]], 0.85);
     return s;
   }
   // the basin: a round stone basin that catches a stream, chisel marks round its side
@@ -139,15 +155,19 @@ window.ART = (function () {
   }
 
   /* ---------- the cave's own things ---------- */
-  // a boulder: a rounded lump of blue-grey rock with a light side, a crack and a pebble beside it
+  // a little pond (was a boulder, 2026-12-31): a round stone dish set in the floor with a flat pool of water inside, a
+  // rim all round and a pebble or two beside it, so a drip that lands here clearly stays here. v picks the pebbles.
   function rock(v) {
-    const shapes = ["M-32 26C-38 6-24-22 0-24C22-26 36-6 32 26Z", "M-30 26C-34 2-18-24 4-22C26-20 36 4 30 26Z", "M-34 26C-34 0-22-18-2-20C18-24 36-8 34 26Z"];
+    const px = [[-36, 30], [36, 30], [-34, 28]][v % 3], rw = [-12, 0, 10][v % 3];
     return tile(TILE_FIX, false, TILE_FIX_LIP) + `<rect x="${-T}" y="${-T}" width="${2 * T}" height="${2 * T}" rx="13" fill="none" stroke="${O}" stroke-width="2.4"/>` +
-      `<ellipse cx="0" cy="28" rx="34" ry="5" fill="#1d2b4c"/>` +
-      `<path d="${shapes[v % 3]}" fill="#6f7fa6" ${ol(2.6)}/>` +
-      `<path d="M-22 4C-20 -10 -10 -16 0 -17" fill="none" stroke="#8d9cc2" stroke-width="6" stroke-linecap="round"/>` +
-      `<path d="M8 -4l6 10l-4 8M18 -12l6 -2" fill="none" stroke="#56658c" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<ellipse cx="${[-34, 34, -32][v % 3]}" cy="30" rx="6" ry="4.4" fill="#7f8db2" ${ol(2)}/>`;
+      `<ellipse cx="0" cy="30" rx="38" ry="6" fill="#1d2b4c"/>` +
+      `<path d="M-38 8V16Q-38 34 0 34Q38 34 38 16V8Z" fill="#56658c" ${ol(2.6)}/>` +
+      `<path d="M-30 20Q-24 28 -12 29" fill="none" stroke="#8d9cc2" stroke-width="4" stroke-linecap="round"/>` +
+      `<ellipse cx="0" cy="8" rx="38" ry="24" fill="#8d9cc2" ${ol(2.6)}/>` +
+      `<ellipse cx="0" cy="8" rx="29" ry="16" fill="${WATER}" ${ol(2.2)}/>` +
+      `<path d="M-19 6Q-12 2 -5 6M6 12Q13 8 20 12" fill="none" stroke="#e4f8fd" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="M-34 -4l5 -3M28 -8l5 3M${rw} -16l0 3" fill="none" stroke="#6f7fa6" stroke-width="2.4" stroke-linecap="round"/>` +
+      `<ellipse cx="${px[0]}" cy="${px[1]}" rx="6" ry="4.4" fill="#7f8db2" ${ol(2)}/>`;
   }
   // a face (happy when watered, a sleepy wait as a bud, sad when dry, worried when flooded)
   function face(cx, cy, mood, k = 1) {
@@ -415,7 +435,7 @@ window.ART = (function () {
     if (to === "WE") return "M0 -50V-36";   // the crystal: onto its peak (the two branches are splitBranches)
     // it stops here: in the pool, on the lantern or Baba, in the basin, or on a boulder or a piece's back
     if (from === "N") {
-      const y = to === "drink" ? -26 : to === "splash" ? -30 : to === "catch" ? -22 : type === "#" ? -26 : type === "G" ? -24 : type === "S" ? -36 : -36;
+      const y = to === "drink" ? -26 : to === "splash" ? -30 : to === "catch" ? -22 : type === "#" ? -8 : type === "G" ? -24 : type === "S" ? -36 : -36;
       return `M0 -50V${y}`;
     }
     const k = to === "drink" ? 0.55 : to === "catch" ? 0.62 : 0.5;
@@ -424,7 +444,7 @@ window.ART = (function () {
   const splitBranches = () => [`M0 -36L-50 ${SY}`, `M0 -36L50 ${SY}`];
   // where the little puddle goes when a stream stops on something
   function stopSpot(seg, type) {
-    if (seg.from === "N") return type === "#" ? [0, -24] : type === "G" ? [0, -22] : type === "S" ? [0, -34] : [0, -34];
+    if (seg.from === "N") return type === "#" ? [0, 6] : type === "G" ? [0, -22] : type === "S" ? [0, -34] : [0, -34];
     return [(seg.from === "W" ? -50 : 50) * 0.42, 6];
   }
 

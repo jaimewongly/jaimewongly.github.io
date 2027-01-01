@@ -99,7 +99,7 @@
 
   // the tip line under each lesson garden names its new thing (it stays until the first move)
   const LESSON_TIP = ["The dotted drops show where the drips fall. Put a ledge in their path to turn them to the flower.",
-    "Each flower wants just one stream, and the lanterns stay dry.", "Boulders just stop the water. That's fine.",
+    "Each flower wants just one stream, and the lanterns stay dry.", "A little pond just holds the water. That's fine.",
     "Baba is asleep for the winter. Keep him dry too.", "A stone pipe carries water sideways: a ledge can pour into it.",
     "Pieces with screws are already in place. Work round them."];
   const lessonOf = (p) => (Number.isInteger(p && p.lesson) ? p.lesson : null);
@@ -396,7 +396,7 @@
   }
   function explain(i) {
     const c = game.puzzle.cells[i];
-    const say = { "#": "A boulder: water that lands on it just stops.", F: "A cave flower: it wants exactly one stream of drips.",
+    const say = { "#": "A little pond: water that lands in it just stays there.", F: "A cave flower: it wants exactly one stream of drips.",
       X: "A candle lantern: keep the drips off it!", C: "Baba, asleep for the winter: keep the drips off him!" }[c];
     if (say) tip(say, 3200);
     else if (Rain.isPiece(c)) tip(`That ${NAME[c]} is screwed down: it stays where it is.`, 3200);
@@ -795,16 +795,16 @@
   // each thing: its picture (a 100-unit cell, with arrows for what it does to the rain), its name and one line
   const THING = {
     leaf: { name: "Ledge", say: "A drip from above runs down it, out the low end, then falls again from the next spot.",
-      pic: () => `<g transform="translate(-58 0) scale(0.92)">${ART.piece("L", "wet")}${arrow("M0 -60V-30L-36 -10")}${head(-40, -8, 150)}</g><g transform="translate(58 0) scale(0.92)">${ART.piece("R", "wet")}${arrow("M0 -60V-30L36 -10")}${head(40, -8, 30)}</g>`, wide: true },
+      pic: () => `<g transform="translate(-58 0) scale(0.92)">${ART.piece("L", "wet")}</g><g transform="translate(58 0) scale(0.92)">${ART.piece("R", "wet")}</g>`, wide: true },
     gutter: { name: "Stone pipe", say: "Water that runs into an open end flows through it, either way. Drips from above just stop on it.", wide: true,
       pic: () => `<g transform="translate(-50 0)">${ART.piece("R", "wet")}</g><g transform="translate(50 0)">${ART.piece("G", "wet")}</g>${run("M-50 -64V-30L-12 -8H96", 0)}${head(98, -4, 0)}` },
     splitter: { name: "Crystal", say: "Parts a drip from above into two streams, one down each side.",
-      pic: () => `${ART.piece("S", "wet")}${run("M0 -62V-38L-42 -10", 0)}${run("M0 -38L42 -10", 0)}${head(-45, -8, 146)}${head(45, -8, 34)}` },
+      pic: () => ART.piece("S", "wet") },
     bucket: { name: "Stone basin", say: "Catches a stream you don't need, so it can't splash anything below.", pic: () => `${ART.piece("B", "wet", false, true)}${arrow("M0 -62V-30")}${head(0, -28, 90)}` },
     flower: { name: "Cave flower", say: "Wants exactly one stream. Two flood it.", pic: () => `${ART.flowerBed(1, 1)}${arrow("M0 -62V-42")}${head(0, -40, 90)}` },
     lantern: { name: "Candle lantern", say: "Keep the drips off it.", pic: () => ART.lantern() },
     caterpillar: { name: "Baba, asleep", say: "Our black bear is sleeping the winter away. Keep the drips off him too.", pic: () => ART.caterpillar() },
-    rock: { name: "Boulder", say: "Water that reaches it just stops. That's fine.", pic: () => `${ART.rock(0)}${arrow("M0 -62V-30")}${stop(0, -24)}` },
+    rock: { name: "Little pond", say: "Water that reaches it collects there and stops. That's fine.", pic: () => `${ART.rock(0)}${arrow("M0 -62V-12")}${head(0, -10, 90)}` },
     screwed: { name: "Bolted-down piece", say: "Already in place. It works like a normal piece, but can't be moved.", pic: () => ART.piece("R", "dry", true) },
     edge: { name: "Off the edge", say: "Water that runs off the side or into the pond is fine.", pic: () => `${ART.slot(1)}${arrow("M0 -62V40")}${head(0, 42, 90)}` },
   };
