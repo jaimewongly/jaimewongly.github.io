@@ -191,6 +191,9 @@
     G.jars = {}; jarCols().forEach((c) => { G.jars[c] = A.bigJar(G.cx(c), G.jarTop, L.jars[c]); });
     back += jarCols().map((c) => G.jars[c].back).join("");
     L.cells.forEach((c, i) => { if (c.gap) back += A.socket(G.cx(c.c), G.cy(c.r), U, i === hintGap && mode === "play"); });
+    // one drawing per marble look this machine streams (four turns of its swirl), for the marbles at rest in the jars
+    const looks = [...new Set(L.classes.filter((k) => k !== LV.OTHER).map((k) => GSKIN[k]).concat(L.rainbow ? OTHER_SKINS : []))];
+    back += `<defs>${looks.map((sk) => [0, 1, 2, 3].map((q) => `<g id="jm-${sk}-${q}">${A.marble(sk, q * 90, 8)}</g>`).join("")).join("")}</defs>`;
     $("bg").innerHTML = back;
     let parts = "", ui = "";
     L.cells.forEach((c, i) => {
@@ -251,16 +254,14 @@
   // a part's moving body, and its arrow on top if it has one
   const bodies = (i) => [...document.querySelectorAll(`#parts .part[data-i="${i}"] .pbody, #ui .part-top[data-i="${i}"] .pbody`)];
   function drawJars() {
-    // the marbles at rest in the jars: one drawing per marble look (four turns of its swirl), then a light <use> each,
-    // so a filling jar adds one element per marble
-    let s = "", defs = "";
-    const made = {};
+    // the marbles at rest in the jars: a light <use> each of the drawings made with the board (jarDefs), so a filling
+    // jar adds one element per marble
+    let s = "";
     jarCols().forEach((c) => { jarIn[c].forEach((m) => {
-      const q = Math.round(((m.spin % 360) + 360) % 360 / 90) % 4, id = `jm-${m.skin}-${q}`;
-      if (!made[id]) { made[id] = 1; defs += `<g id="${id}">${A.marble(m.skin, q * 90, 8)}</g>`; }
-      s += `<use href="#${id}" x="${f1(m.x)}" y="${f1(m.y)}"/>`;
+      const q = Math.round(((m.spin % 360) + 360) % 360 / 90) % 4;
+      s += `<use href="#jm-${m.skin}-${q}" x="${f1(m.x)}" y="${f1(m.y)}"/>`;
     }); });
-    $("jarMarbles").innerHTML = (defs ? `<defs>${defs}</defs>` : "") + s;
+    $("jarMarbles").innerHTML = s;
     $("jarFront").innerHTML = jarCols().map((c) => G.jars[c].front).join("");
   }
   // the heap in the horn: every colour this machine pours
