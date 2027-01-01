@@ -95,11 +95,12 @@ window.MR_ART = (() => {
   // ---------------------------------------------------------------- the machine parts
   // Each takes the way in (W or N) and out (E or S) and returns { svg, route }: route is the marble's path through it.
   const PARTS = {
-    // the big sweet jar every marble pours out of (out to the right)
+    // the brass horn every marble pours out of (out to the right): a wide bell mouth heaped with marbles, a neck and a
+    // bend into the machine (the show wagon, 2026-12-31: replaces the big sweet jar)
     hop() {
       let s = pipe("M0 -8V0Q0 10 10 10H46", C.brass, 18) + collar(30, 10) + L("M16 4V16", C.brassD, 1.5);
-      s += P("M-36 -40H36V-22Q36 -6 20 -6H-20Q-36 -6 -36 -22Z", C.glass) + `<path d="M22 -38H34V-22Q34 -10 22 -8Z" fill="${C.glassD}"/>` + P("M-36 -40H36V-22Q36 -6 20 -6H-20Q-36 -6 -36 -22Z", "none");
-      s += R(-40, -47, 80, 9, C.red, 4, 2.4) + [-28, -14, 0, 14, 28].map((x) => Ci(x, -42.5, 2, CREAM, 0)).join("");
+      s += P("M-34 -34Q-14 -28 -9 -6H9Q14 -28 34 -34Z", C.brass, 2.6) + `<path d="M18 -31Q11 -24 8 -8H4Q7 -24 14 -31Z" fill="${C.brassD}"/>` + R(-11, -10, 22, 7, C.brassL, 2, 2);
+      s += `<ellipse cx="0" cy="-34" rx="35" ry="8" fill="${C.brassL}" stroke="${O}" stroke-width="2.6"/><ellipse cx="0" cy="-34" rx="28" ry="5" fill="#8a5a2e" stroke="${O}" stroke-width="1.8"/>`;
       return { svg: s, route: [[0, -22], [0, 0], ...quad([0, 0], [0, PY], [10, PY], 4), [44, PY]] };
     },
     // a brass rail on legs: the marble rolls along the top (left to right)
@@ -184,8 +185,8 @@ window.MR_ART = (() => {
     const p = PARTS[kind](i, o, extra && extra.colour);
     return { svg: mir ? `<g transform="scale(-1 1)">${p.svg}</g>` : p.svg, route: mir ? p.route.map(([x, y]) => [-x, y]) : p.route };
   }
-  // where the marbles heap up inside the sweet jar (for the hopper's own drawing, before mirroring)
-  const HEAP = [[-21, -14], [-5, -13], [11, -14], [25, -17], [-14, -27], [2, -27], [18, -28]];
+  // where the marbles heap up in the horn's mouth (for the hopper's own drawing, before mirroring)
+  const HEAP = [[-20, -36], [-7, -37], [6, -37], [19, -36], [-13, -45], [0, -46], [13, -45]];
 
   // ---------------------------------------------------------------- the board, the gap sockets, the jars
   function frame(w, h) {
