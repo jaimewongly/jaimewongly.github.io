@@ -200,7 +200,10 @@
     let s = `<rect width="${w}" height="${h}" fill="#a9dcf2"/><rect y="${f(groundY - 60)}" width="${w}" height="60" fill="#c3e8f5"/>`;
     const sx = Math.max(8, gx - 120), ex = Math.min(w - 8, gx + gw + 150);
     // the sun: low in the left sky, between the title and the stall post
-    s += sunSVG(Math.max(56, sx - 42), gy + 34, 1.5);
+    {   // the sun: upper right over open sky, only where there is sky beyond the gophers (never over a chip or a friend)
+      const tile = gw / (OPTS.cols || 8), free = w - (gx + gw + tile * 2.6);
+      if (g && free >= 64) s += sunSVG(w - free / 2, 84, 0.95);
+    }
     s += cloud(w * .12, groundY - 26, .62) + cloud(w * .9, groundY - 66, .72) + cloud(w * .955, gy + 18, .5);
     // far hills, then a soft orchard line
     let far = `M0 ${groundY - 18}`;
@@ -240,10 +243,10 @@
     // the counter: painted mint panels under a wooden top rail (wood is the trim, not the whole stand)
     const cy = Math.round(gy + gh * .62);
     const cx0 = sx + 13, cx1 = ex - 13;
-    s += `<rect x="${cx0}" y="${cy}" width="${cx1 - cx0}" height="${roadY - cy + 1}" fill="#a9dcc4"/>`;
+    s += `<rect x="${cx0}" y="${cy}" width="${cx1 - cx0}" height="${roadY - cy + 1}" fill="#a3c48a"/>`;
     const pw = 46;
     for (let x = cx0 + 6; x + pw <= cx1 - 4; x += pw + 6) {
-      s += `<rect x="${x}" y="${cy + 12}" width="${pw}" height="${roadY - cy - 20}" rx="3" fill="#bde6d2"/>` +
+      s += `<rect x="${x}" y="${cy + 12}" width="${pw}" height="${roadY - cy - 20}" rx="3" fill="#aecd95"/>` +
         `<path d="M${x + pw} ${cy + 13}V${roadY - 8}H${x + 1}" fill="none" stroke="#86c3a8" stroke-width="2.4"/>`;
     }
     s += `<rect x="${cx0}" y="${roadY - 7}" width="${cx1 - cx0}" height="8" fill="#93ccb2"/>`;
@@ -251,7 +254,7 @@
     s += `<rect x="${sx + 5}" y="${cy - 7}" width="${ex - sx - 10}" height="10" rx="3" fill="#dcaa6e" stroke="${O}" stroke-width="2"/>` +
       `<path d="M${sx + 8} ${cy}H${ex - 8}" stroke="#b9854c" stroke-width="2.4"/>`;
     // the canopy: cherry and cream, scalloped, with a shade band under the valance
-    const SW = 30, band = 24;
+    const SW = 30, band = 11;
     let canopy = "";
     for (let x = -SW / 2, i = 0; x < w; x += SW, i++) {
       const c = i % 2 ? "#fbf0da" : "#e2544c";
@@ -292,10 +295,10 @@
     for (const [ax, ay, bx, by] of [[x - p + 3, y - p + 3, x - 2, y - 2], [x + w + p - 3, y - p + 3, x + w + 2, y - 2], [x - p + 3, y + h + p - 3, x - 2, y + h + 2], [x + w + p - 3, y + h + p - 3, x + w + 2, y + h + 2]]) { ctx.moveTo(ax, ay); ctx.lineTo(bx, by); }
     ctx.stroke();
     // the play mat: calm sky teal so the beige tubes and the juice pop
-    ctx.fillStyle = "#b3dbe4"; rr(ctx, x - 2, y - 2, w + 4, h + 4, 6); ctx.fill();
+    ctx.fillStyle = "#8fc9c4"; rr(ctx, x - 2, y - 2, w + 4, h + 4, 6); ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = O; ctx.stroke();
-    const cs = h / 7 > 20 ? h / Math.round(h / 40) : 40;
-    ctx.fillStyle = "#bfe2ea";
+    const cs = w / (OPTS.cols || 8);
+    ctx.fillStyle = "#80bdb8";
     for (let gy = y; gy < y + h - 1; gy += cs) for (let gx = x; gx < x + w - 1; gx += cs) { rr(ctx, gx + 2, gy + 2, cs - 4, cs - 4, 5); ctx.fill(); }
     ctx.restore();
   }
@@ -340,7 +343,7 @@
   function casing(ctx, mask) {
     const p = path2(wholeD(mask));
     ctx.lineCap = "round"; ctx.lineJoin = "round";
-    ctx.strokeStyle = O; ctx.lineWidth = TW; ctx.stroke(p);
+    ctx.strokeStyle = O; ctx.lineWidth = TIN + (TW - TIN) * 1.25; ctx.stroke(p);   // outline 1.25x (Picky)
     ctx.strokeStyle = SHELL_D; ctx.lineWidth = TIN; ctx.stroke(p);
     if (OPTS.casing) { ctx.strokeStyle = SHELL; ctx.lineWidth = TIN - 3; ctx.stroke(p); ctx.strokeStyle = CHANNEL; ctx.lineWidth = CH_W; ctx.stroke(p); }
     else { ctx.strokeStyle = SHELL; ctx.lineWidth = TIN - 4.4; ctx.stroke(p); ctx.strokeStyle = "#fffaf0"; ctx.lineWidth = BAND; ctx.stroke(p); }
@@ -407,21 +410,19 @@
   function sludgeSVG() {
     return `<g transform="translate(20 21)">` +
       `<ellipse cx="0" cy="9.6" rx="11" ry="2.4" fill="#5a3b2e" opacity=".18"/>` +
-      `<path d="M-11 2C-13-5-7.6-10-2.8-9.2C0-12 6.6-11.4 8.6-7.6C13-5.6 13 1 10.4 4C11.2 8.4 4.8 10.6 0 9.2C-4.8 11.4-11.2 8.8-10.4 4.6C-12.6 3.8-12 2.6-11 2Z" fill="#8f7f63"/>` +
+      `<path d="M-11 2C-13-5-7.6-10-2.8-9.2C0-12 6.6-11.4 8.6-7.6C13-5.6 13 1 10.4 4C11.2 8.4 4.8 10.6 0 9.2C-4.8 11.4-11.2 8.8-10.4 4.6C-12.6 3.8-12 2.6-11 2Z" fill="#8d8273"/>` +
       `<path d="M10.4 4C11.2 8.4 4.8 10.6 0 9.2C4.4 7.6 8 5.4 8.6.6Z" fill="#6f604b"/>` +
       `<path d="M-11 2C-13-5-7.6-10-2.8-9.2C0-12 6.6-11.4 8.6-7.6C13-5.6 13 1 10.4 4C11.2 8.4 4.8 10.6 0 9.2C-4.8 11.4-11.2 8.8-10.4 4.6C-12.6 3.8-12 2.6-11 2Z" fill="none" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>` +
-      `<circle cx="-4.6" cy="-2.6" r="3" fill="#6a5b47"/><circle cx="4" cy="2.6" r="2.4" fill="#6a5b47"/><circle cx="-1" cy="5" r="1.4" fill="#6a5b47"/>` +
-      `<circle cx="4.6" cy="-4.6" r="1.3" fill="#ad9e83"/></g>`;
+      `</g>`;
   }
   function sludge(ctx, x, y, s, t) {
     const e = image("sludge", "0 0 40 40", s, s, sludgeSVG);
     ctx.save();
     blit(ctx, e, x, y, s, s);
-    const k = s / 40, wob = Math.sin((t || 0) * 2.2) * 1.2;
-    ctx.translate(x + s * .76 + wob * k, y + s * .04);
-    ctx.scale(k, k);
-    ctx.strokeStyle = O; ctx.lineWidth = 1.7; ctx.lineCap = "round";
-    ctx.beginPath(); ctx.moveTo(0, 11); ctx.bezierCurveTo(-3.6, 8.4, 3.6, 5.6, 0, 3); ctx.bezierCurveTo(-3.6, .4, 2.8, -2.4, 0, -5); ctx.stroke();
+    const k = s / 40;   // a short, flat wavy "murky" mark across the blob (no rising smoke)
+    ctx.translate(x + s / 2, y + s * .5); ctx.scale(k, k);
+    ctx.strokeStyle = "#5a4a38"; ctx.lineWidth = 1.6; ctx.lineCap = "round";
+    ctx.beginPath(); ctx.moveTo(-6, 0); ctx.quadraticCurveTo(-3, -2.4, 0, 0); ctx.quadraticCurveTo(3, 2.4, 6, 0); ctx.stroke();
     ctx.restore();
   }
 
@@ -445,7 +446,8 @@
       `<g transform="translate(0 7)">${fr(.8)}</g></g>`;
     if (marksOn()) s += `<circle cx="30" cy="35" r="6.4" fill="${J}" stroke="${O}" stroke-width="1.5"/>` + markSVG(c, 30, 35, 3.6);
     // brass spigot with a little lever
-    s += `<path d="M48 32H68" stroke="${O}" stroke-width="9.4" stroke-linecap="round"/><path d="M48 32H68" stroke="#e7c677" stroke-width="5.6" stroke-linecap="round"/>` +
+    s += `<path d="M46 32H70" stroke="${O}" stroke-width="22"/><path d="M46 32H70" stroke="${J}" stroke-width="17.6"/><path d="M46 36.6H70" stroke="${JD}" stroke-width="3" opacity=".5"/>` +
+      `<rect x="63" y="19.6" width="7" height="24.8" rx="1.6" fill="#e7c677" stroke="${O}" stroke-width="1.8"/><path d="M66.5 21.6V42.4" stroke="#c9a050" stroke-width="1.4"/>` +
       `<path d="M50 34.4H66" stroke="#c9a050" stroke-width="1.8" stroke-linecap="round"/>` +
       `<path d="M57 28V20.6" stroke="${O}" stroke-width="4.6" stroke-linecap="round"/><path d="M57 28V20.6" stroke="#e7c677" stroke-width="2" stroke-linecap="round"/>` +
       `<circle cx="57" cy="19.4" r="3.2" fill="${J}" stroke="${O}" stroke-width="1.5"/>`;
@@ -525,8 +527,8 @@
         ctx.beginPath(); ctx.moveTo(-hwTop + 3, top - 5); ctx.quadraticCurveTo(-3, top + 2, -2, lvl); ctx.stroke();
       }
     }
-    if (band) {   // drawn over the juice, with its own outline, so it always reads
-      const y0 = -24, y1 = -17;
+    if (band) {   // drawn over the juice, with its own outline, so it always reads: about a third of the glass
+      const y0 = -30, y1 = -18;
       ctx.fillStyle = col(band);
       ctx.beginPath(); ctx.moveTo(-wAt(y0) - 1.2, y0); ctx.lineTo(-wAt(y1) - 1.2, y1); ctx.lineTo(wAt(y1) + 1.2, y1); ctx.lineTo(wAt(y0) + 1.2, y0); ctx.closePath(); ctx.fill();
       ctx.strokeStyle = O; ctx.lineWidth = 1.2; ctx.stroke();
@@ -535,6 +537,10 @@
     ctx.strokeStyle = O; ctx.lineWidth = 2; ctx.lineJoin = "round"; ctx.stroke(glassP);
     ctx.beginPath(); ctx.moveTo(-hwBot - .3, bot - 4.5); ctx.lineTo(hwBot + .3, bot - 4.5); ctx.lineWidth = 1.1; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(0, top, hwTop, 2, 0, 0, Math.PI * 2); ctx.lineWidth = 1.5; ctx.stroke();
+    if (band) {   // the small fruit(s) of the order on the glass front, like the barrel tops; a mix shows both
+      const fr = MIXOF[band] || [], n = fr.length, sz = n > 1 ? 9.5 : 12;
+      fr.forEach((fc, i) => { const fx = n > 1 ? (i ? 4.6 : -4.6) : 0, e = image(`gfruit|${fc}`, "-13 -13 26 26", sz * k, sz * k, () => (FRUIT[fc] ? FRUIT[fc](1) : "")); blit(ctx, e, fx - sz / 2, -11.5 - sz / 2, sz, sz); });
+    }
     if (marksOn() && colour && !yucky) markCanvas(ctx, colour, 0, (inTop + inBot) / 2 + 2, MIXOF[colour] && MIXOF[colour].length > 1 ? 3.2 : 4);
     ctx.restore();
   }

@@ -487,9 +487,10 @@
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
     const st = $("stage").getBoundingClientRect();   // the play area under the title strip
-    const s = Math.floor(Math.max(16, Math.min((st.height - 4) / R, (st.width - 4) / (C + 5.1), 80)));
-    const total = s * (C + 5.1), x0 = Math.round(st.left + (st.width - total) / 2);
-    L = { w, h, s, top: st.top, tx: x0, gx: x0 + Math.round(s * 1.7), gy: Math.round(st.top + (st.height - s * R) / 2) };
+    // taps column 1.45 tiles, the gophers' column 2.6 tiles; room under the board for the bottom patience bar
+    const s = Math.floor(Math.max(16, Math.min((st.height - 18) / R, (st.width - 4) / (C + 4.05), 80)));
+    const total = s * (C + 4.05), x0 = Math.round(st.left + (st.width - total) / 2);
+    L = { w, h, s, top: st.top, tx: x0, gx: x0 + Math.round(s * 1.45), gy: Math.round(st.top + Math.max(4, (st.height - 18 - s * R) / 2 + 4)) };
     L.cx = L.gx + C * s;
   }
   const ART = () => window.JJArt || {};
@@ -602,19 +603,29 @@
       } else art("tap", bx, by, bw, bh, name, pouring, t);
     });
     // friends
-    const gw = Math.round(s * 0.72), gh = Math.round(s * 0.95), cs = Math.round(s * 1.45);
+    const gw = Math.round(s * 0.72), gh = Math.round(s * 0.95), cs = Math.round(s * 1.35);
+    ctx.save(); ctx.fillStyle = "#e7c677"; ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 1.8;   // the same small brass nub on every row
+    for (let r = 0; r < R; r++) { rr(cx + 1, gy + (r + 0.5) * s - s * 0.15, 7, s * 0.3, 2.5); ctx.fill(); ctx.stroke(); }
+    ctx.restore();
     for (let sl = 0; sl < NS; sl++) {
       const c = G.slots[sl], yc = gy + (SLOT_ROWS[sl] + 0.5) * s;
-      ctx.save(); ctx.fillStyle = "#7a4e32"; rr(cx, yc - s * 0.12, 8, s * 0.24, 3); ctx.fill(); ctx.restore();   // the outlet spout
       if (!c) continue;
+      {   // a short brass spout from this row's nub over the rim of the glass
+        const gX0 = cx + 10, gY0 = Math.round(yc - gh / 2);
+        ctx.save(); ctx.lineJoin = "round"; ctx.lineCap = "round";
+        const sp = () => { ctx.beginPath(); ctx.moveTo(cx + 7, yc); ctx.lineTo(cx + 12, yc); ctx.lineTo(cx + 12, gY0 - 7); ctx.lineTo(gX0 + gw * 0.5, gY0 - 7); ctx.lineTo(gX0 + gw * 0.5, gY0 - 2); };
+        sp(); ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 8; ctx.stroke(); sp(); ctx.strokeStyle = "#e7c677"; ctx.lineWidth = 4.4; ctx.stroke();
+        ctx.restore();
+      }
       const slide = c.leaveAt ? Math.max(0, (t - (c.leaveAt - 0.45)) / 0.45) : Math.max(0, 1 - (t - c.at) / 0.35);
       ctx.save(); ctx.globalAlpha = 1 - slide; ctx.translate(slide * s * 1.5, 0);
       const gX = cx + 10, gY = Math.round(yc - gh / 2);
       art("glass", gX, gY, gw, gh, c.fill > 0 ? c.juice : c.order, c.fill, c.yucky);
-      if (c.fill > 0) { ctx.save(); ctx.fillStyle = hex(c.order); ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gX + gw / 2, gY - 5, 5, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
-      const cX = gX + gw + 4, cY = Math.max(L.top + 2, Math.min(L.h - cs - 10, Math.round(yc - cs / 2 - 4)));   // never under the title strip
+      // one locked unit: the glass on its shelf level with the outlet row, the gopher beside it with its chin just over
+      // the rim (pushed down only where the title strip is), the patience bar right under the shelf
+      const cX = gX + gw + 2, cY = Math.max(L.top + 2, Math.round(gY - cs * 0.55 + 4));
       art("customer", cX, cY, cs, c.who, c.mood, t, c.order);
-      if (c.mood === "wait" || c.mood === "worried") art("patience", cX + cs * 0.12, cY + cs + 1, cs * 0.76, 8, c.pat / c.patMax);
+      if (c.mood === "wait" || c.mood === "worried") art("patience", gX - 2, Math.min(L.h - 10, gY + gh + 7), cX + cs * 0.9 - gX, 7, c.pat / c.patMax);
       ctx.restore();
     }
     // the Swap! warning
@@ -642,8 +653,12 @@
     ctx.fillStyle = "#fffaf3"; rr(x, y - s * 0.3, w, s * 0.6, 10); ctx.fill(); ctx.stroke();
     for (let i = 0; i < 3; i++) {
       const cx2 = x + w / 2 + (i - 1) * r * 2.6;
-      ctx.beginPath(); ctx.arc(cx2, y, r, 0, 7); ctx.fillStyle = i < G.grumpy ? "#8e6fc0" : "#fff"; ctx.fill(); ctx.stroke();
-      if (i < G.grumpy) { ctx.beginPath(); ctx.lineWidth = 1.6; ctx.arc(cx2, y + r * 0.75, r * 0.45, Math.PI + 0.5, -0.5); ctx.stroke(); ctx.lineWidth = 2; }
+      // a little gopher-head outline: empty = outline only, used = cocoa with a cross brow
+      const used = i < G.grumpy; ctx.lineWidth = 1.6; ctx.fillStyle = used ? "#a97352" : "#fffaf3";
+      for (const ex of [-0.62, 0.62]) { ctx.beginPath(); ctx.arc(cx2 + ex * r, y - r * 0.72, r * 0.36, 0, 7); ctx.fill(); ctx.stroke(); }
+      ctx.beginPath(); ctx.ellipse(cx2, y + r * 0.05, r * 0.95, r * 0.85, 0, 0, 7); ctx.fill(); ctx.stroke();
+      if (used) { ctx.beginPath(); ctx.moveTo(cx2 - r * 0.55, y - r * 0.38); ctx.lineTo(cx2 - r * 0.12, y - r * 0.12); ctx.moveTo(cx2 + r * 0.55, y - r * 0.38); ctx.lineTo(cx2 + r * 0.12, y - r * 0.12); ctx.stroke(); }
+      ctx.lineWidth = 2;
     }
     ctx.restore();
   }
@@ -695,6 +710,7 @@
   layout();
   if (!S.seenHelp && !Q.has("nohelp")) { S.seenHelp = true; save(); $("help").showModal(); }
   if (ART().ornamentSVG) $("orn").innerHTML = ART().ornamentSVG(34);
+  if (ART().opts) ART().opts.cols = C;
   // the art's cached pictures load first (a second at most), so the first frame isn't blank
   Promise.race([ART().ready ? ART().ready() : 1, new Promise((ok) => setTimeout(ok, 1500))]).catch(() => {}).then(() => { layout(); requestAnimationFrame(frame); });
 

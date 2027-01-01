@@ -1,8 +1,8 @@
 /* Juice Junction: a juice bar counter, played sideways. One canvas between the house header and the button bar. */
 :root { --ink: #5a4636; --ink-soft: #85705f; --outline: #7a4e32; --cream: #fffaf3; --accent: #e0574b; --accent-deep: #b93f35; --page: #fbe3cf; }
 * { box-sizing: border-box; }
-html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; }
-body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: var(--ink); background: var(--page); -webkit-tap-highlight-color: transparent; overflow: clip; }
+html, body { margin: 0; height: 100%; overflow: hidden; overscroll-behavior: none; background: #a9dcf2; }   /* sky, so no peach band shows under any toolbar or inset */
+body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: var(--ink); background: #a9dcf2; -webkit-tap-highlight-color: transparent; overflow: clip; }
 button { font: inherit; color: inherit; cursor: pointer; }
 #app { height: 100dvh; display: flex; flex-direction: column;
   padding: max(2px, env(safe-area-inset-top)) max(6px, env(safe-area-inset-right)) max(4px, env(safe-area-inset-bottom)) max(6px, env(safe-area-inset-left)); }
@@ -63,7 +63,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ask-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 /* a phone on its side: a slim header with no tagline */
 @media (max-height: 500px) {
-  .hf { padding: 10px 4px 2px; max-width: none; gap: 8px; }
+  .hf { padding: 22px 4px 2px; max-width: none; gap: 8px; }   /* the buttons sit just under the awning's scallops */
   .hf-tag { display: none; }
   .hf .hf-btn { width: 36px; height: 36px; }
   .hf .hf-btn svg { width: 21px; height: 21px; }
