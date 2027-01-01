@@ -7,6 +7,18 @@ body { overflow-x: clip; }
 body { font-family: "Fredoka", "Trebuchet MS", system-ui, sans-serif; color: var(--ink); -webkit-tap-highlight-color: transparent; }
 button { font: inherit; color: inherit; cursor: pointer; }
 [hidden] { display: none !important; }
+/* the town strip moves as it does in the arcade town (arcade/css/town.css): same keyframes and timing */
+#town { position: fixed; z-index: 0; pointer-events: none; display: block; overflow: visible; }
+#town .mv-spin { animation: tw-spin 9s linear infinite; }
+#town .mv-puff { animation: tw-puff 6s ease-in-out infinite; }
+@keyframes tw-spin { to { transform: rotate(360deg); } }
+@keyframes tw-puff {
+  0% { transform: translate(0, 0) scale(1); opacity: 1; }
+  70% { transform: translate(2px, -9px) scale(1.18); opacity: 0; }
+  71% { transform: translate(0, 3px) scale(.8); opacity: 0; }
+  100% { transform: translate(0, 0) scale(1); opacity: 1; }
+}
+html.tab-hidden #town .mv-spin, html.tab-hidden #town .mv-puff { animation-play-state: paused; }
 #bg { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; display: block; }
 #fx { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 8; pointer-events: none; opacity: 0; transition: opacity .8s; }
 #fx.on { opacity: 1; transition: none; }

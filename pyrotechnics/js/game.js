@@ -154,7 +154,7 @@
 
   // ---------------- saving ----------------
   function save() { if (!puz || won) return; store.set("save", { pick, puz: C.pack(puz), placed, t: clock.sec }); store.set("pick", pick); }
-  addEventListener("pagehide", save); document.addEventListener("visibilitychange", () => { if (document.hidden) save(); });
+  addEventListener("pagehide", save); document.addEventListener("visibilitychange", () => { document.documentElement.classList.toggle("tab-hidden", document.hidden); if (document.hidden) save(); });
 
   // ---------------- a new puzzle ----------------
   async function newPuzzle(opts) {
