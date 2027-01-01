@@ -203,7 +203,7 @@ window.MR_ART = (() => {
   C.board = W.board; C.boardLine = W.boardLine; C.socket = W.socket; C.socketLine = W.socketLine;
   function wheel(x, y, r) {
     let s = "";
-    for (let k = 0; k < 10; k++) { const a = (k * Math.PI) / 5; s += `M${f1(x)} ${f1(y)}L${f1(x + Math.cos(a) * (r - 6))} ${f1(y + Math.sin(a) * (r - 6))}`; }
+    for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4 + 0.2; s += `M${f1(x)} ${f1(y)}L${f1(x + Math.cos(a) * (r - 6))} ${f1(y + Math.sin(a) * (r - 6))}`; }
     return Ci(x, y, r, W.wheel, 3) + Ci(x, y, r - 6, W.hub, 2) + `<path d="${s}" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="${s}" stroke="${W.gold}" stroke-width="1.8" stroke-linecap="round"/>` + Ci(x, y, 8, C.brass, 2.4) + Ci(x, y, 2.4, O, 0);
   }
   // a small carnival lamp: a brass cap and base around a round glass globe with a warm light (no paper)
@@ -230,15 +230,17 @@ window.MR_ART = (() => {
   // grass tufts and tiny flowers in the meadow around a wheel
   function tufts(x, y) {
     let s = "";
-    [[-44, 0], [-30, 3], [30, 2], [46, -1]].forEach(([dx, dy], k) => { const X = x + dx, Y = y + dy; s += P(`M${X - 10} ${Y}Q${X - 9} ${Y - 9} ${X - 7} ${Y - 14}Q${X - 4} ${Y - 7} ${X - 2} ${Y - 5}Q${X - 1} ${Y - 13} ${X + 1} ${Y - 19}Q${X + 3} ${Y - 10} ${X + 4} ${Y - 6}Q${X + 6} ${Y - 11} ${X + 9} ${Y - 14}Q${X + 9} ${Y - 7} ${X + 10} ${Y}Z`, W.tuft, 1.6); if (k % 2) s += L(`M${X + 13} ${Y}V${Y - 13}`, "#5e8a4f", 1.6) + [0, 72, 144, 216, 288].map((a) => Ci(X + 13 + 3.4 * Math.cos(a * Math.PI / 180), Y - 15 + 3.4 * Math.sin(a * Math.PI / 180), 2.6, CREAM, 1.2)).join("") + Ci(X + 13, Y - 15, 2, "#f2b84b", 1); });
+    [[-46, 1], [42, 0], [56, 2]].forEach(([dx, dy], k) => { const X = x + dx, Y = y + dy; s += P(`M${X - 10} ${Y}Q${X - 9} ${Y - 9} ${X - 7} ${Y - 14}Q${X - 4} ${Y - 7} ${X - 2} ${Y - 5}Q${X - 1} ${Y - 13} ${X + 1} ${Y - 19}Q${X + 3} ${Y - 10} ${X + 4} ${Y - 6}Q${X + 6} ${Y - 11} ${X + 9} ${Y - 14}Q${X + 9} ${Y - 7} ${X + 10} ${Y}Z`, W.tuft, 1.6); if (k % 2) s += L(`M${X + 13} ${Y}V${Y - 13}`, "#5e8a4f", 1.6) + [0, 72, 144, 216, 288].map((a) => Ci(X + 13 + 3.4 * Math.cos(a * Math.PI / 180), Y - 15 + 3.4 * Math.sin(a * Math.PI / 180), 2.6, CREAM, 1.2)).join("") + Ci(X + 13, Y - 15, 2, "#f2b84b", 1); });
     return s;
   }
   // the wagon around the board (w wide); the board's dark panel runs down behind the jars to the sill
   const BASE = 22;   // the painted panel below the sill, where the name plate sits
+  const GROUND = 52;   // from the wagon's bottom down to the ground the wheels stand on
   function wagon(w, H, sill) {
     let s = "";
-    const bot = H + BASE, wy = bot + 2, wr = 34;
-    [w * 0.19, w * 0.81].forEach((x) => { s += R(x - 5, bot - 14, 10, 22, C.brassD, 3, 2) + wheel(x, wy, wr) + tufts(x, wy + wr + 2); });
+    // full wheels standing on the ground (the dirt track is the page's backdrop), each on a flat shadow
+    const bot = H + BASE, wr = 28, gy = bot + GROUND, wy = gy - wr;
+    [w * 0.2, w * 0.8].forEach((x) => { s += `<ellipse cx="${f1(x)}" cy="${gy}" rx="${wr + 8}" ry="5" fill="${W.tuft}"/>` + R(x - 5, bot - 8, 10, wy - bot + 8, C.brassD, 3, 2) + wheel(x, wy, wr) + tufts(x, gy); });
     s += `<rect x="-6" y="-1" width="${w + 12}" height="${bot + 6}" rx="18" fill="${W.shadow}" opacity=".35"/>` + R(-6, -6, w + 12, bot + 6, W.body, 18, 3);
     s += `<rect x="0" y="0" width="${w}" height="${bot - 6}" rx="13" fill="none" stroke="${W.gold}" stroke-width="1.8"/>`;
     s += R(11, 11, w - 22, sill - 11, W.board, 12, 2.4) + `<rect x="17" y="17" width="${w - 34}" height="${sill - 23}" rx="8" fill="none" stroke="${W.boardLine}" stroke-width="1.6"/>`;
@@ -330,5 +332,5 @@ window.MR_ART = (() => {
     return `<svg viewBox="-36 -42 84 84">${PARTS.sorter("N", "E", "blue").svg}</svg>`;
   }
 
-  return { O, C, W, COLS, PY, MARBLES, wagon, pennant, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon, rail };
+  return { O, C, W, BASE, GROUND, COLS, PY, MARBLES, wagon, pennant, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon, rail };
 })();

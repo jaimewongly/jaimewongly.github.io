@@ -181,7 +181,7 @@
   // ---------------------------------------------------------------- drawing
   function drawBoard() {
     const svg = $("board");
-    svg.setAttribute("viewBox", `-8 -84 ${G.bw + 16} ${G.H + 150}`);   // the awning's ends spill a little past the sides
+    svg.setAttribute("viewBox", `-8 -84 ${G.bw + 16} ${G.H + A.BASE + A.GROUND + 94}`);   // the awning's ends spill a little past the sides
     let back = A.wagon(G.bw, G.H, G.ledgeY);
     // a chute from each way out of the bottom row down into its jar
     jarCols().forEach((c) => { const x = G.cx(c); back += `<path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.O}" stroke-width="20.4"/><path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.C.brass}" stroke-width="16"/>` +
@@ -220,11 +220,14 @@
     // a few small stars in the dusk sky
     const stars = svgUrl(700, 240, [[40, 30, 1], [160, 80, 0.7], [250, 24, 0.8], [380, 60, 1], [470, 18, 0.6], [560, 96, 0.8], [640, 40, 1], [100, 150, 0.6], [320, 140, 0.7], [600, 170, 0.6]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k * 1.9})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="${W.star}" stroke="#7a4e32" stroke-width=".7" stroke-linejoin="round"/>`).join(""));
     const b = document.body.style, g = gy - 40;
+    // the worn dirt track the wheels stand on, right across the screen
+    const tp = svg.createSVGPoint(); tp.x = 0; tp.y = G.H + A.BASE + A.GROUND; const ty = Math.round(tp.matrixTransform(m).y), th = Math.max(8, Math.round(14 * m.a / 0.8));
+    const track = `linear-gradient(transparent ${ty - th / 2 - 2}px, #d9b98f ${ty - th / 2 - 2}px, #d9b98f ${ty - th / 2}px, #e8cfae ${ty - th / 2}px, #e8cfae ${ty + th / 2}px, #d9b98f ${ty + th / 2}px, #d9b98f ${ty + th / 2 + 2}px, transparent ${ty + th / 2 + 2}px)`;
     b.backgroundColor = W.grass[1];
-    b.backgroundImage = [stars, hills, far, `linear-gradient(${W.sky[0]}, ${W.sky[1]} ${Math.round(g * 0.6)}px, ${W.sky[2]} ${g - 20}px, ${W.grass[1]} ${g}px)`].join(",");
-    b.backgroundRepeat = "repeat-x, repeat-x, repeat-x, no-repeat";
-    b.backgroundSize = "700px 240px, 1200px 90px, 1200px 110px, 100% 100%";
-    b.backgroundPosition = `center ${Math.round(Math.max(0, g * 0.08))}px, center ${gy - 100}px, 30% ${gy - 150}px, 0 0`;
+    b.backgroundImage = [track, stars, hills, far, `linear-gradient(${W.sky[0]}, ${W.sky[1]} ${Math.round(g * 0.6)}px, ${W.sky[2]} ${g - 20}px, ${W.grass[1]} ${g}px)`].join(",");
+    b.backgroundRepeat = "no-repeat, repeat-x, repeat-x, repeat-x, no-repeat";
+    b.backgroundSize = "100% 100%, 700px 240px, 1200px 90px, 1200px 110px, 100% 100%";
+    b.backgroundPosition = `0 0, center ${Math.round(Math.max(0, g * 0.08))}px, center ${gy - 100}px, 30% ${gy - 150}px, 0 0`;
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = W.sky[0];
   }
   addEventListener("resize", () => requestAnimationFrame(paintBackdrop));
