@@ -8,7 +8,8 @@ h2 { margin: 14px 0 6px; font-size: 18px; } .row { display: flex; gap: 14px; fle
 <body>
 <!-- Every drawing in the game for the art review (art-review.md): each planet large and at play size, its silhouette
      dotted and home, every lever mark, levers with one to three planets, the night sky pieces and the cover buddy's prop. -->
-<h2>Planets (large, then at phone play size) with their silhouettes: dotted, and home (gold)</h2><div class="row" id="planets"></div>
+<h2>Planets at 3x phone size with their silhouettes: dotted, and home (gold); under each, at phone play size</h2><div class="row" id="planets"></div>
+<h2>On the board: every planet on a three-ring and a four-ring ceiling (at phone size and at 3x)</h2><div class="row" id="boards"></div>
 <h2>Lever plates: one, two and three planets; forward one, forward two, backwards</h2><div class="row" id="levers"></div>
 <h2>The star chart: every constellation</h2><div class="row" id="consts"></div>
 <h2>Night sky pieces (the win)</h2><div class="row" id="sky"></div>
@@ -17,16 +18,30 @@ h2 { margin: 14px 0 6px; font-size: 18px; } .row { display: flex; gap: 14px; fle
 <script>
 const LAP = ART.COL.lapis;
 const box = (w, h, vb, inner, bg) => `<svg width="${w}" height="${h}" viewBox="${vb}">${bg ? `<rect x="-999" y="-999" width="3000" height="3000" fill="${bg}"/>` : ""}${inner}</svg>`;
+// 3x: a phone shows a four-ring planet about 12 px across its radius, so 36 here; the play-size strip is real size
 document.getElementById("planets").innerHTML = Orrery.PLANETS.map((k) =>
-  `<div class="cell">${box(160, 120, "-40 -30 80 60", ART.planet(k, -14, 0, 14), LAP).replace("</svg>", ART.silhouette(k, 22, -12, 9, false) + ART.silhouette(k, 22, 14, 9, true) + "</svg>")}` +
-  `<div>${ART.PL[k].name}</div>${box(160, 40, "-80 -10 160 20", ART.planet(k, -40, 0, 7) + ART.silhouette(k, 0, 0, 7, false) + ART.silhouette(k, 40, 0, 7, true), LAP)}</div>`).join("");
+  `<div class="cell">${box(270, 120, "-135 -60 270 120", ART.planet(k, -80, 0, 36, 3) + ART.silhouette(k, 0, 0, 36, false) + ART.silhouette(k, 80, 0, 36, true), LAP)}` +
+  `<div>${ART.PL[k].name} <span style="opacity:.6">(${k})</span></div>${box(270, 36, "-135 -18 270 36", ART.planet(k, -80, 0, 12, 1.6) + ART.silhouette(k, 0, 0, 12, false) + ART.silhouette(k, 80, 0, 12, true), LAP)}</div>`).join("");
+// the boards: every planet once, four at a time on a Hard ceiling and three at a time on a Medium one, each planet a
+// notch or two short of its silhouette
+function board(planets, diff, px) {
+  const p = Orrery.generate(diff, 7 + planets.length); p.planets = planets;
+  const g = ART.geometry(p.n.length);
+  let s = ART.fresco(p);
+  p.goal.forEach((k, i) => { const [x, y] = ART.at(g.radii[i], ART.angleOf(k, p.n[i])); s += ART.silhouette(p.planets[i], x, y, g.pr, false); });
+  p.goal.forEach((k, i) => { const [x, y] = ART.at(g.radii[i], ART.angleOf(k + 1 + (i % 2), p.n[i])); s += ART.planet(p.planets[i], x, y, g.pr); });
+  return `<svg width="${px}" height="${px}" viewBox="-2 -2 404 404">${s}${ART.rim()}</svg>`;
+}
+const AP = Orrery.PLANETS, quads = [AP.slice(0, 4), AP.slice(4, 8), AP.slice(8, 12)], trios = [AP.slice(0, 3), AP.slice(3, 6), AP.slice(6, 9), AP.slice(9, 12)];
+document.getElementById("boards").innerHTML = quads.map((q) => board(q, "hard", 350)).join("") + trios.map((q) => board(q, "medium", 350)).join("") +
+  board(quads[0], "hard", 1050) + board(quads[2], "hard", 1050);
 const P = Orrery.PLANETS;
 const sets = [[[0, 1]], [[1, 2], [3, 1]], [[0, 1], [2, 2], [4, -1]], [[4, -1], [0, -1]], [[2, 2], [3, 2], [1, 1]]];
 document.getElementById("levers").innerHTML = sets.map((L, i) => `<div class="cell" style="background:#6b4630;padding:8px;border-radius:12px">` +
   ART.lever(i, L.map(([r, s]) => ({ r, s })), P).replace('<svg ', '<svg width="192" height="184" ') + `</div>`).join("") +
   sets.slice(0, 3).map((L, i) => `<div class="cell" style="background:#6b4630;padding:4px;border-radius:8px">` + ART.lever(i, L.map(([r, s]) => ({ r, s })), P).replace('<svg ', '<svg width="70" height="67" ') + `<div style="color:#f8dc8a">70 px</div></div>`).join("");
 const st = ART.skyStars().slice(0, 12).map((s) => s.big ? ART.star4(s.x, s.y, s.r, ART.COL.star, 'stroke="#7a4e32" stroke-width="1.4"') : `<circle cx="${s.x}" cy="${s.y}" r="${s.r}" fill="${ART.COL.star}"/>`).join("");
-document.getElementById("sky").innerHTML = box(400, 400, "0 0 400 400", ART.nightSky() + st + ART.skyMoon(300, 104, 22) + P.map((k, i) => ART.planet(k, 112 + i * 44, 262 - Math.sin(i / 4 * Math.PI) * 22, 13, 1.8)).join("") + ART.rim()) +
+document.getElementById("sky").innerHTML = box(400, 400, "0 0 400 400", ART.nightSky() + st + ART.skyMoon(300, 104, 22) + P.map((k, i) => ART.planet(k, 52 + i * 27, 262 - Math.sin(i / 11 * Math.PI) * 30, 10, 1.6)).join("") + ART.rim()) +
   box(220, 220, "-110 -110 220 220", ART.planet("ringed", 0, 0, 60, 4), "#c9d7ed");
 document.getElementById("consts").innerHTML = ART.CONSTS.map((c) => `<div class="cell">${box(180, 110, "100 52 200 120", ART.nightSky() + `<path d="M${c.pts.map((q) => q.join(" ")).join("L")}" fill="none" stroke="#f2dfa8" stroke-width="2" stroke-linejoin="round"/>` + c.pts.map(([x, y]) => ART.star4(x, y, 5.5, ART.COL.star, 'stroke="#7a4e32" stroke-width="1.4"')).join(""))}<div>${c.name}</div></div>`).join("");
 document.title = "ready";

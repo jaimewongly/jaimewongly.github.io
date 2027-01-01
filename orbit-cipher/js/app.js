@@ -233,7 +233,7 @@
     const p = game.puzzle, box = $("console");
     box.innerHTML = p.levers.map((L, i) => {
       const what = L.map((t) => `${PL[p.planets[t.r]].name}${t.s === 2 ? " two notches" : t.s < 0 ? " backwards" : ""}`).join(", ");
-      return `<button class="lever" data-i="${i}" aria-label="Lever ${ROMAN[i]}: turns the ${what}">${ART.lever(i, L, p.planets)}<span class="lv-count" aria-hidden="true"></span><span class="lv-ptr" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 2h14L10 14Z" fill="#f2cf72" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg></span></button>`;
+      return `<button class="lever" data-i="${i}" aria-label="Lever ${ROMAN[i]}: turns ${what}">${ART.lever(i, L, p.planets)}<span class="lv-count" aria-hidden="true"></span><span class="lv-ptr" aria-hidden="true"><svg viewBox="0 0 20 16"><path d="M3 2h14L10 14Z" fill="#f2cf72" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/></svg></span></button>`;
     }).join("");
     box.classList.toggle("done", !!game.solved);
     fitBoard();
@@ -376,7 +376,7 @@
     const names = ls.map((i) => ROMAN[i]);
     const list = names.length === 1 ? `Lever ${names[0]} turns` : `Levers ${names.slice(0, -1).join(", ")} and ${names[names.length - 1]} turn`;
     const far = away === 0 ? "It's home." : `It's ${away} notch${away === 1 ? "" : "es"} from home, going onwards.`;
-    tip(`${list} the ${PL[p.planets[r]].name}. ${far}`, 4500);
+    tip(`${list} ${PL[p.planets[r]].name}. ${far}`, 4500);
   }
 
   /* ---------- the gaps on the planets (on unless switched off on the How to play card) ---------- */

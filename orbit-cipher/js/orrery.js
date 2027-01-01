@@ -26,9 +26,10 @@
   const pick = (r, a) => a[Math.floor(r() * a.length)];
   const mod = (a, n) => ((a % n) + n) % n;
 
-  // The five painted planets (art.js draws them). Each has its own shape and markings, so no two are told apart by
-  // colour alone: a ringed planet, a striped planet, a crescent moon, a cratered planet and a little rayed sun.
-  const PLANETS = ["ringed", "striped", "moon", "crater", "sun"];
+  // The twelve painted bodies (art.js draws them). Each has its own shape and markings, so no two are told apart by
+  // colour alone. The first five ids are the old ones, so old saves still load: ringed is Saturn, striped Jupiter,
+  // crater Mercury. Each orrery takes a different few, never the same one twice.
+  const PLANETS = ["ringed", "striped", "moon", "crater", "sun", "venus", "earth", "mars", "uranus", "neptune", "comet", "nebula"];
 
   // Difficulty rules. rings: how many rings (no size picker since 2026-12-31: Easy and Medium are three rings, Hard is
   // four, and every ring of a difficulty has the same notches, so Hard is more levers to think about, not wrap-around
@@ -135,7 +136,9 @@
       const levers = makeLevers(r, D, R);
       if (!levers) continue;
       const goal = n.map((k) => Math.floor(r() * k));
-      const planets = PLANETS.slice().sort(() => r() - 0.5).slice(0, R);
+      const planets = PLANETS.slice();
+      for (let i = 0; i < R; i++) { const j = i + Math.floor(r() * (planets.length - i)); [planets[i], planets[j]] = [planets[j], planets[i]]; }
+      planets.length = R;
       const p = { v: 2, diff, seed, n, goal, levers, planets };
       const dist = distances(p);
       // the hardest position these levers allow must reach this difficulty's smallest count

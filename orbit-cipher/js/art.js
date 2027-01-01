@@ -19,13 +19,22 @@
     rim: "#e3ab3c", rimLight: "#f8dc8a", rimDeep: "#b98222", cream: "#fff4e0", dash: "#fff1cf",
     night: "#0f1331", nightLight: "#161b40", star: "#fff2cf", farStar: "#8f93c6", wood: "#6b4630", sky: "#0f1331",
   };
-  // the planets: each has its own shape and markings, so they can be told apart without colour
+  // the planets (twelve since 2026-12-31, Jaime: "only three options"): each has its own shape and markings, so they
+  // can be told apart without colour, and its silhouette copies them. The first five ids are the old ones (old saves
+  // keep working): ringed is Saturn, striped is Jupiter, crater is Mercury. name reads after "turns" / "Lever I turns".
   const PL = {
-    ringed: { name: "ringed planet", body: "#e8b04a", mark: "#c4673d" },
-    striped: { name: "striped planet", body: "#e07f55", mark: "#f6dcae" },
-    moon: { name: "crescent moon", body: "#f4e2a6", mark: "#e3c67a" },
-    crater: { name: "cratered planet", body: "#9cc27e", mark: "#6f9c5a" },
-    sun: { name: "little sun", body: "#f7c948", mark: "#e8893a" },
+    ringed: { name: "Saturn", body: "#eec878", mark: "#c98a45", band: "#d9a65c" },
+    striped: { name: "Jupiter", body: "#e07f55", mark: "#f6dcae" },
+    moon: { name: "the Moon", body: "#f4e2a6", mark: "#e3c67a" },
+    crater: { name: "Mercury", body: "#c3b8a8", mark: "#9a8e7e" },
+    sun: { name: "the Sun", body: "#f7c948", mark: "#e8893a" },
+    venus: { name: "Venus", body: "#f6d38e", mark: "#e3a35a" },
+    earth: { name: "Earth", body: "#4aa6e6", mark: "#7fcb68", cap: "#fff4e0" },
+    mars: { name: "Mars", body: "#e0643c", mark: "#a9432b", cap: "#fff4e0" },
+    uranus: { name: "Uranus", body: "#93e0d6", mark: "#f4fbf6", band: "#6fc7bd" },
+    neptune: { name: "Neptune", body: "#6b8df2", mark: "#3f5bc4", moon: "#e6dcf2" },
+    comet: { name: "the comet", body: "#fff2cf", mark: "#7cc8ea", tail2: "#cdeef9" },
+    nebula: { name: "the pink planet", body: "#f59ac8", mark: "#c8579b", spark: "#fff4e0" },
   };
 
   // ring radii for R rings, outermost first, and the planet size that suits them
@@ -58,8 +67,25 @@
     }
     return d;
   }
+  // Neptune's little moon (Triton), up and to the right of the planet
+  const triton = (x, y, r) => [x + r * 0.98, y - r * 0.86, r * 0.27];
+  // the comet: a round head up and to the right, its tail sweeping down to the left; tail(t) is a tail that reaches
+  // t of the way to the tip (the inner, paler tail is a shorter one)
+  function cometPath(x, y, r, t = 1, grow = 1) {
+    const hx = x + r * 0.34, hy = y - r * 0.34, a = r * 0.6 * grow;
+    const tx = hx + (x - r * 1.02 - hx) * t, ty = hy + (y + r * 1.02 - hy) * t;
+    const D = Math.hypot(tx - hx, ty - hy), phi = Math.atan2(ty - hy, tx - hx), th = Math.acos(Math.min(0.99, a / D));
+    const p1 = [hx + a * Math.cos(phi + th), hy + a * Math.sin(phi + th)], p2 = [hx + a * Math.cos(phi - th), hy + a * Math.sin(phi - th)];
+    // the tail's sides bow out a little, like a real comet's
+    const bow = (p, k) => [(p[0] + tx) / 2 + k * (p[1] - ty) * 0.12, (p[1] + ty) / 2 - k * (p[0] - tx) * 0.12];
+    const c1 = bow(p1, -1), c2 = bow(p2, 1);
+    return `M${R2(tx)} ${R2(ty)}Q${R2(c1[0])} ${R2(c1[1])} ${R2(p1[0])} ${R2(p1[1])}A${R2(a)} ${R2(a)} 0 1 1 ${R2(p2[0])} ${R2(p2[1])}Q${R2(c2[0])} ${R2(c2[1])} ${R2(tx)} ${R2(ty)}Z`;
+  }
+  const circlePath = (x, y, r) => `M${R2(x - r)} ${R2(y)}A${R2(r)} ${R2(r)} 0 1 0 ${R2(x + r)} ${R2(y)}A${R2(r)} ${R2(r)} 0 1 0 ${R2(x - r)} ${R2(y)}Z`;
   // the outline of a planet, for its dotted silhouette and the lock ring (a slightly larger copy of its shape)
   function outlinePath(kind, x, y, r) {
+    if (kind === "comet") return cometPath(x, y, r);
+    if (kind === "neptune") { const [mx, my, mr] = triton(x, y, r); return circlePath(x, y, r) + circlePath(mx, my, mr * 1.1); }
     if (kind === "moon") return crescentPath(x, y, r);
     if (kind === "sun") {
       // the rays' tips and the disc as one star-like outline
@@ -79,21 +105,84 @@
         `A${R2(rx)} ${R2(ry)} 0 0 0 ${R2(x + r * 0.86)} ${R2(y - ry * 0.95)}A${R2(r)} ${R2(r)} 0 0 0 ${R2(x - r * 0.86)} ${R2(y - ry * 0.95)}` +
         `A${R2(rx)} ${R2(ry)} 0 0 0 ${R2(x - rx)} ${R2(y + ry * 0.2)}Z`;
     }
-    return `M${R2(x - r)} ${R2(y)}A${R2(r)} ${R2(r)} 0 1 0 ${R2(x + r)} ${R2(y)}A${R2(r)} ${R2(r)} 0 1 0 ${R2(x - r)} ${R2(y)}Z`;
+    return circlePath(x, y, r);
   }
   let uid = 0;
+  // a planet's ring seen edge-on: the back half, the body, then the front half over it (upright for Uranus)
+  function ringedBody(P, x, y, r, w, upright, body) {
+    const rx = upright ? r * 0.42 : r * 1.45, ry = upright ? r * 1.45 : r * 0.42, k = "oc-pc" + ++uid, sw = r * 0.34;
+    const ring = `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${O}" stroke-width="${R2(sw + w)}"/>` +
+      `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${P.mark}" stroke-width="${R2(sw - w * 0.4)}"/>`;
+    const front = upright ? `<rect x="${R2(x - rx - 4)}" y="${R2(y - ry - 4)}" width="${R2(rx + 4)}" height="${R2(ry * 2 + 8)}"/>`
+      : `<rect x="${R2(x - rx - 4)}" y="${R2(y)}" width="${R2(rx * 2 + 8)}" height="${R2(ry + 6)}"/>`;
+    return ring + body + `<clipPath id="${k}">${front}</clipPath><g clip-path="url(#${k})">${ring}</g>`;
+  }
+  // a body clipped to its disc: flat markings inside, then the outline on top
+  function disc(x, y, r, w, fill, inside) {
+    const k = "oc-pc" + ++uid;
+    return `<clipPath id="${k}"><circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}"/></clipPath>` +
+      `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}" fill="${fill}"/><g clip-path="url(#${k})">${inside}</g>` +
+      `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}" fill="none" ${ST(w)}/>`;
+  }
+  // a soft blob (Earth's land), about rx by ry round (x, y)
+  function blob(x, y, rx, ry) {
+    return `M${R2(x - rx)} ${R2(y)}C${R2(x - rx)} ${R2(y - ry * 1.1)} ${R2(x + rx * 0.2)} ${R2(y - ry * 1.25)} ${R2(x + rx)} ${R2(y - ry * 0.35)}` +
+      `C${R2(x + rx * 1.15)} ${R2(y + ry * 0.5)} ${R2(x + rx * 0.15)} ${R2(y + ry * 1.15)} ${R2(x - rx * 0.3)} ${R2(y + ry * 0.8)}` +
+      `C${R2(x - rx * 0.8)} ${R2(y + ry * 0.6)} ${R2(x - rx * 1.05)} ${R2(y + ry * 0.45)} ${R2(x - rx)} ${R2(y)}Z`;
+  }
+  // the pink planet's swirl: a loose spiral curling in from the left
+  const swirl = (x, y, r) => `M${R2(x - r * 0.7)} ${R2(y + r * 0.1)}A${R2(r * 0.62)} ${R2(r * 0.62)} 0 0 1 ${R2(x + r * 0.52)} ${R2(y - r * 0.05)}` +
+    `A${R2(r * 0.4)} ${R2(r * 0.4)} 0 0 1 ${R2(x - r * 0.18)} ${R2(y + r * 0.36)}A${R2(r * 0.2)} ${R2(r * 0.2)} 0 0 1 ${R2(x + r * 0.05)} ${R2(y + r * 0.02)}`;
+  // Venus's two cloud swirls
+  const venusClouds = (x, y, r) => `M${R2(x - r * 1.05)} ${R2(y - r * 0.2)}C${R2(x - r * 0.45)} ${R2(y - r * 0.7)} ${R2(x + r * 0.15)} ${R2(y + r * 0.1)} ${R2(x + r * 1.05)} ${R2(y - r * 0.38)}` +
+    `M${R2(x - r * 1.05)} ${R2(y + r * 0.42)}C${R2(x - r * 0.3)} ${R2(y + r * 0.05)} ${R2(x + r * 0.35)} ${R2(y + r * 0.75)} ${R2(x + r * 1.05)} ${R2(y + r * 0.3)}`;
   function planet(kind, x, y, r, w = 2) {
     const P = PL[kind] || PL.crater, s = ST(w);
     if (kind === "ringed") {
-      const rx = r * 1.45, ry = r * 0.42, k = "oc-pc" + ++uid;
-      // the back of the ring, the body, then the front of the ring over it
-      return `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${O}" stroke-width="${R2(r * 0.34 + w)}"/>` +
-        `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${P.mark}" stroke-width="${R2(r * 0.34 - w * 0.4)}"/>` +
-        `<circle cx="${R2(x)}" cy="${R2(y)}" r="${R2(r)}" fill="${P.body}" ${s}/>` +
-        `<path d="M${R2(x - r * 0.55)} ${R2(y - r * 0.45)}a${R2(r * 0.7)} ${R2(r * 0.7)} 0 0 1 ${R2(r * 0.6)} ${R2(-r * 0.28)}" fill="none" stroke="#f6d690" stroke-width="${R2(w * 0.9)}" stroke-linecap="round"/>` +
-        `<clipPath id="${k}"><rect x="${R2(x - rx - 4)}" y="${R2(y)}" width="${R2(rx * 2 + 8)}" height="${R2(ry + 6)}"/></clipPath>` +
-        `<g clip-path="url(#${k})"><ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${O}" stroke-width="${R2(r * 0.34 + w)}"/>` +
-        `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" stroke="${P.mark}" stroke-width="${R2(r * 0.34 - w * 0.4)}"/></g>`;
+      // Saturn: a pale gold body with a soft band above its wide ring
+      return ringedBody(P, x, y, r, w, false, disc(x, y, r, w, P.body,
+        `<rect x="${R2(x - r)}" y="${R2(y - r * 0.66)}" width="${R2(2 * r)}" height="${R2(r * 0.2)}" fill="${P.band}"/>`));
+    }
+    if (kind === "uranus") {
+      // Uranus: a sea-green body rolled on its side, so its thin ring stands upright
+      return ringedBody(P, x, y, r, w, true, disc(x, y, r, w, P.body,
+        `<rect x="${R2(x + r * 0.2)}" y="${R2(y - r)}" width="${R2(r * 0.22)}" height="${R2(2 * r)}" fill="${P.band}"/>`));
+    }
+    if (kind === "venus") {
+      return disc(x, y, r, w, P.body, `<path d="${venusClouds(x, y, r)}" fill="none" stroke="${P.mark}" stroke-width="${R2(r * 0.24)}" stroke-linecap="round"/>`);
+    }
+    if (kind === "earth") {
+      const lw = R2(w * 0.55);
+      return disc(x, y, r, w, P.body,
+        `<path d="${blob(x - r * 0.32, y - r * 0.18, r * 0.46, r * 0.4)}" fill="${P.mark}" stroke="${O}" stroke-width="${lw}"/>` +
+        `<path d="${blob(x + r * 0.5, y + r * 0.42, r * 0.32, r * 0.25)}" fill="${P.mark}" stroke="${O}" stroke-width="${lw}"/>` +
+        `<ellipse cx="${R2(x)}" cy="${R2(y + r * 1.0)}" rx="${R2(r * 0.5)}" ry="${R2(r * 0.24)}" fill="${P.cap}" stroke="${O}" stroke-width="${lw}"/>`);
+    }
+    if (kind === "mars") {
+      const lw = R2(w * 0.55);
+      return disc(x, y, r, w, P.body,
+        `<ellipse cx="${R2(x)}" cy="${R2(y - r * 0.95)}" rx="${R2(r * 0.56)}" ry="${R2(r * 0.32)}" fill="${P.cap}" stroke="${O}" stroke-width="${lw}"/>` +
+        `<path d="${blob(x - r * 0.3, y + r * 0.2, r * 0.36, r * 0.2)}" fill="${P.mark}"/>` +
+        `<path d="${blob(x + r * 0.42, y + r * 0.02, r * 0.2, r * 0.3)}" fill="${P.mark}"/>`);
+    }
+    if (kind === "neptune") {
+      const [mx, my, mr] = triton(x, y, r);
+      return disc(x, y, r, w, P.body,
+        `<rect x="${R2(x - r)}" y="${R2(y + r * 0.34)}" width="${R2(2 * r)}" height="${R2(r * 0.2)}" fill="${P.mark}"/>` +
+        `<ellipse cx="${R2(x - r * 0.25)}" cy="${R2(y - r * 0.08)}" rx="${R2(r * 0.3)}" ry="${R2(r * 0.18)}" fill="${P.mark}" stroke="${O}" stroke-width="${R2(w * 0.55)}"/>`) +
+        `<circle cx="${R2(mx)}" cy="${R2(my)}" r="${R2(mr)}" fill="${P.moon}" ${ST(w * 0.8)}/>`;
+    }
+    if (kind === "comet") {
+      const hx = x + r * 0.34, hy = y - r * 0.34;
+      return `<path d="${cometPath(x, y, r)}" fill="${P.mark}" ${s}/>` +
+        `<path d="${cometPath(x, y, r, 0.62, 0.72)}" fill="${P.tail2}"/>` +
+        `<circle cx="${R2(hx)}" cy="${R2(hy)}" r="${R2(r * 0.6)}" fill="${P.body}" ${s}/>` +
+        `<circle cx="${R2(hx + r * 0.12)}" cy="${R2(hy - r * 0.1)}" r="${R2(r * 0.26)}" fill="#f7c948"/>`;
+    }
+    if (kind === "nebula") {
+      return disc(x, y, r, w, P.body, `<path d="${swirl(x, y, r)}" fill="none" stroke="${P.mark}" stroke-width="${R2(r * 0.2)}" stroke-linecap="round"/>`) +
+        star4(x + r * 0.5, y - r * 0.52, r * 0.3, P.spark, `stroke="${O}" stroke-width="${R2(w * 0.45)}" stroke-linejoin="round"`) +
+        star4(x - r * 0.55, y + r * 0.58, r * 0.2, P.spark, `stroke="${O}" stroke-width="${R2(w * 0.4)}" stroke-linejoin="round"`);
     }
     if (kind === "striped") {
       const k = "oc-pc" + ++uid;
@@ -134,6 +223,14 @@
       return `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" ${edge}/>` + circ;
     }
     if (kind === "striped") return circ + `<path d="M${R2(x - rr * 0.82)} ${R2(y - rr * 0.36)}h${R2(rr * 1.64)}M${R2(x - rr * 0.86)} ${R2(y + rr * 0.3)}h${R2(rr * 1.72)}" ${inner}/>`;
+    if (kind === "uranus") {
+      const rx = rr * 0.48, ry = rr * 1.55;
+      return `<ellipse cx="${R2(x)}" cy="${R2(y)}" rx="${R2(rx)}" ry="${R2(ry)}" fill="none" ${edge}/>` + circ;
+    }
+    if (kind === "venus") return circ + `<path d="${venusClouds(x, y, rr * 0.8)}" ${inner}/>`;
+    if (kind === "earth") return circ + `<path d="${blob(x - rr * 0.3, y - rr * 0.16, rr * 0.4, rr * 0.34)}" ${inner}/>`;
+    if (kind === "mars") return circ + `<path d="M${R2(x - rr * 0.56)} ${R2(y - rr * 0.82)}Q${R2(x)} ${R2(y - rr * 0.42)} ${R2(x + rr * 0.56)} ${R2(y - rr * 0.82)}" ${inner}/>`;
+    if (kind === "nebula") return circ + `<path d="${swirl(x, y, rr * 0.92)}" ${inner}/>`;
     if (kind === "crater") return circ + [[-0.33, -0.28, 0.28], [0.4, -0.02, 0.22], [-0.04, 0.44, 0.22]].map(([dx, dy, q]) => `<circle cx="${R2(x + dx * rr)}" cy="${R2(y + dy * rr)}" r="${R2(q * rr)}" ${inner}/>`).join("");
     return `<path d="${outlinePath(kind, x, y, rr)}" fill="${COL.hole}" ${edge}/>`;
   }
