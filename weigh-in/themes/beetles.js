@@ -309,5 +309,11 @@
     icon: BASE + "beetles/ladybird.svg",
     load, wall, orn, win,
     prize: (x, y, k) => rosette(x, y, 17 * k),
+    // the win card's picture: the champion with a small rosette pinned on its wing cases, inside its body
+    cardPic(champ) {
+      const r = 12;
+      return `<ellipse cx="66" cy="110" rx="46" ry="7" fill="#e6dccb"/><image href="${champ.src}" x="16" y="8" width="100" height="100"/>` +
+        `<g transform="translate(66 62)"><circle cx="1.2" cy="1.8" r="${r * 1.02}" fill="#1c1410" opacity="0.3"/>${rosette(0, 0, r, false)}</g>`;
+    },
   };
 })();
