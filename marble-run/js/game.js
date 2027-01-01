@@ -294,7 +294,7 @@
   // the page instead, a little slower but never stuck. One machine per difficulty is made ahead and saved.
   let reqId = 0, worker = null;
   const waiting = new Map();
-  try { worker = new Worker("js/worker.js?v=20261231endless"); } catch (e) { worker = null; }
+  try { worker = new Worker("js/worker.js?v=20261231showwagong"); } catch (e) { worker = null; }
   if (worker) {
     const w = worker;
     let ready = false, dead = false;
