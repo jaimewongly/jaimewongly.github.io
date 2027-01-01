@@ -377,9 +377,7 @@
     if (won) return;
     restartNow();
   }
-  function closeAsk() { $("askOverlay").classList.add("hidden"); }
   function restartNow() {
-    closeAsk();
     if (won) return;
     pushUndo();
     vals.fill(0); notes.fill(0); xout.fill(0); flags.clear();
@@ -662,7 +660,6 @@
   }
   document.addEventListener("keydown", (e) => {
     if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeHow(); return; }
-    if (!$("askOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeAsk(); return; }
     if (!$("newOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeNew(); return; }
     if (!cur) return;   // a fresh puzzle is still being made
     if (!$("winOverlay").classList.contains("hidden")) return;
@@ -727,9 +724,6 @@
     $("hintBtn").onclick = hint;
     $("checkBtn").onclick = check;
     $("restartBtn").onclick = restart;
-    $("askNo").onclick = closeAsk;
-    $("askYes").onclick = restartNow;
-    $("askOverlay").addEventListener("click", (e) => { if (e.target.id === "askOverlay") closeAsk(); });
     $("newBtn").onclick = askNew;
     $("newNo").onclick = closeNew;
     $("newYes").onclick = newNow;

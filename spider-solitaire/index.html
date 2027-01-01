@@ -93,17 +93,6 @@
     </div>
   </div>
 
-  <!-- new deal? (only when a game is under way) -->
-  <div class="overlay" id="confirm" hidden>
-    <div class="dialog small" role="dialog" aria-modal="true" aria-labelledby="cfTitle">
-      <h2 id="cfTitle">Start a new deal?</h2>
-      <p id="cfText">This game will be counted as not finished.</p>
-      <div class="row">
-        <button id="cfNo">Keep playing</button>
-        <button id="cfYes" class="primary">New deal</button>
-      </div>
-    </div>
-  </div>
 
   <!-- win -->
   <div class="overlay soft" id="win" hidden>
@@ -130,7 +119,7 @@
   <script src="js/winsound.js?v=1"></script>
   <script src="js/sound.js?v=20261227wake"></script>
   <script src="js/how.js?v=3"></script>
-  <script src="js/game.js?v=20261231ipadb"></script>
+  <script src="js/game.js?v=20270101noconfirm"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

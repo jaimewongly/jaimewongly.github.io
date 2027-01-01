@@ -91,17 +91,6 @@
     </div>
   </div>
 
-  <!-- Restart asks first: a house sheet, not the browser's own confirm() -->
-  <div class="overlay hidden" id="askOverlay">
-    <div class="card ask" role="dialog" aria-modal="true" aria-labelledby="askTitle">
-      <h2 id="askTitle">Start this puzzle over?</h2>
-      <p>Your numbers and notes will be cleared. Undo can bring them back.</p>
-      <div class="btn-row">
-        <button class="ghost" id="askNo">Keep going</button>
-        <button class="primary" id="askYes">Restart</button>
-      </div>
-    </div>
-  </div>
   <!-- New with numbers on the board asks first too -->
   <div class="overlay hidden" id="newOverlay">
     <div class="card ask" role="dialog" aria-modal="true" aria-labelledby="newTitle">
@@ -139,7 +128,7 @@
   <script src="js/winsound.js?v=20261223hz"></script>
   <script src="js/sound.js?v=20261227wake"></script>
   <script src="js/cuckoo.js?v=20261225clock"></script>
-  <script src="js/game.js?v=20261231fix"></script>
+  <script src="js/game.js?v=20270101noconfirm"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

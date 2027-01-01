@@ -350,7 +350,7 @@
 
   // the house clock (house-clock.js): it pauses by itself while the tab is hidden or How to play / an ask is open,
   // and the arcade's "Show the clock" switch can hide it; the seconds are still saved with the board (t)
-  const clock = HOUSE_CLOCK.make({ el: $("clock"), pauseSel: "#howOverlay, #askOverlay, #newOverlay",
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), pauseSel: "#howOverlay, #newOverlay",
     onTick: (s) => { if (won || !cur) return; seconds = s; if (s % 5 === 0) save(); } });
   function startTimer() { clock.reset(seconds); clock.start(); }
 
@@ -440,9 +440,7 @@
     if (won) return;   // a solved puzzle stays solved (undo and erase skip it too)
     restartNow();
   }
-  function closeAsk() { $("askOverlay").classList.add("hidden"); }
   function restartNow() {
-    closeAsk();
     if (won) return;
     pushUndo();
     quiet(); flags.clear();
@@ -947,7 +945,6 @@
 
   document.addEventListener("keydown", (e) => {
     if (!$("howOverlay").classList.contains("hidden")) { if (e.key === "Escape") { $("howOverlay").classList.add("hidden"); store.set("seenHow", true); } return; }
-    if (!$("askOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeAsk(); return; }
     if (!$("newOverlay").classList.contains("hidden")) { if (e.key === "Escape") closeNew(); return; }
     if (!cur) return;
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z") { e.preventDefault(); doUndo(); return; }
@@ -988,9 +985,6 @@
     $("eraseBtn").onclick = erase;
     $("undoBtn").onclick = doUndo;
     $("restartBtn").onclick = restart;
-    $("askNo").onclick = closeAsk;
-    $("askYes").onclick = restartNow;
-    $("askOverlay").addEventListener("click", (e) => { if (e.target.id === "askOverlay") closeAsk(); });
     $("newBtn").onclick = askNew;
     $("newNo").onclick = closeNew;
     $("newYes").onclick = newNow;

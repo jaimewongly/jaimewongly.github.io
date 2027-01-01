@@ -98,30 +98,6 @@
     </div>
   </div>
 
-  <!-- start this trail over? -->
-  <div class="sheet-back" id="restartBack" hidden>
-    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="restartTitle">
-      <h2 id="restartTitle">Start this trail over?</h2>
-      <p class="ask-text" id="restartText">The pony rides back down to the ranch. Same start, same goal.</p>
-      <div class="ask-btns">
-        <button class="btn" id="restartNo">Keep riding</button>
-        <button class="btn btn-main" id="restartYes" data-no-tap>Start over</button>
-      </div>
-    </div>
-  </div>
-
-  <!-- a new trail while one is under way -->
-  <div class="sheet-back" id="newBack" hidden>
-    <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="newTitle">
-      <h2 id="newTitle">Start a new trail?</h2>
-      <p class="ask-text">The pony leaves this climb and rides out on a fresh trail.</p>
-      <div class="ask-btns">
-        <button class="btn" id="newNo">Keep riding</button>
-        <button class="btn btn-main" id="newYes">New trail</button>
-      </div>
-    </div>
-  </div>
-
   <!-- settings -->
   <div class="sheet-back" id="setBack" hidden>
     <div class="sheet sheet-small" role="dialog" aria-modal="true" aria-labelledby="setTitle">
@@ -146,7 +122,7 @@
   <script src="js/art.js?v=20261230mane"></script>
   <script src="js/sound.js?v=20261228star"></script>
   <script src="js/music.js?v=20261228a"></script>
-  <script src="js/game.js?v=20270101sheriff"></script>
+  <script src="js/game.js?v=20270101noconfirm"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
