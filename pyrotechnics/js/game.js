@@ -149,7 +149,7 @@
       b.setAttribute("aria-label", A.TYPE_NAME[t] + ", " + l + " left");
     });
     HOUSE_STATUS.chip($("left-chip"), [["Shells left", shellsLeft()]]);
-    $("undo-btn").disabled = !hist.length || won; $("restart-btn").disabled = !hist.length || won; $("hint-btn").disabled = won || busy;
+    $("undo-btn").disabled = !hist.length || won; $("restart-btn").disabled = !placed.some((t) => t >= 0) || won; $("hint-btn").disabled = won || busy;
   }
 
   // ---------------- saving ----------------
@@ -188,11 +188,14 @@
   }
   function undo() {
     if (won || busy || !hist.length) return;
-    const e = hist.pop(); placed[e.m] = e.from; focus = -1; hintFlag = -1; SND.take(); refresh(); draw(); save();
+    const e = hist.pop(); if (e.bulk) e.bulk.forEach((q) => { placed[q.m] = q.t; }); else placed[e.m] = e.from; focus = -1; hintFlag = -1; SND.take(); refresh(); draw(); save();
   }
   function restart() {
     if (won || busy || !hist.length) return;
-    ask("Take every shell back out? The puzzle stays the same.", "Restart", () => { placed.fill(-1); hist = []; focus = -1; hintFlag = -1; sel = 0; refresh(); draw(); save(); });
+    // straight away, no confirm: Undo brings every shell back
+    const was = []; placed.forEach((t, m) => { if (t >= 0) was.push({ m, t }); });
+    if (!was.length) return;
+    placed.fill(-1); hist.push({ bulk: was }); focus = -1; hintFlag = -1; sel = 0; SND.take(); refresh(); draw(); save();
   }
   function mortarAtPoint(e) {
     const r = $("board").getBoundingClientRect(), x = (e.clientX - r.left) / geo.k - 12, y = (e.clientY - r.top) / geo.k - 12;
@@ -409,7 +412,7 @@
   // New puzzle sheet: size and difficulty live here, so the play screen keeps its room (and the town)
   let tmp = null;
   const paintSeg = () => { $("size-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.size === tmp.size))); $("diff-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.diff === tmp.diff))); };
-  function openNew() { tmp = { size: pick.size, diff: pick.diff }; paintSeg(); $("ns-warn").hidden = !progress(); openSheet($("newsheet")); }
+  function openNew() { tmp = { size: pick.size, diff: pick.diff }; paintSeg(); openSheet($("newsheet")); }
   $("size-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tmp.size = b.dataset.size; paintSeg(); } });
   $("diff-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tmp.diff = b.dataset.diff; paintSeg(); } });
   $("ns-no").addEventListener("click", () => $("newsheet").close());
