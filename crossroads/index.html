@@ -3,19 +3,19 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#e9f4df">
-  <title>Beep Beep Crossing · a busy-crossing traffic puzzle</title>
-  <meta name="description" content="Beep Beep Crossing: a cozy traffic game. Cars, vans and buses come from every side. Swipe to rush vehicles through the crossings, tap to stop them, and get everyone through safely.">
+  <meta name="theme-color" content="#f3e6cb">
+  <title>Stampede · a busy-trail ranch crossing</title>
+  <meta name="description" content="Stampede: a busy-trail ranch crossing. Galloping horses come from every side. Swipe to rush them across the crossings, tap to stop them, and keep the herd from spooking.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Beep Beep Crossing · a busy-crossing traffic puzzle">
-  <meta property="og:description" content="Swipe to rush them through, tap to stop. Get every car, van and bus through the crossroads safely.">
+  <meta property="og:title" content="Stampede · a busy-trail ranch crossing">
+  <meta property="og:description" content="Swipe to rush them across, tap to stop. Get every horse over the ranch crossroads without a spook.">
   <meta property="og:url" content="https://jaimewongly.github.io/crossroads/">
   <meta property="og:image" content="https://jaimewongly.github.io/crossroads/og-image.jpg?v=20261226glow3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
-  <meta property="og:image:alt" content="Beep Beep Crossing: a town crossing with cones, a school bus and little cars, between gardens with trees, ponds and a shop">
+  <meta property="og:image:alt" content="Stampede: a ranch crossing where bay, palomino, appaloosa and paint horses gallop down dirt trails, between a saloon, a well and tall cacti">
   <meta name="twitter:card" content="summary_large_image">
-  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 44 40'%3E%3Cg stroke='%237a4e32' stroke-width='2.2' stroke-linejoin='round' stroke-linecap='round'%3E%3Crect x='7' y='8' width='24' height='12' rx='5' fill='%23ffc4ba'/%3E%3Crect x='4' y='16' width='36' height='14' rx='6' fill='%23ff9f8f'/%3E%3Crect x='10' y='11' width='8' height='6' rx='2' fill='%23cfeaf7' stroke-width='1.6'/%3E%3Crect x='20' y='11' width='8' height='6' rx='2' fill='%23cfeaf7' stroke-width='1.6'/%3E%3Ccircle cx='12' cy='30' r='4.6' fill='%236b5647' stroke-width='2'/%3E%3Ccircle cx='32' cy='30' r='4.6' fill='%236b5647' stroke-width='2'/%3E%3C/g%3E%3Ccircle cx='34' cy='21' r='1.7' fill='%237a4e32'/%3E%3Cellipse cx='30.8' cy='24.4' rx='2' ry='1.3' fill='%23ffb0c0'/%3E%3Cpath d='M35 23.6a2 2 0 0 0 2.6 .2' fill='none' stroke='%237a4e32' stroke-width='1.4' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20viewBox%3D%220%200%2044%2040%22%3E%3Cg%20stroke%3D%22%237a4e32%22%20stroke-width%3D%222.2%22%20stroke-linejoin%3D%22round%22%20stroke-linecap%3D%22round%22%3E%3Cpath%20d%3D%22M10%2026%20Q9%2012%2016%209%20Q22%2013%2028%209%20Q35%2012%2034%2026Z%22%20fill%3D%22%23d9574a%22%2F%3E%3Cpath%20d%3D%22M10.6%2022.4%20Q22%2025.6%2033.4%2022.4%20L33.8%2026%20Q22%2029%2010.2%2026Z%22%20fill%3D%22%23fff1cf%22%20stroke-width%3D%221.6%22%2F%3E%3Cpath%20d%3D%22M3%2027%20Q2%2022%208%2024%20Q22%2031%2036%2024%20Q42%2022%2041%2027%20Q41%2033%2022%2033%20Q3%2033%203%2027Z%22%20fill%3D%22%23e9b65e%22%2F%3E%3C%2Fg%3E%3Cpath%20d%3D%22M16%2012.5%20Q17%2016%2016.4%2019%22%20fill%3D%22none%22%20stroke%3D%22%23b8432f%22%20stroke-width%3D%221.5%22%20stroke-linecap%3D%22round%22%2F%3E%3C%2Fsvg%3E">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap" rel="stylesheet">
@@ -38,23 +38,23 @@
     </div>
 
     <main class="town-wrap" id="town-wrap">
-      <canvas id="town" aria-label="The town's crossroads, with traffic"></canvas>
+      <canvas id="town" aria-label="The ranch crossroads, with galloping horses"></canvas>
       <div class="toast" id="toast" role="status" aria-live="polite"></div>
       <div class="card-wrap" id="card-wrap">
         <div class="card" id="start-card">
-          <h2 data-name>Beep Beep Crossing</h2>
-          <p>Cars, vans and buses are coming from every side. Swipe a vehicle to rush it through, and tap one to stop it.</p>
+          <h2 data-name>Stampede</h2>
+          <p>Horses are galloping in from every side. Swipe a horse to rush it across, and tap one to stop it.</p>
           <div class="modes-slot"></div>
           <button class="btn primary big" id="play-btn">Play</button>
         </div>
         <div class="card" id="over-card" hidden>
-          <h2 id="over-title">Bonk!</h2>
+          <h2 id="over-title">Spooked!</h2>
           <div class="big-num" id="over-score">0</div>
-          <p class="card-sub" id="over-sub">vehicles got through safely</p>
+          <p class="card-sub" id="over-sub">horses got across safely</p>
           <p class="card-best" id="over-best"></p>
           <div class="modes-slot"></div>
           <div class="card-btns">
-            <button class="btn" id="view-btn">Look at the town</button>
+            <button class="btn" id="view-btn">Look at the ranch</button>
             <button class="btn primary" id="again-btn">Play again</button>
           </div>
         </div>
@@ -71,13 +71,13 @@
   <dialog id="help" class="sheet">
     <h2>How to play</h2>
     <ul class="rules">
-      <li><canvas class="rule-art" id="rule-1"></canvas><span>Traffic comes from <b>every side</b>. Careful drivers <b>wait at each crossing</b> for their turn.</span></li>
-      <li><canvas class="rule-art" id="rule-2"></canvas><span><b>Swipe</b> a vehicle the way it's driving to <b>rush</b> it through every crossing and out of town. One swipe can rush a few in a row, and they never bump each other.</span></li>
-      <li><canvas class="rule-art" id="rule-3"></canvas><span><b>Tap</b> a vehicle to <b>stop</b> it, and tap again to let it go.</span></li>
-      <li><canvas class="rule-art" id="rule-4"></canvas><span>Drivers left waiting too long lose patience and set off <b>without looking</b>. Big vehicles are slow and take a moment to stop.</span></li>
+      <li><canvas class="rule-art" id="rule-1"></canvas><span>Horses come from <b>every side</b>. Careful riders <b>wait at each crossing</b> for their turn.</span></li>
+      <li><canvas class="rule-art" id="rule-2"></canvas><span><b>Swipe</b> a horse the way it's running to <b>rush</b> it across every crossing and off the ranch. One swipe can rush a few in a row, and they never bump each other.</span></li>
+      <li><canvas class="rule-art" id="rule-3"></canvas><span><b>Tap</b> a horse to <b>stop</b> it, and tap again to let it go.</span></li>
+      <li><canvas class="rule-art" id="rule-4"></canvas><span>Horses left waiting too long lose patience and set off <b>without looking</b>. Big horses are slow and take a moment to stop.</span></li>
     </ul>
-    <p>Two vehicles meeting in a crossing ends the round. Your score is how many get through safely.</p>
-    <p><b>One crossing</b>: the coned-off lanes open up and traffic gets faster. <b>Busy town</b>: new roads and crossings open as you go. Each has its own best score.</p>
+    <p>Two horses meeting in a crossing spooks the herd and ends the round. Your score is how many get across safely.</p>
+    <p><b>One crossing</b>: the hay-blocked lanes open up and the herd gets faster. <b>Busy ranch</b>: new trails and crossings open as you go. Each has its own best score.</p>
     <p class="small-print">On a computer, drag with the mouse to swipe. <kbd>Space</kbd> pauses.</p>
     <form method="dialog"><button class="btn primary">Let's go</button></form>
   </dialog>
@@ -90,7 +90,6 @@
 
   <script src="../house/js/house-kit.js?v=20261231fixb"></script>
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
-  <script src="../house/js/trees.js?v=20261225"></script>
   <script src="js/theme.js?v=20261225glow"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261223ho"></script>

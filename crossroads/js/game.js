@@ -1,6 +1,6 @@
-// Beep Beep Crossing: traffic comes from every side. Tap a vehicle to make it stop or go.
-// One bump ends the round; the score is how many vehicles got through safely.
-// The town grows as you play: new roads open, and the traffic gets faster and busier.
+// Stampede: galloping horses come from every side. Tap a horse to make it stop or go.
+// One spook ends the round; the score is how many horses got through safely.
+// The ranch grows as you play: new trails open, and the herd gets faster and busier.
 (() => {
   "use strict";
   const T = window.THEME;
@@ -41,7 +41,7 @@
       spawnGap: (score, lanes) => Math.max(0.3, 1.15 * Math.pow(0.994, score)) / (1 + 0.25 * (lanes - 2)),
     },
     town: {
-      name: "Busy town", desc: "New roads and crossings open as you go",
+      name: "Busy ranch", desc: "New trails and crossings open as you go",
       roads: [{ axis: "v", at: 0.5, lanes: 1 }, { axis: "h", at: 0.52, lanes: 1 }, { axis: "h", at: 0.2, lanes: 1 },
         { axis: "v", at: 0.8, lanes: 1 }, { axis: "h", at: 0.82, lanes: 1 }, { axis: "v", at: 0.2, lanes: 1 }],
       stages: [0, 0, 10, 24, 42, 64].map((score, road) => ({ score, road, lane: 0 })),
@@ -67,7 +67,7 @@
 
   // ---------- canvas and the town ----------
   const canvas = $("town"), ctx = canvas.getContext("2d"), wrap = $("town-wrap");
-  let W = 600, H = 600, view = { s: 1, ox: 0, oy: 0 }, dpr = 1, ground = null;
+  let W = 600, H = 600, view = { s: 1, ox: 0, oy: 0 }, dpr = 1, ground = null, gates = null;
   function sizeTown(newWorld) {
     const cw = wrap.clientWidth, ch = wrap.clientHeight;
     dpr = Math.min(2.5, window.devicePixelRatio || 1);
@@ -103,7 +103,7 @@
     paused = false; $("pause-btn").textContent = "Pause";
     hud();
     roundNo++;
-    setHint(firstTips.on ? "Swipe a waiting vehicle the way it’s driving to rush it through." : "", true);
+    setHint(firstTips.on ? "Swipe a waiting horse the way it’s running to rush it across." : "", true);
     // the town is already going when the round starts: the opening traffic has had WARM_UP seconds to roll in,
     // so the first vehicles reach their lines within a couple of seconds (nobody is at a line yet, so nothing can bump)
     for (let i = 0; i < WARM_UP * 60 && state === "play"; i++) step(1 / 60);
@@ -194,8 +194,8 @@
     if (stage < L.stages.length && score >= L.stages[stage].score) {
       const g = L.stages[stage++], fresh = g.lane === 0;
       laneAge[g.road][g.lane] = 0;
-      ground = null; SND.road(); SND.buzz("light"); toast(fresh ? "A new road is open!" : "A new lane is open!");
-      setHint(fresh ? "New road! Keep an eye on every crossing." : "The cones are gone: a new lane is open at the same crossing.");
+      ground = null; SND.road(); SND.buzz("light"); toast(fresh ? "A new trail is open!" : "A new lane is open!");
+      setHint(fresh ? "New trail! Keep an eye on every crossing." : "The hay bales have rolled away: a new lane is open at the same crossing.");
       hud();
     }
     spawnIn -= dt;
@@ -292,9 +292,9 @@
     else setTimeout(() => showOver(isBest && score > 0, first), reduced() ? 300 : 1100);
   }
 
-  // ---------- a new best: the bump, then the town's horns play a fanfare ("Horn Orchestra", SND.newBest) ----------
-  // and the Breezy Blimp tows a NEW BEST banner over town while the cones conga (js/newbest.js).
-  // The "New best!" card waits for the fanfare to land; the blimp and the cones carry on above and below it.
+  // ---------- a new best: the bump, then the herd plays a fanfare ("Horn Orchestra", SND.newBest) ----------
+  // and a hot-air balloon tows a NEW BEST banner over the ranch while the herd gallops past (js/newbest.js).
+  // The "New best!" card waits for the fanfare to land; the balloon and the herd carry on above and below it.
   let show = null;
   function newBestShow(prev) {
     const done = () => { stopShow(); showOver(true, false, prev); };
@@ -305,7 +305,7 @@
     show = { timers: [], skip: null, chip };
     const at = (ms, f) => show.timers.push(setTimeout(f, ms));
     at(GRACE, () => { chip.hidden = false; });
-    const START = 450;                                       // let the bonk land first
+    const START = 450;                                       // let the spook land first
     at(START, () => { SND.newBest(); NEWBEST.start(score); });
     at(START + 1500, done);                                  // the card about 2 s after the bonk, once the banner is in
     // tap or key anywhere: the card at once, and the click that follows can't land on it
@@ -344,6 +344,11 @@
     c.translate(view.ox, view.oy); c.scale(view.s, view.s);
     T.scenery(c, W, H, isRoadAt, isStartRoadAt, (x, y, pad) => roadsAt(L.roads, x, y, pad));
     ground = g;
+    // the ranch gates stand in a layer of their own, so the clouds drift behind them
+    const g2 = document.createElement("canvas"); g2.width = canvas.width; g2.height = canvas.height;
+    const c2 = g2.getContext("2d"); c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.translate(view.ox, view.oy); c2.scale(view.s, view.s);
+    L.roads.forEach((r, i) => { if (r.axis === "v" && roadOpen(i)) T.gate(c2, roadPos(r), hw(r) + FOOTPATH + 10); });
+    gates = g2;
   }
   function drawRoads(c) {
     // footpaths first, so a crossing road covers the path running across it
@@ -431,7 +436,10 @@
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(ground, 0, 0);
     ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.ox, dpr * view.oy);
-    ctx.save(); ctx.beginPath(); ctx.rect(0, 0, W, H); ctx.clip();
+    T.clouds(ctx, W, t);                                     // the sky strip: clouds drift (the trails start under the gate)
+    ctx.setTransform(1, 0, 0, 1, 0, 0); ctx.drawImage(gates, 0, 0);
+    ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.ox, dpr * view.oy);
+    ctx.save(); ctx.beginPath(); ctx.rect(0, T.BAND, W, H - T.BAND); ctx.clip();
     drawRoads(ctx);
     drawLaneWork(ctx);
     const order = cars.slice().sort((a, b) => foot(a)[3] - foot(b)[3]);
@@ -442,8 +450,8 @@
       else if (v.atLine) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "queue", t);
     }
     if (crash) { crash.t += 1 / 60; T.bonk(ctx, crash.x, crash.y, crash.t); }
-    NEWBEST.draw(ctx, W, H, T);                              // the banner blimp and the cone conga, over everything
     ctx.restore();
+    NEWBEST.draw(ctx, W, H, T);                              // the balloon banner and the galloping herd, over everything (sky included)
   }
 
   // ---------- the loop ----------
@@ -534,7 +542,7 @@
       tipped.stop = true;
     } else if (st.done.size) {
       if (!tipped.rush) { tipped.rush = true; setHint("Rushed! Time your swipes so nothing meets in a crossing."); }
-    } else if (st.wrongWay) setHint("Swipe the way the vehicle is driving to rush it through.");
+    } else if (st.wrongWay) setHint("Swipe the way the horse is running to rush it across.");
   };
   const tipped = { rush: false, stop: false };
   canvas.addEventListener("pointerup", endStroke);
@@ -609,17 +617,17 @@
   document.addEventListener("click", (e) => { const b = e.target.closest && e.target.closest("[data-layout]"); if (b) pick(b.dataset.layout); });
   function showOver(isBest, first, prev) {
     const big = prev !== undefined;                          // after the new-best fanfare
-    $("over-title").textContent = big ? "New best!" : "Bonk!";
+    $("over-title").textContent = big ? "New best!" : "Spooked!";
     $("over-card").classList.toggle("new-best", big);
-    $("card-wrap").classList.toggle("clear", big);          // no green wash over the town: the blimp keeps its colours
+    $("card-wrap").classList.toggle("clear", big);          // no wash over the ranch: the balloon keeps its colours
     $("over-score").textContent = score;
-    $("over-sub").innerHTML = score === 1 ? "vehicle got through safely" : "vehicles got through safely";
+    $("over-sub").innerHTML = score === 1 ? "horse got across safely" : "horses got across safely";
     $("over-best").innerHTML = big ? `You beat your old best of ${prev}` : isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.bests[S.layout]}`;
     renderModes();
     if (isBest && !big) SND.win(0.2);   // after the show Horn Orchestra was the fanfare
     if (big) SND.buzz("success", reduced() ? 0.05 : 0);     // the new-best show lands on its card (reduced motion: the card comes with the first horn, so just after its buzz)
     showCard("over-card");
-    setHint(big ? "A new best! Everyone is fine, just a little dizzy." : "Bonk! Nobody is hurt, just a little dizzy.");
+    setHint(big ? "A new best! Everyone is fine, just a little flustered." : "Whoa! The horses spooked. Nobody is hurt, just a little flustered.");
   }
   function setPause(on) {
     if (state !== "play") return;
@@ -679,10 +687,10 @@
   setLayout();
   renderModes();
   showCard("start-card");
-  setHint(firstTips.on ? "Swipe to rush vehicles through. Tap to stop one." : "", true);
+  setHint(firstTips.on ? "Swipe a horse to rush it across. Tap to stop one." : "", true);
   requestAnimationFrame(frame);
   if (!S.seenHelp) { S.seenHelp = true; save(); drawHelp(); $("help").showModal(); $("help").scrollTop = 0; }
-  // for the smoke robot: a round that ends on a new best of 5, so the blimp's new-best show plays
+  // for the smoke robot: a round that ends on a new best of 5, so the balloon's new-best show plays
   window.__cross = { demoBest() { if (show) return 0; newRound(); S.bests[S.layout] = 1; S.rounds = Math.max(1, S.rounds); score = 5; const a = { x: W / 2, y: H / 2 }, b = { x: W / 2, y: H / 2 }; bump(a, b); return 1; } };
 })();
 // the house soft tap for buttons that make no sound of their own (house-kit.js)

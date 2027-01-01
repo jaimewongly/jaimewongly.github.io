@@ -151,20 +151,20 @@ window.SND = (() => {
   let fanfare = null;
   const NEW_BEST_GAIN = 1.1;
 
-  // ---------- the engine hum: one soft, low, continuous rumble that follows the traffic ----------
+  // ---------- the hoofbeat rumble: one soft, low, continuous drumming that follows the herd ----------
   let hum = null;
   function humNodes() {
     const c = ensure(); if (!c || !master) return null;
     if (hum && hum.c === c && hum.master === master) return hum;
     const g = c.createGain(); g.gain.value = 0;
-    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 260; lp.Q.value = 0.7;
-    const a = c.createOscillator(), b = c.createOscillator(), wob = c.createOscillator(), wg = c.createGain();
-    a.type = "sawtooth"; b.type = "triangle"; a.frequency.value = 52; b.frequency.value = 78;
-    wob.frequency.value = 7; wg.gain.value = 3;                // a gentle engine putter
-    wob.connect(wg); wg.connect(a.frequency); wg.connect(b.frequency);
-    a.connect(lp); b.connect(lp); lp.connect(g).connect(master);
+    const lp = c.createBiquadFilter(); lp.type = "lowpass"; lp.frequency.value = 160; lp.Q.value = 0.7;
+    const a = c.createOscillator(), b = c.createOscillator(), wob = c.createOscillator(), wg = c.createGain(), am = c.createGain();
+    a.type = "sine"; b.type = "triangle"; a.frequency.value = 46; b.frequency.value = 62;
+    wob.frequency.value = 6.5; wg.gain.value = 0.5;          // the beat of the gallop: a soft pulse in the level
+    am.gain.value = 0.55; wob.connect(wg); wg.connect(am.gain);
+    a.connect(lp); b.connect(lp); lp.connect(am).connect(g).connect(master);
     a.start(); b.start(); wob.start();
-    hum = { c, master, g, a, b, lp };
+    hum = { c, master, g, a, b, lp, wob };
     return hum;
   }
 
@@ -188,81 +188,83 @@ window.SND = (() => {
     },
     unlock() { ensure(); },
 
-    // engine hum: amount 0..1 (how much traffic is moving), pace 0..1 (how fast it's going)
+    // hoofbeat rumble: amount 0..1 (how much of the herd is moving), pace 0..1 (how fast it's going)
     hum(amount, pace) {
       if (!on) return;
       const h = (amount > 0.001 || hum) ? humNodes() : null; if (!h) return;
       const t = h.c.currentTime;
-      h.g.gain.setTargetAtTime(Math.min(1, amount) * 0.045, t, 0.25);
-      h.a.frequency.setTargetAtTime(48 + pace * 34, t, 0.3);
-      h.b.frequency.setTargetAtTime(72 + pace * 50, t, 0.3);
-      h.lp.frequency.setTargetAtTime(220 + pace * 260, t, 0.3);
+      h.g.gain.setTargetAtTime(Math.min(1, amount) * 0.04, t, 0.25);
+      h.a.frequency.setTargetAtTime(42 + pace * 16, t, 0.3);
+      h.b.frequency.setTargetAtTime(58 + pace * 22, t, 0.3);
+      h.lp.frequency.setTargetAtTime(150 + pace * 120, t, 0.3);
+      h.wob.frequency.setTargetAtTime(5.5 + pace * 3.5, t, 0.3);
     },
 
-    // a vehicle is rushed: a soft toy-car "beep beep", two short honks. Little cars toot high,
-    // vans a bit lower, buses and monster trucks give a deeper honk.
+    // a horse is rushed: a soft little nicker, two quick rising notes. Ponies are light and high,
+    // the draft horse and the Clydesdale lower, the bronco a deep snort.
     beep(kind) {
-      const set = kind === "monster" ? { f: [233, 294], len: 0.14, gap: 0.2, lp: 900, vol: 0.05 }
-        : kind === "bus" ? { f: [311, 392], len: 0.13, gap: 0.19, lp: 1200, vol: 0.045 }
-        : kind === "van" ? { f: [523, 659], len: 0.1, gap: 0.15, lp: 1900, vol: 0.036 }
-        : kind === "taxi" ? { f: [740, 932], len: 0.085, gap: 0.13, lp: 2400, vol: 0.032 }
-        : { f: [698, 880], len: 0.085, gap: 0.13, lp: 2400, vol: 0.032 };
+      const set = kind === "monster" ? { f: 190, len: 0.2, lp: 700, vol: 0.05 }
+        : kind === "bus" ? { f: 260, len: 0.2, lp: 1000, vol: 0.045 }
+        : kind === "van" ? { f: 340, len: 0.17, lp: 1500, vol: 0.04 }
+        : kind === "taxi" ? { f: 520, len: 0.15, lp: 2000, vol: 0.034 }
+        : { f: 460, len: 0.15, lp: 1900, vol: 0.034 };
       lab(LAB_LEVEL.beep, (v) => {
-        for (const at of [0, set.gap]) for (const f of set.f) {
-          // a round toy tone with a hint of buzz, and a tiny upward "bip" at the start of each honk
-          v.tone({ at, f: f * 0.94, to: f, glide: 0.025, dur: set.len, vol: set.vol, type: "triangle", lp: set.lp, attack: 0.006 });
-          v.tone({ at, f: f * 0.94, to: f, glide: 0.025, dur: set.len * 0.9, vol: set.vol * 0.35, type: "square", lp: set.lp * 0.7, attack: 0.006 });
+        for (const at of [0, set.len * 0.95]) {
+          v.tone({ at, f: set.f, to: set.f * 1.32, glide: set.len * 0.6, dur: set.len, vol: set.vol, type: "triangle", lp: set.lp, attack: 0.02, vib: [28, set.f * 0.02] });
+          v.tone({ at, f: set.f * 2, to: set.f * 2.6, glide: set.len * 0.6, dur: set.len * 0.8, vol: set.vol * 0.3, type: "sine", lp: set.lp, attack: 0.02 });
         }
       });
     },
-    // let go after a stop: a small, quieter rev
+    // let go after a stop: a quick clip-clop of hooves starting up
     go(heavy) {
       lab(LAB_LEVEL.vroom * 2.1, (v) => {
-        v.tone({ f: heavy ? 55 : 80, to: heavy ? 95 : 150, glide: 0.22, dur: 0.3, vol: 0.09, type: "sawtooth", lp: 800, attack: 0.02, vib: [22, 6] });
+        [0, 0.09, 0.19, 0.28].forEach((at, i) => {
+          v.tone({ at, f: (heavy ? 95 : 130) - i * 6, to: 55, glide: 0.07, dur: 0.1, vol: 0.09, type: "sine", attack: 0.003 });
+          v.noise({ at, f: 900 + (i % 2) * 400, q: 1.4, dur: 0.05, vol: 0.05, attack: 0.001 });
+        });
       });
     },
-    // tap to stop: a little brake squeak
+    // tap to stop: a small snort and a scuff of hooves
     squeak() {
       lab(LAB_LEVEL.squeak, (v) => {
-        v.tone({ f: 2300, to: 1750, glide: 0.2, dur: 0.24, vol: 0.035, type: "sine", attack: 0.01, vib: [32, 45] });
-        v.tone({ f: 3450, to: 2600, glide: 0.2, dur: 0.18, vol: 0.012, type: "sine", attack: 0.01 });
-        v.noise({ filter: "bandpass", f: 2800, dur: 0.16, vol: 0.025, q: 6, attack: 0.01 });
+        v.noise({ filter: "bandpass", f: 1800, to: 700, dur: 0.2, vol: 0.05, q: 1.2, attack: 0.02 });
+        v.tone({ f: 300, to: 210, glide: 0.18, dur: 0.22, vol: 0.03, type: "triangle", lp: 1200, attack: 0.02, vib: [24, 8] });
       });
     },
-    // horns: "beep beep" for cars and vans, a deeper "honk honk" for buses, a big low one for monster trucks
+    // an impatient horse: a short, gentle whinny that climbs and then sags (a big low one for the bronco)
     horn(kind) {
-      const set = kind === "monster" ? { f: [131, 165], len: 0.26, gap: 0.33, lp: 700, vol: 0.075 }
-        : kind === "bus" ? { f: [220, 277], len: 0.2, gap: 0.27, lp: 1100, vol: 0.07 }
-        : kind === "van" ? { f: [330, 415], len: 0.12, gap: 0.17, lp: 1600, vol: 0.06 }
-        : { f: [415, 523], len: 0.1, gap: 0.15, lp: 1900, vol: 0.055 };
+      const set = kind === "monster" ? { f: 170, len: 0.5, lp: 800, vol: 0.07 }
+        : kind === "bus" ? { f: 230, len: 0.5, lp: 1000, vol: 0.065 }
+        : kind === "van" ? { f: 300, len: 0.45, lp: 1400, vol: 0.06 }
+        : { f: 400, len: 0.42, lp: 1800, vol: 0.055 };
       lab(LAB_LEVEL.horn, (v) => {
-        for (const at of [0, set.gap]) for (const f of set.f) v.tone({ at, f, dur: set.len, vol: set.vol, type: "square", lp: set.lp, attack: 0.008 });
+        v.tone({ f: set.f, to: set.f * 2.1, glide: set.len * 0.35, dur: set.len, vol: set.vol, type: "triangle", lp: set.lp, attack: 0.03, vib: [20, set.f * 0.05] });
+        v.tone({ at: set.len * 0.35, f: set.f * 2.1, to: set.f * 1.3, glide: set.len * 0.6, dur: set.len * 0.65, vol: set.vol * 0.7, type: "triangle", lp: set.lp, attack: 0.01, vib: [26, set.f * 0.08] });
+        v.noise({ filter: "bandpass", f: set.f * 6, q: 2, dur: set.len, vol: set.vol * 0.25, attack: 0.04 });
       });
     },
-    // a new best: "Horn Orchestra", Jaime's Sound Lab pick (js/winsound.js), every vehicle in town honking
-    // along. It plays into the master volume, so the sound switch and the limiter apply; stopNewBest() fades it.
+    // a new best: the hoofbeat gallop and the whinny fanfare (js/winsound.js), the whole herd joining in.
+    // It plays into the master volume, so the sound switch and the limiter apply; stopNewBest() fades it.
     newBest() {
-      // the town's horns strike up, the fanfare's kick, its long TAAA, and everyone together with the cymbal
-      // (js/winsound.js: s = 0.8, s + 0.4, top = s + 0.95)
       [["medium", 0], ["medium", 0.8], ["light", 1.2], ["heavy", 1.75]].forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       if (fanfare) fanfare.stop();
       fanfare = WinSound.play(c, master, NEW_BEST_GAIN);
     },
     stopNewBest() { if (fanfare) { fanfare.stop(); fanfare = null; } },
-    // a vehicle leaves town: the faintest whoosh as it goes by
+    // a horse leaves the ranch: the faintest rush of dust as it goes by
     through() { lab(LAB_LEVEL.through, (v) => v.noise({ filter: "bandpass", f: 1400, to: 500, dur: 0.22, vol: 0.02, q: 1.2, attack: 0.03 })); },
-    // the cartoon crash: a soft crunch, a clang, little bits tinkling down and a dizzy wobble
+    // the spook: a soft thud, a startled whinny and a puff of dust settling
     crash() {
       lab(LAB_LEVEL.crash, (v) => {
-        v.noise({ filter: "lowpass", f: 3000, to: 280, dur: 0.38, vol: 0.15, attack: 0.004 });
-        v.tone({ f: 330, dur: 0.5, vol: 0.05, type: "triangle", attack: 0.003, wet: 0.3 });
-        v.tone({ f: 466, dur: 0.4, vol: 0.035, type: "triangle", attack: 0.003, wet: 0.3 });
-        [[2093, 0.16], [2637, 0.24], [1760, 0.31], [2349, 0.4]].forEach(([f, at]) => v.bell({ at, f, vol: 0.03, parts: LINST.glock, len: 0.25, wet: 0.3 }));
-        v.tone({ at: 0.3, f: LN.G4, to: LN.C4, glide: 0.55, dur: 0.65, vol: 0.055, type: "triangle", lp: 1600, attack: 0.02, vib: [7, 12] });
+        v.tone({ f: 120, to: 55, glide: 0.12, dur: 0.22, vol: 0.14, type: "sine", attack: 0.003 });
+        v.noise({ filter: "lowpass", f: 1800, to: 240, dur: 0.4, vol: 0.09, attack: 0.01 });
+        v.tone({ at: 0.06, f: 520, to: 1050, glide: 0.16, dur: 0.24, vol: 0.05, type: "triangle", lp: 2200, attack: 0.02, vib: [22, 24] });
+        v.tone({ at: 0.24, f: 1050, to: 560, glide: 0.4, dur: 0.46, vol: 0.04, type: "triangle", lp: 1800, attack: 0.01, vib: [26, 34], wet: 0.3 });
+        [[1760, 0.34], [2093, 0.44]].forEach(([f, at]) => v.bell({ at, f, vol: 0.02, parts: LINST.glock, len: 0.25, wet: 0.3 }));
       });
     },
-    // new lanes or roads open: "Glock Pair" from the Sound Lab's house sounds
+    // new lanes or trails open: "Glock Pair" from the Sound Lab's house sounds
     road() {
       lab(LAB_LEVEL.road, (v) => {
         v.bell({ f: LN.G5, vol: 0.07, parts: LINST.glock, wet: 0.3 });

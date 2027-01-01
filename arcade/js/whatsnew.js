@@ -3,6 +3,9 @@
  * { t: "sentence", app: true } for something only the App Store app has, which the website never shows.
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
+  { date: "2027-01-02", items: [
+    "Beep Beep Crossing is Stampede now! The same busy crossing, out on a Western ranch: bay, palomino, spotted and paint horses gallop down the dirt trails past a saloon, a well and tall cacti. Swipe to rush a horse across, tap to stop one, and if two meet the herd spooks. A new best gets a hot-air balloon banner and a galloping herd. Your best scores are all still there.",
+  ] },
   { date: "2027-01-01", items: [
     "Snail Mail is Turtle Tilt now! The same tilting puzzle, in a jungle pond: tilt the stepping stones and every turtle slides at once, until it bumps into a boulder, a stump, a log or another turtle. Get each one home to its own lily pool, and Camel brings every turtle a lotus. Your saved gardens are all still there.",
     "A new game at the Fairground: Pyrotechnics! Drop shells (Ring, Cross, Willow and Spinner) into the mortars so one match sets off the whole sky in a single chain, then watch the fireworks go up. Every puzzle is new, on Easy, Medium or Hard and a small or big sky.",

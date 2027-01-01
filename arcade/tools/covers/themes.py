@@ -61,7 +61,7 @@ T = {
   "picross":         (36,  'lay("pixheart", "pencil")', {"w": "#f2e4cf", "i": "#e6d0b0"}, (62, 82)),   # the game's paper, pixel hearts and pencils
   "slitherlink":     (158, 'lay("engine", "puff")', (40, 84), (40, 80)),
   "sunny-slice": (12,  'lay("pizza", "leaf")', (80, 86), (72, 83)),   # tomato coral
-  "crossroads": (68,  'lay("car", "tree")', (56, 83), (52, 80)),   # Beep Beep Crossing: road-sign yellow-green, its green town
+  "crossroads": (42,  'lay("cactus", "star")', (46, 85), (44, 82)),   # Stampede: dusty ranch sand, cacti and sheriff stars
   "roly-poly-lanes": (215, '[["bolt", 34, 36, -14, 1.05], ["ring", 100, 30, 0, .9], ["squig", 98, 98, 20, 1], ["tri", 34, 104, -10, .9], ["star", 66, 68, 18, .7]]', {"w": "#3a4a98", "i": "#5262ae", "T": 136, "dark": 1}, (55, 82)),
   "spider-solitaire": (112, 'lay("spade", "heart", "club")', (30, 83), (32, 80)),   # the green card table
   "chess-pals": (32,  'lay("pawn", "crown")', (50, 84), (50, 81)),   # its wooden board

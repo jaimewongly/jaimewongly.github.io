@@ -1,18 +1,18 @@
 /* iPhone: quick taps stay taps, never a double-tap zoom (pinch zoom still works). Rules further down that set
    their own touch-action (boards, drag areas) still win. */
 html, body, button, a, input, select, textarea, label { touch-action: manipulation; }
-/* Beep Beep Crossing: PLACEHOLDER look. All page colours live in the variables below; the town and the
-   vehicles are drawn from js/theme.js. House rules: flat fills, #7a4e32 outlines, no gloss. */
+/* Stampede: all page colours live in the variables below; the ranch and the horses are drawn from js/theme.js.
+   House rules: flat fills, #7a4e32 outlines, no gloss. */
 :root {
   --ink: #5a4636;
   --ink-soft: #85705f;
   --outline: #7a4e32;
   --cream: #fffaf3;
   --paper-shadow: #e3cdb4;
-  --page: #e9f4df;
-  --page-dot: #d8ebc9;
-  --accent: #ff8f7a;
-  --accent-deep: #e0685a;
+  --page: #f3e6cb;
+  --page-dot: #e8d6b2;
+  --accent: #d9774f;
+  --accent-deep: #b8432f;
 }
 
 * { box-sizing: border-box; }
@@ -36,7 +36,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* top spacing: under a notch the title plate starts 26px below it; with no notch nothing moves */
 @media (min-width: 700px) { #app { padding-top: max(4px, calc(env(safe-area-inset-top) + min(8px, env(safe-area-inset-top) * 100))); } }
 
-/* the house title plate, in town colours, with a little car on its corner */
+/* the house title plate, in town colours, with a little cowboy hat on its corner */
 .hf { --hf-title: var(--accent-deep); --hf-shadow: var(--paper-shadow); }
 .hf { --hf-size-tight: clamp(16px, 4.8vw, 22px); } /* longer name: shrinks to fit the plate on phones */
 @media (max-width: 359px) { .hf { --hf-size-tight: 17px; } .hf .hf-name { white-space: normal; line-height: 1.05; } }
@@ -54,7 +54,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 
 /* the town */
 .town-wrap { position: relative; flex: 1; min-height: 0; border: 3px solid var(--outline); border-radius: 20px; overflow: hidden;
-  box-shadow: 0 5px 0 var(--paper-shadow); background: #b6e29c; }
+  box-shadow: 0 5px 0 var(--paper-shadow); background: #b9c888; }
 #town { display: block; width: 100%; height: 100%; touch-action: none; user-select: none; -webkit-user-select: none; }
 .town-wrap.paused #town { filter: saturate(.6) brightness(1.04); }
 .toast { position: absolute; left: 50%; top: 14px; transform: translate(-50%, -10px); opacity: 0; pointer-events: none;
@@ -63,7 +63,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .toast.on { opacity: 1; transform: translate(-50%, 0); }
 
 /* start and round-over cards over the town */
-.card-wrap { position: absolute; inset: 0; display: grid; place-items: start center; padding: 12px; overflow: auto; background: rgba(90, 120, 80, .18); }
+.card-wrap { position: absolute; inset: 0; display: grid; place-items: start center; padding: 12px; overflow: auto; background: rgba(120, 90, 50, .18); }
 /* centred while it fits; on a short screen the card starts at the top instead, so its heading can always be scrolled to
    (centred and too tall, the top was cut off for good) */
 .card-wrap > .card { margin: auto 0; }

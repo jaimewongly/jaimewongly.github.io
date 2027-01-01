@@ -166,7 +166,7 @@ window.ARCADE_KIND = {
   "little-constellations": "Hashi", "lantern-festival": "Light Up", "parcel-post": "Shikaku", "big-top-meadow": "Tents",
   "yarn-paws": "Numberlink", "snowfall-stars": "Star Battle", "sock-drawer": "Norinori", "cookie-box": "Logic grid",
   "circuit-trace": "Numberlink", "hamster-tubes": "Net puzzle", "cake-stacks": "Skyscrapers", "masyu": "Masyu",
-  "slitherlink": "Slitherlink", "crossroads": "Busy crossing", "galaxies": "Galaxies", "balance": "Physics stacking",
+  "slitherlink": "Slitherlink", "crossroads": "Ranch crossing", "galaxies": "Galaxies", "balance": "Physics stacking",
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
@@ -1056,7 +1056,7 @@ window.ARCADE_GAMES = [
     // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
     read: (s) => { const d = s.json("slitherlink:v1") || {}, n = +d.wins || (d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0);
       return { stats: [n && `${n} puzzle${n === 1 ? "" : "s"} solved`] }; } },
-  { id: "crossroads", name: "Beep Beep Crossing", url: "/crossroads/", img: "img/crossroads.jpg", saves: ["crossroads:"], blurb: "Tap the traffic to stop and go, and keep the town's crossings safe.", color: "#dfe7b1", tags: ["action"],
+  { id: "crossroads", name: "Stampede", url: "/crossroads/", img: "img/crossroads.jpg", saves: ["crossroads:"], blurb: "Tap the galloping horses to stop and go, and keep the ranch crossing safe.", color: "#e5d9bd", tags: ["action"], aka: "Beep Beep Crossing",
     read: (s) => { const d = s.json("crossroads:v1"), b = d && d.bests ? Math.max(0, ...s.vals(d.bests).filter((x) => typeof x === "number")) : 0; return { stats: [b && `Best ${b}`] }; } },
   { id: "galaxies", name: "Many Monsters", url: "/galaxies/", img: "img/galaxies.jpg", saves: ["galaxies:"], blurb: "Split the board into grinning imps that match when spun round.", color: "#bfc4e3", tags: ["puzzle"],
     // endless only since 2026-12-27: wins counts every puzzle solved (an old save's numbered ones were folded in)
