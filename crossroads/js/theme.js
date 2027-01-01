@@ -14,7 +14,7 @@ window.THEME = (() => {
   const PAL = {
     // dry-grass ranch ground, a lighter, cooler packed-dirt trail (so golden and white coats stand out), a pale boardwalk edge
     grass: "#b8d588", grassDot: "#a4c476", flower: "#f7a765", flowerMid: "#fae098", walk: "#f9e2ab", centre: "#fcf0cb",
-    road: "#ddd0b8", roadEdge: "#c9bb9f", dash: "#fff8e6", zebra: "#fff6df",
+    road: "#ddd0b8", roadEdge: "#c9bb9f", dash: "#fff8e6", zebra: "#f2dfae",
     cheek: "#ffb0c0", bubble: "#fffaf3", stop: "#ff8f8f", wait: "#ffd45e", star: "#ffd45e",
     cars: ["bay", "palomino", "appy", "paint"], bus: "bay",
     newLane: "#ffe27a", roadDust: "#fff4da", roadFresh: "#f3e9d2",
@@ -61,7 +61,7 @@ window.THEME = (() => {
   const COATS = {
     bay: { body: "#b9592e", shade: "#8f3f22", mane: "#2a1a14", hoof: "#2a1a14", blanket: "#1f9aa8", hair: "#140c08", marks: "#fbf3e6" },
     palomino: { body: "#dca048", shade: "#b87a32", mane: "#fff3d6", hoof: "#8b6a4a", blanket: "#c2304f", hair: "#d9c08a" },
-    appy: { body: "#f1ece2", shade: "#d3cabb", mane: "#4a3a30", hoof: "#4a3a30", kind: "appy", blanket: "#2f63c8", hair: "#1f1510" },
+    appy: { body: "#e4d9c4", shade: "#bfb199", mane: "#3a2a22", hoof: "#4a3a30", kind: "appy", blanket: "#2f63c8", hair: "#1f1510" },
     paint: { body: "#fffaf0", shade: "#d9cdb8", mane: "#2a1d18", hoof: "#8b6a4a", kind: "paint", blanket: "#e3a21a", hair: "#140c08" },
   };
   const DARK = "#2a1d18", EYE = "#1a120d";
@@ -103,7 +103,7 @@ window.THEME = (() => {
     if (C.kind) {
       c.save(); c.clip(new Path2D(BODY_D));
       if (C.kind === "paint") { E(-11, -7, 8, 5.6, DARK, 0); E(-13, 7.6, 7, 4.4, DARK, 0); E(9, 7.6, 6, 4, DARK, 0); }
-      else for (const [x, y] of [[-16, -4], [-12, 1.5], [-8, -6], [-15, 5], [-5, 4.6], [-10, 7], [-13, -.8], [-3, -2], [3, 6.2], [2, -6.4]]) N(x, y, 1.9, "#3b2a20");
+      else for (const [x, y] of [[-16, -4], [-12, 1.5], [-8, -6], [-15, 5], [-5, 4.6], [-10, 7], [-13, -.8], [-3, -2], [3, 6.2], [2, -6.4], [-17.5, 1], [6, -4.4], [-7, 1.2]]) N(x, y, 2.3, "#2b1c15");
       c.restore();
     }
     P(BODY_D, "none", 2.1);
@@ -133,7 +133,7 @@ window.THEME = (() => {
     ctx.save();
     ctx.translate(v.x, v.y);
     ctx.fillStyle = "rgba(90,70,40,.2)";   // a small soft shadow (offset down and right, so it does not turn with the horse)
-    ctx.beginPath(); ctx.ellipse(1.5 + hop * 2, 3 + hop * 2.5, v.axis === "h" ? L / 2 - 2 : W / 2 - 3, v.axis === "h" ? W / 2 - 3 : L / 2 - 2, 0, 0, Math.PI * 2); ctx.fill();
+    ctx.beginPath(); ctx.ellipse(1 + hop * 1.5, 2 + hop * 2, v.axis === "h" ? L / 2 - 8 : W / 2 - 7, v.axis === "h" ? W / 2 - 7 : L / 2 - 8, 0, 0, Math.PI * 2); ctx.fill();
     if (v.rush && v.speed > 60) trail(ctx, v, L, W, t);
     if (v.axis === "h") { if (v.dir < 0) ctx.scale(-1, 1); } else ctx.rotate(v.dir > 0 ? Math.PI / 2 : -Math.PI / 2);
     if (spooked) { ctx.rotate(Math.sin(t * 13) * 0.09); ctx.scale(0.9, 1.12); }          // spooked: it rears and shies

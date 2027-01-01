@@ -30,6 +30,28 @@ def b64(path):
 
 icon = b64(os.path.join(ARCADE, "icons/icon-192.png"))
 
+# extra drawn fill for a game whose share picture felt sparse (Stampede, 2026-01-01): sheriff stars and a cactus in the
+# corners the name plate leaves empty, flat cream shapes with the house-brown outline
+def _star(cx, cy, r, rot, fill="#ffd34e"):
+    import math
+    pts = " ".join("%.1f,%.1f" % (cx + (r if i % 2 == 0 else r * 0.48) * math.cos(-math.pi / 2 + i * math.pi / 5),
+                                  cy + (r if i % 2 == 0 else r * 0.48) * math.sin(-math.pi / 2 + i * math.pi / 5)) for i in range(10))
+    return '<polygon points="%s" fill="%s" stroke="#7a4e32" stroke-width="5" stroke-linejoin="round" transform="rotate(%d %d %d)"/>' % (pts, fill, rot, cx, cy)
+
+def _cactus(x, y, s):
+    g = '#62b070'
+    return ('<g transform="translate(%d %d) scale(%.2f)" stroke="#7a4e32" stroke-width="5" stroke-linejoin="round" stroke-linecap="round" fill="%s">'
+            '<rect x="-16" y="-110" width="32" height="110" rx="16"/><path d="M-16 -50 H-36 Q-48 -50 -48 -62 V-84 Q-48 -94 -38 -94 Q-28 -94 -28 -84 V-66 H-16 Z"/>'
+            '<path d="M16 -38 H34 Q46 -38 46 -50 V-72 Q46 -82 36 -82 Q26 -82 26 -72 V-54 H16 Z"/>'
+            '<path d="M0 -96 V-14 M-36 -84 V-66 M36 -72 V-54" fill="none" stroke="#47a45e" stroke-width="3.5"/></g>') % (x, y, s, g)
+
+EXTRA = {
+    "crossroads": '<svg style="position:absolute;left:0;top:0" width="1200" height="630" viewBox="0 0 1200 630">'
+                  + _star(112, 82, 58, -12) + _star(232, 44, 22, 14, "#fff1c4") + _star(296, 104, 14, -8, "#fff1c4")
+                  + _cactus(94, 612, 1.0) + _star(226, 566, 26, 10) + _star(300, 600, 15, -14, "#fff1c4") + _cactus(372, 620, 0.62)
+                  + _star(1176, 600, 16, 8, "#fff1c4") + _star(596, 20, 15, 0, "#fff1c4") + _star(600, 610, 14, 12, "#fff1c4") + '</svg>',
+}
+
 TEMPLATE = """<!doctype html><html><head><meta charset="utf-8">
 <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@700;800;900&display=block" rel="stylesheet">
 <style>
@@ -45,7 +67,7 @@ p{margin:16px 0 0;color:#9a7458;font-weight:700;font-size:28px;line-height:1.25}
  color:#b08a68;font-weight:800;font-size:22px}
 .tag img{width:38px;height:38px;border-radius:9px}
 </style></head><body><div class="dots"></div>
-<img class="tile" src="data:image/jpeg;base64,%(tile)s">
+%(extra)s<img class="tile" src="data:image/jpeg;base64,%(tile)s">
 <div class="plate"><h1>%(name)s</h1><p>%(blurb)s</p>
 <div class="tag"><img src="data:image/png;base64,%(icon)s">A Cozy Arcade game</div></div>
 </body></html>"""
@@ -59,7 +81,7 @@ def render(g, out_dir):
     n = len(g["name"])
     fs = 70 if n <= 12 else 62 if n <= 16 else 56
     page = TEMPLATE % dict(bg=bg, tile=b64(tile_path), name=html.escape(g["name"]).replace(" &amp; ", " &amp;&#160;"),   # a wrapped name breaks before "&", never after
-                           blurb=html.escape(g["blurb"]), icon=icon, fs=fs)
+                           blurb=html.escape(g["blurb"]), icon=icon, fs=fs, extra=EXTRA.get(g["id"], ""))
     hp = os.path.abspath(os.path.join(out_dir, g["id"] + ".html"))
     open(hp, "w", encoding="utf-8").write(page)
     png = os.path.abspath(os.path.join(out_dir, g["id"] + ".png"))

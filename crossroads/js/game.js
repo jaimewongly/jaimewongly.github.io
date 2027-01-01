@@ -441,9 +441,12 @@
     const order = cars.slice().sort((a, b) => foot(a)[3] - foot(b)[3]);
     for (const v of order) T.vehicle(ctx, v, t);
     for (const v of order) {
-      const top = T.topOf(v) - 14;
-      if (v.stopped) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "stopped", t);
-      else if (v.atLine) T.bubble(ctx, v.x, top, v.mood === "worried" ? "waiting" : "queue", t);
+      // art round 4: the bubble floats clear of the horse, up and to the side (over the rump, never over the head)
+      const kd = T.KINDS[v.kind], hl = (v.L || kd.L) / 2, hwid = kd.W / 2;
+      const bx = v.axis === "h" ? v.x - v.dir * hl * 0.28 : v.x + hwid + 12, top = v.axis === "h" ? v.y - hwid - 22 : v.y - hl * 0.1 - 16;
+      const bxc = Math.max(14, Math.min(W - 14, bx));
+      if (v.stopped) T.bubble(ctx, bxc, top, v.mood === "worried" ? "waiting" : "stopped", t);
+      else if (v.atLine) T.bubble(ctx, bxc, top, v.mood === "worried" ? "waiting" : "queue", t);
     }
     if (crash) { crash.t += 1 / 60; T.bonk(ctx, crash.x, crash.y, crash.t); }
     ctx.restore();

@@ -17,9 +17,10 @@ const load = (src) => new Promise((ok, no) => { const s = document.createElement
   await load("../../../dress-up/js/visit.js"); await COZY_VISIT.ready;
   let svg = COZY_VISIT.drawFriend("blueberry", { viewBox: Q.get("vb") || "14 -34 200 282" });
   // the sign, held in the pony's hoof on the right (same size and pole as Tumble's)
-  const sx = +(Q.get("x") || 160), sy = +(Q.get("y") || 0);
-  const SIGN = `<g transform="translate(${sx - 160} ${sy}) rotate(${Q.get("r") || 7} 160 204)"><path d="M160 204 V62" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M160 204 V62" stroke="#d8d2ca" stroke-width="5" stroke-linecap="round"/>
-<g transform="translate(160 38)"><path ${S("#e8505b")} d="${oct(31)}"/><path d="${oct(24.5)}" fill="none" stroke="#fffaf2" stroke-width="2.6"/>
+  const sx = +(Q.get("x") || 166), sy = +(Q.get("y") || 0);
+  const SIGN = `<g transform="translate(${sx - 160} ${sy}) rotate(${Q.get("r") || 9} 160 204)"><path d="M160 200 V84" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M160 200 V84" stroke="#e0a865" stroke-width="5.2" stroke-linecap="round"/>
+<path d="M160 203 V181" stroke="${O}" stroke-width="13" stroke-linecap="round"/><path d="M160 203 V181" stroke="#a5582c" stroke-width="7.2" stroke-linecap="round"/><path d="M155.6 196 H164.4 M155.6 189 H164.4" stroke="#6a3a1c" stroke-width="2" stroke-linecap="round"/>
+<g transform="translate(160 56)"><path ${S("#e8505b")} d="${oct(31)}"/><path d="${oct(24.5)}" fill="none" stroke="#fffaf2" stroke-width="2.6"/>
 <g transform="translate(0 1.2)"><path ${S("#ffd34e", 2.6)} d="${star(17, 7.4)}"/>${tips(17)}<circle r="3.2" fill="#e8a63a" stroke="${O}" stroke-width="1.6"/></g></g></g>`;
   const hoof = `<path d="M146,204 C152,199 168,199 174,204 C176,213 169,220 160,220 C151,220 144,213 146,204 Z" fill="#5d4a3a" stroke="${O}" stroke-width="4.5" stroke-linejoin="round"/>`;
   svg = svg.replace("</svg>", SIGN + hoof + "</svg>").replace("<svg ", '<svg width="569" height="802" ');

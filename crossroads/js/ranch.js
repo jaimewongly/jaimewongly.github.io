@@ -64,7 +64,10 @@ window.RANCH = (H) => {
       }
     },
     // the general store with a scalloped awning and crates: 60 wide, 46 tall
-    shop(ctx) {
+    shop(ctx, r = 0) {
+      const v = Math.floor(r * 3) % 3;
+      if (v === 1) return TOWN_ART.feedStore(ctx);
+      if (v === 2) return TOWN_ART.marketStall(ctx);
       ground(ctx, 30);
       box(ctx, -26, -30, 52, 30, 3, "#f4c78b", 2.2); planks(ctx, -26, -30, 52, 30, "#e2b072", 6);
       box(ctx, -29, -43, 58, 13, 3, "#926346", 2.2);
@@ -75,6 +78,69 @@ window.RANCH = (H) => {
       box(ctx, -21, -20, 22, 12, 2, WARM, 1.8); rib(ctx, [[-10, -20], [-10, -8]], O, 1); box(ctx, 7, -21, 12, 21, 3, WOOD_D, 2);
       box(ctx, -25, -9, 10, 9, 1.5, WOOD, 1.8); rib(ctx, [[-25, -4.5], [-15, -4.5]], WOOD_D, 1);
       ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-13, -9, -8, -10); ctx.quadraticCurveTo(-3, -9, -4, 0); ctx.closePath(); shape(ctx, "#f3dcae", 1.6);
+    },
+    // art round 4: a sage-green feed store with a teal awning and sacks (60 wide)
+    feedStore(ctx) {
+      ground(ctx, 30);
+      box(ctx, -26, -30, 52, 30, 3, "#dfe3b4", 2.2); planks(ctx, -26, -30, 52, 30, "#c9cf98", 6);
+      box(ctx, -29, -43, 58, 13, 3, "#7a5a44", 2.2);
+      ctx.fillStyle = "#fdf0d1"; ctx.font = "600 9.4px Fredoka, 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("FEED", 0, -36.4);
+      ctx.beginPath(); ctx.moveTo(-29, -30); ctx.lineTo(29, -30); ctx.lineTo(29, -24);
+      for (let k = 0; k < 4; k++) ctx.arc(21.75 - k * 14.5, -24, 7.25, 0, Math.PI, false);
+      ctx.closePath(); shape(ctx, TEAL, 2.2);
+      box(ctx, 9, -21, 12, 21, 3, WOOD_D, 2); box(ctx, -23, -20, 16, 12, 2, WARM, 1.8); rib(ctx, [[-15, -20], [-15, -8]], O, 1);
+      for (const [x, h] of [[-24, 11], [-14, 9]]) { poly(ctx, [[x, 0], [x + 1, -h], [x + 8, -h], [x + 9, 0]], 3); shape(ctx, "#f6e4b8", 1.8); rib(ctx, [[x + 1.6, -h + 3], [x + 7.4, -h + 3]], O, 1); }
+      box(ctx, 22, -9, 9, 9, 2, WOOD, 1.6); for (const dx of [-2, 0, 2]) rib(ctx, [[26.5 + dx * 0.5, -9], [26.5 + dx, -15]], "#f6ce58", 1.5);
+    },
+    // an open market stall: two posts, a scalloped cream-and-coral canopy, a counter of melons, peppers and a basket (56 wide)
+    marketStall(ctx) {
+      ground(ctx, 28);
+      for (const sx of [-1, 1]) box(ctx, sx * 22 - 2, -32, 4, 32, 1, WOOD_D, 1.8);
+      box(ctx, -25, -15, 50, 15, 3, WOOD, 2.2); planks(ctx, -25, -15, 50, 15, WOOD_D, 5);
+      box(ctx, -27, -18, 54, 5, 2, WOOD_L, 1.8);
+      for (const [x, col] of [[-17, "#74b85c"], [-6, "#f08a3c"], [5, "#e14435"]]) { ctx.beginPath(); ctx.ellipse(x, -22, 5.6, 5, 0, 0, TAU); shape(ctx, col, 1.8); rib(ctx, [[x - 2, -25], [x - 1, -19]], "rgba(255,255,255,.5)", 1.1); }
+      ctx.beginPath(); ctx.ellipse(16.5, -21, 5.6, 4.2, 0, 0, TAU); shape(ctx, WOOD, 1.8); for (const dx of [-2.6, 0, 2.6]) dot(ctx, 16.5 + dx, -24, 2, "#e8a63a");
+      ctx.beginPath(); ctx.moveTo(-31, -32); ctx.lineTo(31, -32); ctx.lineTo(27, -46); ctx.lineTo(-27, -46); ctx.closePath(); shape(ctx, "#ef7f68", 2.2);
+      ctx.beginPath(); ctx.moveTo(-31, -32); ctx.lineTo(31, -32); ctx.lineTo(31, -28);
+      for (let k = 0; k < 5; k++) ctx.arc(26.4 - k * 11.6, -28, 5.8, 0, Math.PI, false);
+      ctx.closePath(); shape(ctx, CREAM, 2.2);
+    },
+    // a well (three looks, picked by v): a red gabled roof, a teal-roofed stone well, or an open wooden frame with a crank: 64 wide, 58 tall
+    well(ctx, v = 0) {
+      if (v === 0) return TOWN_ART.pond(ctx, 0.9);
+      ground(ctx, 19);
+      ctx.beginPath(); ctx.moveTo(-14, -16); ctx.lineTo(-14, -2); ctx.quadraticCurveTo(0, 6, 14, -2); ctx.lineTo(14, -16); ctx.closePath(); shape(ctx, v === 1 ? "#e8dcc2" : STONE, 2.2);
+      ctx.fillStyle = STONE_D; ctx.beginPath(); ctx.moveTo(6, -15); ctx.lineTo(14, -16); ctx.lineTo(14, -2); ctx.quadraticCurveTo(10, 0, 6, 0.6); ctx.closePath(); ctx.fill();
+      ctx.strokeStyle = STONE_D; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-14, -9); ctx.quadraticCurveTo(0, -4, 14, -9); ctx.moveTo(-8, -16); ctx.lineTo(-8, -6); ctx.moveTo(1, -16); ctx.lineTo(1, -6); ctx.stroke();
+      ovalLine(ctx, 0, -16, 14, 5, STONE, 2.2); ovalLine(ctx, 0, -16, 10.4, 3.4, WATER, 1.4);
+      if (v === 1) {
+        for (const sx of [-1, 1]) box(ctx, sx * 12 - 1.8, -42, 3.6, 28, 1, WOOD, 1.8);
+        box(ctx, -17, -46, 34, 6, 2, WOOD, 2);
+        poly(ctx, [[-20, -45], [0, -58], [20, -45]], 2); shape(ctx, TEAL, 2.2);
+        ctx.fillStyle = TEAL_D; ctx.beginPath(); ctx.moveTo(0, -58); ctx.lineTo(20, -45); ctx.lineTo(9, -45); ctx.closePath(); ctx.fill();
+        line(ctx, [[0, -41], [0, -24]], "#8c4e21", 1.4); box(ctx, -3.4, -26, 6.8, 6, 1.6, WOOD, 1.4);
+      } else {
+        for (const sx of [-1, 1]) box(ctx, sx * 13 - 2, -38, 4, 24, 1, WOOD, 1.8);
+        box(ctx, -17, -42, 34, 5, 2, WOOD_L, 2);
+        line(ctx, [[-13, -36], [-13, -32]], O, 1.4); ctx.beginPath(); ctx.arc(-16.5, -39.5, 3, 0, TAU); shape(ctx, WOOD, 1.5); line(ctx, [[-16.5, -39.5], [-21, -37]], O, 1.6);
+        line(ctx, [[0, -37], [0, -24]], "#8c4e21", 1.4); box(ctx, -3.4, -26, 6.8, 6, 1.6, WOOD, 1.4);
+      }
+    },
+    // art round 4: a little pueblo hut: a stepped flat roof, a ladder, a red door with a string of chilies (52 wide, 48 tall)
+    pueblo(ctx) {
+      ground(ctx, 27);
+      box(ctx, -24, -26, 48, 26, 4, "#f2b98a", 2.2);
+      ctx.fillStyle = "#e09f6e"; rr(ctx, 13, -24, 9, 22, 3); ctx.fill();
+      box(ctx, -14, -42, 28, 17, 4, "#f2b98a", 2.2); ctx.fillStyle = "#e09f6e"; rr(ctx, 6, -40, 6, 13, 2); ctx.fill();
+      box(ctx, -27, -29, 54, 5, 2.5, "#e09f6e", 2);
+      for (const x of [-19, -10, -1, 8, 17]) { ctx.beginPath(); ctx.arc(x, -26.5, 1.9, 0, TAU); shape(ctx, WOOD, 1.3); }
+      box(ctx, -20, -18, 11, 11, 2.5, WARM, 1.8); rib(ctx, [[-14.5, -18], [-14.5, -7]], O, 1); box(ctx, -21.5, -19.4, 14, 2.4, 1, TEAL, 1.2);
+      box(ctx, -5, -20, 10, 20, 3, "#cf4a36", 2);
+      for (const [x, y] of [[-3, -16], [-3, -12], [-3, -8]]) { ctx.beginPath(); ctx.ellipse(x - 5.6, y, 1.5, 2.8, 0.15, 0, TAU); shape(ctx, RED, 1.1); }
+      rib(ctx, [[-8.6, -20], [-8.6, -7]], O, 1);
+      for (const x of [22, 28]) rib(ctx, [[x, -30], [x - 3.4, 0]], WOOD_D, 1.8);
+      for (let k = 0; k < 4; k++) rib(ctx, [[23.6 - k * 0.3, -6 - k * 7], [26.4 - k * 0.3 + 0.4, -6 - k * 7]], WOOD_D, 1.8);
+      box(ctx, 27, -6, 7, 6, 2, "#de7c4c", 1.4);
     },
     // a well with a red roof (or a water trough with a hay tuft): 64 wide, 58 tall
     pond(ctx, r) {
@@ -107,6 +173,38 @@ window.RANCH = (H) => {
   const tri = (c, pts, fill, lw = 2) => { c.beginPath(); pts.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y)); c.closePath(); shape(c, fill, lw); };
   const daisy = (c, x, y, r, petal = MARI, mid = MARI_D, n = 6) => { for (let p = 0; p < n; p++) { const a = p / n * TAU; ellipseAt(c, x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95, r * 0.62, r * 0.42, a, petal); } dot(c, x, y, r * 0.55, mid); };
   function ellipseAt(c, x, y, rx, ry, rot, fill) { c.beginPath(); c.ellipse(x, y, rx, ry, rot, 0, TAU); c.fillStyle = fill; c.fill(); }
+  // art round 4: drawn meadow detail (leaf-shaped blades with a faint house-brown edge, clover with a little bloom), not texture
+  const FAINT = "rgba(122,78,50,.36)";
+  function tuft(c, x, y, s = 1, dk = "#6fa94f", lt = "#9fd072", n = 5) {
+    c.save(); c.translate(x, y); c.scale(s * 0.86, s * 0.86); c.lineJoin = "round";
+    oval(c, 0.5, 0.6, 8.5, 2.2, "rgba(60,90,40,.22)");
+    for (let i = 0; i < n; i++) {
+      const f = n > 1 ? i / (n - 1) - 0.5 : 0, bx = f * 7, tx = f * 17 + (i % 2 ? 1.2 : -0.8), ty = -(11 + (1 - Math.abs(f) * 1.6) * 7 - (i % 2) * 2);
+      c.beginPath(); c.moveTo(bx - 2.3, 0); c.quadraticCurveTo(bx - 1.6 + f * 2, ty * 0.55, tx, ty); c.quadraticCurveTo(bx + 1.8 + f * 2, ty * 0.5, bx + 2.3, 0); c.closePath();
+      c.fillStyle = i % 2 ? dk : lt; c.fill(); c.lineWidth = 0.9; c.strokeStyle = FAINT; c.stroke();
+      c.beginPath(); c.moveTo(bx, -1); c.quadraticCurveTo(bx + f * 2, ty * 0.5, tx * 0.92, ty * 0.86); c.lineWidth = 0.8; c.strokeStyle = i % 2 ? lt : dk; c.stroke();
+    }
+    c.restore();
+  }
+  function clover(c, x, y, s = 1) {
+    c.save(); c.translate(x, y); c.scale(s, s);
+    for (const [dx, dy, k] of [[-5, 0, 0.9], [4.5, 1, 1], [-0.5, -3.6, 0.85]]) {
+      for (let p = 0; p < 3; p++) { const a = -Math.PI / 2 + p * TAU / 3; oval(c, dx + Math.cos(a) * 2.1 * k, dy + Math.sin(a) * 2.1 * k, 2.2 * k, 1.8 * k, p ? "#79b457" : "#8cc565"); }
+      dot(c, dx, dy, 0.8, "#5e9a47");
+    }
+    c.restore();
+  }
+  // a little flowering patch: clover leaves, three stemmed blooms, a tuft behind
+  function bloomPatch(c, x, y, r, rnd) {
+    tuft(c, x + 7, y - 1, 0.8, "#6fa94f", "#9fd072", 4);
+    clover(c, x, y, 1);
+    const cols = [["#fdf5e1", "#f6c954"], ["#fbabc0", "#fdf5e1"], ["#cca6fa", "#fdf5e1"], ["#f6c954", "#f49337"]], pick = cols[Math.floor(r * 4) % 4];
+    for (let i = 0; i < 3; i++) {
+      const fx = x - 6 + i * 6 + (rnd() - 0.5) * 3, fy = y - 8 - rnd() * 5;
+      line(c, [[fx, fy + 6], [fx + 0.4, y + 1]], "#5e9a47", 1.1);
+      daisy(c, fx, fy, 2.1, i === 1 ? cols[(Math.floor(r * 4) + 1) % 4][0] : pick[0], pick[1], 5);
+    }
+  }
   // a boulder with a light top-left facet and a dark underside
   function boulder(c, x, y, w, h, col = ROCK, dk = ROCK_D, lt = ROCK_L) {
     const p = () => { c.beginPath(); c.moveTo(x - w, y); c.bezierCurveTo(x - w * 1.05, y - h * 0.8, x - w * 0.45, y - h * 1.02, x + w * 0.05, y - h); c.bezierCurveTo(x + w * 0.7, y - h * 0.98, x + w * 1.05, y - h * 0.55, x + w, y); c.closePath(); };
@@ -289,8 +387,8 @@ window.RANCH = (H) => {
     campfire: { big: { hw: 50, h: 40, draw(c, r) { put(c, A2.campfire, 0, 0, r); put(c, A2.marigold, -46, 8, r, 0.8); } }, small: { hw: 30, h: 40, draw(c, r) { put(c, A2.campfire, 0, 0, r, 0.72); } } },
     saloon: { big: { hw: 60, h: 62, draw(c, r) { put(c, B.cottage, 0, 0, 0.01); put(c, A2.hitch, -50, 8, r, 0.9); put(c, A2.barrel, 40, 5, r); put(c, A2.barrel, 50, 7, r, 0.85); put(c, A2.bench, -32, 10, r, 0.7); } }, small: { hw: 32, h: 60, draw(c, r) { put(c, B.cottage, 0, 0, 0.01); } } },
     store: { big: { hw: 56, h: 48, draw(c, r) { put(c, B.shop, 0, 0, r); put(c, A2.wheel, -44, 7, r); put(c, A2.crate, 40, 6, r); put(c, A2.crate, 52, 7, r, 0.8); put(c, A2.sage, -54, 9, r, 0.8); } }, small: { hw: 32, h: 48, draw(c, r) { put(c, B.shop, 0, 0, r); } } },
-    adobe: { big: { hw: 50, h: 52, draw(c, r) { put(c, B.cottage, 0, 0, 0.26); put(c, A2.pot, -34, 9, r); put(c, A2.pear, 40, 9, r, 0.7); } }, small: { hw: 26, h: 52, draw(c, r) { put(c, B.cottage, 0, 0, 0.26); } } },
-    well: { big: { hw: 40, h: 58, draw(c, r) { put(c, B.pond, 0, 0, 0.9); put(c, A2.marigold, 28, 6, r, 0.9); put(c, A2.rocks, -28, 7, r, 0.55); } }, small: { hw: 22, h: 58, draw(c, r) { put(c, B.pond, 0, 0, 0.9); } } },
+    adobe: { big: { hw: 50, h: 52, draw(c, r) { const v = Math.floor(r * 3) % 3; put(c, v === 2 ? B.pueblo : B.cottage, 0, 0, v === 1 ? 0.6 : 0.26); put(c, A2.pot, -34, 9, r); put(c, A2.pear, 40, 9, r, 0.7); } }, small: { hw: 26, h: 52, draw(c, r) { const v = Math.floor(r * 3) % 3; put(c, v === 2 ? B.pueblo : B.cottage, 0, 0, v === 1 ? 0.6 : 0.26); } } },
+    well: { big: { hw: 40, h: 58, draw(c, r) { put(c, B.well, 0, 0, Math.floor(r * 3) % 3); put(c, A2.marigold, 28, 6, r, 0.9); put(c, A2.rocks, -28, 7, r, 0.55); } }, small: { hw: 22, h: 58, draw(c, r) { put(c, B.well, 0, 0, Math.floor(r * 3) % 3); } } },
     troughSign: { big: { hw: 34, h: 48, draw(c, r) { put(c, A2.troughSign, 0, 0, r); put(c, A2.marigold, 30, 6, r, 0.7); } }, small: { hw: 28, h: 48, draw(c, r) { put(c, A2.troughSign, 0, 0, r, 0.9); } } },
     cactus: { big: { hw: 50, h: 48, draw(c, r) { put(c, A2.saguaro, -14, 0, 0.9); put(c, A2.saguaro, 8, 6, 0.1, 0.9); put(c, A2.barrelCactus, 30, 9, r, 0.9); put(c, A2.rocks, -38, 8, r, 0.6); put(c, A2.marigold, 44, 10, r, 0.7); } }, small: { hw: 16, h: 48, draw(c, r) { put(c, A2.saguaro, 0, 0, r); } } },
     pear: { big: { hw: 40, h: 40, draw(c, r) { put(c, A2.pear, -8, 0, r); put(c, A2.rocks, 22, 6, r, 0.7); put(c, A2.marigold, 30, 7, r, 0.7); } }, small: { hw: 16, h: 40, draw(c, r) { put(c, A2.pear, 0, 0, r); } } },
@@ -311,14 +409,14 @@ window.RANCH = (H) => {
   // ---------- the ground: tonal zones, then the vignettes ----------
   const K = 1.12;   // everything stands a little larger than drawn, so it reads on a phone
   const ZONES = [
-    { kind: "prairie", col: "#dada8e" }, { kind: "sand", col: "#f1cc8c" }, { kind: "sage", col: "#a1cb90" }, { kind: "lush", col: "#bbe28e" }, { kind: "prairie", col: "#e0d389" }, { kind: "sand", col: "#eec082" },
+    { kind: "prairie", col: "#dada8e" }, { kind: "sand", col: "#f1cc8c" }, { kind: "sage", col: "#addb98" }, { kind: "lush", col: "#bbe28e" }, { kind: "prairie", col: "#e0d389" }, { kind: "sand", col: "#eec082" },
   ];
-  function blob(ctx, cx, cy, rx, ry, rnd, col) {
+  function blob(ctx, cx, cy, rx, ry, rnd, col, edge) {
     const n = 9, pts = [];
     for (let i = 0; i < n; i++) { const a = i / n * TAU, k = 0.8 + rnd() * 0.36; pts.push([cx + Math.cos(a) * rx * k, cy + Math.sin(a) * ry * k]); }
     ctx.beginPath();
     for (let i = 0; i < n; i++) { const p = pts[i], q = pts[(i + 1) % n], mx = (p[0] + q[0]) / 2, my = (p[1] + q[1]) / 2; if (!i) ctx.moveTo((pts[n - 1][0] + p[0]) / 2, (pts[n - 1][1] + p[1]) / 2); ctx.quadraticCurveTo(p[0], p[1], mx, my); }
-    ctx.closePath(); ctx.fillStyle = col; ctx.fill();
+    ctx.closePath(); ctx.fillStyle = col; ctx.fill(); ctx.lineWidth = 1.6; ctx.lineJoin = "round"; ctx.strokeStyle = "rgba(122,78,50," + (edge || 0.2) + ")"; ctx.stroke();
   }
   let lastLots = [];
   function scenery(ctx, W, H, isAnyRoad, skyBand) {
@@ -330,24 +428,26 @@ window.RANCH = (H) => {
     const zones = [];
     for (let i = 0; i < Math.ceil((W * H) / 19000); i++) {
       const z = ZONES[Math.floor(rnd() * ZONES.length)], cx = rnd() * W, cy = BAND + rnd() * (H - BAND), rx = 46 + rnd() * 50, ry = 34 + rnd() * 40;
-      zones.push([z, cx, cy, rx, ry]); blob(ctx, cx, cy, rx, ry, rnd, z.col);
+      zones.push([z, cx, cy, rx, ry]); blob(ctx, cx, cy, rx, ry, rnd, z.col, z.kind === "sand" ? 0.34 : 0.22);
     }
     for (const [z, cx, cy, rx, ry] of zones) {
       const n = Math.round(rx * ry / 300);
       for (let i = 0; i < n; i++) {
         const a = rnd() * TAU, d = Math.sqrt(rnd()) * 0.78, x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d;
         if (y < BAND + 8 || isAnyRoad(x, y, 2)) continue;
+        if (z.kind !== "sand" && rnd() < 0.32) continue;   // art round 4: fewer, so the tufts read as drawn, not speckle
         if (z.kind === "sand") { if (rnd() < 0.5) oval(ctx, x, y, 2.2 + rnd() * 1.6, 1.3, ROCK_D); else line(ctx, [[x - 6, y], [x - 2, y - 2.4], [x + 2, y], [x + 6, y - 2.4]], "#fadca3", 1.4); }
-        else if (z.kind === "prairie") { ctx.strokeStyle = "#c5b666"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 4, y - 7); ctx.moveTo(x, y); ctx.lineTo(x, y - 9); ctx.moveTo(x + 3, y); ctx.lineTo(x + 4.4, y - 6); ctx.stroke(); }
-        else if (z.kind === "sage") { oval(ctx, x, y, 4.4, 2.6, "#8eb98e"); oval(ctx, x - 1.2, y - 1.4, 2.4, 1.3, "#a6cfa4"); }
-        else if (rnd() < 0.5) daisy(ctx, x, y, 2.2, rnd() < 0.5 ? "#fdf5e1" : "#f6c954", "#f49337", 5); else { ctx.strokeStyle = "#93c269"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 1, y - 5); ctx.moveTo(x + 1, y); ctx.lineTo(x + 3, y - 6); ctx.stroke(); }
+        else if (z.kind === "prairie") { if (rnd() < 0.3) bloomPatch(ctx, x, y, rnd(), rnd); else tuft(ctx, x, y, 0.9 + rnd() * 0.4, "#c4b25a", "#e2d582", 5); }
+        else if (z.kind === "sage") { if (rnd() < 0.4) tuft(ctx, x, y, 0.9 + rnd() * 0.3, "#6fa17a", "#9cc9a1", 4); else { oval(ctx, x, y, 5, 2.8, "#8eb98e"); oval(ctx, x - 1.2, y - 1.4, 2.8, 1.4, "#a6cfa4"); } }
+        else if (rnd() < 0.42) bloomPatch(ctx, x, y, rnd(), rnd); else tuft(ctx, x, y, 0.95 + rnd() * 0.45, "#6fa94f", "#9fd072", 5);
       }
     }
     for (let i = 0; i < (W * H) / 3600; i++) {
       const x = rnd() * W, y = rnd() * H, f = rnd();
       if (y < BAND + 6) continue;
       if (f < 0.1) flower(ctx, x, y, PAL.flower);
-      else { ctx.strokeStyle = PAL.grassDot; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 1, y - 5); ctx.moveTo(x + 1, y); ctx.lineTo(x + 3, y - 6); ctx.stroke(); }
+      else if (f < 0.2) clover(ctx, x, y, 0.9);
+      else tuft(ctx, x, y, 0.8 + rnd() * 0.3, "#72ab52", "#a3d476", 4);
     }
     skyBand(ctx, W);
     s = 23;
@@ -410,8 +510,8 @@ window.RANCH = (H) => {
       for (let i = 0; i < n; i++) {
         const x = 6 + r4() * (W - 12), y = top + 6 + r4() * (H - top - 12), f = r4();
         if (!isAnyRoad(x, y, -9)) continue;
-        if (f < 0.42) { ctx.strokeStyle = PAL.grassDot; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x - 5.4, y - 6); ctx.moveTo(x - 1, y); ctx.lineTo(x - 0.4, y - 8.4); ctx.moveTo(x + 2, y); ctx.lineTo(x + 4.4, y - 6.2); ctx.stroke(); }
-        else if (f < 0.66) daisy(ctx, x, y, 2.3, ["#fdf5e1", "#f6c954", "#fbabc0", "#cca6fa"][Math.floor(r4() * 4)], "#f49337", 5);
+        if (f < 0.42) tuft(ctx, x, y, 0.85 + r4() * 0.3, "#6fa94f", "#9fd072", 4);
+        else if (f < 0.66) bloomPatch(ctx, x, y, r4(), r4);
         else if (f < 0.82) { oval(ctx, x, y, 3.4 + r4() * 2, 2, ROCK_D); oval(ctx, x - 0.8, y - 0.9, 1.8, 0.9, ROCK_L); }
         else { oval(ctx, x, y, 5, 2.6, SAGE); oval(ctx, x - 1.2, y - 1.3, 2.6, 1.3, "#a6cfa4"); }
       }
