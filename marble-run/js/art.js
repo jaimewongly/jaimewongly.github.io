@@ -10,10 +10,10 @@ window.MR_ART = (() => {
   "use strict";
   const O = "#7a4e32", CREAM = "#fffaf3";
   const C = {
-    board: "#4a3457", boardLine: "#5d4470", wall: "#2f2140", wallLow: "#281b37",
-    brass: "#e2b65c", brassD: "#b48a38", brassL: "#f3d792",
+    board: "#563f68", boardLine: "#6a5080", wall: "#2f2140", wallLow: "#281b37",
+    brass: "#ecc163", brassD: "#bf9440", brassL: "#f8e0a0",
     red: "#e0566a", redD: "#bd3f53", rose: "#f4a7b3", cream: CREAM, caramel: "#f2b84b", caramelD: "#d4972d",
-    glass: "#eef6f7", glassD: "#d6e8ea", wrap: "#f6e2c8", wrapD: "#d9b98f", socket: "#5b4268", socketLine: "#f4c7d0",
+    glass: "#eef6f7", glassD: "#d6e8ea", wrap: "#f6e2c8", wrapD: "#d9b98f", socket: "#6a5078", socketLine: "#f7d2da",
   };
   const f1 = (n) => Math.round(n * 10) / 10;
   const PY = 10;   // the height of a side door (the marble's centre)
@@ -37,10 +37,14 @@ window.MR_ART = (() => {
     { id: "ringed", name: "Ringed Planet", at: 21 },
     { id: "galaxy", name: "Starry Night", at: 24 },
   ];
+  // the factory's plain glass marbles: every machine streams these, mixed with the special marbles in the player's jar,
+  // so the stream is always colourful (Jaime, 2026-12-31)
+  const GLASS = { "g-blue": ["#5b9bd5", "#4680b8"], "g-green": ["#6cc17a", "#4fa25e"], "g-sun": ["#f5c84c", "#dba92e"], "g-pink": ["#f08cb0", "#d66d93"], "g-plum": ["#a98ad8", "#8a6bbc"], "g-orange": ["#f39a5b", "#d97d3e"] };
   let mid = 0;
   function marble(skin, spin = 0, r = 10) {
     const id = "mc" + (++mid), k = r / 9;
     let fill = "#e0574b", pat = "";
+    if (GLASS[skin]) { fill = GLASS[skin][0]; pat = `<path d="M9 -2A9 9 0 0 1 -2 9A11 11 0 0 0 9 -2Z" fill="${GLASS[skin][1]}"/>`; }
     switch (skin) {
       case "blueeye": fill = "#dceff6"; pat = `<path d="M-10 1Q-4 -6 0 0Q4 6 10 -1Q4 4 0 1Q-5 -4 -10 1Z" fill="#3f7fc0"/><path d="M-6 -1Q-2 -3 0 0Q2 3 6 1" fill="none" stroke="#8cc3ec" stroke-width="1.4" stroke-linecap="round"/>`; break;
       case "greeneye": fill = "#e5f4df"; pat = `<path d="M-1 -10Q6 -4 0 0Q-6 4 1 10Q-4 4 -1 0Q4 -5 -1 -10Z" fill="#4f9a5e"/><path d="M-2 -6Q2 -3 0 0Q-2 3 2 6" fill="none" stroke="#f3d56a" stroke-width="1.4" stroke-linecap="round"/>`; break;
@@ -158,7 +162,7 @@ window.MR_ART = (() => {
     const h = u / 2 - 3;
     let s = "";
     if (glow) s += `<rect class="glow" x="${f1(x - h - 6)}" y="${f1(y - h - 6)}" width="${f1(2 * h + 12)}" height="${f1(2 * h + 12)}" rx="20" fill="none" stroke="#ffd27a" stroke-width="10" opacity=".4"/><rect class="glow" x="${f1(x - h - 4)}" y="${f1(y - h - 4)}" width="${f1(2 * h + 8)}" height="${f1(2 * h + 8)}" rx="18" fill="none" stroke="#ffd27a" stroke-width="3.4"/>`;
-    return s + `<rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="${C.socket}" stroke="${C.socketLine}" stroke-width="2.2" stroke-dasharray="8 6"/>`;
+    return s + `<rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="${C.socket}" stroke="${C.socketLine}" stroke-width="2.6" stroke-dasharray="8 6"/>`;
   }
   // the little turn badge on a gap's corner
   const badge = (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})">${Ci(0, 0, 10, CREAM, 2.2)}<path d="M-4.8 1.7A5.2 5.2 0 1 1 1 5.2" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round"/><path d="M-7.3 -1.2L-4.8 2.7L-1.5 0" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>`;
@@ -200,5 +204,5 @@ window.MR_ART = (() => {
     return `<svg viewBox="-40 -48 80 80">${PARTS.lolly().svg}</svg>`;
   }
 
-  return { O, C, PY, MARBLES, marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon };
+  return { O, C, PY, MARBLES, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon };
 })();

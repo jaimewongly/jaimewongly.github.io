@@ -765,11 +765,10 @@ if (NEWER[C]) {
   if (FRIENDS) {
     await load(CODE + "dress-up/js/cast.js");
     if (C === "marble-run") {
-      // Blueberry holding one of the game's own marbles in his paw
+      // Blueberry holding one of the game's own marbles in his hoof
       await load(CODE + "marble-run/js/art.js");
       const marble = `<g transform="translate(160 189) scale(1.7)">${MR_ART.marble("sunset", 0, 9)}</g>` +
-        `<path d="M145,199 C152,194 168,194 175,199 C177,209 169,216 160,216 C151,216 143,209 145,199 Z" fill="#93b6ea" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>` +
-        `<path d="M147.5,207 C153,211 167,211 172.5,207 C170,212.5 165,214 160,214 C155,214 150,212.5 147.5,207 Z" fill="#5d4a3a"/>`;
+        `<path d="M145,199 C152,194 168,194 175,199 C177,209 169,216 160,216 C151,216 143,209 145,199 Z" fill="#5d4a3a" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>`;   // the whole hoof dark, like his other one (Jaime 12-31)
       castArt(bbBow(CAST.blueberry.svg).replace(/<\/svg>\s*$/, marble + "</svg>"));
     } else if (C === "trail-ride") {
       castArt(bbBow(CAST.blueberry.svg));   // the same Blueberry as on Marble Run (the board's own pony is left off)

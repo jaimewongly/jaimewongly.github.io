@@ -170,7 +170,10 @@
     return 0;
   }
 
-  /* try a star and follow the easy steps until something breaks */
+  /* try a star and follow the easy steps a short way: if something right beside it breaks within PEEK rounds, no
+     star there. (2026-12-31, no guessing: this used to follow the easy steps up to 400 rounds, across the whole
+     board, which is trial and error; now it is a short, local look.) */
+  const PEEK = 2;
   function deepTry(p, st) {
     for (let i = 0; i < p.N; i++) {
       if (st[i] !== 0) continue;
@@ -180,8 +183,9 @@
         if (!ok(p, t)) { bad = true; break; }
         const r = easySteps(p, t);
         if (r < 0) { bad = true; break; }
-        if (r === 0 || ++guard > 400) break;
+        if (r === 0 || ++guard >= PEEK) break;
       }
+      if (!bad && !ok(p, t)) bad = true;
       if (bad) { st[i] = EMPTY; return 1; }
     }
     return 0;
@@ -345,6 +349,7 @@
 
   function generate(n, diff, seed) {
     const R = rng(seed), k = starsFor(n), L = LEVELS[diff];
+    let spare = null;   // Hard: a logic-only window past Easy, in case none needs the look ahead (small windows)
     for (let attempt = 0; attempt < 60; attempt++) {
       const star = plantStars(n, k, R); if (!star) continue;
       let reg = growRegions(n, k, star, R); if (!reg) continue;
@@ -366,8 +371,9 @@
         if (ng.score >= cur.score || R() < 0.04) { reg = nreg; p = np; cur = ng; }
       }
       if (cur.good) return { str: encode(p), steps: cur.r.steps, seed };
+      if (L === 3 && !spare && cur.r.solved && !solve(p, 1).solved) spare = { str: encode(p), steps: cur.r.steps, seed };
     }
-    return null;
+    return spare;
   }
 
   window.StarEngine = { parse, encode, prep, solve, ok, countSolutions, generate, grade, starsFor, LEVELS, STAR, EMPTY };
