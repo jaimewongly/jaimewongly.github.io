@@ -371,9 +371,10 @@
   // after a first layout, shrink the box if the buttons fell off the bottom of the screen (never below 34 px a cell)
   // the biggest squares that still keep the buttons and hint on the screen (bigger squares are easier to aim at):
   // a few tries, halving the gap each time, never below 34 px a square
-  let fitCap = 999, fitGrow = 0, trayK = 0.6;
+  let fitCap = 999, fitGrow = 0, trayK = 0.6, trayH = 0, trayLock = false;   // trayH: the tallest the tray has been this box, so the buttons never rise as foods leave it
   const WIDE = window.matchMedia("(min-width: 900px) and (min-height: 600px) and (min-aspect-ratio: 5/4)");
   function fit() {
+    trayLock = true; trayH = 0; $("tray").style.minHeight = "";
     // everything on the screen with no page scroll: the hint, the box, and the page's own bottom padding
     const ok = () => Math.max($("hint").getBoundingClientRect().bottom, $("stage").getBoundingClientRect().bottom) + window.scrollY <= window.innerHeight - 6 &&
       document.documentElement.scrollHeight <= window.innerHeight + 1;
@@ -396,6 +397,7 @@
       if (!(b.ok && (!a.ok || b.cell >= a.cell + 3))) { trayK = 0.6; search(); }
     }
     fitCap = 999; fitGrow = 0;
+    trayLock = false; render();
     // then the room left over goes above the game (2026-12-31, Jaime's idea), where the lunch's scene is drawn
     $("game").style.setProperty("--lift", Math.max(0, Math.floor(window.innerHeight - $("game").getBoundingClientRect().bottom - window.scrollY)) + "px");
     // the lunch's table and the things on it, laid out round the box as it is now
@@ -418,6 +420,7 @@
       const t = PZ.turned(p.fp, p.r), lifted = (drag && drag.k === k && drag.lifted) || (kb && kb.k === k), m = Math.max(t.w, t.h);
       return `<div class="slot" style="width:${Math.max(48, m * tcell + 8)}px;height:${Math.max(48, m * tcell + 8)}px"><div class="pc${lifted ? " away" : ""}" data-k="${k}" tabindex="0" role="button" aria-label="${esc(label(p))}" style="width:${t.w * tcell}px;height:${t.h * tcell}px">${pieceSvg(p)}</div></div>`;
     }).join("") || (G.won ? "" : `<span class="tray-empty">Every food is in the box</span>`);
+    if (!trayLock) { const tr = $("tray"); tr.style.minHeight = ""; trayH = Math.max(trayH, tr.offsetHeight); tr.style.minHeight = trayH + "px"; }
     $("undoBtn").disabled = !G.undo.length || G.won;
     $("clearBtn").disabled = !G.pieces.some((p) => p.on) || G.won;
     $("hintBtn").disabled = G.won;
