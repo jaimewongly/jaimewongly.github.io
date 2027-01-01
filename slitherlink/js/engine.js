@@ -112,28 +112,65 @@
 
   const unknowns = st => { let u = 0; for (let i = 0; i < st.length; i++) if (st[i] < 0) u++; return u; };
 
-  // level 1: plain deductions. level 2: also a quick look ahead, the way a person spots a pattern: "if this were a
-  // line (or not), a number or dot right beside it breaks within two quick steps". (2026-12-31, no guessing: the
-  // look ahead used to run the whole board to a contradiction, which is trial and error; now it is kept short.)
-  const PEEK = 2;
+  // ---------- level 2: inside and outside ----------
+  // Every square is either inside the circuit or outside it (past the board's edge counts as outside). Track
+  // between two squares means they differ; no track means they match. Keeping note of which squares match or
+  // differ, each number's own square and each dot's four squares often settle more track. Every step is a sure,
+  // local one: no "what if" anywhere (2026-12-31: Hard used to try a line and look ahead; now it never does).
+  function colourStep(T, clues, st) {
+    const { n, E, V, eCells, cEdges, vEdges } = T, OUT = n * n;
+    const up = new Int32Array(OUT + 1), px = new Uint8Array(OUT + 1);
+    for (let i = 0; i <= OUT; i++) up[i] = i;
+    const fr = x => { const p = up[x]; if (p === x) return x; const r = fr(p); px[x] ^= px[p]; up[x] = r; return r; };
+    let merged = false;
+    const join = (a, b, d) => {   // squares a and b differ (d = 1) or match (d = 0); false if that can't be
+      const ra = fr(a), rb = fr(b);
+      if (ra === rb) return (px[a] ^ px[b]) === d;
+      up[ra] = rb; px[ra] = px[a] ^ px[b] ^ d; merged = true; return true;
+    };
+    const side = (e, i) => { const cs = eCells[e]; return i < cs.length ? cs[i] : OUT; };
+    for (let e = 0; e < E; e++) if (st[e] >= 0 && !join(side(e, 0), side(e, 1), st[e])) return -1;
+    // one number or dot: list the ways its squares can be coloured, keep what every way agrees on
+    const local = (edges, ok) => {
+      const roots = [];
+      let open = false;
+      for (const e of edges) { if (st[e] < 0) open = true; for (let i = 0; i < 2; i++) { const r = fr(side(e, i)); if (!roots.includes(r)) roots.push(r); } }
+      if (!open || roots.length < 2) return true;
+      const m = roots.length, ways = [];
+      for (let c = 0; c < (1 << (m - 1)); c++) {
+        const col = x => { const r = fr(x), i = roots.indexOf(r); return px[x] ^ (i ? (c >> (i - 1)) & 1 : 0); };
+        let cnt = 0, good = true;
+        for (const e of edges) { const v = col(side(e, 0)) ^ col(side(e, 1)); if (st[e] >= 0 && st[e] !== v) { good = false; break; } cnt += v; }
+        if (good && ok(cnt)) ways.push(c);
+      }
+      if (!ways.length) return false;
+      const bit = (c, i) => i ? (c >> (i - 1)) & 1 : 0;
+      for (let i = 0; i < m; i++) for (let j = i + 1; j < m; j++) {
+        const d = bit(ways[0], i) ^ bit(ways[0], j);
+        if (ways.every(c => (bit(c, i) ^ bit(c, j)) === d) && !join(roots[i], roots[j], d)) return false;
+      }
+      return true;
+    };
+    do {
+      merged = false;
+      for (let k = 0; k < clues.length; k++) if (clues[k] >= 0 && !local(cEdges[k], c => c === clues[k])) return -1;
+      for (let v = 0; v < V; v++) if (!local(vEdges[v], c => c === 0 || c === 2)) return -1;
+    } while (merged);
+    let changed = 0;
+    for (let e = 0; e < E; e++) if (st[e] < 0) { const a = side(e, 0), b = side(e, 1); if (fr(a) === fr(b)) { st[e] = px[a] ^ px[b]; changed = 1; } }
+    return changed;
+  }
+
+  // level 1: plain deductions. level 2: also inside and outside (above). Both are rules only, never a guess.
   function solve(clues, n, level = 2, start) {
     const T = topo(n), st = start ? Int8Array.from(start) : new Int8Array(T.E).fill(-1);
     if (!propagate(T, clues, st)) return { solved: false, st, bad: true };
     if (level >= 2) {
-      let progress = true;
-      while (progress && unknowns(st)) {
-        progress = false;
-        for (let e = 0; e < T.E; e++) {
-          if (st[e] >= 0) continue;
-          for (const val of [1, 0]) {
-            const t = Int8Array.from(st); t[e] = val;
-            if (!propagate(T, clues, t, PEEK)) {
-              st[e] = 1 - val;
-              if (!propagate(T, clues, st)) return { solved: false, st, bad: true };
-              progress = true; break;
-            }
-          }
-        }
+      while (unknowns(st)) {
+        const c = colourStep(T, clues, st);
+        if (c < 0) return { solved: false, st, bad: true };
+        if (!c) break;
+        if (!propagate(T, clues, st)) return { solved: false, st, bad: true };
       }
     }
     return { solved: !unknowns(st) && isValidLoop(T, clues, st), st };

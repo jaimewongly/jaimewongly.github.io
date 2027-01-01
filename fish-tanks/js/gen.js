@@ -118,7 +118,9 @@
   const sameOpts = (a, b) => a.every((s, i) => sameSet(s, b[i]));
 
   // Returns { ok, tier, stats }: logic only, always the simplest tier that makes progress.
-  function solve(b, targets, maxTier = 3) {
+  // Rules only (2026-12-31, Jaime: no "what if" at all): the row and column sums, tier 0 to 2. The old tier 3 tried a
+  // tank's level and looked for a clash; it is gone, so a board the line rules can't finish is never used.
+  function solve(b, targets, maxTier = 2) {
     const opts = Array.from({ length: b.n }, (_, t) => new Set(b.levels(t)));
     const stats = {};
     let used = 0;
@@ -126,30 +128,16 @@
       for (;;) {
         propagate(b, targets, opts, 0);
         if (opts.every((o) => o.size === 1)) return { ok: true, tier: used, stats, levels: opts.map((o) => [...o][0]) };
+        // a harder rule is used on ONE line at a time (as a person would), then the simple rule runs again, so
+        // stats counts every harder step the puzzle needs (Hard keeps the puzzle that needs the most)
         let progressed = false;
         for (const tier of [1, 2]) {
           if (tier > maxTier) break;
-          const before = copyOpts(opts);
-          propagate(b, targets, opts, tier);
-          if (!sameOpts(opts, before)) { used = Math.max(used, tier); stats[tier] = (stats[tier] || 0) + 1; progressed = true; break; }
-        }
-        if (progressed) continue;
-        if (maxTier < 3) return { ok: false, tier: used, stats };
-        const order = [...opts.keys()].sort((x, y) => opts[x].size - opts[y].size || x - y);
-        for (const t of order) {
-          if (opts[t].size < 2) continue;
-          for (const L of [...opts[t]].sort((x, y) => x - y)) {
-            const trial = copyOpts(opts);
-            trial[t] = new Set([L]);
-            // (2026-12-31, no guessing: only the tank's own rows and columns are checked, a short local look;
-            // this used to follow the change across the whole board, which is trial and error)
-            try { propagate(b, targets, trial, 2, b.tankLines[t], false); }
-            catch (e) { if (!(e instanceof Contradiction)) throw e; opts[t].delete(L); progressed = true; }
-          }
-          if (progressed) break;
+          const fn = tier === 1 ? lineBounds : lineDp;
+          for (let li = 0; li < b.lines.length && !progressed; li++) if (fn(b, li, targets[li], opts).size) progressed = true;
+          if (progressed) { used = Math.max(used, tier); stats[tier] = (stats[tier] || 0) + 1; break; }
         }
         if (!progressed) return { ok: false, tier: used, stats };
-        used = 3; stats[3] = (stats[3] || 0) + 1;
       }
     } catch (e) {
       if (!(e instanceof Contradiction)) throw e;
@@ -234,12 +222,15 @@
 
   // ---------- the search ----------
   const SIZES = { 6: 4.5, 8: 5.0, 10: 5.5, 12: 6.0 };
+  // Hard on the small boards uses smaller tanks (rules only, 2026-12-31): with the big ones a board that needs the
+  // harder line rule comes up too rarely, and the search would keep a phone waiting
+  const HARD_AVG = { 6: 3.5, 8: 4.5 };
   const WANT = { easy: (t) => t === 0, medium: (t) => t === 1, hard: (t) => t >= 2 };
 
   // Search for `ms` (at least until one is found) and keep the one with the most harder steps.
   // Returns { r: tank letters row by row, rows, cols: water counts }.
   function generate(N, diff, seed, ms = 700) {
-    const rnd = rng(seed), avg = SIZES[N], t0 = Date.now();
+    const rnd = rng(seed), avg = (diff === "hard" && HARD_AVG[N]) || SIZES[N], t0 = Date.now();
     let best = null;
     while (!best || Date.now() - t0 < ms) {
       const reg = randomRegions(N, N, rnd, avg), b = new Board(reg);
