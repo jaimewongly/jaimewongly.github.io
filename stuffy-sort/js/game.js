@@ -226,10 +226,10 @@
       if (r < rows - 1) s += `<path d="M${x0},${fy + frontH} H${x1}" stroke="${O}" stroke-width="3"/>`;
     }
     s += `<rect x="${x0}" y="${inTop}" width="${x1 - x0}" height="${panelBot - inTop}" fill="none" stroke="${O}" stroke-width="3"/>`;
-    // the toy bin: a felt-lined wooden crate with one low front lip per row
+    // the toy bin: a honey oak crate lined in slate-blue felt (Jaime, 2026-12-31: darker than cream, so the plushies pop), one low front lip per row
     const bx = L.binX, bw = L.binW, by = L.binTop, bh = L.binH;
     s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="${OAK.frame}" stroke="${O}" stroke-width="3"/>`;
-    s += `<rect x="${bx + 8}" y="${by + 8}" width="${bw - 16}" height="${bh - 16}" rx="9" fill="#fbe9cf" stroke="#e3c393" stroke-width="2" stroke-dasharray="6 5"/>`;
+    s += `<rect x="${bx + 8}" y="${by + 8}" width="${bw - 16}" height="${bh - 16}" rx="9" fill="#3b4f7e" stroke="#a9b8de" stroke-width="2" stroke-dasharray="6 5"/>`;
     s += `</svg>`;
     // the front lips sit over the bin plushies' feet, so they're drawn in a second layer
     let lips = `<svg class="lips" width="${L.SW}" height="${L.H}" viewBox="0 0 ${L.SW} ${L.H}" aria-hidden="true" style="position:absolute;left:0;top:0;z-index:5;pointer-events:none">`;
