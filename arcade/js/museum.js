@@ -240,7 +240,7 @@
       + roomCard("bugzoo")
       + door("dinohall", "mu-dino-card", "#f8e7c6", skull, "Dinosaur Hall", `${fc[0]} of ${fc[1]} found`,
         `Go into the Dinosaur Hall, ${fc[0]} of ${fc[1]} creatures found${fresh ? ", new" : ""}`, newTag(fresh))
-      + (L ? door("lounge", "mu-jz-card", "#26305c", L.thumb(), "Lounge", "live jazz",
+      + (L ? door("lounge", "mu-jz-card", "#cdd3ee", L.thumb(), "Lounge", "live jazz",
         `Go into the Jazz Lounge${isTried("lounge", "visit") ? "" : ", new"}`, newTag(!isTried("lounge", "visit"))) : "");
     const layout = +((/[?&]entrance=(\d)/.exec(location.search) || [])[1] || 1);
     const hall = (/[?&]hall=([abc])/.exec(location.search) || [])[1];   // the entrance floor's arrangement, for comparing (museum-art.js)
