@@ -74,7 +74,7 @@
   // ---------- puzzles from the worker ----------
   let worker = null, wid = 0; const waiting = new Map();
   try {
-    worker = new Worker("js/worker.js?v=20261227qol");
+    worker = new Worker("js/worker.js?v=20261231ng");
     worker.onmessage = (e) => { const f = waiting.get(e.data.id); waiting.delete(e.data.id); if (f) f(e.data.puzzle); };
     worker.onerror = () => { worker = null; };
   } catch (e) { worker = null; }
