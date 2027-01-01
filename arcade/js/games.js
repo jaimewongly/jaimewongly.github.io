@@ -68,6 +68,7 @@ window.ARCADE_ADDED = {
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
   "tide-pools": "2026-12-29",   // TIDE POOLS
   "hanagrams": "2026-12-30",   // HANAGRAMS
+  "juice-junction": "2026-12-31",   // JUICE JUNCTION
   "garden-strands": "2026-12-30",   // GARDEN STRANDS
   "paper-plane-post": "2026-12-29",   // PAPER PLANE POST
   "trench-lights": "2026-12-29",   // TRENCH LIGHTS
@@ -180,6 +181,7 @@ window.ARCADE_KIND = {
   "tide-pools": "Tide route planning",   // TIDE POOLS
   "paper-plane-post": "Paper plane flinging",   // PAPER PLANE POST
   "trench-lights": "Bubble shooter",   // TRENCH LIGHTS
+  "juice-junction": "Tube routing",   // JUICE JUNCTION
   "strata": "Block crumbler",   // STRATA
   "just-a-splash": "Pouring logic",   // JUST A SPLASH
   "sliding-vines": "Word rows",   // HEDGE SLIDE
@@ -233,6 +235,7 @@ window.ARCADE_PLACE = {
   "roly-poly-lanes": "fair",   // a bowling alley at the fair, with the carousel and the big top
   "little-pinball": "fair",   // a classic pinball table at the fair
   "bonk-a-clown": "fair",   // a knockdown booth is a fairground stall
+  "juice-junction": "fair",   // JUICE JUNCTION: a juice stand at the fairground
   "slitherlink": "station", "masyu": "station", "crossroads": "station", "parcel-post": "station", "circuit-trace": "station",
   "shunting-yard": "station",   // SHUNTING YARD: the railway station's own goods yard, with Baba (Choo-Choo Circuit) driving
   "little-lagoons": "harbour", "double-bubble": "harbour", "fish-tanks": "harbour", "toy-box": "harbour", "balance": "harbour",
@@ -288,6 +291,7 @@ window.ARCADE_ORDER = [
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
   "weigh-in",   // BEST IN SHOW: with the Fairground games
   "bonk-a-clown",
+  "juice-junction",   // JUICE JUNCTION: a fairground juice stand beside the booth
   "sock-drawer",
   "double-bubble",
   "sunny-stacks",
@@ -968,6 +972,12 @@ window.ARCADE_GAMES = [
   { id: "bonk-a-clown", name: "Bonk-a-Clown", url: "/bonk-a-clown/", img: "img/bonk-a-clown.jpg", saves: ["bonk-a-clown.", "tip-top-clowns."], blurb: "Step up to Snowball's booth: pull back, swing forward and bonk the clowns off their shelves before the clock runs out.", color: "#b7e1dd", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("bonk-a-clown.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
       return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.game && typeof d.game === "object") }; } },
+  // Juice Junction (launched 2026-12-31): a juice-stand rush. Tap the tubes to turn them, lead red, yellow and blue juice to
+  // thirsty gophers (touching juices mix: orange, green, purple; three mixed is sludge), before they get grumpy. Landscape.
+  // Saves in juice-junction-v1: best (most cups served), games (runs played).
+  { id: "juice-junction", name: "Juice Junction", url: "/juice-junction/", img: "img/juice-junction.jpg", saves: ["juice-junction-"], blurb: "Turn the tubes to pour red, yellow and blue juice to thirsty gophers. Mix two for orange, green or purple, and dodge the sludge.", color: "#e3e8ba", tags: ["cozy", "action"],
+    read: (s) => { const d = s.json("juice-junction-v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
+      return { stats: [b && `Best ${b} cups`] }; } },
   // Spot of Tea (launched 2026-12-25). Rosie's tea shop after hours; Lenteja lives here, and is on the cover in her strawberry hat and flower neckerchief. Saves in spotoftea.v1: count = shops tidied, cur = the shop in progress.
   { id: "spot-of-tea", name: "Spot of Tea", url: "/spot-of-tea/", img: "img/spot-of-tea.jpg", saves: ["spotoftea."], blurb: "Rosie's tea shop is in a muddle: spot what changed between the two pictures and tap it back into place.", color: "#d4e0b8", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("spotoftea.v1"), n = d && typeof d.count === "number" && d.count > 0 ? Math.floor(d.count) : 0;

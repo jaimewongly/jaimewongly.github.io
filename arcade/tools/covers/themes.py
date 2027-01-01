@@ -99,6 +99,7 @@ T = {
   "word-square":     (16,  'lay("sprout", "seed")', (64, 85), (56, 81)),
   "seating-plan":    (140, 'lay("leaf", "dot")', (26, 82), "#e3d3bb"),   # SEATING PLAN: the dining room's sage wallpaper with its sprigs, washed light (the cream cloth and the warm room pop on it); its card stays the linen that matches the Navy & Rust room (ad7125a7, 12-30)
   "weigh-in":        (98,  'lay("beetle", "flower")', (46, 84), (40, 80)),   # BEST IN SHOW: the summer fair meadow round the show tent (the cream cloth and brass scales pop on it)
+  "juice-junction":  (66,  'lay("juice", "orange")', (56, 84), (50, 82)),   # JUICE JUNCTION (2026-12-31): a sunny lemon-lime stand wall, with juice glasses and orange slices (the teal tube board pops on it)
   "icing-on-top":    (26,  'lay("swirl", "spark")', (44, 84), (40, 81)),   # ICING ON TOP: the warm latte of Pudding & Co.'s walnut and ivory, with sugar swirls and the win's sparkles (the berry cake pops on it)
 }
 # games drawn by their own tools/tile.html: none since 2026-12-29 (all 57 are recipes in covers.html)

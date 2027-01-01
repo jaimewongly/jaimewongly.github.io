@@ -21,9 +21,14 @@ from check_covers import games
 
 # boards a game draws live with its own code: the page, and the element to capture
 LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "bath-time": ("bath-time/tools/cover-board.html", "#board"), "orbit-cipher": ("orbit-cipher/tools/cover-board.html", "#board"), "snail-mail": ("snail-mail/tools/cover-board.html", "#board"), "music-box": ("music-box/tools/cover-board.html", "#board"), "rain-garden": ("rain-garden/tools/cover-board.html", "#board"), "shunting-yard": ("shunting-yard/tools/cover-board.html", "#board"), "raindrop-run": ("raindrop-run/tools/cover-board.html", "#board"), "tide-pools": ("tide-pools/tools/cover-board.html", "#board"), "sliding-vines": ("sliding-vines/tools/cover-board.html", "#board"), "word-square": ("word-square/tools/cover-board.html", "#board"), "garden-strands": ("garden-strands/tools/cover-board.html", "#board"), "clockwork-workshop": ("clockwork-workshop/tools/cover-board.html", "#board"), "paper-plane-post": ("paper-plane-post/tools/cover-board.html", "#board"), "just-a-splash": ("just-a-splash/tools/cover-board.html", "#board"), "trench-lights": ("trench-lights/tools/cover-board.html", "#board"), "hanagrams": ("hanagrams/tools/cover-board.html", "#board"), "vine-weaver": ("vine-weaver/tools/cover-board.html", "#board"), "seating-plan": ("seating-plan/tools/cover-board.html", "#board"), "weigh-in": ("arcade/tools/covers/weigh-in-board.html", "#board"), "icing-on-top": ("arcade/tools/covers/icing-on-top-board.html", "#board"), "galaxies": ("arcade/tools/covers/galaxies-board.html", "#board")}
+LANDSCAPE = {"juice-junction": (844, 390)}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Juice Junction (2026-12-31): the tube board alone (the game is landscape, so a phone on its side, 844 x 390), a fixed seed
+    # (Math.random held) and a busy moment: a blue wave streaming across under a yellow run
+    "juice-junction": ("juice-junction/?nohelp", """(() => { let q = 12; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; const j = __jj; j.demoMid(); j.G.cups = 16; j.G.slots.forEach((c) => { if (c) { c.stale = false; c.pat = c.patMax * 0.7; c.mood = 'wait'; } }); for (let s = 0; s < 3; s++) j.solve(s); j.settle(); j.step(1.6); return true; })()""",
+     """[125, 47, 520, 331]"""),
     # Marble Machine (endless, 2026-12-31): bank machine 10 (a Medium one), two turns fixed, the jars part full, the marbles
     # streaming; the whole machine with its jars on the slim ledge
     "marble-run": ("marble-run/?machine=10", """(() => { MARBLE.fakeDone(9); MARBLE.demoMid(10, 2, 7); document.getElementById('helpBack').hidden = true; document.getElementById('hintLine').textContent = ''; return true; })()""",
@@ -142,9 +147,10 @@ def main():
                 open(os.path.join(HERE, "boards", id + ".png"), "wb").write(base64.b64decode(shot["data"]))
                 e = errors(b); print("board", id, "ok" if ok and not e else (e or "not ready"), flush=True)
             b.cmd("Emulation.setDefaultBackgroundColorOverride")
-            b.cmd("Emulation.setDeviceMetricsOverride", width=390, height=844, deviceScaleFactor=3, mobile=True)
             for id, (page, setup, rect, *pre) in GAME_BOARDS.items():
                 if ids and id not in ids: continue
+                vw, vh = LANDSCAPE.get(id, (390, 844))   # a landscape game is shot on its side
+                b.cmd("Emulation.setDeviceMetricsOverride", width=vw, height=vh, deviceScaleFactor=3, mobile=True)
                 b.take_events(); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}")
                 time.sleep(4)
                 if pre:   # an optional 4th script: sets the game's save up, then the page is loaded again to open it

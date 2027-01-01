@@ -47,6 +47,8 @@ const friendCut = (id, x, y, w, h, extra = "") => FRIENDS && add(`<div class="cl
 const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one colour c (w = the wall, for holes)
   gear: (c, w) => `<g fill="${c}">${Array.from({ length: 8 }, (_, i) => `<rect x="-4" y="-19" width="8" height="9" rx="2" transform="rotate(${i * 45})"/>`).join("")}<circle r="13"/></g><circle r="5" fill="${w}"/>`,
   marble: (c, w) => `<circle r="8" fill="${c}"/><circle cx="-2.6" cy="-2.6" r="2.4" fill="${w}"/>`,
+  juice: (c, w) => `<path d="M-9 -9 H9 L7 11 Q6.5 13 4.5 13 H-4.5 Q-6.5 13 -7 11 Z" fill="${c}"/><path d="M-8 -2 H8" stroke="${w}" stroke-width="2.4"/><path d="M3 -9 L8 -17" stroke="${c}" stroke-width="2.8" stroke-linecap="round"/>`,
+  orange: (c, w) => `<circle r="11" fill="${c}"/><path d="M0 -11V11M-11 0H11M-7.8 -7.8L7.8 7.8M7.8 -7.8L-7.8 7.8" stroke="${w}" stroke-width="1.7"/><circle r="3" fill="${w}"/>`,
   spark: (c) => `<path d="M0 -10 Q1.6 -1.6 10 0 Q1.6 1.6 0 10 Q-1.6 1.6 -10 0 Q-1.6 -1.6 0 -10 Z" fill="${c}"/>`,
   star: (c) => `<path d="M0 -12 L3.5 -4 L12 -3.5 L5.5 2 L7.5 10.5 L0 6 L-7.5 10.5 L-5.5 2 L-12 -3.5 L-3.5 -4 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`,
   dot: (c) => `<circle r="3.4" fill="${c}"/>`,
@@ -206,7 +208,7 @@ const CTHEME = {
   "carrot-patch": { w: "#cae5bd", i: "#aede96", m: lay("carrot", "clover") },   // card #c5e1b7
   "kakuro": { w: "#a8452f", i: "#bc5940", g: "#e3ab5c", T: 136, m: lay("dumpling", "leaf") },   // card #e7c5b6  DARK
   "double-bubble-frosting": { w: "#f5d0de", i: "#f2a6c2", m: lay("cupcake", "heart") },   // card #f1c6d6
-  "marble-run": { w: "#d3c1e4", i: "#bfa6da", m: lay("marble", "pennant", "spark") },   // card #e0cae7  the show wagon at dusk (12-31)
+  "marble-run": { w: "#2f2140", i: "#46325a", g: "#e2b65c", T: 136, m: lay("marble", "bonbon") },   // card #e0cae7  DARK
   "stained-glass": { w: "#cfd5ed", i: "#a9b5e5", m: lay("pane", "gem") },   // card #c8cfea
   "jazz-jam": { w: "#2a345e", i: "#3b467a", T: 136, m: [["notes", 34, 38, -8, 1.05], ["note", 104, 30, 10, .95], ["notes", 100, 100, 12, .9], ["note", 36, 104, -6, .9], ["dot", 70, 70]] },   // card #c7cde6  DARK
   "trail-ride": { w: "#f6d2b6", i: "#f3c19b", m: lay("shoe", "cactus", "spark") },   // card #edcdb6
@@ -229,6 +231,7 @@ const CTHEME = {
   "word-square": { w: "#f1cdc0", i: "#eead96", m: lay("sprout", "seed") },   // card #eac2b3
   "seating-plan": { w: "#c5ddcd", i: "#a3d2b2", m: lay("leaf", "dot") },   // card #e3d3bb
   "weigh-in": { w: "#d1e9c3", i: "#b6e29d", m: lay("beetle", "flower") },   // card #c7e0b8
+  "juice-junction": { w: "#e8edbf", i: "#e0e896", m: lay("juice", "orange") },   // card #e3e8ba
   "icing-on-top": { w: "#e8d4c4", i: "#e0bb9e", m: lay("swirl", "spark") },   // card #e2ccbb
 };
 // THEME-TABLE-END
@@ -626,6 +629,7 @@ if (C === "hive-five") {
 // tools/tile.html pages; they are recipes here now, so every cover comes from the one theme table, wall, shelf and buddy
 // code. Their boards keep the sizes and places Jaime approved (data-keep: the blueprint leaves them be).
 //   marble-run     boards/marble-run.png: Marble Machine, machine 10 part way, the marbles streaming (render_covers.py GAME_BOARDS), 372 high at x 290
+//   juice-junction boards/juice-junction.png: the tube board from the game at 844x390 (render_covers.py GAME_BOARDS, a fixed seed), blue juice streaming through, 236 high at x 290
 //   stained-glass  boards/stained-glass.png: a 7x8 Hard window (seed 23) from ?demo=mid in its gold frame, 3 of 4 lanterns lit, 330 high
 //   jazz-jam       boards/jazz-jam.png: Spotlight Swing on Hard at groove 4 (JAZZ.autoplay + JAZZ.groove(4, true)), 392 high at x 318
 //   trail-ride     boards/trail-ride.png: from trail-ride/tools/cover-board.html (the game's own cliff, COLD to WARM), 330 high at x 290
@@ -650,7 +654,7 @@ if (C === "hive-five") {
 //   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Best in Show summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
 //   icing-on-top   boards/icing-on-top.png: from arcade/tools/covers/icing-on-top-board.html (Pudding & Co., the walnut-and-ivory patisserie, a finished Grand Berry & Vanilla Cream cake on its stand as the win shows it), 318 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
-const NEWER = { "marble-run": [372, 290, 25], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
+const NEWER = { "marble-run": [372, 290, 25], "juice-junction": [236, 290, 70], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
   "music-box": [330, 292, 24, "shaped"],
   "rain-garden": [330, 285, 28],
@@ -770,6 +774,12 @@ if (NEWER[C]) {
       const marble = `<g transform="translate(160 189) scale(1.7)">${MR_ART.marble("sunset", 0, 9)}</g>` +
         `<path d="M145,199 C152,194 168,194 175,199 C177,209 169,216 160,216 C151,216 143,209 145,199 Z" fill="#5d4a3a" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>`;   // the whole hoof dark, like his other one (Jaime 12-31)
       castArt(bbBow(CAST.blueberry.svg).replace(/<\/svg>\s*$/, marble + "</svg>"));
+    } else if (C === "juice-junction") {
+      // one of the game's own gophers (honey fur, an orange bandana, both paws up cheering) from its art, drawn at house size
+      // (0.825 px a closet unit) and turned to face the board; feet on the shelf line
+      await load(CODE + "juice-junction/js/art.js");
+      const g = JJArt.gopherSVG(0, "happy", "orange", false, "A");
+      add(`<div class="art" style="left:2px;top:277px;width:178px;height:178px;z-index:3;transform:scaleX(-1)"><svg viewBox="-8 32 216 216" width="178" height="178" xmlns="http://www.w3.org/2000/svg">${g}</svg></div>`);
     } else if (C === "trail-ride") {
       castArt(bbBow(CAST.blueberry.svg));   // the same Blueberry as on Marble Run (the board's own pony is left off)
     } else if (C === "stained-glass") {
