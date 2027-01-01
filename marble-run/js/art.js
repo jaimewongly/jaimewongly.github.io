@@ -42,9 +42,22 @@ window.MR_ART = (() => {
   const GLASS = { "g-blue": ["#5b9bd5", "#4680b8"], "g-green": ["#6cc17a", "#4fa25e"], "g-sun": ["#f5c84c", "#dba92e"], "g-pink": ["#f08cb0", "#d66d93"], "g-plum": ["#a98ad8", "#8a6bbc"], "g-orange": ["#f39a5b", "#d97d3e"] };
   // the sorting colours: [the marble, the darker shade its jar lid wears]
   const COLS = { pink: ["#f08cb0", "#c9577f"], blue: ["#5b9bd5", "#2f6aa3"], sun: ["#f5c84c", "#c99516"], green: ["#6cc17a", "#3f8c4d"], plum: ["#a98ad8", "#6e4fa3"], orange: ["#f39a5b", "#c2652a"] };
+  // the swirl-ribbon glass look (Jaime's pick 2026-12-31, "variant 1, swirl ribbon"): a flat fill, a pale and a deeper
+  // ribbon as S-curves turned with the marble's spin, a lighter glass rim, the house outline and one cream dot, no gleam.
+  // The palette is a touch richer: blue deeper and plum lighter so the two part (and plum stands off the plum board).
+  const PAL = { pink: "#f27aa8", blue: "#3f86d6", sun: "#f8cf3a", green: "#4fb56a", plum: "#b99ced", orange: "#f0893e" };
+  Object.keys(PAL).forEach((k) => { COLS[k][0] = PAL[k]; GLASS["g-" + k][0] = PAL[k]; });
+  const SWIRL = { ruby: "#d8413f" }; Object.keys(PAL).forEach((k) => { SWIRL["g-" + k] = PAL[k]; });
+  const mixC = (a, b, t) => { const p = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
   let mid = 0;
   function marble(skin, spin = 0, r = 10) {
     const id = "mc" + (++mid), k = r / 9;
+    if (SWIRL[skin]) {
+      const c = SWIRL[skin], dk = mixC(c, "#4a2a55", 0.34), lt = mixC(c, CREAM, 0.55);
+      return `<g transform="scale(${f1(k * 100) / 100})"><circle r="9" fill="${c}"/><clipPath id="${id}"><circle r="8.4"/></clipPath><g clip-path="url(#${id})"><g transform="rotate(${f1(spin)})">` +
+        `<path d="M-10 4Q-5 -6 0 0Q5 6 10 -4L10 0Q5 10 0 3Q-5 -3 -10 8Z" fill="${lt}"/><path d="M-10 -3Q-5 -11 0 -5Q4 -1 10 -9L10 -6Q4 3 -1 -2Q-5 -7 -10 0Z" fill="${dk}"/></g></g>` +
+        `<circle r="7.6" fill="none" stroke="${lt}" stroke-width="1.4" opacity=".85"/><circle r="9" fill="none" stroke="${O}" stroke-width="1.9"/><circle cx="-3.2" cy="-3.6" r="2.1" fill="${CREAM}"/></g>`;
+    }
     let fill = "#e0574b", pat = "";
     if (GLASS[skin]) { fill = GLASS[skin][0]; pat = `<path d="M9 -2A9 9 0 0 1 -2 9A11 11 0 0 0 9 -2Z" fill="${GLASS[skin][1]}"/>`; }
     switch (skin) {

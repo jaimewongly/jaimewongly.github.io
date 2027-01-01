@@ -208,17 +208,20 @@
   function heapSvg() {
     const h = L.cells[0], x = G.cx(h.c), y = G.cy(h.r), mir = h.out === "W" ? -1 : 1;
     const sk = L.classes.map((k) => (k === LV.OTHER ? null : GSKIN[k])).filter(Boolean).concat(L.rainbow ? OTHER_SKINS.slice(0, 4) : []);
-    return A.HEAP.map(([hx, hy], k) => `<g transform="translate(${f1(x + mir * hx * SC)} ${f1(y + hy * SC)})">${A.marble(sk[k % sk.length], k * 50, 8)}</g>`).join("");
+    return A.HEAP.map(([hx, hy], k) => `<g transform="translate(${f1(x + mir * hx * SC)} ${f1(y + hy * SC)})">${A.marble(sk[k % sk.length], k * 50, MR_HEAP)}</g>`).join("");
   }
+  // marble sizes (the swirl look, 2026-12-31): bigger on the board and in the sweet jar; the jars keep today's size
+  // and slots, so the marbles inside stay at 8
+  const MR_BOARD = 10.6, MR_HEAP = 9.4;
   function drawMarbles() {
     let s = heapSvg();
     marbles.forEach((m) => {
       const p = m.leg || paths[m.k], [x, y] = posOn(p, m.d);
       let op = 1;
       if (!m.leg && m.d > p.spillAt) op = Math.max(0, 1 - (m.d - p.spillAt) / (p.total - p.spillAt + 1));
-      s += `<g transform="translate(${f1(x)} ${f1(y)})"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ""}>${A.marble(m.skin, m.spin, 8)}</g>`;
+      s += `<g transform="translate(${f1(x)} ${f1(y)})"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ""}>${A.marble(m.skin, m.spin, MR_BOARD)}</g>`;
     });
-    loose.forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})" opacity="${Math.max(0, 1 - m.t / 0.8).toFixed(2)}">${A.marble(m.skin, m.spin, 8)}</g>`; });
+    loose.forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})" opacity="${Math.max(0, 1 - m.t / 0.8).toFixed(2)}">${A.marble(m.skin, m.spin, MR_BOARD)}</g>`; });
     $("marbles").innerHTML = s;
   }
 
