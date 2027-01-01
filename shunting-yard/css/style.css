@@ -223,7 +223,7 @@ button { cursor: pointer; }
 
 /* ---------- the yard ---------- */
 #board-wrap { position: relative; width: min(100%, 560px, var(--fit-w, 100%)); min-width: min(100%, 180px); }
-#board { display: block; width: 100%; height: auto; touch-action: manipulation; user-select: none; -webkit-user-select: none; border-radius: 14px; box-shadow: 0 4px 0 var(--board-ledge, #4f6b4a); }
+#board { display: block; width: 100%; height: auto; touch-action: none; user-select: none; -webkit-user-select: none; border-radius: 14px; box-shadow: 0 4px 0 var(--board-ledge, #4f6b4a); }
 #board .veh .lift { transition: transform 0.15s ease-out; }
 #board .veh .shadow { opacity: 0; transition: opacity 0.15s; }
 #board .veh.sel .shadow { opacity: 0.3; }
@@ -236,6 +236,12 @@ button { cursor: pointer; }
 #board .bays.shake { animation: shake 0.35s ease-in-out; }
 @keyframes shake { 25% { transform: translateX(-3px); } 75% { transform: translateX(3px); } }
 @keyframes room { 50% { opacity: 0.45; } }
+#board .bay.drop { stroke: #2f9e55; stroke-width: 3; fill: #8fdc9f; animation: none; opacity: 1; }
+#board .bridge.drop > rect:first-child { stroke: #2f9e55; stroke-width: 3.4; }
+#board.dragging { cursor: grabbing; }
+#board .veh.ghost .lift { transform: translate(-2px, -4px) scale(1.14); transition: none; }
+#board .veh.ghost .shadow { opacity: 0.3; }
+#board .veh.ghost .lift .cbody { stroke: #f2b632; stroke-width: 3.6; }
 #board .bridge.room > rect:first-child { stroke: #f2b632; stroke-width: 3; }
 #board .hint-ring { fill: none; stroke: #f2b632; stroke-width: 4.5; animation: room 0.9s ease-in-out 5; }
 #board .hint-ring.in { stroke: #7a4e32; stroke-width: 1.6; animation: none; }

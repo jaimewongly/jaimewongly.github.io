@@ -409,6 +409,90 @@
       play({ s: i, j: st[0].length + h.car + 1 }); return;
     }
   });
+  /* ---------- drag and drop (added on top of tapping; a tap is still a tap) ---------- */
+  // Press a train car and drag: the cars ride above the finger as a ghost, the siding under it lights green when the
+  // move is legal, and letting go there runs the same move as tapping it. Press a car already in the selection and the
+  // whole selection goes; press an unselected car and it picks what a tap would (that car and every car behind it).
+  let drag = null;
+  const DRAG_SLOP = 6;
+  function dragTarget(q) {   // the siding under the finger and whether the cars fit
+    const h = hitTest(q);
+    if (!h || h.siding == null) return null;
+    const n = st[0].length - sel;
+    return { i: h.siding, ok: st[h.siding + 1].length + n <= L.caps[h.siding] };
+  }
+  function dragLight(t) {
+    layers.ground.querySelectorAll(".bay.drop").forEach((b) => b.classList.remove("drop"));
+    if (layers.bridge) layers.bridge.classList.remove("drop");
+    if (!t || !t.ok) return;
+    const tsd = geo.sidings.find((s) => s.isTT);
+    if (tsd && tsd.i === t.i) { if (layers.bridge) layers.bridge.classList.add("drop"); }
+    layers.ground.querySelectorAll(`.bay[data-s="${t.i}"]`).forEach((b) => b.classList.add("drop"));
+  }
+  function dragEnd(ev, cancel) {
+    const d = drag; if (!d) return;
+    drag = null;
+    window.removeEventListener("pointermove", dragMove, true);
+    window.removeEventListener("pointerup", dragUp, true);
+    window.removeEventListener("pointercancel", dragCancel, true);
+    if (!d.on) return;
+    if (d.ghost) d.ghost.remove();
+    board.classList.remove("dragging");
+    dragLight(null);
+    swallowClick();
+    if (game !== d.game) return;
+    const q = cancel ? null : svgPoint(ev), t = q && dragTarget(q);
+    if (t && t.ok) { window.cozyHaptic && cozyHaptic("light"); Sfx.tap(); play({ s: t.i, j: sel }); return; }
+    let told = false;
+    if (t) {   // over a siding with no room: the same answer as tapping it
+      const room = L.caps[t.i] - st[t.i + 1].length;
+      tip(room ? `Siding ${t.i + 1} only has room for ${room} more car${room === 1 ? "" : "s"}.` : `Siding ${t.i + 1} is full.`, 3200); Sfx.nope(); shake(t.i); told = true;
+    }
+    sel = d.prevSel; markSel();   // cancelled: the selection stays as it was
+    if (d.prevSel < 0 && !told) tip("");
+  }
+  const dragUp = (ev) => { if (drag && ev.pointerId === drag.id) dragEnd(ev, false); };
+  const dragCancel = (ev) => { if (drag && ev.pointerId === drag.id) dragEnd(ev, true); };
+  function dragMove(ev) {
+    const d = drag; if (!d || ev.pointerId !== d.id) return;
+    if (!d.on) {
+      if (Math.hypot(ev.clientX - d.x0, ev.clientY - d.y0) < DRAG_SLOP) return;
+      if (game !== d.game || show || game.solved || finished) { dragEnd(ev, true); return; }
+      snap(); clearHint();
+      d.on = true;
+      d.prevSel = sel;
+      if (!(sel >= 0 && d.car >= sel)) { sel = d.car; Sfx.pick(); }
+      markSel();
+      tip("");
+      const g = el("g", { class: "drag-ghost", "pointer-events": "none" }, layers.yard);
+      st[0].slice(sel).forEach((c) => { const v = vehicles[c]; if (!v || !v.at) return; const cl = v.g.cloneNode(true); cl.removeAttribute("data-c"); cl.setAttribute("class", "veh car ghost"); cl.dataset.t = v.g.getAttribute("transform"); g.appendChild(cl); });
+      d.ghost = g;
+      board.classList.add("dragging");
+      try { board.setPointerCapture(d.id); } catch (e) { /* fine */ }
+    }
+    ev.preventDefault();
+    const q = svgPoint(ev); if (!q) return;
+    const sc = board.getBoundingClientRect().width / ART.W || 1;
+    const dx = q.x - d.q0.x, dy = q.y - d.q0.y - d.lift / sc;
+    d.ghost.querySelectorAll(".ghost").forEach((cl) => cl.setAttribute("transform", `translate(${f1(dx)} ${f1(dy)}) ${cl.dataset.t}`));
+    dragLight(dragTarget(q));
+  }
+  function swallowClick() {   // the click a finished drag leaves behind must not also tap
+    const eat = (e) => { e.preventDefault(); e.stopPropagation(); board.removeEventListener("click", eat, true); };
+    board.addEventListener("click", eat, true);
+    setTimeout(() => board.removeEventListener("click", eat, true), 400);
+  }
+  board.addEventListener("pointerdown", (ev) => {
+    if (drag || !game || show || game.solved || finished || (ev.pointerType === "mouse" && ev.button !== 0)) return;
+    const q = svgPoint(ev); if (!q) return;
+    const h = hitTest(q);
+    if (!h || h.train == null) return;
+    drag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, q0: q, car: h.train, on: false, game, lift: ev.pointerType === "mouse" ? 30 : 64 };
+    window.addEventListener("pointermove", dragMove, true);
+    window.addEventListener("pointerup", dragUp, true);
+    window.addEventListener("pointercancel", dragCancel, true);
+  });
+  board.addEventListener("dragstart", (ev) => ev.preventDefault());
   // the selected cars lift a little and the sidings with room show it
   function shake(i) {
     const b = layers.ground.querySelector(`.bays[data-s="${i}"]`); if (!b) return;
