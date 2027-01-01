@@ -181,7 +181,7 @@
   // ---------------------------------------------------------------- drawing
   function drawBoard() {
     const svg = $("board");
-    svg.setAttribute("viewBox", `-24 -42 ${G.bw + 48} ${G.H + 108}`);
+    svg.setAttribute("viewBox", `-8 -84 ${G.bw + 16} ${G.H + 150}`);   // the awning's ends spill a little past the sides
     let back = A.wagon(G.bw, G.H, G.ledgeY);
     // a chute from each way out of the bottom row down into its jar
     jarCols().forEach((c) => { const x = G.cx(c); back += `<path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.O}" stroke-width="20.4"/><path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.C.brass}" stroke-width="16"/>` +
@@ -218,7 +218,7 @@
     const tent = (x, y, r) => `<path d="M${x - r} ${y}L${x} ${y - r * 0.9}L${x + r} ${y}Z" fill="${W.tent}"/><path d="M${x} ${y - r * 0.9}V${y - r * 1.3}" stroke="${W.tent}" stroke-width="2"/><path d="M${x} ${y - r * 1.3}L${x + 8} ${y - r * 1.2}L${x} ${y - r * 1.1}Z" fill="${W.tent}"/>`;
     const far = svgUrl(1200, 110, `<path d="M0 110V70Q140 40 300 62Q460 82 600 52Q760 24 920 58Q1060 80 1200 60V110Z" fill="${W.far}"/>` + tent(210, 64, 26) + tent(262, 66, 18) + tent(780, 50, 30) + tent(1010, 68, 20));
     // a few small stars in the dusk sky
-    const stars = svgUrl(700, 240, [[40, 30, 1], [160, 80, 0.7], [250, 24, 0.8], [380, 60, 1], [470, 18, 0.6], [560, 96, 0.8], [640, 40, 1], [100, 150, 0.6], [320, 140, 0.7], [600, 170, 0.6]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="${W.star}"/>`).join(""));
+    const stars = svgUrl(700, 240, [[40, 30, 1], [160, 80, 0.7], [250, 24, 0.8], [380, 60, 1], [470, 18, 0.6], [560, 96, 0.8], [640, 40, 1], [100, 150, 0.6], [320, 140, 0.7], [600, 170, 0.6]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k * 1.9})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="${W.star}" stroke="#7a4e32" stroke-width=".7" stroke-linejoin="round"/>`).join(""));
     const b = document.body.style, g = gy - 40;
     b.backgroundColor = W.grass[1];
     b.backgroundImage = [stars, hills, far, `linear-gradient(${W.sky[0]}, ${W.sky[1]} ${Math.round(g * 0.6)}px, ${W.sky[2]} ${g - 20}px, ${W.grass[1]} ${g}px)`].join(",");

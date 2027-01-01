@@ -198,7 +198,7 @@ window.MR_ART = (() => {
     body: "#f6e6cc", bodyD: "#efd9b8", trim: "#c8424f", gold: "#e2b65c", goldD: "#c4973f", board: "#3d2b4f", boardLine: "#4d3a61",
     socket: "#4a3760", socketLine: "#f3d2da", band: "#c8424f", scA: "#c8424f", scB: "#fff4e0", wheel: "#c8424f", hub: "#f6e6cc",
     shadow: "#241830", lamp: "#ffe3a0", bulb: "#ffe9b0", flags: ["#c8424f", "#e2b65c", "#fff4e0"],
-    sky: ["#a996cf", "#cdb8df", "#f4cdb6"], far: "#b3a3cc", tent: "#c6b1d3", grass: ["#93cc6e", "#7dbd5a"], tuft: "#64a546", star: "#fff3c8",
+    sky: ["#a996cf", "#cdb8df", "#f4cdb6"], far: "#b3a3cc", tent: "#c6b1d3", grass: ["#a2c277", "#8daf62"], tuft: "#6f974d", star: "#fff3c8",
   };
   C.board = W.board; C.boardLine = W.boardLine; C.socket = W.socket; C.socketLine = W.socketLine;
   function wheel(x, y, r) {
@@ -251,7 +251,10 @@ window.MR_ART = (() => {
     // the awning: a band with marquee bulbs, a row of scallops over the top of the board, a lamp at each corner and a
     // string of pennants down each side
     const x0 = -16, x1 = w + 16, m = Math.round((x1 - x0) / 38), sw = (x1 - x0) / m;
-    s += flags([x0 + 2, -14], [-6, 120], 4, [-9, 2]) + flags([x1 - 2, -14], [w + 6, 120], 4, [9, 2]);
+    // a gold pole on top of the awning with a pennant, and a string of little flags from it down to each awning end
+    const pole = [w / 2, -66];
+    s += flags([x0 + 6, -38], pole, 5, [0, 12]) + flags([x1 - 6, -38], pole, 5, [0, 12]);
+    s += L(`M${w / 2} -38V-70`, O, 5) + L(`M${w / 2} -38V-70`, W.gold, 2.2) + P(`M${w / 2 + 1} -80L${w / 2 + 22} -74L${w / 2 + 1} -67Z`, W.trim, 2) + Ci(w / 2, -71, 3.4, W.gold, 1.8);
     s += R(x0, -38, x1 - x0, 26, W.band, 9, 3);
     for (let k = 0; k < m; k++) s += `<path d="M${f1(x0 + k * sw)} -14a${f1(sw / 2)} ${f1(sw / 2.2)} 0 0 0 ${f1(sw)} 0Z" fill="${k % 2 ? W.scB : W.scA}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`;
     const nb = Math.round((x1 - x0 - 24) / 19);
