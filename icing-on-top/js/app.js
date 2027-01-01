@@ -395,14 +395,6 @@
     // three sparkles, then the last two with the closing chord
     const at = [T.light[0], T.light[1], T.light[2], T.name0, T.box0];
     S.sparks.forEach((sp, i) => { const pp = popc((t - at[i]) / 0.3); sp.w.setAttribute("visibility", pp > 0 ? "visible" : "hidden"); sp.w.setAttribute("transform", `translate(${sp.x} ${f2(sp.y)}) scale(${f2(pp)})`); });
-    // a little icing sugar falls over the finished cake
-    const top = WIN_CY - 100 * wk * SQ;
-    G.grains.forEach((c, i) => {
-      const t0 = T.dome0 + (i % 7) * 0.09, u = (t - t0) / 1.1;
-      if (u <= 0 || u >= 1 || t > T.end) { c.setAttribute("opacity", 0); return; }
-      c.setAttribute("fill", S.cream); c.setAttribute("cx", f2(CX + (((i * 53) % 13) - 6) * 15));
-      c.setAttribute("cy", f2(top - 30 + u * (70 + (i % 4) * 14))); c.setAttribute("opacity", f2(Math.sin(u * Math.PI)));
-    });
   }
   function finishedLook() {
     stopShow(); buildStage(); render(T.end + 1); showCard();
