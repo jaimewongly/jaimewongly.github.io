@@ -25,6 +25,10 @@ LANDSCAPE = {"juice-junction": (844, 390)}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Pyrotechnics (2027-01-01): a Medium small board (seed 5) half loaded, in chain order: the gold outlines are the mortars the
+    # chain reaches so far, the big match lit up at the start
+    "pyrotechnics": ("pyrotechnics/?nohelp&seed=5&size=small&diff=medium", """(() => { __pyro.demoMid(); return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
     # Juice Junction (2026-12-31, redone): the whole board with the three juice barrels and their taps on its left edge (the game
     # is landscape, so a phone on its side, 844 x 390), a fixed seed and a hand-laid board: red and yellow meet at a tee and pour on
     # as one ORANGE network, blue runs on its own below (glasses held still so nothing is served while it is shot)

@@ -35,7 +35,9 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* board */
 #stage { position: relative; flex: 1 1 0; min-height: 120px; display: flex; align-items: center; justify-content: center; }
 #board { display: block; touch-action: none; user-select: none; -webkit-user-select: none; transition: opacity 1s; }
-body.sky #board, body.sky #tray, body.sky .hs-strip { opacity: 0; pointer-events: none; }
+body.sky #board { opacity: .3; pointer-events: none; }
+body.sky #tray, body.sky .hs-strip, body.sky.done #board { opacity: 0; pointer-events: none; }
+#board { transition: opacity 1s; }
 .hs-strip { transition: opacity 1s; }
 #tray { transition: opacity 1s; }
 .loading { position: absolute; inset: 0; display: grid; place-items: center; color: #fff6e4; font-weight: 500; font-size: 18px; }
@@ -91,3 +93,8 @@ html .hf { --hf-size-tight: clamp(15px, calc((100vw - 228px) / 9.4), 19px); --hf
 }
 
 .how-shells .row svg { width: 66px; height: auto; display: block; }
+
+.sheet h2:focus { outline: none; }
+.shell-btn, #board { touch-action: none; }
+.drag-shell { position: fixed; left: 0; top: 0; z-index: 30; width: 78px; height: 92px; pointer-events: none; filter: drop-shadow(0 6px 4px rgba(20,10,40,.45)); will-change: transform; }
+.drag-shell svg { width: 100%; height: 100%; overflow: visible; }
