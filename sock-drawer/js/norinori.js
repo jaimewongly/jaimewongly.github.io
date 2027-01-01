@@ -126,11 +126,15 @@
     }
     return true;
   }
+  // "what if" kept short (2026-12-31, no guessing): try a square and follow only PEEK quick steps; if a drawer or
+  // pair right beside it breaks, the square is the other way. It used to follow the rules to the end of the board,
+  // which is trial and error.
+  const PEEK = 4;
   function trialStep(G, st) {
     for (let i = 0; i < G.N; i++) if (st[i] === U) {
       for (const v of [S, E]) {
         const t = st.slice(); t[i] = v;
-        if (!runRules(G, t, 1)) return { sets: [[i, v === S ? E : S]], why: v === S ? "trial-not-sock" : "trial-sock", focus: [i] };
+        if (!runRules(G, t, 1, PEEK) || contradiction(G, t)) return { sets: [[i, v === S ? E : S]], why: v === S ? "trial-not-sock" : "trial-sock", focus: [i] };
       }
     }
     return null;
