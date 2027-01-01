@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2026-12-31", items: [
+    "Little Pinball has a new table: cherry and gold, with a big painted carousel in the middle, its horses leaping round the bumpers, and an ADMIT ONE ticket booth down by the flippers.",
     "Marble Run is all new: Marble Machine! Tap the glowing parts of the sweet factory's machine to turn them, and watch your marbles stream into the jars. 24 machines on three floors, and your marble collection comes with you.",
     "Polish day! Fresh looks for Sock Drawer, Snowfall Stars, Cookie Box, Cake Stacks, Lofty and Hamster Tubes. Two by Two has rock pools for the Sea Friends and a counter for the Cupcakes; Fish Tanks has a pale butter wall, with the pump bubbles inside the tank. Every Snug Lunch has its own box and scene, with the game sitting lower so the scene shows. On phones, Lantern Manor and Lantern Festival show the parlour and the festival street above the board. Carrot Patch has daytime polish and darker, freshly watered soil.",
     "Lots of games are bigger and roomier on an iPad, the arcade shelf has new covers, and tips now show only for your first 3 games, then step aside.",
