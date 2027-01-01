@@ -172,7 +172,16 @@
   // art.js from the squares it has so far: its body, then its features (over every body), then its face and eyes
   // (their own layers, so they can blink, look at your finger, chomp and cheer). Nothing here looks at the answer.
   // the unsure face: a wide wobbly mouth and a sweat drop (shown by .face.unsure in style.css)
-  const HMM = `<g class="hmm"><path class="brow" d="M-2.7-3.5-.8-4.25M2.7-3.5.8-4.25"/><path class="wob" d="M-2.2 4q.55-.85 1.1 0t1.1 0t1.1 0t1.1 0"/><path class="drop" d="M3.75-3.3q-.95 1.35-.95 1.95a.95.95 0 0 0 1.9 0q0-.6-.95-1.95Z"/></g>`;
+  // (2026-12-31: its worried brows and sweat drop now sit with the eyes, in the eye layer, where they show)
+  const HMM = `<g class="hmm"><path class="wob" d="M-2.4 3.9q.6-.9 1.2 0t1.2 0t1.2 0t1.2 0"/></g>`;
+  // the three moods, readable at a glance (2026-12-31, Jaime: after the redesign happy and not-happy looked too alike):
+  //  - happy (exactly right, .on): eyes shut in happy arcs, a big open smile, rosy cheeks, a soft glow round the face;
+  //  - unsure (closed in, balanced, wrong shape): sad lids, raised worried brows, a sweat drop, a wobbly mouth;
+  //  - growing: its own open eyes and a calm flat mouth.
+  // The face layer holds the mouths; each eye holds its three looks (.lid, .joy, .worry) and wears the same classes.
+  const HALO = `<circle class="halo" r="5.8" fill="url(#joyglow)"/>`;
+  const GLOW = `<defs><radialGradient id="joyglow"><stop offset="0" stop-color="#fffbe8" stop-opacity=".34"/><stop offset=".6" stop-color="#fffbe8" stop-opacity=".14"/><stop offset="1" stop-color="#fffbe8" stop-opacity="0"/></radialGradient></defs>`;
+  const eyeLooks = (sp, body, brow) => `<g class="joy">${TH.joySvg(sp, sp.fill)}</g><g class="worry">${TH.eyesSvg(sp, body, brow, "worry")}</g>`;
   const specOf = d => TH.species[col[d] % TH.species.length];
   function buildBoard() {
     const W = n * U, svg = $("svg"), D = P.dots.length;
@@ -186,15 +195,15 @@
     for (let i = 1; i < n; i++) grid += `M${i * U} .6V${n * U - .6}M.6 ${i * U}H${n * U - .6}`;
     for (let d = 0; d < D; d++) {
       const [x, y] = eyeXY(d), sp = specOf(d);
-      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="marks"></g><g class="fin"><g class="shut">${TH.mouthSvg(sp)}</g><g class="open">${TH.openSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}</g>`;
+      faces += `<g class="face" data-d="${d}" transform="translate(${x} ${y})"><g class="marks"></g><g class="fin">${HALO}<g class="shut">${TH.smileSvg(sp)}</g><g class="open">${TH.openSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}</g>`;
       // every eye blinks on its own little timer
       const dur = 5 + ((d * 37) % 23) / 5, delay = -((d * 53) % 47) / 5;
-      eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyesSvg(sp, sp.light, sp.fill)}</g></g>`;
+      eyes += `<g class="eye" data-d="${d}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-duration:${dur}s;animation-delay:${delay}s">${TH.eyesSvg(sp, sp.light, sp.fill)}</g>${eyeLooks(sp, sp.light, sp.fill)}</g>`;
     }
-    svg.innerHTML = `<rect class="field" width="${W}" height="${W}"/><path class="grid" d="${grid}"/><g id="bodies"></g><g id="feats"></g><g>${flashes}</g><g>${bads}</g><g>${faces}</g><g>${eyes}</g>`;
+    svg.innerHTML = `${GLOW}<rect class="field" width="${W}" height="${W}"/><path class="grid" d="${grid}"/><g id="bodies"></g><g id="feats"></g><g>${flashes}</g><g>${bads}</g><g>${faces}</g><g>${eyes}</g>`;
     const pick = (sel, attr, len) => { const a = new Array(len); svg.querySelectorAll(sel).forEach(x => a[+x.dataset[attr]] = x); return a; };
     el = { flash: pick(".flash", "k", n * n), bad: pick(".bad", "k", n * n), face: pick(".face", "d", D), eye: pick(".eye", "d", D), bodies: $("bodies"), feats: $("feats") };
-    el.look = el.eye.map(e => e.querySelector(".look"));
+    el.look = el.eye.map(e => [...e.querySelectorAll(".look")]);
     el.skins = el.eye.map(e => [...e.querySelectorAll(".skin")]);
     el.brow = el.eye.map(e => e.querySelector(".brow"));
     el.marks = el.face.map(g => g.querySelector(".marks"));
@@ -347,6 +356,7 @@
     el.face.forEach((f, d) => {
       const full = done || fin[d], sp = specOf(d);
       f.classList.toggle("on", full); f.classList.toggle("unsure", !full && unsure[d]);
+      el.eye[d].classList.toggle("on", full); el.eye[d].classList.toggle("unsure", !full && unsure[d]);
       if (f._full !== full) {   // a finished monster's eyelids, brow and marks take its own colour
         f._full = full;
         el.marks[d].innerHTML = TH.marksSvg(sp, full);
@@ -468,7 +478,7 @@
     el.eye.forEach((e, d) => {
       let dx = 0, dy = 0;
       if (p) { const [x, y] = eyeXY(d); dx = p.x - x; dy = p.y - y; const L = Math.hypot(dx, dy) || 1, s = Math.min(1, L / 6) * TH.eyes[col[d] % TH.eyes.length].look / L; dx *= s; dy *= s; }
-      el.look[d].style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`;
+      el.look[d].forEach(l => l.style.transform = `translate(${dx.toFixed(2)}px, ${dy.toFixed(2)}px)`);
     });
   }
   function pickEye(d) {
@@ -640,7 +650,7 @@
     const order = [...Array(D).keys()].sort((a, b) => (P.dots[a].y + P.dots[a].x) - (P.dots[b].y + P.dots[b].x));
     const dress = d => {
       if (undressed.delete(d)) { popAt.set(d, performance.now()); drawBodies(null); }
-      el.face[d].classList.add("on");
+      el.face[d].classList.add("on"); el.eye[d].classList.add("on");
       if (!instant && !reduced()) { const e = el.eye[d]; e.classList.remove("cheer"); void e.getBBox(); e.classList.add("cheer"); }
     };
     stopWinShow();
@@ -697,7 +707,7 @@
       winShow.timers.forEach(clearTimeout);
       undressed.clear(); document.body.classList.remove("winfx");
       popAt.clear(); renderAll();   // done is set, so every monster shows its hide, no pops left
-      el.face.forEach(f => { f.classList.add("on"); f.classList.remove("react"); });
+      el.face.forEach(f => { f.classList.add("on"); f.classList.remove("react"); }); el.eye.forEach(e => e.classList.add("on"));
       if (ev.type === "pointerdown" || ev.key === " " || ev.key === "Enter") swallowClick();
       toCard();
     };
@@ -1060,8 +1070,8 @@
       const x = m.eye[0] * U / 2, y = m.eye[1] * U / 2, sp = TH.species[m.col % TH.species.length], full = !!m.fin;
       const r = TH.creature(sp, cells[d], { x: m.eye[0], y: m.eye[1] }, U, 0, 0, full, boxes.filter((_, j) => j !== d), { id: `mh${++miniN}` });
       bodies += r.body; over += r.over;
-      faces += `<g class="face ${m.face || ""}" transform="translate(${x} ${y})"><g class="marks">${TH.marksSvg(sp, full)}</g><g class="fin"><g class="shut">${TH.mouthSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}</g>`;
-      eyes += `<g class="eye${m.sel ? " sel" : ""}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-delay:${-d * 1.7}s">${TH.eyesSvg(sp, full ? sp.fill : sp.light, full ? sp.deep : sp.fill)}</g></g>`;
+      faces += `<g class="face ${m.face || ""}" transform="translate(${x} ${y})"><g class="marks">${TH.marksSvg(sp, full)}</g><g class="fin">${HALO}<g class="shut">${TH.smileSvg(sp)}</g></g><g class="mute">${TH.shutSvg(sp)}</g>${HMM}</g>`;
+      eyes += `<g class="eye${m.sel ? " sel" : ""} ${m.face || ""}" transform="translate(${x} ${y})"><circle class="selring" r="3.7"/><g class="lid" style="animation-delay:${-d * 1.7}s">${TH.eyesSvg(sp, full ? sp.fill : sp.light, full ? sp.deep : sp.fill)}</g>${eyeLooks(sp, full ? sp.fill : sp.light, full ? sp.deep : sp.fill)}</g>`;
     });
     const rot = b.spin ? ` transform="rotate(${b.spin.angle} ${b.spin.x} ${b.spin.y})"` : "";
     return `<svg class="hb-svg" viewBox="${-MH} ${-MH} ${W + 2 * MH} ${W + 2 * MH}"><rect class="frame" x="${-MH}" y="${-MH}" width="${W + 2 * MH}" height="${W + 2 * MH}"/>`
@@ -1302,7 +1312,7 @@
 
   // ---------- go ----------
   // for testing on a local server only
-  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__monsters = { get dots() { return G && G.dots; }, get done() { return done; }, get n() { return n; }, get sol() { return Array.from(sol); }, get own() { return Array.from(own); }, solveIt() { for (let i = 0; i < n * n; i++) own[i] = sol[i]; renderAll(); checkWin(); }, partial(f) { const k = Math.round(n * n * f); for (let i = 0; i < k; i++) own[i] = sol[i]; renderAll(); }, nextFind(id) { const i = LF.FINDS.findIndex(f => f.id === id); if (i >= 0) { if (!isObj(S.lf)) S.lf = { n: 0, found: {} }; S.lf.n = i; } return i; }, get lf() { return S.lf; } };
+  if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__monsters = { get dots() { return G && G.dots; }, get done() { return done; }, get n() { return n; }, get sol() { return Array.from(sol); }, get own() { return Array.from(own); }, solveIt() { for (let i = 0; i < n * n; i++) own[i] = sol[i]; renderAll(); checkWin(); }, get P() { return P; }, paint(a) { for (let i = 0; i < n * n; i++) own[i] = a[i]; renderAll(); }, partial(f) { const k = Math.round(n * n * f); for (let i = 0; i < k; i++) own[i] = sol[i]; renderAll(); }, nextFind(id) { const i = LF.FINDS.findIndex(f => f.id === id); if (i >= 0) { if (!isObj(S.lf)) S.lf = { n: 0, found: {} }; S.lf.n = i; } return i; }, get lf() { return S.lf; } };
   loadGame(S.cur.n, S.cur.diff);
   if (!S.seenHelp) openHelp();
   if (window.HOUSE_KIT && HOUSE_KIT.tapSound) HOUSE_KIT.tapSound(() => SND.tap());   // the soft tap on buttons that made no sound

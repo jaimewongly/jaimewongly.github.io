@@ -167,8 +167,13 @@ button { font: inherit; color: inherit; cursor: pointer; }
 /* balanced and closed in, but not the right shape yet: no smile, just a small wobbly mouth */
 /* (2026-12-26, Jaime: the first wobbly mouth was too small to tell apart) a wide wavy mouth and worried brows */
 .face .hmm { display: none; fill: none; stroke: var(--outline); stroke-width: .7; stroke-linecap: round; stroke-linejoin: round; }
-.face .hmm .brow { display: none; }   /* worried brows would sit on the two eyes: the wobbly mouth and sweat drop say it */
-.face .hmm .drop { fill: #bfe3f5; stroke-width: .4; transform: translate(1.4px, -.8px); }   /* a little worried sweat drop: a cue that is not just another mouth */
+/* the moods' eyes (2026-12-31): an eye shows its open look (.lid), its happy shut arcs (.joy) or its worried look (.worry) */
+.eye .joy, .eye .worry { display: none; }
+.eye.on .lid, .eye.unsure .lid { display: none; }
+.eye.on .joy { display: inline; }
+.eye.unsure:not(.on) .worry { display: inline; }
+.face .cheek-rosy { fill: #ff9fb4; fill-opacity: .8; }
+.face .halo { pointer-events: none; }
 .face.wobble .hmm .wob { animation: wobble .6s ease-in-out; transform-box: fill-box; transform-origin: center; }
 @keyframes wobble { 20% { transform: rotate(-6deg); } 50% { transform: rotate(5deg); } 80% { transform: rotate(-3deg); } }
 .face.unsure:not(.on) .hmm { display: inline; }
@@ -191,18 +196,18 @@ button { font: inherit; color: inherit; cursor: pointer; }
   50% { opacity: 1; transform: scale(.92, .8); } 56%, 97.1% { opacity: 1; transform: none; } 97.2%, 100% { opacity: 0; } }
 .face.react .wing { animation: flap .3s ease-in-out var(--rd, 0s) 6; transform-origin: -3.1px -.2px; }
 @keyframes flap { 40% { transform: rotate(16deg); } 80% { transform: rotate(-7deg); } }
-.eye .selring { fill: #fffdf8; fill-opacity: .55; stroke: var(--accent); stroke-width: .75; stroke-dasharray: 1.5 1.1; opacity: 0; transition: opacity .2s; }
-.eye.sel .selring { opacity: 1; animation: selspin 6s linear infinite; transform-box: fill-box; transform-origin: center; }
-@keyframes selspin { to { transform: rotate(360deg); } }
+/* the chosen monster's ring is gone (2026-12-31, Jaime: clutter; you can tell which monster you touched). It is
+   still chosen (.sel): painting still goes to it. */
+.eye .selring { display: none; }
 .eye { pointer-events: none; }
 .eye .lid { animation: blink 6s infinite; transform-box: fill-box; transform-origin: center; }
-.eye .selring { r: 5.2px; }   /* round both eyes, not one */
 .eye .look { transition: transform .12s ease-out; }
 /* tap an eye and it blinks at you; a monster that has just got its smile does one small hop; left alone, one yawns.
    (!important: each eye's own blink timing is set on the element, and would stretch these out.) */
 .eye.pick .lid { animation: pick .34s ease-out 0s 1 both !important; }
 @keyframes pick { 0%, 100% { transform: none; } 40% { transform: scale(1.14, .1); } 75% { transform: scale(1.08); } }
 .eye.hop .lid { animation: hop .5s ease-out 0s 1 both !important; }
+.eye.hop .joy { animation: hop .5s ease-out 0s 1 both; }
 .face.hop .fin { animation: hop .5s ease-out both; }
 @keyframes hop { 0%, 100% { transform: none; } 32% { transform: translateY(-1.7px); } 62% { transform: none; } 80% { transform: translateY(-.5px); } }
 .face.yawn .shut { animation: yshut 1.9s linear both; }
@@ -210,6 +215,7 @@ button { font: inherit; color: inherit; cursor: pointer; }
 @keyframes yshut { 0%, 7.9%, 92.1%, 100% { opacity: 1; } 8%, 92% { opacity: 0; } }
 @keyframes yopen { 0%, 7.9% { opacity: 0; transform: scale(.7, .45); } 8% { opacity: 1; transform: scale(.7, .45); } 40%, 70% { opacity: 1; transform: none; }
   92% { opacity: 1; transform: scale(.7, .45); } 92.1%, 100% { opacity: 0; } }
+.eye.cheer .joy { animation: cheer .6s ease-in-out 2; }
 .eye.cheer .lid { animation: cheer .6s ease-in-out 2; }
 @keyframes cheer { 30% { transform: translateY(-1.2px) scale(1.12, .9); } 60% { transform: translateY(0) scale(.95, 1.06); } }
 .flash { fill: var(--hintc); opacity: 0; pointer-events: none; }
