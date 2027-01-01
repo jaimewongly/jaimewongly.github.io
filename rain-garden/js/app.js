@@ -63,7 +63,7 @@
       const beds = new Set(p.beds.map((b) => b[0])), N = p.R * p.C;
       if (!Array.isArray(g.cans)) g.cans = [];
       g.cans = [...new Set(g.cans.filter((i) => Number.isInteger(i) && i >= 0 && i < N && !beds.has(i)))].slice(0, p.cans);
-      if (!Array.isArray(g.moves) || !g.moves.every((m) => m && (m.a === "add" || m.a === "del") && Number.isInteger(m.i))) g.moves = [];
+      if (!Array.isArray(g.moves) || !g.moves.every((m) => m && (m.a === "mv" ? Number.isInteger(m.from) && Number.isInteger(m.to) : (m.a === "add" || m.a === "del") && Number.isInteger(m.i)))) g.moves = [];
       g.hints = g.hints | 0;
       g.t = Math.max(0, +g.t || 0);   // the seconds on the clock so far (consistency pass 2026-12-30)
       g.solved = g.solved === true && Garden.solved(p, g.cans);
@@ -356,7 +356,7 @@
     drag = null;
     let did = false;
     if (d.from >= 0 && off) { tapCell(d.from); did = true; }                       // off the garden: pick it back up
-    else if (ok && d.from >= 0) { tapCell(d.from); tapCell(to); did = true; }      // move: undo steps it back like two taps
+    else if (ok && d.from >= 0) { tapCell(d.from); tapCell(to); game.moves.splice(-2, 2, { a: "mv", from: d.from, to }); updateStatus(); persist(); did = true; }      // a drag move is ONE undo step
     else if (ok) { tapCell(to); did = true; }
     if (did && window.cozyHaptic) cozyHaptic("light");
   }
@@ -421,7 +421,8 @@
     if (!game || game.solved || show || !game.moves.length) return;
     snapFlow(true);
     const m = game.moves.pop();
-    if (m.a === "add") game.cans = game.cans.filter((c) => c !== m.i);
+    if (m.a === "mv") { game.cans = game.cans.filter((c) => c !== m.to); if (!game.cans.includes(m.from)) game.cans.push(m.from); }
+    else if (m.a === "add") game.cans = game.cans.filter((c) => c !== m.i);
     else if (!game.cans.includes(m.i)) game.cans.push(m.i);
     clearHint(); Sfx.undo(); render(true); tip(""); afterChange();
   }
