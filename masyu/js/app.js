@@ -76,7 +76,7 @@
     return new Promise((resolve) => {
       try {
         if (!worker) {
-          worker = new Worker("js/worker.js?v=20261231ng");
+          worker = new Worker("js/worker.js?v=20261231wk");
           worker.onmessage = (e) => { const f = pending.get(e.data.id); pending.delete(e.data.id); if (f) f.resolve(e.data.p || localMake(f.n, f.diff, f.seed)); };
           worker.onerror = () => { worker = null; for (const [, f] of pending) f.resolve(localMake(f.n, f.diff, f.seed)); pending.clear(); };
         }

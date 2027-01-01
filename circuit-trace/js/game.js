@@ -6,7 +6,7 @@
   const DIFF_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   const KEY = 'circuit-trace.v1';
   const NAME = 'Circuit Trace';   // the display name, in one place
-  const V = '20261231ng';
+  const V = '20261231wk';
 
   /* ---------- saved data ---------- */
   let S;

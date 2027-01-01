@@ -51,7 +51,7 @@
   // ---------- making puzzles (in a worker when the browser has one) ----------
   let worker = null, jobId = 0;
   const waiting = {};
-  try { worker = new Worker("js/worker.js?v=20261231ng"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
+  try { worker = new Worker("js/worker.js?v=20261231wk"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; }; } catch { worker = null; }
   function make(nn, dd, seed) {
     return new Promise(res => {
       if (worker) { const id = ++jobId; waiting[id] = res; worker.postMessage({ id, n: nn, diff: dd, seed }); }

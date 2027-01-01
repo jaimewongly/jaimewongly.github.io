@@ -5,7 +5,7 @@
   const SIZES = [5, 6, 7, 8, 9, 10], DIFFS = ['easy', 'medium', 'hard'];
   const DIFF_NAME = { easy: 'Easy', medium: 'Medium', hard: 'Hard' };
   const KEY = 'yarn-paws.v1';
-  const V = '20261231ng';
+  const V = '20261231wk';
 
   /* ---------- saved data ---------- */
   let S;

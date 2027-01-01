@@ -45,7 +45,7 @@
   let worker = null, wid = 0;
   const waiting = new Map();
   try {
-    worker = new Worker("js/worker.js?v=1");
+    worker = new Worker("js/worker.js?v=7");
     worker.onmessage = (ev) => { const w = waiting.get(ev.data.id); if (w) { waiting.delete(ev.data.id); ev.data.p ? w.ok(ev.data.p) : w.no(); } };
     worker.onerror = () => { worker = null; waiting.forEach((w) => w.no()); waiting.clear(); };
   } catch (e) { worker = null; }

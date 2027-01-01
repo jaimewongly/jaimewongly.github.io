@@ -1,5 +1,5 @@
 /* Raindrop Run: makes puzzles off the main thread, so the page never stalls on a big Hard garden. */
-importScripts("rain.js?v=2");
+importScripts("rain.js?v=9");
 self.onmessage = (ev) => {
   const { id, size, diff, seed, lesson } = ev.data;
   let p = null;

@@ -44,7 +44,7 @@
   /* ---------- making puzzles (in a worker, so the page never stalls) ---------- */
   // Workers run on the web and in the iPhone app. If one can't start, throws, fires "error" or never says "ready",
   // the job is done on the page instead (Stained Glass's pattern).
-  const WORKER_URL = "js/worker.js?v=1";
+  const WORKER_URL = "js/worker.js?v=9";
   function startWorker(onDead) {
     let w;
     try { w = new Worker(WORKER_URL); } catch (e) { return null; }
