@@ -164,7 +164,7 @@ window.ARCADE_KIND = {
   "trail-ride": "Word ladder",   // TRAIL RIDE
   "hanagrams": "Letter swap",   // HANAGRAMS
   "garden-strands": "Word strands",   // GARDEN STRANDS
-  "marble-run": "Colour-sorting machine",   // MARBLE MACHINE
+  "marble-run": "Marble routing",   // MARBLE MACHINE (endless 2026-12-31)
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // MOON DIALS
   "clockwork-workshop": "Gear train logic",   // CLOCKWORK WORKSHOP
@@ -503,10 +503,10 @@ window.ARCADE_GAMES = [
   // MARBLE MACHINE (was Marble Run; reworked 2026-12-31): fix the sweet factory's marble machine by tapping the gap
   // parts to turn them; the player's own marbles stream through into the jars. 24 machines on 3 floors. Saves in
   // marblerun.v1 (v: 3): mm.done = { m1: 1, ... }, owned = the marbles kept from the old Marble Run levels (now gone).
-  { id: "marble-run", name: "Marble Machine", url: "/marble-run/", img: "img/marble-run.jpg", saves: ["marblerun."], blurb: "Turn the parts of the sweet factory's marble machine so every colour of marble rolls into its own jar.", color: "#e0cae7", tags: ["puzzle"], aka: "Marble Run",
-    read: (s) => { const d = s.json("marblerun.v1"), mm = d && d.v === 3 && d.mm && d.mm.done && typeof d.mm.done === "object" ? Object.keys(d.mm.done) : [];
-      const n = mm.length;
-      return { stats: [n && `${n} of 24 machines`], cont: false }; } },
+  { id: "marble-run", name: "Marble Machine", url: "/marble-run/", img: "img/marble-run.jpg", saves: ["marblerun."], blurb: "Trace the marbles through the sweet factory's machine and turn its parts so every colour rolls into its own jar. A new machine every time.", color: "#e0cae7", tags: ["puzzle"], aka: "Marble Run",
+    read: (s) => { const d = s.json("marblerun.v1") || {};
+      const n = d.v === 4 ? +d.fixed || 0 : d.v === 3 && d.mm && d.mm.done && typeof d.mm.done === "object" ? Object.keys(d.mm.done).length : 0;
+      return { stats: [n && `${n} machine${n === 1 ? "" : "s"} fixed`], cont: false }; } },
   // SHUNTING YARD (2026-12-29): fetch freight cars from dead-end sidings and leave others behind until Baba's train
   // matches the station board, then it leaves for town. Endless. Saves in shunting-yard-v1: stats = { "<size>-<diff>":
   // { solved, perfect } } (perfect = on par, the fewest moves; no longer shown since 2026-12-30, no scoring), games = the
