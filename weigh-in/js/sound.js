@@ -254,10 +254,12 @@
       winH = window.WinSound.play(c, master, WIN_GAIN, plan);
     },
     stopWin() { winBuzz.forEach(clearTimeout); winBuzz = []; if (winH) { winH.stop(); winH = null; } },
-    // the win card: three soft felt-piano notes, and the last buzz of the show
+    // the win card: a small fair ta-da with a burst of applause, and the last buzz of the show
     chime() {
       buzz('success');
-      lab(LAB_LEVEL.chime, (v) => [[LN.G4, 0], [LN.D5, 0.11], [LN.G5, 0.22]].forEach(([f, at]) => felt(v, f, at, 0.08, 1.3)));
+      const c = ensure();
+      if (c && master && window.WinSound && window.WinSound.chime) { if (winH) winH.stop(); winH = window.WinSound.chime(c, master, WIN_GAIN); }
+      else       lab(LAB_LEVEL.chime, (v) => [[LN.G4, 0], [LN.D5, 0.11], [LN.G5, 0.22]].forEach(([f, at]) => felt(v, f, at, 0.08, 1.3)));
     },
   };
   window.Sfx = Sfx;
