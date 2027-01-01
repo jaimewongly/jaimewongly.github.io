@@ -23,7 +23,7 @@
   if (SIZES.includes(Q.get("size"))) pick.size = Q.get("size");
   if (DIFFS.includes(Q.get("diff"))) pick.diff = Q.get("diff");
   let puz = null, placed = [], hist = [], sel = 0, focus = -1, ghost = null, hintFlag = -1;
-  let busy = true, won = false, admiring = false, show = null, geo = null, townTop = 0, cardAt = 0, noteTimer = 0, hintTimer = 0;
+  let seedMode = false, busy = true, won = false, admiring = false, show = null, geo = null, townTop = 0, cardAt = 0, noteTimer = 0, hintTimer = 0;
   const clock = HOUSE_CLOCK.make({ el: $("clock"), variant: () => pick.size + " " + pick.diff });
   const bestKey = () => pick.size + "-" + pick.diff;
   const bests = () => store.get("best", {});
@@ -46,15 +46,41 @@
   }
 
   // ---------------- puzzle making (off the main thread) ----------------
-  let worker = null, wid = 0; const waiting = {};
-  function makeAsync(size, diff, seed) {
+  // Medium and Hard boards are only kept when the reasoning solver can finish them, so making one can take a while
+  // (Big Hard most of all). So the NEXT board, same size and difficulty, is made in the worker while you play this one;
+  // pressing New then shows it at once. "Lighting the fuses..." only shows when nothing is ready yet.
+  let worker = null, wid = 0, next = null, genTok = 0; const waiting = {};
+  const keyOf = (size, diff) => size + "-" + diff;
+  const syncMake = (size, diff, seed) => { const p = C.make(size, diff, seed); return { puz: C.pack(p), stats: p.stats }; };
+  function spawn() {
+    worker = new Worker("js/worker.js?v=20270101solve");
+    worker.onmessage = (e) => { const r = waiting[e.data.id]; delete waiting[e.data.id]; if (r) r(e.data); };
+    worker.onerror = () => { worker = null; Object.keys(waiting).forEach((k) => { const r = waiting[k], j = jobs[k]; delete waiting[k]; if (r && j) r(syncMake(j.size, j.diff, j.seed)); }); };
+  }
+  const jobs = {};
+  function request(size, diff, seed) {
     return new Promise((resolve) => {
-      const sync = () => { const p = C.make(size, diff, seed); resolve({ puz: C.pack(p), stats: p.stats }); };
       try {
-        if (!worker) { worker = new Worker("js/worker.js?v=20270101engine"); worker.onmessage = (e) => { const r = waiting[e.data.id]; delete waiting[e.data.id]; if (r) r(e.data); }; worker.onerror = () => { worker = null; Object.keys(waiting).forEach((k) => { const r = waiting[k]; delete waiting[k]; sync(); void r; }); }; }
-        const id = ++wid; waiting[id] = resolve; worker.postMessage({ id, size, diff, seed });
-      } catch (e) { sync(); }
+        if (!worker) spawn();
+        const id = ++wid; waiting[id] = resolve; jobs[id] = { size, diff, seed }; worker.postMessage({ id, size, diff, seed });
+      } catch (e) { worker = null; resolve(syncMake(size, diff, seed)); }
     });
+  }
+  function dropPrefetch() { if (next) { next = null; if (worker) { worker.terminate(); worker = null; Object.keys(waiting).forEach((k) => delete waiting[k]); } } }
+  function prefetch() {
+    if (typeof Worker === "undefined" || seedMode || !puz) return;
+    const key = keyOf(pick.size, pick.diff);
+    if (next && next.key === key) return;
+    dropPrefetch();
+    const n = next = { key, done: false };
+    n.promise = request(pick.size, pick.diff, null).then((r) => { n.done = true; return r; });
+  }
+  const showLoading = () => { $("loading").hidden = false; $("board").style.visibility = "hidden"; };
+  async function getPuzzle(seed) {
+    const key = keyOf(pick.size, pick.diff);
+    if (seed == null && next && next.key === key) { const n = next; next = null; if (!n.done) showLoading(); return n.promise; }
+    dropPrefetch(); showLoading();
+    return request(pick.size, pick.diff, seed);
   }
 
   // ---------------- layout and drawing ----------------
@@ -145,10 +171,11 @@
 
   // ---------------- a new puzzle ----------------
   async function newPuzzle(opts) {
-    busy = true; won = false; admiring = false; endShow(true); $("loading").hidden = false; $("board").style.visibility = "hidden"; $("win").hidden = true;
+    busy = true; won = false; admiring = false; endShow(true); $("win").hidden = true;
     store.set("pick", pick); store.del("save"); refresh();
-    const seed = opts && opts.seed != null ? opts.seed : null;
-    const r = await makeAsync(pick.size, pick.diff, seed);
+    const seed = opts && opts.seed != null ? opts.seed : null, tok = ++genTok;
+    const r = await getPuzzle(seed);
+    if (tok !== genTok) return;   // another New came in while this one was being made
     setPuzzle(C.unpack(r.puz), null, 0); window.__chain.stats = r.stats;
     if (opts && opts.demo === "mid") demoMid();
     if (opts && opts.demo === "win") demoWin();
@@ -159,7 +186,7 @@
     $("loading").hidden = true; $("board").style.visibility = "visible";
     buildTray();
     const b = bests()[bestKey()]; clock.reset(t || 0); clock.best = b == null ? null : b; clock.start(t || 0);
-    layout(); refresh(); note(""); save();
+    layout(); refresh(); note(""); save(); prefetch();
   }
 
   // ---------------- playing ----------------
@@ -373,6 +400,7 @@
   addEventListener("resize", () => { layout(); });
   if (window.ResizeObserver) new ResizeObserver(() => { if (puz) layout(); }).observe($("stage"));
   const seed = Q.get("seed") != null ? +Q.get("seed") : null, demo = Q.get("demo");
+  seedMode = seed != null;
   const saved = store.get("save", null);
   const boot = () => {
     if (saved && saved.puz && seed == null && !demo) { pick = saved.pick || pick; setPuzzle(C.unpack(saved.puz), saved.placed, saved.t); }

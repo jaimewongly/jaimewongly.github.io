@@ -19,7 +19,7 @@
   // [min, max] mortars, and blockers, per size and difficulty
   const PLAN = {
     small: { easy: { n: [5, 6], b: [0, 1] }, medium: { n: [6, 7], b: [3, 4] }, hard: { n: [8, 9], b: [3, 5] } },
-    big: { easy: { n: [6, 7], b: [0, 1] }, medium: { n: [8, 9], b: [4, 6] }, hard: { n: [10, 11], b: [5, 7] } },
+    big: { easy: { n: [6, 7], b: [0, 1] }, medium: { n: [8, 9], b: [4, 6] }, hard: { n: [9, 10], b: [5, 7] } },
   };
   const DEEP = { easy: 0.3, medium: 0.7, hard: 0.85 };
   const typesFor = (diff) => (diff === "easy" ? 3 : 4);
@@ -187,34 +187,26 @@
   }
 
   // make(size, diff, seed) -> puzzle with .stats. Easy: any working board. Medium: one answer, and reasoning finds it.
-  // Hard: one answer, more mortars, and reasoning (the plain rules, or the look-at-the-map rule) still finds it.
-  function make(size, diff, seed, budgetMs) {
-    const r = rng(seed == null ? (Math.random() * 4294967296) >>> 0 : seed), t0 = Date.now(), lim = budgetMs || 2200;
-    let tries = 0, loops = 0, best = null, bestScore = -1;
-    const deep = DEEP[diff];
+  // Hard: one answer and more mortars, and the reasoning solver (plain rules plus the look-at-the-map rule) must finish it.
+  function make(size, diff, seed, maxMs) {
+    const r = rng(seed == null ? (Math.random() * 4294967296) >>> 0 : seed), t0 = Date.now(), deep = DEEP[diff];
+    let tries = 0, loops = 0;
     while (true) {
-      const puz = build(size, diff, r, deep); if (puz) tries++;
-      loops++;
+      const puz = build(size, diff, r, deep); loops++;
       if (puz) {
-        let score, info = {};
-        if (diff !== "easy" && tries > 0) clouds(puz, r);
-        if (diff === "easy") { score = 1; info.answers = solutions(puz, 6, null).length; }
-        else {
-          const sols = solutions(puz, 2, null).length, plain = deduce(puz, false), look = deduce(puz, true);
-          info = { answers: sols, plain: plain.solved, lookahead: look.solved };
-          score = (sols === 1 ? 2 : 0) + (look.solved ? 1 : 0) + (plain.solved && diff === "medium" ? 0.5 : 0);
-          if (diff === "hard" && plain.solved) score -= 0.25;   // Hard: prefer ones that need the look-at-the-map rule
+        tries++;
+        if (diff === "easy") { puz.stats = { answers: solutions(puz, 6, null).length, tries, ms: Date.now() - t0 }; return puz; }
+        // Medium and Hard: ONE answer, and the reasoning solver (plain rules plus the "a shell here would leave something
+        // nobody can reach" look at the map) must finish it. Anything else is thrown away and another board is made.
+        clouds(puz, r);
+        const look = deduce(puz, true);
+        if (look.solved && solutions(puz, 2, null).length === 1) {
+          puz.stats = { answers: 1, lookahead: true, plain: deduce(puz, false).solved, tries, ms: Date.now() - t0 };
+          return puz;
         }
-        if (score > bestScore) { best = puz; bestScore = score; best.stats = Object.assign({ tries: 0, ms: 0 }, info); }
-        if (diff === "easy") break;
-        if (score >= (diff === "hard" ? 2.75 : 3)) break;
-        if (score >= 2 && Date.now() - t0 > (diff === "hard" ? 900 : 1200)) break;   // unique answer found, reasoning check out of time
       }
-      if (best && ((Date.now() - t0 > lim && (diff === "easy" || bestScore >= 2)) || Date.now() - t0 > lim * 3)) break;
-      if (loops > 600000) break;
+      if (maxMs && Date.now() - t0 > maxMs) return null;   // only for tests
     }
-    best.stats.tries = tries; best.stats.ms = Date.now() - t0; best.stats.score = bestScore;
-    return best;
   }
 
   // the plain data worth saving, and getting it back
