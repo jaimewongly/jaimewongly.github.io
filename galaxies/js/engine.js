@@ -114,7 +114,7 @@
         for (let i = 0; i < n; i++) if (cand[i * D + d] && !seen[i]) { cand[i * D + d] = 0; ch = true; }
       }
       // a settled cell must be joined to its dot: if every route runs through one cell, that cell is settled too
-      if (!ch) ch = bridges(G, cand);
+      if (!ch) { ch = bridges(G, cand); if (ch && G.work) G.work.b++; }
       if (!ch) return true;
     }
     return true;
@@ -159,9 +159,8 @@
     for (let i = 0; i < n; i++) { let c = 0; for (let d = 0; d < D; d++) c += cand[i * D + d]; if (c !== 1) return false; }
     return true;
   };
-  // level 2: "if this cell joined that galaxy, something right beside it breaks", so it can't. (2026-12-31, no
-  // guessing: this used to follow the whole board to a contradiction, which is trial and error; now it only looks
-  // PEEK quick rounds ahead, the kind of local check a person sees at a glance.)
+  // old level 2: "if this cell joined that galaxy, something right beside it breaks", so it can't. New puzzles never
+  // need it (2026-12-31: no "what if" at any level; every board is finished by the level-1 rules alone).
   const PEEK = 2;
   function tryOut(G, cand) {
     const { n, D } = G;
@@ -180,7 +179,7 @@
   }
   // Solve with logic only. Returns { solved, own, l2 } where l2 counts the harder steps used.
   function solve(p, maxLevel = 2) {
-    const G = prep(p), cand = freshCand(p, G);
+    const G = Object.assign({}, prep(p), { work: { b: 0 } }), cand = freshCand(p, G);
     let l2 = 0;
     if (!propagate(G, cand)) return { solved: false, l2 };
     while (!settled(G, cand)) {
@@ -188,7 +187,7 @@
       l2++;
       if (!propagate(G, cand)) return { solved: false, l2 };
     }
-    return { solved: true, own: toOwn(G, cand), l2 };
+    return { solved: true, own: toOwn(G, cand), l2, bridges: G.work.b };
   }
   function toOwn(G, cand) {
     const own = new Array(G.n).fill(-1);
@@ -232,10 +231,11 @@
 
   /* ---- the generator ---- */
   const SETTINGS = {
-    // bigger galaxies leave fewer giveaways; Hard also prefers puzzles that need a "what if" step
-    easy:   { grow: [3, 7],  l2: [0, 0] },
-    medium: { grow: [5, 12], l2: [0, 99] },
-    hard:   { grow: [8, 20], l2: [1, 99] },
+    // bigger galaxies leave fewer giveaways. Every level is solved by the rules alone (no "what if", 2026-12-31);
+    // Hard makes `pick` boards and keeps the one with the fewest (so the biggest) galaxies.
+    easy:   { grow: [3, 7],  pick: 1 },
+    medium: { grow: [5, 12], pick: 1 },
+    hard:   { grow: [8, 20], pick: 3 },
   };
   function carve(w, h, rng, grow) {
     const n = w * h, own = new Int16Array(n).fill(-1), dots = [];
@@ -310,7 +310,7 @@
   }
   function generate(w, h, diff, seed) {
     const rng = mulberry32(seed >>> 0), S = SETTINGS[diff] || SETTINGS.easy;
-    let fallback = null;
+    let best = null, found = 0;
     for (let tries = 0; tries < 400; tries++) {
       const { p, own } = carve(w, h, rng, S.grow);
       const sizes = new Array(p.dots.length).fill(0);
@@ -318,15 +318,17 @@
       const singles = sizes.filter((s) => s === 1).length;
       if (singles > Math.max(2, Math.floor(w * h / 24))) continue;
       if (p.dots.length < Math.ceil(w * h / 9)) continue;   // a handful of galaxies at least, so no board is a giveaway
-      const r = solve(p, 2);
+      const r = solve(p, 1);
       if (!r.solved) continue;
       if (countSolutions(p, 2) !== 1) continue;
-      const fits = r.l2 >= S.l2[0] && r.l2 <= S.l2[1];
-      const out = { w, h, dots: p.dots, solution: r.own, l2: r.l2, tries };
-      if (fits) return out;
-      if (!fallback || Math.abs(r.l2 - S.l2[0]) < Math.abs(fallback.l2 - S.l2[0])) fallback = out;
+      const out = { w, h, dots: p.dots, solution: r.own, l2: 0, tries };
+      // the one that needs the most "this square is the only way through" steps, then the fewest galaxies
+      const score = r.bridges * 100 - p.dots.length;
+      if (!best || score > best.score) best = Object.assign(out, { score });
+      if (++found >= S.pick) break;
     }
-    return fallback;
+    if (best) delete best.score;
+    return best;
   }
   // colours: neighbouring galaxies get different colour numbers
   function colourise(pz, k) {
