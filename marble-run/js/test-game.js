@@ -76,9 +76,41 @@
     const route = inn === "N" ? [[0, -46], [0, 30], [0, 46]] : inn === "E" ? [[44, A.PY], [14, A.PY], [4, 18], [0, 30], [0, 46]] : [[-44, A.PY], [-14, A.PY], [-4, 18], [0, 30], [0, 46]];
     return { svg: s, route };
   }
+  // the switch box (redraw 2026-12-31, replaces the caramel chute's kettle): a pipe comes in from one side, a brass
+  // box with a cream dial whose red arrow points the way out (straight across, or down); the unused side is capped
+  function switchPart(inS, outS) {
+    const mir = inS === "E", down = outS === "S", O = A.O, C = A.C;
+    let s = pipeS("M-48 10H-16", C.brass, 16);
+    if (down) s += pipeS("M0 26V48", C.brass, 16); else s += pipeS("M16 10H48", C.brass, 16);
+    s += `<rect x="-19" y="-9" width="38" height="38" rx="9" fill="${C.brass}" stroke="${O}" stroke-width="2.4"/>`;
+    if (down) s += `<rect x="17" y="3" width="5" height="14" rx="2" fill="${C.brassD}" stroke="${O}" stroke-width="1.8"/>`;
+    else s += `<rect x="-7" y="27" width="14" height="5" rx="2" fill="${C.brassD}" stroke="${O}" stroke-width="1.8"/>`;
+    s += `<circle cx="0" cy="10" r="13" fill="${C.cream}" stroke="${O}" stroke-width="2.2"/>`;
+    const arrow = `<path d="M-7 -3.2H2V-8L10 0L2 8V3.2H-7Z" fill="${C.red}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    s += `<g class="crank" transform="translate(0 10) rotate(${down ? 90 : 0})">${arrow}</g>`;
+    const route = down ? [[-44, A.PY], [-4, A.PY], [0, 14], [0, 46]] : [[-44, A.PY], [44, A.PY]];
+    return mir ? { svg: `<g transform="scale(-1 1)">${s}</g>`, route: route.map(([x, y]) => [-x, y]) } : { svg: s, route };
+  }
+  // the brass elbow without its red valve wheel (Jaime: the floating pink circles served no purpose)
+  function elbowPart(outS) {
+    const O = A.O, C = A.C;
+    const col = (x, y, v) => (v ? `<rect x="${x - 11.5}" y="${y - 3.5}" width="23" height="7" rx="2" fill="${C.brassL}" stroke="${O}" stroke-width="2"/>` : `<rect x="${x - 3.5}" y="${y - 11.5}" width="7" height="23" rx="2" fill="${C.brassL}" stroke="${O}" stroke-width="2"/>`);
+    const s = pipeS("M0 -48V-2Q0 10 12 10H48", C.brass, 19) + `<path d="M-5 -46V-4Q-5 4 2 6" fill="none" stroke="${C.brassD}" stroke-width="3" stroke-linecap="round"/>` + col(0, -34, true) + col(32, 10, false);
+    const route = [[0, -46], [0, -2], [3, 7], [12, A.PY], [44, A.PY]];
+    return outS === "W" ? { svg: `<g transform="scale(-1 1)">${s}</g>`, route: route.map(([x, y]) => [-x, y]) } : { svg: s, route };
+  }
+  // the gumball globe holds only this machine's colours
+  function gumPart(inS, outS) {
+    const p = A.part("gum", inS, outS), cols = L ? L.classes.filter((k) => A.COLS[k]) : [];
+    if (!cols.length) return p;
+    let k = 0;
+    const svg = p.svg.replace(/(<g clip-path="url\(#gg\d+\)">)(.*?)(<\/g>)/, (m, a, mid, b) => a + mid.replace(/fill="#[0-9a-fA-F]{6}"/g, () => `fill="${A.COLS[cols[k++ % cols.length]][0]}"`) + b);
+    return { svg, route: p.route };
+  }
+  const partSvg = (kind, inS, outS, ins) => (kind === "trough" ? switchPart(inS, outS) : kind === "lolly" ? joinPart(ins || inS, inS) : kind === "elbow" ? elbowPart(outS) : kind === "gum" ? gumPart(inS, outS) : A.part(kind, inS, outS));
   function partAt(i, out, inn) {
     const cell = L.cells[i];
-    const p = cell.kind === "join" ? joinPart(cell.ins, inn || cell.ins[0]) : cell.kind === "hop" ? A.part("hop", out === "W" ? "E" : "W", out)
+    const p = cell.kind === "join" ? joinPart(cell.ins, inn || cell.ins[0]) : cell.kind === "trough" ? switchPart(cell.in, out) : cell.kind === "lolly" ? joinPart(cell.ins, cell.in) : cell.kind === "elbow" ? elbowPart(out) : cell.kind === "gum" ? gumPart(cell.in, out) : cell.kind === "hop" ? A.part("hop", out === "W" ? "E" : "W", out)
       : cell.kind === "sorter" ? A.part("sorter", "N", out, { side: cell.side, colour: cell.colour }) : A.part(cell.kind, cell.in, out);
     const x = G.cx(cell.c), y = G.cy(cell.r);
     return { svg: p.svg, x, y, route: p.route.map(([px, py]) => [x + px * SC, y + py * SC]) };
@@ -253,7 +285,7 @@
     hideHintBubble();
     hintGap = i; drawBoard();
     const c = L.cells[i], x = G.cx(c.c), y = G.cy(c.r) - U / 2 - 8;
-    const p = A.part(c.kind, c.in, c.out);
+    const p = partSvg(c.kind, c.in, c.out, c.ins);
     const bx = Math.max(56, Math.min(G.bw - 56, x)), by = c.r === 0 ? G.cy(c.r) + U / 2 + 50 : y - 40;   // above the gap, or below it on the top row
     $("hintFx").innerHTML = `<g class="hint-bubble" transform="translate(${f1(bx)} ${f1(by)})"><rect x="-52" y="-46" width="104" height="92" rx="16" fill="${A.C.cream}" stroke="${A.O}" stroke-width="2.6"/>` +
       `<rect x="-36" y="-40" width="72" height="66" rx="10" fill="${A.C.socket}"/><g transform="translate(0 -7) scale(.68)">${p.svg}</g>` +
