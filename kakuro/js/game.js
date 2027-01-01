@@ -44,7 +44,7 @@
       if (!w) {
         if (pool.length >= 2) return;
         try {
-          w = new Worker("js/worker.js?v=20261231logic");
+          w = new Worker("js/worker.js?v=20270101blockhintc");
           w.onmessage = (e) => { const j = w.job; w.busy = false; w.job = null; j.res(e.data.puzzle); pump(); };
           w.onerror = () => { const j = w.job; w.busy = false; w.job = null; if (j) setTimeout(() => j.res(makeHere(j.msg)), 0); };
           pool.push(w);
@@ -214,7 +214,7 @@
   // ---------- state ----------
   let cur = null, P = null, N = 0;
   let vals, notes, undo = [], sel = -1, dir = "a", pencil = false, seconds = 0, timerId = 0, won = false;
-  let flags = new Set(), flagTimer = 0, hinted = -1, hints = 0;
+  let flags = new Set(), flagTimer = 0, hinted = -1, hints = 0, blockHint = null;   // blockHint: the hint that shows a block sum (box + working) while it stands
   // Auto notes (on by default, Jaime 2026-12-29): every empty square shows the digits its two sums still allow.
   // xout = the auto notes the player crossed out by hand. A crossed-out digit stays hidden until the square's auto
   // notes lose it and gain it back (say a number in its run is erased), then it shows again.
@@ -454,6 +454,7 @@
     for (const k of h.runs) for (const c of P.runs[k].cells) notes[c] &= ~(1 << h.digit);
     sel = h.cell; hinted = h.cell; hints++;
     dir = h.focus != null && h.focus === P.rd[h.cell] ? "d" : "a";
+    blockHint = h.block ? h : null;
     setTip(h.text);
     Sound.play("cage");
     popClue(h.runs[0]); popClue(h.runs[1]);
@@ -464,6 +465,7 @@
   function renderHelper() {
     const box = $("helper");
     if (won) { box.innerHTML = `<div class="helper-head">${A.winTitle}</div><button class="primary next-inline" id="nextInline">${$("nextBtn").textContent}</button>`; $("nextInline").onclick = () => $("nextBtn").click(); return; }
+    if (blockHint && blockHint.detail) { box.innerHTML = `<p class="bhtext"><b>Block sum.</b> ${blockHint.detail}</p>`; return; }
     if (sel < 0) { box.innerHTML = `<div class="helper-head">Tap a clue or a square to see its number sets</div>`; return; }
     const ka = P.ra[sel], kd = P.rd[sel], k = dir === "a" ? ka : kd, run = P.runs[k];
     const placed = run.cells.map((c) => vals[c]).filter(Boolean);
@@ -524,8 +526,25 @@
       el.classList.toggle("over", s > run.sum || (full && !runDone(k)));
       el.classList.toggle("focus", k === fk);
     });
+    drawBlock();
     renderHelper();
   }
+  // the block-sum hint's outline and tint; it goes as soon as the player does anything else (hinted resets)
+  function drawBlock() {
+    if (blockHint && !(hinted === blockHint.cell && vals[hinted])) blockHint = null;
+    const bh = blockHint && blockHint.block, wrap = $("wrap");
+    let box = $("bhBox");
+    for (const i of P.white) cellEls[i].classList.remove("bh", "bhm");
+    if (!bh) { if (box) box.hidden = true; return; }
+    const mixed = bh.sign.some((x) => x !== bh.sign[0]);
+    bh.shade.forEach((c, j) => cellEls[c].classList.add(mixed && bh.sign[j] < 0 ? "bhm" : "bh"));
+    if (!box) { box = document.createElement("div"); box.id = "bhBox"; box.setAttribute("aria-hidden", "true"); wrap.appendChild(box); }
+    const n = P.n, w = wrap.getBoundingClientRect(), a = cellEls[bh.r1 * n + bh.c1].getBoundingClientRect(), b = cellEls[bh.r2 * n + bh.c2].getBoundingClientRect();
+    box.style.left = a.left - w.left + 1 + "px"; box.style.top = a.top - w.top + 1 + "px";
+    box.style.width = b.right - a.left - 2 + "px"; box.style.height = b.bottom - a.top - 2 + "px";
+    box.hidden = false;
+  }
+  window.addEventListener("resize", () => { if (blockHint && P) drawBlock(); });
 
   // ---------- winning ----------
   function checkWin() {

@@ -497,6 +497,37 @@
   const list = (ds) => ds.length === 1 ? String(ds[0]) : ds.slice(0, -1).join(", ") + " or " + ds[ds.length - 1];
 
   // One forced step from the player's correct numbers (vals: 0 = empty). Returns
+  // The working of one block step, in plain numbers, for the hint (2027-01-01). `snap` is the candidates before the step.
+  //   box: the rectangle to outline (its top row and left column take in the clue squares); shade: the left-over
+  //   squares, sign: +1 if only an across sum in the box reaches it, -1 if only a down sum does.
+  //   text: the short tip line; detail: the whole sum, for the panel under the board.
+  function explainBlock(P, B, snap, i, d) {
+    const n = P.n, tot = (ks) => ks.reduce((a, k) => a + P.runs[k].sum, 0);
+    const sumOf = (ks) => (ks.length > 1 ? ks.map((k) => P.runs[k].sum).join(" + ") + " = " : "") + tot(ks);
+    const sa = tot(B.plus), sd = tot(B.minus), diff = sa - sd, abs = Math.abs(diff);
+    const allPlus = B.sign.every((x) => x > 0), allMinus = B.sign.every((x) => x < 0);
+    const nn = B.cells.length, sq = (k) => (k === 1 ? "1 square" : k + " squares");
+    let known = 0, knownN = 0, open = 0;
+    B.cells.forEach((c, j) => { if (POP[snap[c]] === 1) { known += B.sign[j] * LOW[snap[c]]; knownN++; } else open++; });
+    const sub = diff >= 0 ? `${sa} − ${sd} = ${abs}` : `${sd} − ${sa} = ${abs}`;
+    let detail = `Across sums in the box: ${sumOf(B.plus)}. Down sums in the box: ${sumOf(B.minus)}. ${sub}, `;
+    if (allPlus || allMinus) {
+      const want = allPlus ? diff : -diff;
+      detail += `so the ${nn === 1 ? "green square is" : nn + " green squares add to"} ${want}.`;
+      if (knownN) {
+        const rest = want - (allPlus ? known : -known);
+        detail += ` The ${knownN === 1 ? "one" : knownN} already worked out ${knownN === 1 ? "is" : "add to"} ${allPlus ? known : -known}, ${open === 1 ? `so the last one is ${rest}.` : `so the other ${open} add to ${rest}.`}`;
+      }
+    } else {
+      detail += `so the green squares add to ${abs} ${diff >= 0 ? "more" : "less"} than the gold squares.`;
+      if (knownN) detail += ` ${knownN === 1 ? "One is" : knownN + " are"} already worked out, which narrows the rest.`;
+    }
+    detail += B.cells.includes(i) && open === 1 ? ` That leaves ${d} here.` : B.cells.includes(i) ? ` Only ${d} here fits with what the other squares can be.` : ` That narrows the shaded squares, and the sums they share with this square leave only ${d} here.`;
+    const lab = diff >= 0 ? `across ${sa} − down ${sd}` : `down ${sd} − across ${sa}`;
+    const text = allPlus || allMinus ? `Box: ${lab} = ${abs} for the green ${nn === 1 ? "square" : "squares"}. So ${d} goes here.`
+      : `Box: ${lab} = ${abs}, so green squares add ${abs} ${diff >= 0 ? "more" : "less"} than gold. Only ${d} fits here.`;
+    return { text, detail, block: { r1: B.r1 - 1, r2: B.r2, c1: B.c1 - 1, c2: B.c2, shade: B.cells.slice(), sign: B.sign.slice() } };
+  }
   // { cell, digit, text, runs: [across, down] } or null.
   function hint(P, vals) {
     const empties = P.white.filter((i) => !vals[i]);
@@ -538,7 +569,16 @@
     const single = (cand) => empties.some((i) => POP[cand[i]] === 1);
     for (let level = 1; level <= 4; level++) {
       const cand = start.slice();
-      if (level === 3) { if (settle(P, cand, 2) < 0) break; while (!single(cand) && blockStep(P, cand)) if (settle(P, cand, 2) < 0) return null; }
+      const log = [];   // the block steps used, each with the candidates as they stood before it (for showing the working)
+      if (level === 3) {
+        if (settle(P, cand, 2) < 0) break;
+        while (!single(cand)) {
+          const snap = cand.slice(), g = {};
+          if (!blockStep(P, cand, g)) break;
+          log.push({ B: g.block, snap });
+          if (settle(P, cand, 2) < 0) return null;
+        }
+      }
       else if (level === 4) { settle(P, cand, 2); while (!single(cand) && (blockStep(P, cand) || whatIf(P, cand))) settle(P, cand, 2); }
       else if (settle(P, cand, level) < 0) break;
       const got = empties.filter((i) => POP[cand[i]] === 1);
@@ -546,7 +586,14 @@
         // the one closest to the numbers already in
         got.sort((a, b) => near(P, vals, b) - near(P, vals, a));
         const i = got[0], d = LOW[cand[i]];
-        return { cell: i, digit: d, text: WHY[level].replace("{d}", d), runs: [P.ra[i], P.rd[i]] };
+        const out = { cell: i, digit: d, text: WHY[level].replace("{d}", d), runs: [P.ra[i], P.rd[i]] };
+        if (level === 3 && log.length) {
+          // the last block step that narrowed this very square, else the last one used
+          let st = log[log.length - 1];
+          for (let j = log.length - 1; j >= 0; j--) if (log[j].B.cells.includes(i) && POP[log[j].snap[i]] > 1) { st = log[j]; break; }
+          Object.assign(out, explainBlock(P, st.B, st.snap, i, d));
+        }
+        return out;
       }
     }
     return null;
