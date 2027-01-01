@@ -583,10 +583,10 @@
 
   window.__tbtWin = () => showWin(WIN_LEVEL);
   $("new").onclick = () => {
-    if (state.score > 0 && overlay.hidden) {
-      showOverlay("<h2>Start a new game?</h2><p>Your current board will be cleared.</p>",
-        [["New game", "primary", () => { hideOverlay(); newGame(); }], ["Keep playing", "", hideOverlay]]);
-    } else newGame();
+    // straight away (house rule); Undo brings the old board back
+    const before = state.score > 0 ? snapshot() : null;
+    newGame();
+    if (before) { history.push(before); sync(); save(); }
   };
   $("undo").onclick = undo;
   $("sound").onclick = () => { settings.sound = !settings.sound; renderSound(); save(); if (settings.sound) sound("merge", 3); };

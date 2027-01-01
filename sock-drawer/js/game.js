@@ -99,7 +99,7 @@
   // the house clock (house-clock.js): it pauses by itself while the tab is hidden or a sheet is open (the game's
   // sheets are plain overlays, so they are named here), and the arcade's "Show the clock" switch can hide it.
   // cur.ms and the best times stay in milliseconds, as they always were.
-  const clock = HOUSE_CLOCK.make({ el: $("clock"), pauseSel: "#howOv, #setOv, #askOv" });
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), pauseSel: "#howOv, #setOv" });
   const msNow = () => (clock.running ? clock.sec * 1000 : cur.ms);
 
   function startGame(o) {
@@ -457,7 +457,7 @@
   // keyboard: arrows move, space/enter cycles, x or . places a dot, z / ctrl+z undoes, h hints
   const kbd = { on: false, r: 0, c: 0 };
   document.addEventListener("keydown", (e) => {
-    if (!cur || !$("howOv").hidden || !$("askOv").hidden || !$("setOv").hidden || !$("winOv").hidden) return;
+    if (!cur || !$("howOv").hidden || !$("setOv").hidden || !$("winOv").hidden) return;
     const n = cur.P.n, mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
     if (mv) { e.preventDefault(); kbd.on = true; kbd.r = (kbd.r + mv[0] + n) % n; kbd.c = (kbd.c + mv[1] + n) % n; render(); return; }
     if (e.key === "z" || e.key === "Z" || e.key === "Backspace") { e.preventDefault(); undo(); return; }
@@ -739,11 +739,6 @@
   HOUSE_CLOCK.mountSwitch(document.querySelector("#setOv .setlist"));   // "Show the clock", one switch for the whole arcade
   $("setOv").addEventListener("click", (e) => { if (e.target.id === "setOv") $("setOv").hidden = true; });
 
-  // ---------- ask ----------
-  let askCb = null;
-  function ask(title, text, yes, cb) { $("askTitle").textContent = title; $("askText").textContent = text; $("askYes").textContent = yes; askCb = cb; $("askOv").hidden = false; }
-  $("askNo").onclick = () => { $("askOv").hidden = true; };
-  $("askYes").onclick = () => { $("askOv").hidden = true; if (askCb) askCb(); };
 
   // ---------- how to play: three tiny animated boards ----------
   const R4 = [[0, 0, 1, 1], [0, 0, 1, 1], [2, 2, 3, 3], [2, 2, 3, 3]];
@@ -798,7 +793,7 @@
   };
   // a tap anywhere closes it, the card included (Next still steps through), and so does Escape
   $("howOv").addEventListener("click", closeHow);
-  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeHow(); $("setOv").hidden = true; $("askOv").hidden = true; } });
+  document.addEventListener("keydown", (e) => { if (e.key === "Escape") { closeHow(); $("setOv").hidden = true; } });
   $("howBtnTop").onclick = openHow;
 
   // the smoke robot's win hook (tools/smoke/hooks.json): puts the open drawer's answer on the board, which wins it

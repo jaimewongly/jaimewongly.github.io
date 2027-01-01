@@ -212,7 +212,7 @@
     $("restartBtn").setAttribute("aria-label", G.mode === "clear" ? "A fresh rack" : "Set this shot up again");
     $("restartBtn").title = $("restartBtn").getAttribute("aria-label");
   }
-  function hideCards() { ["startCard", "levelsCard", "palsCard", "endCard", "confirmCard"].forEach((id) => { $(id).hidden = true; }); $("admireBack").hidden = true; }
+  function hideCards() { ["startCard", "levelsCard", "palsCard", "endCard"].forEach((id) => { $(id).hidden = true; }); $("admireBack").hidden = true; }
   function showCard(id) { hideCards(); const c = $(id); c.hidden = false; c.scrollTop = 0; if (!reduced()) { c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop"); } }
 
   function begin() {
@@ -425,7 +425,7 @@
     hud();
   }
   function runBot(dt) {
-    if (!$("confirmCard").hidden || document.querySelector("dialog[open]")) return;   // a pause while you're busy
+    if (document.querySelector("dialog[open]")) return;   // a pause while you're busy
     const B = bot, F = E8.friend(G.pal), c = cueBall(); B.t += dt;
     if (B.stage === "think") {
       if (B.t < B.think) return;
@@ -1077,14 +1077,9 @@
     if (phase === "show") { endShow(true); }
     if (G.mode === "trick") { startTrick(G.lvl); return; }
     const eight = G.mode === "eight";
-    if (G.shots === 0 || phase === "card") { if (eight) startEight(G.pal); else startClear(G.rack); return; }
-    $("confirmTitle").textContent = eight ? "A new game?" : "A fresh rack?";
-    $("confirmSub").textContent = eight ? "The balls go back in the triangle and this game starts over." : "The balls go back in the triangle and the shots start again.";
-    $("yesBtn").textContent = eight ? "New game" : "Fresh rack";
-    if (phase === "aim" || phase === "roll" || phase === "bot") showCard("confirmCard");
+    // acts straight away (house rule: no "are you sure?")
+    if (G.shots === 0 || phase === "card" || phase === "aim" || phase === "roll" || phase === "bot") { if (eight) startEight(G.pal); else startClear(G.rack); }
   });
-  $("noBtn").addEventListener("click", () => { hideCards(); });
-  $("yesBtn").addEventListener("click", () => { if (G.mode === "eight") startEight(G.pal); else startClear(G.rack); });
   $("admireBtn").addEventListener("click", () => { $("endCard").hidden = true; $("admireBack").hidden = false; });
   $("admireBack").addEventListener("click", () => { $("admireBack").hidden = true; showCard("endCard"); });
   // a tap around the end card closes it, the same as Admire it (wins.md); a tap on the card or a button does what it

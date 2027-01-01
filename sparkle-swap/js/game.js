@@ -934,10 +934,7 @@
     if (busy) return; SND.tap();
     const m = M();
     const go = () => { if (S.mode === "zen" && m.score > 0 && !m.over) firstTips.done(game); resetMode(S.mode); openMode(S.mode); };   // a new Relax board leaves this one unfinished
-    if ((m.score === 0 && !(S.mode === "daily" && m.done)) || (S.mode === "zen" && m.over)) return go();
-    const what = { zen: "Start a new board?", levels: `Start level ${S.levels.level} again?`, daily: "Start today's board over?" }[S.mode];
-    const note = S.mode === "zen" ? `Your best score (${fmt(Math.max(m.best, m.score))}) is kept.` : S.mode === "daily" ? "Your best score today is kept." : "Your finished levels are kept.";
-    showResult(what, note, [["Yes, start over", go], ["Keep playing", () => {}, "plain"]], false);
+    go();   // straight away (house rule: no "are you sure?"); best scores and finished levels are kept
   };
   $("hint-btn").onclick = () => { if (busy) return; SND.tap(); showHint(true); };
 

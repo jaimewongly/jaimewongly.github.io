@@ -430,7 +430,8 @@
   $('undoBtn').addEventListener('click', () => {
     if (locked || !hist.length) return;
     const cur = g, prev = hist.pop();
-    prev.score = cur.score - 1; prev.moves = cur.moves + 1; prev.counted = cur.counted;   // the classic way: Undo counts as a move
+    if (prev._restored) delete prev._restored;   // the board from before a Daily restart comes back exactly as it was
+    else { prev.score = cur.score - 1; prev.moves = cur.moves + 1; prev.counted = cur.counted; }   // the classic way: Undo counts as a move
     g = prev; S.games[gkey].g = g;
     // cards that came back from the done pile or the stock need their elements back
     const ids = new Set([...g.cols.flat(), ...g.stock].map((c) => c.id));
@@ -439,18 +440,17 @@
     tipMsg = null; clearHint(); SND.tap(); SND.buzz('light');
     render(true); persist(); refresh(); checkStuck();
   });
-  // New (Classic, in the difficulty row) and Restart (a Daily, in the tool row): a game under way asks first
+  // New (Classic, in the difficulty row) and Restart (a Daily, in the tool row) act straight away (house rule).
+  // A Daily restart is the same deal, so Undo brings the old board back; a new Classic deal leaves this one unfinished.
   const freshDeal = () => {
-    if (g.moves > 0 && !Spider.won(g)) { $('cfTitle').textContent = isDaily() ? 'Start today’s deal over?' : 'Start a new deal?';
-      $('cfText').textContent = isDaily() ? 'You’ll get the very same cards again, from the beginning.' : 'This game will be counted as not finished.';
-      $('cfYes').textContent = isDaily() ? 'Restart' : 'New deal'; $('confirm').hidden = false; $('cfNo').focus(); return; }
+    const underWay = g.moves > 0 && !Spider.won(g);
+    const before = underWay && isDaily() ? Spider.clone(g) : null;
+    if (underWay && !isDaily()) firstTips.done(g);
     start({ fresh: true });
+    if (before) { before._restored = true; hist = [before]; refresh(); }
   };
   $('newBtn').addEventListener('click', freshDeal);
   $('restartBtn').addEventListener('click', freshDeal);
-  $('cfNo').addEventListener('click', () => ($('confirm').hidden = true));
-  $('cfYes').addEventListener('click', () => { $('confirm').hidden = true; if (!isDaily()) firstTips.done(g); start({ fresh: true }); });   // a new deal leaves this one unfinished (a Daily restart is the same deal)
-  $('confirm').addEventListener('click', (e) => { if (e.target.id === 'confirm') $('confirm').hidden = true; });
   $('stock').addEventListener('click', () => { SND.unlock(); deal(); });
   function shakePile(id) { const el = $(id); el.querySelectorAll('.mini').forEach((m) => { m.classList.remove('shakeit'); }); el.animate([{ transform: 'translateX(0)' }, { transform: 'translateX(-5px)' }, { transform: 'translateX(5px)' }, { transform: 'translateX(0)' }], { duration: 300 }); }
 
@@ -548,14 +548,14 @@
 
   document.addEventListener('keydown', (e) => {
     if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'z' && $('how').hidden) { e.preventDefault(); $('undoBtn').click(); }
-    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('confirm').hidden) $('confirm').hidden = true; else if (!$('win').hidden) closeWin(); }
+    if (e.key === 'Escape') { if (!$('settings').hidden) closeSettings(); else if (!$('win').hidden) closeWin(); }
     if ((e.key === 'd' || e.key === 'D') && !e.ctrlKey && !e.metaKey && $('how').hidden && $('settings').hidden) deal();
     if ((e.key === 'h' || e.key === 'H') && !e.ctrlKey && !e.metaKey && $('how').hidden && $('settings').hidden) $('hintBtn').click();
   });
 
   /* ---------- timer ---------- */
   // the house clock (house-clock.js, consistency pass 2026-12-30) counts the time; refresh() starts and stops it
-  const running = () => clock.running && !document.hidden && $('how').hidden && $('settings').hidden && $('confirm').hidden;
+  const running = () => clock.running && !document.hidden && $('how').hidden && $('settings').hidden;
   setInterval(() => { if (running()) persist(); }, 5000);
   document.addEventListener('visibilitychange', () => { if (document.hidden && g) persist(); else soundHinted = false; });
   /* Double Bubble's hintTap: after coming back to the page, if a touch didn't wake the sound, say how (once per visit) */

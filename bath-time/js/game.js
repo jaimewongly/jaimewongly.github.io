@@ -258,16 +258,8 @@
     if (!d) return; e.preventDefault();
     choose(CAST[(i + d + n * 4) % n].id, true);
   });
-  // a game already under way isn't thrown away without asking (one still at "hide your toys" has nothing to lose)
-  $("playBtn").addEventListener("click", () => {
-    const g = S.game;
-    if (g && g.phase === "play") {
-      $("replaceText").textContent = `Your game with ${nameOf(g.pal)} is still going. A new game takes its place.`;
-      $("replace").returnValue = ""; $("replace").showModal(); return;
-    }
-    newGame(S.pal);
-  });
-  $("replace").addEventListener("close", () => { if ($("replace").returnValue === "new") newGame(S.pal); });
+  // Play starts a new game straight away (house rule: no "are you sure?"); Continue is the way back to one under way
+  $("playBtn").addEventListener("click", () => { newGame(S.pal); });
   $("contBtn").addEventListener("click", () => { if (S.game) resume(S.game); });
 
   // ---------------- a game ----------------

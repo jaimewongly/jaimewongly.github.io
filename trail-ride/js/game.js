@@ -70,7 +70,7 @@
   addEventListener("pagehide", save);
 
   // ---------------------------------------------------------------- state
-  let sel = -1, hintAt = -1, L = null, bgKey = "", popRow = -1, showing = false;
+  let sel = -1, hintAt = -1, L = null, bgKey = "", popRow = -1, showing = false, undone = null;   // undone: the walk a Restart put away (Undo right after brings it back)
   const pony = { k: 0, target: 0, phase: 0, walking: false, face: 1, hop: 0, blink: 0, last: 0, onArrive: null };
   const T = () => S.trail;
   const steps = () => T().words.length - 1;
@@ -145,7 +145,7 @@
     const t = T(), n = steps();
     seg("lenSeg", "len", t.start.length); seg("diffSeg", "diff", t.diff);
     HOUSE_STATUS.chip($("stepPill"), [["Steps", n]]);
-    $("undoBtn").disabled = !n || t.won || showing;
+    $("undoBtn").disabled = (!n && !(undone && undone.t === t)) || t.won || showing;
     $("restartBtn").disabled = !n || t.won || showing;
     $("hintBtn").disabled = t.won || showing;
     $("kb").classList.toggle("idle", sel < 0);
@@ -318,7 +318,7 @@
   }
   function accept(w, at) {
     const t = T();
-    t.words.push(w); t.changed.push(at);
+    t.words.push(w); t.changed.push(at); undone = null;
     sel = -1; hintAt = -1; popRow = t.words.length - 1;
     if (w === t.goal) { t.won = true; clockWin(t); }
     save();
@@ -331,7 +331,14 @@
   }
   function undo() {
     const t = T();
-    if (t.won || showing || steps() < 1) return;
+    if (t.won || showing) return;
+    if (steps() < 1) {
+      if (!undone || undone.t !== t) return;
+      t.words = undone.words; t.changed = undone.changed; t.hints = undone.hints; undone = null;
+      sel = -1; hintAt = -1; save(); SND.undo();
+      relayout(true); renderAll(); walkTo(steps()); glideScroll();
+      return;
+    }
     t.words.pop(); t.changed.pop();
     sel = -1; hintAt = -1;
     save();
@@ -341,19 +348,12 @@
     else { relayout(true); renderAll(); walkTo(steps()); }
     glideScroll();
   }
-  // Restart: the same trail from the ranch again. A soft ask first, as in the other house games (Stained Glass,
-  // Sock Drawer), since it throws away every step made. Stats, the recent list and the trail itself are untouched.
+  // Restart: the same trail from the ranch again, straight away (house rule); Undo brings the walk back.
+  // Stats, the recent list and the trail itself are untouched.
   function restart() {
     const t = T();
     if (t.won || showing || steps() < 1) return;
-    SND.pick();
-    $("restartBack").hidden = false;
-    $("restartNo").focus({ preventScroll: true });
-  }
-  function doRestart() {
-    closeSheet($("restartBack"));
-    const t = T();
-    if (t.won || showing || steps() < 1) return;
+    undone = { t, words: t.words, changed: t.changed, hints: t.hints };
     t.words = [t.start]; t.changed = [-1]; t.hints = 0;
     sel = -1; hintAt = -1; popRow = -1;
     save();
@@ -644,22 +644,16 @@
   }
   $("lenSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) switchTo(+b.dataset.len, S.diff); });
   $("diffSeg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) switchTo(S.len, b.dataset.diff); });
-  // New: a fresh trail of this kind; a climb with steps made asks first (house sheet)
-  function askNew() {
+  // New: a fresh trail of this kind, straight away
+  function askNew() {   // straight away (house rule: no "are you sure?")
     if (showing) return;
-    const t = T();
-    if (t && !t.won && steps() > 0) { $("newBack").hidden = false; $("newNo").focus({ preventScroll: true }); }
-    else { newTrail(); openPlay(); }
+    newTrail(); openPlay();
   }
   $("newBtn").addEventListener("click", () => { SND.pick(); askNew(); });
-  $("newNo").addEventListener("click", () => closeSheet($("newBack")));
-  $("newYes").addEventListener("click", () => { closeSheet($("newBack")); newTrail(); openPlay(); });
   $("nextBtn").addEventListener("click", () => { newTrail(); openPlay(); });
   $("undoBtn").addEventListener("click", undo);
   $("hintBtn").addEventListener("click", hint);
   $("restartBtn").addEventListener("click", restart);
-  $("restartYes").addEventListener("click", doRestart);
-  $("restartNo").addEventListener("click", () => closeSheet($("restartBack")));
 
   // ---------------------------------------------------------------- the keyboard
   $("kb").innerHTML = ["QWERTYUIOP", "ASDFGHJKL", "ZXCVBNM"].map((r) => `<div class="row">${[...r].map((c) => `<button class="k" data-k="${c.toLowerCase()}" data-no-tap aria-label="${c}">${c}</button>`).join("")}</div>`).join("");
