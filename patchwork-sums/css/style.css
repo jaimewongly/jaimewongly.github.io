@@ -165,9 +165,9 @@ body.no-rowcol .cell.line::before, body.no-rowcol .cell.inbox::before { backgrou
 /* a cage's sum: a number on a small cream tab in its first square's corner, clear of the stitching */
 .cell .sum {
   position: absolute; top: calc(var(--cell) * 0.05); left: calc(var(--cell) * 0.05);
-  font-size: max(12px, calc(var(--cell) * 0.37));
+  font-size: max(11px, calc(var(--cell) * 0.31));
   line-height: 0.92;
-  font-weight: 700;
+  font-weight: 500;
   padding: calc(var(--cell) * 0.025) calc(var(--cell) * 0.055) calc(var(--cell) * 0.015);
   background: #fffaf0;
   border-radius: calc(var(--cell) * 0.1);
