@@ -136,7 +136,7 @@
     s += `<path d="${p}Z" fill="${red}" stroke="${OL}" stroke-width="2" stroke-linejoin="round"/>`;
     s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.7)}" fill="${redD}" stroke="${OL}" stroke-width="1.5"/>`;
     s += `<circle cx="${f(x)}" cy="${f(y)}" r="${f(r * 0.56)}" fill="${red}" stroke="${gold}" stroke-width="${f(Math.max(1.3, r * 0.07))}"/>`;
-    if (label && r >= 14) s += `<text x="${f(x)}" y="${f(y + r * 0.2)}" text-anchor="middle" font-size="${f(r * 0.56)}" font-weight="700" fill="${gold}" stroke="${OL}" stroke-width="${f(Math.max(0.6, r * 0.035))}" paint-order="stroke">1st</text>`;
+    if (label && r >= (label === "small" ? 11 : 14)) s += `<text x="${f(x)}" y="${f(y + r * 0.2)}" text-anchor="middle" font-size="${f(r * 0.56)}" font-weight="700" fill="${gold}" stroke="${OL}" stroke-width="${f(Math.max(0.6, r * 0.035))}" paint-order="stroke">1st</text>`;
     return s;
   }
   const orn = `<svg viewBox="0 0 40 40"><image href="${BASE}beetles/golden.svg" x="0" y="0" width="40" height="40"/></svg>`;
@@ -313,7 +313,7 @@
     cardPic(champ) {
       const r = 12;
       return `<ellipse cx="66" cy="110" rx="46" ry="7" fill="#e6dccb"/><image href="${champ.src}" x="16" y="8" width="100" height="100"/>` +
-        `<g transform="translate(66 62)"><circle cx="1.2" cy="1.8" r="${r * 1.02}" fill="#1c1410" opacity="0.3"/>${rosette(0, 0, r, false)}</g>`;
+        `<g transform="translate(66 62)"><circle cx="1.2" cy="1.8" r="${r * 1.02}" fill="#1c1410" opacity="0.3"/>${rosette(0, 0, r, "small")}</g>`;
     },
   };
 })();
