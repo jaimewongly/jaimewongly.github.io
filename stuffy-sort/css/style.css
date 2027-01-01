@@ -290,3 +290,9 @@ body.look-attic #stage .num { background: #8f6447; }
   body.look-attic #stage .motes circle:nth-child(4) { animation-delay: -1.2s; animation-duration: 9s; }
 }
 @keyframes mote { 0%, 100% { transform: translate(0, 0); } 50% { transform: translate(5px, -6px); } }
+/* short phones (375x667, 360x640): a smaller helper bubble and tighter buttons, so the bookcase and toy bin get the height (js fit() keeps two lines for the bubble) */
+@media (max-height: 699px) and (max-width: 699px) {
+  #msg { font-size: 13.5px; line-height: 1.25; margin-top: 2px; }
+  #msg .say { padding: 6px 12px; }
+  .controls { padding: 4px 10px 8px; }
+}

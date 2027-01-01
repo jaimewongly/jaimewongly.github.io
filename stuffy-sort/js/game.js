@@ -387,13 +387,15 @@
     $("hint").disabled = won;
   }
   // scale the 375-wide board to the room there is (a little bigger on wide screens)
+  const SHORT = () => window.innerHeight < 700 && window.innerWidth < 700;
   function fit() {
     if (!L) return;
     const wrap = $("wrap"), aw = wrap.clientWidth - 8;
     const used = [".hf", ".bar", "#strip", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e);
       // the message bubble grows to three lines once a plushie is picked up: keep that room from the start, so the page never
       // ends up taller than the screen (it scrolled a little on iPhones and iPads)
-      const h = q === "#msg" ? Math.max(e.offsetHeight, Math.ceil(3 * (parseFloat(cs.lineHeight) || 20) + 21)) : e.offsetHeight;
+      // short phones (375x667, 360x640): the bubble is set smaller there and keeps room for two lines, so the bookcase gets that height
+      const h = q === "#msg" ? Math.max(e.offsetHeight, Math.ceil((SHORT() ? 2 : 3) * (parseFloat(cs.lineHeight) || 20) + 21)) : e.offsetHeight;
       return a + h + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
     const app = getComputedStyle($("app")), pads = parseFloat(app.paddingTop) + parseFloat(app.paddingBottom);
     const ah = Math.max(260, window.innerHeight - used - pads - 6);
