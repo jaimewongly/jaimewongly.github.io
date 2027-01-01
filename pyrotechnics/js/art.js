@@ -101,8 +101,9 @@ window.ART = (() => {
   }
   const PL = [["cottage", "thatched-cottage", 62, 0.72], ["bakery", "cottage-bakery", 134, 0.88], ["clock", "clock-tower", 204, 1.25], ["booknook", "book-nook", 276, 0.85], ["windmill", "windmill", 330, 0.68]];
   const B = 768;   // the strip's ground line, in the mock's 390x844 frame
-  function shrub(x, base, w = 18, h = 11) {
-    return `<rect x="${x}" y="${base - h}" width="${w}" height="${h}" rx="5" fill="${GREEND}" stroke="${INK}" stroke-width="2"/><path d="M${x + 4} ${base - h + 4} q2 -2 3 1 q-1 2 -3 -1Z M${x + w - 8} ${base - h + 6} q2 -2 3 1 q-1 2 -3 -1Z" fill="#6fae88"/>`;
+  function shrub(x, base, w = 24, h = 16) {   // a scalloped bush: a flat foot and a bumpy cloud-top, house-brown outline
+    const r = w / 6, y = base - h + r;
+    return `<path d="M${x} ${base} V${y} A${r} ${r} 0 0 1 ${x + w / 3} ${y} A${r} ${r} 0 0 1 ${x + 2 * w / 3} ${y} A${r} ${r} 0 0 1 ${x + w} ${y} V${base}Z" fill="${GREEND}" stroke="#7a4e32" stroke-width="2" stroke-linejoin="round"/><path d="M${x + 4} ${y} q2 -3 5 -1 M${x + w / 2 + 2} ${y - 1} q2 -3 5 -1" fill="none" stroke="#6fae88" stroke-width="1.6" stroke-linecap="round"/>`;
   }
   function townSvg() {   // the five real town buildings, recoloured, in the mock's 390x844 frame (transparent behind)
     let s = "";
@@ -116,7 +117,7 @@ window.ART = (() => {
         s += `<g transform="translate(${x} ${B - 2}) scale(${k})">${d.replace(/#[0-9a-fA-F]{6}/g, tf)}</g>`;
       } catch (err) { /* a building that fails to draw is left out */ }
     });
-    [106, 172, 240, 304].forEach((x) => { s += shrub(x - 9, B + 3); });
+    [106, 172, 240, 304].forEach((x) => { s += shrub(x - 12, B + 3); });
     return s;
   }
   const stripScale = (W, H) => Math.max(0.5, Math.min(W / 390, H / 844, 1.5));
