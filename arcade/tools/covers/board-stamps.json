@@ -161,9 +161,17 @@
   "music-box/css/style.css": "4912eb3d330c",
   "music-box/js/art.js": "433edab284fa"
  },
+ "noon-and-moon": {
+  "noon-and-moon/css/style.css": "755afa0926a7",
+  "noon-and-moon/js/art.js": "b37d49f47c02"
+ },
  "orbit-cipher": {
   "orbit-cipher/css/style.css": "dcc168f42405",
   "orbit-cipher/js/art.js": "71b2cbc9683b"
+ },
+ "paper-plane-post": {
+  "paper-plane-post/css/style.css": "3843dab4e9cd",
+  "paper-plane-post/js/art.js": "3ebcfd52b1fb"
  },
  "parcel-post": {
   "parcel-post/css/style.css": "7a6994a18d52",
@@ -190,6 +198,10 @@
   "racer/css/cup.css": "cb816a4349d9",
   "racer/css/style.css": "8889bc5ad87f",
   "racer/js/art.js": "ffd4746e4672"
+ },
+ "rain-garden": {
+  "rain-garden/css/style.css": "63db14b0030a",
+  "rain-garden/js/art.js": "292d34fe9d32"
  },
  "raindrop-run": {
   "raindrop-run/css/style.css": "2814557149c3",
@@ -220,6 +232,10 @@
  "snail-mail": {
   "snail-mail/css/style.css": "bd28a561a385",
   "snail-mail/js/art.js": "1b760102ad5e"
+ },
+ "snowfall-stars": {
+  "snowfall-stars/css/style.css": "96a5484a5ab6",
+  "snowfall-stars/js/art.js": "8c4b1588910c"
  },
  "snug-lunch": {
   "snug-lunch/css/menu.css": "60ca83d3a371",
