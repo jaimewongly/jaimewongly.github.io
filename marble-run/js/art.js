@@ -335,14 +335,15 @@ window.MR_ART = (() => {
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) out.push([x - 25.5 + c * 17 + (r % 2 ? 1.6 : -1.6), bot - 12 - r * 16.4]);
     return out;
   }
-  // the wagon's sill under the jars: a little pot of cream daisies sits where no jar is (free = [left, right])
+  // the brass shelf the jars stand on (no wood), and a brass pressure gauge on the wall where no jar is
+  // (free = [left, right])
   function ledge(w, y, free = [true, true]) {
-    const pot = (x) => [[-8, -30], [0, -38], [8, -31]].map(([dx, dy]) => L(`M${x} ${y - 20}Q${x + dx * 0.4} ${y + dy / 2} ${x + dx} ${y + dy}`, "#5e8a4f", 2.4)).join("") +
-      [[-8, -30], [0, -38], [8, -31]].map(([dx, dy]) => [0, 72, 144, 216, 288].map((a) => Ci(x + dx + 4.2 * Math.cos(a * Math.PI / 180), y + dy + 4.2 * Math.sin(a * Math.PI / 180), 3.2, CREAM, 1.4)).join("") + Ci(x + dx, y + dy, 2.6, "#f2b84b", 1.4)).join("") +
-      P(`M${x - 12} ${y - 22}H${x + 12}L${x + 9} ${y}H${x - 9}Z`, "#d9825b", 2.2) + R(x - 14, y - 25, 28, 6, "#e89a72", 2.5, 2);
-    let s = "";
-    if (free[0]) s += pot(34);
-    if (free[1]) s += pot(w - 34);
+    const gauge = (x) => { const gy = y - 30; let t = ""; for (let k = 0; k < 5; k++) { const a = Math.PI * (0.8 + k * 0.35); t += `M${f1(x + 9 * Math.cos(a))} ${f1(gy + 9 * Math.sin(a))}L${f1(x + 11.5 * Math.cos(a))} ${f1(gy + 11.5 * Math.sin(a))}`; }
+      return R(x - 4, gy + 12, 8, 16, C.brassD, 2, 2) + Ci(x, gy, 16, C.brass, 2.4) + Ci(x, gy, 12, CREAM, 2) + `<path d="${t}" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>` +
+        P(`M${x - 1.6} ${gy}L${f1(x + 7)} ${f1(gy - 6)}L${x + 1.6} ${gy + 1.4}Z`, C.red, 1.2) + Ci(x, gy, 2.4, C.brassD, 1.2); };
+    let s = R(11, y - 1, w - 22, 8, C.brass, 3, 2.2) + L(`M15 ${y + 4}H${w - 15}`, C.brassD, 1.6);
+    if (free[0]) s += gauge(40);
+    if (free[1]) s += gauge(w - 40);
     return s;
   }
 

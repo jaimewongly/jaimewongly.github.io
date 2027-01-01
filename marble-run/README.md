@@ -20,8 +20,8 @@ the colours and shared pieces "very good"; "no broken bit" (every part in a sock
   name plate and two big spoked wheels (`A.wagon`, colours in `A.W`). The board inside is a dark calm plum so every
   marble colour pops. The backdrop is a dusk meadow painted by `paintBackdrop()` in game.js: a soft purple sky with a
   few stars, a warm glow, quiet far hills and tent tops, fresh green hills with the grass line at the wagon's sill
-  wherever the board lands (so it fits every screen). Tufts and daisies by the wheels; a daisy pot on the sill where no
-  jar is. The title sign's ornament is a red pennant (left). No buddy in the game. Flat fills, the house outline, no
+  wherever the board lands (so it fits every screen). Tufts and daisies by the wheels; the jars stand on a brass
+  shelf, with a brass pressure gauge where no jar is. The title sign's ornament is a red pennant (left). No buddy in the game. Flat fills, the house outline, no
   shine streaks, no stripes.
 - **Parts** (`js/art.js` PARTS, drawn in an 88 x 92 box, mirrored for the other way round; game.js draws the
   endless-game versions of a few): the brass horn (hopper, heaped with marbles), plain brass rails
