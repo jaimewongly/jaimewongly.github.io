@@ -298,3 +298,7 @@ button { font: inherit; color: inherit; }
 .skip-chip { position: fixed; z-index: 60; left: 50%; bottom: calc(18px + env(safe-area-inset-bottom)); transform: translateX(-50%); pointer-events: none;
   font-size: 14px; font-weight: 500; background: #fffaf3; border: 2px solid #7a4e32; border-radius: 999px; padding: 2px 12px; opacity: .92; }
 .skip-chip[hidden] { display: none; }
+/* the status strip (2026-12-31 stripc): the pills and the clock sit together in the middle with an even gap,
+   instead of snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
+.hs-strip { justify-content: center; gap: 4px 8px; }
+.hs-strip .hs-clock { margin-left: 0; }
