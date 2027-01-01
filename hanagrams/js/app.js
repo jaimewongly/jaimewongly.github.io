@@ -655,9 +655,18 @@
   if (!window.HAN_PHOTO || !strip || !clock || !left) return;
   const el = document.createElement("div"); el.className = "han-photo"; el.setAttribute("aria-hidden", "true");
   strip.appendChild(el);
-  let drawnW = 0;
+  let drawnW = 0, lastKey = "", inMeadow = false;
   const place = () => {
     const s = strip.getBoundingClientRect(), c = clock.getBoundingClientRect(), l = left.getBoundingClientRect();
+    // the meadow search below hit-tests thousands of points, so it runs again only when the layout really changed: the
+    // clock chip's width wobbles as its digits tick (its observer fires about every second), which re-ran the whole
+    // search and made frames crawl, so for the clock and the swaps chip (which slides beside it) only their rows count
+    const bd = document.getElementById("board"), wr = document.getElementById("board-wrap"), tl = document.querySelector(".tools");
+    const r4 = (r) => r ? [r.left, r.top, r.width, r.height].map(Math.round).join(",") : "-";
+    const key = [innerWidth, innerHeight, r4(s), Math.round(c.top), Math.round(c.height), Math.round(l.top), Math.round(l.height), wr && r4(wr.getBoundingClientRect()), tl && r4(tl.getBoundingClientRect()), el.hidden,
+      getComputedStyle(clock).display, getComputedStyle(clock).visibility, bd && bd.getAttribute("viewBox"), bd && bd.childElementCount].join("|");
+    const again = key === lastKey; lastKey = key;
+    if (again && inMeadow) return;
     const seg = document.getElementById("diff-seg"), above = seg ? seg.getBoundingClientRect().bottom : s.top - 40;
     const big = innerWidth >= 700, k = 48 / 46;               // the frame's box is 46 x 48
     let w = big ? 40 : 32, x, base;
@@ -666,7 +675,7 @@
     // grass below its right petals, the hillside under the swaps chip) and takes whichever fits the biggest photo,
     // testing the real page so it never covers a petal, a letter, a chip, a button or any text.
     const wrap = document.getElementById("board-wrap"), tools = document.querySelector(".tools"), board = document.getElementById("board");
-    if (wrap && tools && board && !el.hidden) {
+    if (!again && wrap && tools && board && !el.hidden) {
       const b = wrap.getBoundingClientRect(), t = tools.getBoundingClientRect(), lb = l;
       const cap = big ? 150 : 100, pad = big ? 14 : 6;
       el.style.display = "none";                                // out of the way while the spots are tested
@@ -699,12 +708,12 @@
       if (best) {
         const gw = best.w, [gx, gy] = spots[best.i](gw);
         if (gw !== drawnW) { drawnW = gw; el.innerHTML = HAN_PHOTO.svg("petal", drawnW); }
-        el.style.display = ""; el.classList.add("meadow");
+        el.style.display = ""; el.classList.add("meadow"); inMeadow = true;
         el.style.left = Math.round(gx - s.left) + "px"; el.style.top = Math.round(gy - s.top) + "px";
         return;
       }
     }
-    el.classList.remove("meadow");
+    el.classList.remove("meadow"); inMeadow = false;
     const clockOn = c.width > 0 && getComputedStyle(clock).display !== "none" && getComputedStyle(clock).visibility !== "hidden";
     if (clockOn && c.top >= l.bottom - 2) {                    // the clock on its own row: stand on its top edge
       w = Math.min(w, (c.top - above - 4) / k); x = Math.max(c.left, l.right) + 10; base = c.top + 1;
@@ -716,7 +725,8 @@
     if (Math.round(w) !== drawnW) { drawnW = Math.round(w); el.innerHTML = HAN_PHOTO.svg("petal", drawnW); }
     el.style.left = Math.round(x - s.left) + "px"; el.style.top = Math.round(base - s.top - drawnW * k) + "px";
   };
-  const later = () => requestAnimationFrame(place);
+  let queued = 0;
+  const later = () => { if (!queued) queued = requestAnimationFrame(() => { queued = 0; place(); }); };   // one search per frame at most
   addEventListener("resize", later); if (window.ResizeObserver) { const ro = new ResizeObserver(later); [strip, clock, left, document.getElementById("board-wrap"), document.querySelector(".tools")].forEach((e) => e && ro.observe(e)); }
   if (window.MutationObserver) {
     new MutationObserver(later).observe(clock, { attributes: true, attributeFilter: ["hidden", "style", "class"] });
