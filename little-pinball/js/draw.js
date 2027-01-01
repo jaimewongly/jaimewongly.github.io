@@ -57,6 +57,8 @@ window.PB_DRAW = (() => {
     ctx.clearRect(0, 0, ctx.canvas.width, ctx.canvas.height);     // the edges outside the table are see-through
     if (still) ctx.drawImage(still, 0, 0);
     ctx.setTransform(px, 0, 0, px, -VIEW.x * px, -VIEW.y * px);
+    // the words on the ticket-booth marquee painted over the drain (written here so they are in Fredoka)
+    text(ctx, 'ADMIT ONE', 166, 611, F(600, 13), '#fff0d4');
 
     // lights on the playfield
     const LANE_ON = ['star-light-coral-on', 'star-light-butter-on', 'star-light-mint-on'];
@@ -139,7 +141,9 @@ window.PB_DRAW = (() => {
       const x = BG.x + 172 + (i - 6.5) * 12.6, y = BG.y + 42;
       if (TITLE[i] === ' ') continue;
       if (S.letters != null) art(ctx, i < S.letters ? 'letter-tile-on' : 'letter-tile-off', x, y, 0, 0.8);
-      text(ctx, TITLE[i], x, y + 0.8, F(600, 16), S.letters != null ? '#6b4426' : '#e8573d');
+      // circus lettering: every other letter cherry or royal blue, with a cream edge
+      if (S.letters != null) text(ctx, TITLE[i], x, y + 0.8, F(600, 16), '#6b4426');   // on the big show's letter tiles
+      else text(ctx, TITLE[i], x, y + 0.8, F(600, 18.5), ['#d33a3f', '#3a63d1'][i % 2], 3.4);
     }
     const digits = String(Math.min(99999, Math.round(S.shown))).padStart(5, ' ');
     for (let i = 0; i < 5; i++) art(ctx, digits[i] === ' ' ? (i === 4 ? 'reel-0' : 'reel-blank') : 'reel-' + digits[i], BG.x + 127 + 19 * i + 9, BG.y + 66.5 + 12);

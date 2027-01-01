@@ -23,7 +23,7 @@ socks or dots on it. The red mix-ups switch lives in Settings.
 
 ## How it works
 - `js/norinori.js`: the solver, grader and generator. Every puzzle is checked to have exactly one
-  answer. The grade counts how many "what if" steps a solver needs on top of the basic rules.
+  answer. The grade counts how many drawer-counting steps a rules-only solver needs (no "what if" guessing).
 - `js/worker.js` makes endless puzzles off the main thread; one is always made in advance.
 - `js/art.js`: all drawings (socks, pegs, drawers, Tumble), made in code as SVG.
 - `js/audio.js`: sounds made with Web Audio, tuned to the shared volume standard.

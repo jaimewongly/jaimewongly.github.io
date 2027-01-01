@@ -5,6 +5,7 @@
  *   STRATA_SCENE.rocks(era?)          -> [{ id, name, face, lip, k }] an era's five rocks in kind order (default: setEra's)
  *   STRATA_SCENE.setEra(id)           -> the era the board is drawn in; .ERA_ROCKS every era's rocks
  *   STRATA_SCENE.block(cell, era?)    -> an <svg> string (40 x 40) for a board cell
+ *   STRATA_SCENE.setJuice(on)         -> the test version's bolder rocks (?juice=1)
  *   STRATA_SCENE.setMarks(on), .marks() -> the colour-blind marks (cozy.colour-marks), a corner shape per rock kind
  *   STRATA_SCENE.backdrop(id, W, H, z) -> the full-screen scene <svg> behind the page (an era id | "amber" | "bone")
  *   STRATA_SCENE.BACKDROPS, .special(name) (a picture for How to play), .ornament(), .favicon(), .museumIcon() */
@@ -43,8 +44,29 @@ window.STRATA_SCENE = (() => {
     // the deepest and darkest: dark shales, with one pale rock salt
     permian: R5([["salt", "rock salt", "#d8c4b0"], ["greyshale", "grey shale", "#969aa0"], ["copper", "copper shale", "#4a786b"], ["plum", "plum shale", "#6a4a66"], ["blackshale", "black shale", "#24242a"]]),
   };
+  // the test version (?juice=1): bolder rocks. Each kind a clearly different hue AND lightness in every era (about
+  // 40+ apart in Lab, twice the old gap), still the era's own palette, and a bolder texture per kind (the same five
+  // patterns, thicker and darker, no shine strokes) so groups read at a glance, colour-blind too.
+  const TEXJ = [
+    (p) => [11, 19, 27].map((d, i) => `<path d="M${6 + (i % 2) * 4} ${d}H${20 + (i % 2) * 6}M${25 - (i % 2) * 4} ${d}H34" stroke="${p.t}" stroke-width="2.6" stroke-linecap="round"/>`).join(""),
+    (p) => [[7, 12], [21, 9], [11, 21], [25, 19], [8, 29], [22, 28]].map(([a, b]) => `<path d="M${a} ${b}l8 -3.4" stroke="${p.t}" stroke-width="2.7" stroke-linecap="round"/>`).join(""),
+    (p) => [[10, 11, 2.6], [27, 9, 2.1], [18, 19, 2.4], [30, 23, 2.6], [10, 26, 2.1], [22, 28, 1.8]].map(([a, b, r]) => `<circle cx="${a}" cy="${b}" r="${r}" fill="${p.t}"/>`).join(""),
+    (p) => [[11, 11, 4, 3], [27, 13, 3.4, 2.5], [16, 24, 3.6, 2.7], [30, 26, 2.8, 2.2]].map(([a, b, rx, ry]) => `<ellipse cx="${a}" cy="${b}" rx="${rx}" ry="${ry}" fill="${p.t}"/>`).join(""),
+    (p) => `<path d="M7 12l8-4.6l7 5.4l-7 4.6Z" fill="${p.t}"/><path d="M21 21l7-3.6l6 5.6l-7 3.6Z" fill="${p.t}"/><path d="M9 26l6-2.4l4 3.6l-6 2.4Z" fill="${p.t}"/>`,
+  ];
+  const R5J = (rows) => rows.map(([id, name, face], k) => { const lip = mix(face, "#3a2418", 0.2), t = k === 4 ? mix(face, "#fff4e4", 0.3) : mix(face, "#3a2418", 0.36);
+    return { id, name, face, lip, t, h: t, k, tex: () => TEXJ[k]({ t }) }; });
+  const ERA_ROCKS_J = {
+    iceage: R5J([["frost", "frost", "#e3f2f6"], ["blueice", "blue ice", "#3f8ee0"], ["granite", "granite", "#f0a27c"], ["tealice", "teal ice", "#11736c"], ["slate", "slate", "#2a2c5e"]]),
+    cretaceous: R5J([["chalk", "chalk", "#f6ebcc"], ["sand", "honey sandstone", "#f4a62e"], ["fernshale", "green shale", "#6fa63c"], ["clay", "red clay", "#cf4526"], ["coal", "coal", "#35261e"]]),
+    jurassic: R5J([["oolite", "oolite", "#f4dc86"], ["greylime", "grey limestone", "#9fbfd8"], ["tealclay", "teal clay", "#22a48c"], ["rust", "rust stone", "#bb4f22"], ["blackshale", "black shale", "#26303e"]]),
+    triassic: R5J([["gypsum", "gypsum", "#f7e4cc"], ["orangesand", "orange sandstone", "#f59634"], ["greenmud", "green mudstone", "#79a656"], ["redsand", "red sandstone", "#cc2f22"], ["maroon", "maroon shale", "#4c1830"]]),
+    permian: R5J([["salt", "rock salt", "#efdcc6"], ["greyshale", "grey shale", "#93a8c0"], ["copper", "copper shale", "#2e9278"], ["plum", "plum shale", "#9a4c9a"], ["blackshale", "black shale", "#1e1e2a"]]),
+  };
+  let juice = false;
+  const setJuice = (on) => { juice = !!on; return juice; };
   let ERA = "iceage";
-  const rocks = (era) => ERA_ROCKS[era || ERA] || ERA_ROCKS.iceage;
+  const rocks = (era) => { const set = juice ? ERA_ROCKS_J : ERA_ROCKS; return set[era || ERA] || set.iceage; };
   // which era's rocks the board is drawn in (game.js sets it as the dig goes down)
   const setEra = (id) => { if (ERA_ROCKS[id]) ERA = id; return ERA; };
   // colour-blind marks (the arcade-wide switch, cozy.colour-marks): a small shape in the corner, one per rock kind
@@ -505,5 +527,5 @@ window.STRATA_SCENE = (() => {
   const museumIcon = () => svg(`<path d="M5 15L20 6L35 15Z" fill="#e3a473" ${ol(2)}/><rect x="7" y="15" width="26" height="15" fill="#f7dcb6" ${ol(2)}/><path d="M13 17V28M20 17V28M27 17V28" stroke="${O}" stroke-width="2"/><rect x="4" y="30" width="32" height="5" rx="1.5" fill="#e3a473" ${ol(2)}/>`);
   // the fossil book on the bar: a brown field book with a bone on its cover
   const bookIcon = () => svg(`<path d="M8 7h21a3 3 0 0 1 3 3v21a2 2 0 0 1-2 2H10a3 3 0 0 1-3-3V9a2 2 0 0 1 1-2Z" fill="#c8613d" ${ol(2)}/><path d="M11 7v26" stroke="${O}" stroke-width="2"/><rect x="29" y="11" width="4" height="18" rx="1" fill="#f7dcb6" ${ol(1.4)}/><path d="M16.5 17.5a2 2 0 1 1 2.5-2.5L24 20a2 2 0 1 1-2.5 2.5Z" fill="#f7e8c8" ${ol(1.6)}/>`);
-  return { ROCKS, ERA_ROCKS, rocks, setEra, setMarks, marks: () => marks, block, special, backdrop, shaft, BACKDROPS, ornament, favicon, museumIcon, bookIcon, lamp, oilLamp, SPARK };
+  return { ROCKS, ERA_ROCKS, rocks, setEra, setJuice, setMarks, marks: () => marks, block, special, backdrop, shaft, BACKDROPS, ornament, favicon, museumIcon, bookIcon, lamp, oilLamp, SPARK };
 })();
