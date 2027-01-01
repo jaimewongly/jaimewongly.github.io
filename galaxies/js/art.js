@@ -259,7 +259,7 @@ window.THEMES = (() => {
     return seg(cx, cy, r, 206, 334);
   }
   // mood (2026-12-31, Jaime: happy and not-happy monsters looked too alike after the redesign): "worry" gives the
-  // same eyes sad lids, raised worried brows and a sweat drop (the unsure face); the happy face is joySvg below.
+  // same eyes sad lids, raised worried brows and a sweat drop (the unsure face); the happy face is grinSvg below.
   // pos collects every eye [x, y, r, side], so those two can sit their brows and closed eyes on the real eyes.
   function eyesSvg(th, sp, body, brow, mood, pos = []) {
     const O = th.O, F = sp.face, W = [], P = [], L = [], worry = mood === "worry";
@@ -295,28 +295,21 @@ window.THEMES = (() => {
     }
     return W.join("") + `<g class="look">${P.join("")}</g>` + L.join("");
   }
-  // the happy face's eyes: every eye shut in a happy arc (^ ^), the pumpkin's as glowing carved crescents, the frog's
-  // bumps kept; same places as the open eyes
-  function joySvg(th, sp, body) {
-    const O = th.O, pos = [], F = sp.face; eyesSvg(th, sp, body, body, null, pos);
-    let h = F.eyes === "frog" ? [-1, 1].map(s => `<circle class="skin" cx="${2.5 * s}" cy="-2" r="2.05" fill="${body}" stroke="${O}" stroke-width=".42"/>`).join("") : "";
-    if (F.eyes === "carved") return h + [-1, 1].map(s => `<path d="M${f(2.4 * s - 1.7)} -.4Q${f(2.4 * s)} -3.6 ${f(2.4 * s + 1.7)} -.4Q${f(2.4 * s)} -2 ${f(2.4 * s - 1.7)} -.4Z" fill="${th.eye}" stroke="${O}" stroke-width=".42" stroke-linejoin="round"/>`).join("");
-    return h + `<path d="${pos.map(([cx, cy, r]) => `M${f(cx - r * .85)} ${f(cy + r * .3)}Q${f(cx)} ${f(cy - r * 1.05)} ${f(cx + r * .85)} ${f(cy + r * .3)}`).join("")}" fill="none" stroke="${O}" stroke-width=".62" stroke-linecap="round"/>`;
-  }
-  // the happy face's mouth: a big open smile with a tongue, keeping each type's own teeth (fangs, tusks, a jaw of
-  // teeth, the pumpkin's carved grin); and rosy cheeks under the shut eyes
-  function smileSvg(th, sp) {
+  // the happy face (2026-12-31, Jaime: the ^ ^ eyes and cheeks were too cutesy; keep the monsters' own faces): its
+  // own eyes and lids stay, and its mouth becomes a big wide toothy monster grin with its own teeth (fangs, tusks,
+  // a jaw of teeth, the pumpkin's carved grin). A filled grin against the growing one's flat line.
+  function grinSvg(th, sp) {
     const O = th.O, T = th.tooth, tline = `fill="${T}" stroke="${O}" stroke-width=".22" stroke-linejoin="round"`, k = sp.face.mouth;
-    const cheeks = [-1, 1].map(s => `<ellipse class="cheek-rosy" cx="${3.5 * s}" cy="1.25" rx=".95" ry=".58"/>`).join("");
-    if (k === "carved") return cheeks + openSvg(th, sp, "carved");
-    let t = "";
-    if (k === "jaw") t = `<path d="${teethRow(-2.2, 2.2, 1.55, .75, 5)}" fill="${T}"/>`;
-    else if (k === "tusks" || k === "underbite") t = `<path d="M-1.85 4.15-1.55 2.55-1.15 4.2ZM1.85 4.15 1.55 2.55 1.15 4.2Z" ${tline}/>`;
-    else if (k === "hollow") t = "";
-    else if (k === "smile") t = `<path d="M.5 1.8.8 2.8 1.1 1.75Z" ${tline}/>`;
-    else t = `<path d="M-1.75 1.75-1.45 2.95-1.05 1.85ZM1.75 1.75 1.45 2.95 1.05 1.85Z" ${tline}/>`;
-    return cheeks + `<path d="M-2.7 1.45Q0 2.25 2.7 1.45 2.4 4.7 0 4.7T-2.7 1.45Z" fill="${O}" stroke="${O}" stroke-width=".3" stroke-linejoin="round"/>` +
-      `<ellipse cy="3.85" rx="1.05" ry=".48" fill="${th.tongue}"/>` + t;
+    if (k === "carved") return openSvg(th, sp, "carved");
+    const gob = `<path d="M-3 1.1Q0 1.9 3 1.1 2.7 4.1 0 4.1T-3 1.1Z" fill="${O}" stroke="${O}" stroke-width=".35" stroke-linejoin="round"/>`;
+    const top = `<path d="${teethRow(-2.15, 2.15, 1.42, .52, 7)}" fill="${T}"/>`;
+    const fangs = `<path d="M-2.05 1.32-1.72 2.85-1.35 1.44ZM2.05 1.32 1.72 2.85 1.35 1.44Z" ${tline}/>`;
+    const tusks = `<path d="M-1.95 3.8-1.68 2.15-1.25 3.95ZM1.95 3.8 1.68 2.15 1.25 3.95Z" ${tline}/>`;
+    if (k === "hollow") return `<path d="M-2.8 1.2Q0 2 2.8 1.2 2.5 4 0 4T-2.8 1.2Z" fill="${O}"/>`;
+    if (k === "jaw") return gob + top + `<path d="${teethRow(-1.5, 1.5, 4.02, -.5, 5)}" fill="${T}"/>`;
+    if (k === "tusks" || k === "underbite") return gob + top + tusks;
+    if (k === "cat") return gob + top + fangs + `<path d="M-.5.3H.5L0 .85Z" fill="${sp.deep}" stroke="${O}" stroke-width=".25" stroke-linejoin="round"/>`;
+    return gob + top + fangs;
   }
   function marksSvg(th, sp, full) {
     const O = th.O, ex = sp.face.extra || [], deep = full ? sp.deep : sp.fill, lt = sp.light2 || sp.light; let h = "";
@@ -870,7 +863,7 @@ window.THEMES = (() => {
       // the eye pairs, for the googly-eye rain on the win card: each type's own eyes, in the colour given
       eyes: th.species.map(sp => ({ name: sp.name, look: .35, svg: (c) => eyesSvg(th, sp, c.fill, c.deep || c.fill) })),
       creature: (sp, cells, dot, cs, ox, oy, full, avoid, o) => creature(th, sp, cells, dot, cs, ox, oy, full, avoid, o),
-      faceBox, eyesSvg: (sp, body, brow, mood) => eyesSvg(th, sp, body, brow, mood), joySvg: (sp, body) => joySvg(th, sp, body), smileSvg: (sp) => smileSvg(th, sp), marksSvg: (sp, full) => marksSvg(th, sp, full),
+      faceBox, eyesSvg: (sp, body, brow, mood) => eyesSvg(th, sp, body, brow, mood), grinSvg: (sp) => grinSvg(th, sp), marksSvg: (sp, full) => marksSvg(th, sp, full),
       mouthSvg: (sp) => mouthSvg(th, sp, sp.face.mouth), shutSvg: (sp) => mouthSvg(th, sp, "shut"), openSvg: (sp) => openSvg(th, sp, sp.face.mouth),
       room: {
         bed: (w, h, bubble, find) => th.bed(th, w, h, bubble, find, lf), bedGeom: th.bedGeom, lf,

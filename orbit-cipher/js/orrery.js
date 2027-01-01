@@ -29,7 +29,7 @@
   // The twelve painted bodies (art.js draws them). Each has its own shape and markings, so no two are told apart by
   // colour alone. The first five ids are the old ones, so old saves still load: ringed is Saturn, striped Jupiter,
   // crater Mercury. Each orrery takes a different few, never the same one twice.
-  const PLANETS = ["ringed", "striped", "moon", "crater", "sun", "venus", "earth", "mars", "uranus", "neptune", "comet", "nebula"];
+  const PLANETS = ["ringed", "striped", "moon", "crater", "sun", "venus", "earth", "mars", "uranus", "neptune", "pluto", "nebula"];
 
   // Difficulty rules. rings: how many rings (no size picker since 2026-12-31: Easy and Medium are three rings, Hard is
   // four, and every ring of a difficulty has the same notches, so Hard is more levers to think about, not wrap-around
@@ -172,6 +172,8 @@
     if (!arr(p.n) || p.n.length !== R || !p.n.every((k, i) => k === want[i])) return false;
     const inRange = (a) => arr(a) && a.length === R && a.every((x, i) => int(x) && x >= 0 && x < p.n[i]);
     if (!inRange(p.goal) || !inRange(p.start)) return false;
+    // the comet was a planet for a day (2026-12-31); a saved orrery with one gets Pluto in its place
+    if (arr(p.planets) && p.planets.includes("comet") && !p.planets.includes("pluto")) p.planets = p.planets.map((x) => (x === "comet" ? "pluto" : x));
     if (!arr(p.planets) || p.planets.length !== R || !p.planets.every((x) => PLANETS.includes(x))) return false;
     if (!arr(p.levers) || p.levers.length < 2 || p.levers.length > 5) return false;
     if (!p.levers.every((L) => arr(L) && L.length >= 1 && L.every((t) => t && int(t.r) && t.r >= 0 && t.r < R && int(t.s) && t.s !== 0 && Math.abs(t.s) <= 3))) return false;
