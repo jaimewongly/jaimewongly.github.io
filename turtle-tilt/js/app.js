@@ -1,5 +1,5 @@
-/* Turtle Tilt (it was Snail Mail until 2027-01-01): the garden, tilting, saving, hints and the win show (Camel the postman brings every turtle
- * a lotus blossom, the sun comes out and a rainbow arches over the garden). */
+/* Turtle Tilt (it was Snail Mail until 2027-01-01): the garden, tilting, saving, hints and the win show (every turtle wiggles on its
+ * pool, ripples link the pools along the channels, petals drift, then the turtles bloom together under a shower of petals). */
 (function () {
   "use strict";
   const SVGNS = "http://www.w3.org/2000/svg";
@@ -114,18 +114,20 @@
     const p = game.puzzle;
     geo = ART.geometry(p);
     board.setAttribute("viewBox", geo.vb);
-    board.innerHTML = `<defs><clipPath id="sm-camel"><rect x="0" y="0" width="0" height="0"/></clipPath></defs>`;
+    let chan = "";   // the water channels between the stones, as thin strips: the win's ripples are clipped to them
+    for (let gx = 0; gx <= p.w; gx++) chan += `<rect x="${gx * ART.U - 6}" y="0" width="12" height="${p.h * ART.U}"/>`;
+    for (let gy = 0; gy <= p.h; gy++) chan += `<rect x="0" y="${gy * ART.U - 6}" width="${p.w * ART.U}" height="12"/>`;
+    board.innerHTML = `<defs><clipPath id="tt-chan">${chan}</clipPath></defs>`;
     layers = {};
     layers.ground = el("g", { class: "ground" }, board);
     layers.ground.innerHTML = ART.ground(p);
-    layers.rainbow = el("g", { class: "rainbow-layer" }, board);   // the win's rainbow: on the lawn, behind every piece, its feet under the frame
     layers.mats = el("g", { class: "mats" }, board);
     layers.trail = el("g", { class: "trails" }, board);
     layers.things = el("g", { class: "things" }, board);
     layers.boxes = el("g", { class: "boxes" }, board);
+    layers.winfx = el("g", { class: "win-fx" }, board);   // the win's glows, ripples and petals: over the pools, under every turtle (never over a face)
     layers.snails = el("g", { class: "snails" }, board);
     layers.fx = el("g", { class: "fx" }, board);
-    layers.camel = el("g", { class: "camel-layer", "clip-path": "url(#sm-camel)" }, board);
     layers.frame = el("g", { class: "frame" }, board);
     layers.top = el("g", { class: "top-fx" }, board);
     layers.frame.innerHTML = ART.frame(p);
@@ -365,9 +367,9 @@
   addEventListener("resize", fitBoard);
 
   /* ---------- the win show ---------- */
-  // Every snail hops for joy in turn, then Camel the postman pops up from the bottom of the garden with his satchel and
-  // sends a letter flying into each mailbox (each snail gets a little heart). He ducks away, the sun comes out over the
-  // corner, the puddles sparkle, a rainbow arches over the garden, and the snails sway together. 1.2 s of grace, then a
+  // Every turtle gives a happy wiggle on its pool in turn (its lotus opens wider, its pool glows and ripples in its own colour),
+  // the ripples spread along the water channels linking the pools while petals drift on them and the jungle sways, then all the
+  // turtles bloom together and a shower of petals in the four flower colours falls over the garden. 1.2 s of grace, then a
   // tap skips to the end.
   let pending = null, cardAt = 0;
   function record() {
@@ -390,7 +392,7 @@
     document.removeEventListener("pointerdown", show.skip, true);
     document.removeEventListener("keydown", show.skip, true);
     if (show.chip) show.chip.remove();
-    wrap.classList.remove("winning");
+    document.getElementById("page-wall").classList.remove("breeze");
     show = null;
   }
   function swallowNextClick() {
@@ -406,74 +408,49 @@
     });
   }
   const easeOut = (x) => 1 - Math.pow(1 - x, 3);
-  // Camel's box at full size (garden units). His drawing fills x 19-81% of it and, standing, shows from his cap (22%
-  // down) to the ground (86% down: the rest stays hidden below the ground line).
-  const CAMEL_K = 1.2, CAMEL_W = 240 * CAMEL_K, CAMEL_H = 290 * CAMEL_K;
-  const CAMEL_SHOW_W = CAMEL_W * 0.64, CAMEL_SHOW_H = CAMEL_H * (0.86 - 0.2) + 8;
-  // Where Camel stands (polish 2026-12-29: he used to pop up inside the garden and cover its bottom cells). Now he
-  // never covers a cell. Upright, he pops up out of the lawn under the garden (the garden scene), his feet at the
-  // arrows. Where that is too short he pops up from the bottom of the screen below the garden, or beside it on the
-  // left when the phone or iPad is held sideways, kept clear of the "Tap to skip" chip. He shrinks to fit a short
-  // space. Every number is in the garden's own units, so the letters still fly from his satchel to the mailboxes.
-  function camelPlace() {
-    const vb = geo.vb.split(" ").map(Number), r = wrap.getBoundingClientRect(), k = r.width / vb[2] || 1;
-    const ux = (px) => vb[0] + (px - r.left) / k, uy = (py) => vb[1] + (py - r.top) / k;
-    const gap = 6 / k, frameL = vb[0], frameB = vb[1] + vb[3], wide = (innerWidth - 8) / k / CAMEL_SHOW_W;
-    const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
-    const fit = (ground) => Math.min(1, (ground - frameB - gap) / CAMEL_SHOW_H, wide);
-    const lawn = uy($("tilt-pad").getBoundingClientRect().top + 6), bottom = uy(innerHeight);
-    let pl;
-    const under = uy(document.querySelector(".tools").getBoundingClientRect().bottom + 4);
-    const sideLawn = Math.min(1, (bottom - under) / CAMEL_SHOW_H, (r.left - 10) / k / CAMEL_SHOW_W);
-    if (!side && fit(lawn) >= 0.62) pl = { s: fit(lawn), ground: lawn, side: false };
-    else if (side && sideLawn >= 0.42) pl = { s: sideLawn, ground: bottom, side: true, lawn: true };
-    else {
-      const below = { s: fit(bottom), ground: bottom, side: false };
-      const left = { s: Math.min(1, (r.left - 10) / k / CAMEL_SHOW_W, (innerHeight - 8) / k / CAMEL_SHOW_H), ground: bottom, side: true };
-      pl = left.s > below.s + 0.05 ? left : below;
-    }
-    let s = Math.max(0.3, pl.s), half = (CAMEL_SHOW_W * s) / 2;
-    let cx = pl.side ? frameL - gap - 30 / k - half : geo.W / 2;   // sideways: his letters clear of the board's rim
-    // upright with a lawn: the "Tap to skip" chip sits on the lawn's left, just above the arrows (never on a button),
-    // and Camel stands clear of it
-    let chip = null;
-    const padTop = $("tilt-pad").getBoundingClientRect().top;
-    if (!side && padTop - r.bottom >= 44) {
-      chip = { left: 16, bottom: innerHeight - padTop + 8 };   // over the open lawn on the left
-      const c1 = ux(16 + 170);
-      if (cx - half < c1) cx = Math.min(ux(innerWidth - 4) - half, c1 + half);
-    }
-    if (pl.ground > uy(innerHeight - 104) && !pl.lawn && !chip) {   // clear of the skip chip (fixed, bottom middle, about 140 px wide)
-      const c0 = ux(innerWidth / 2 - 74), c1 = ux(innerWidth / 2 + 74), lo = ux(4) + half, hi = Math.min(ux(innerWidth - 4) - half, pl.side ? frameL - gap - half : Infinity);
-      if (cx + half > c0 && cx - half < c1) { const a = c0 - half, b = c1 + half; cx = a >= lo ? (b <= hi && b - cx < cx - a ? b : a) : b <= hi ? b : cx;
-        if (cx === a || cx === b || pl.side) { /* placed */ } else { s = Math.max(0.3, Math.min(s, (c0 - ux(4)) / CAMEL_SHOW_W)); half = (CAMEL_SHOW_W * s) / 2; cx = c0 - half; }   // a narrow phone: a little smaller, left of the chip
-      }
-    }
-    const clip = pl.side ? { x: ux(0) - 50, y: uy(0), w: frameL - gap - ux(0) + 50, h: pl.ground - uy(0) }
-      : { x: ux(0) - 50, y: frameB + gap, w: innerWidth / k + 100, h: pl.ground - frameB - gap };
-    return { s, cx, ground: pl.ground, clip, chip };
-  }
-  function camel(pl) {
-    if (!window.CAMEL_ART) return null;
-    const c = board.querySelector("#sm-camel rect");
-    if (c) { c.setAttribute("x", pl.clip.x.toFixed(1)); c.setAttribute("y", pl.clip.y.toFixed(1)); c.setAttribute("width", Math.max(0, pl.clip.w).toFixed(1)); c.setAttribute("height", Math.max(0, pl.clip.h).toFixed(1)); }
-    const g = el("g", { class: "camel" }, layers.camel);
-    const inner = window.CAMEL_ART.replace(/<svg[^>]*>/, (m) => m.replace(/\swidth="[^"]*"/, "").replace(/\sheight="[^"]*"/, ""));
-    g.innerHTML = inner.replace(/fill="#fff"/g, 'fill="#fffaf3"');   // eye shines cream, never pure white
-    const s = g.querySelector("svg"), w = CAMEL_W * pl.s, h = CAMEL_H * pl.s;
-    if (s) { s.setAttribute("x", (pl.cx - w / 2).toFixed(1)); s.setAttribute("y", "0"); s.setAttribute("width", w.toFixed(1)); s.setAttribute("height", h.toFixed(1)); s.setAttribute("viewBox", "-20 -40 240 290"); s.setAttribute("overflow", "visible"); }
-    return g;
-  }
-  // Camel's height: 0 hidden below the ground line, 1 standing with his satchel in view
-  const camelY = (pl, x) => pl.ground + 8 * pl.s - x * (CAMEL_H * pl.s * 0.86);
+  const clearSnailClasses = () => game.pos.forEach((c, i) => { const n = snailEl(i); if (n) n.querySelector(".sn-in").classList.remove("hop", "squish", "sway", "jig", "lift"); });
   function finishedLook() {
     stopShow();
-    layers.camel.innerHTML = ""; layers.top.innerHTML = ""; layers.rainbow.innerHTML = ""; layers.fx.innerHTML = "";
+    layers.top.innerHTML = ""; layers.winfx.innerHTML = ""; layers.fx.innerHTML = "";
+    clearSnailClasses();
     homeWas = [];
     markHomes(false);
     game.puzzle.homes.forEach((c, i) => { const b = layers.boxes.querySelector(`.box[data-i="${i}"]`); if (b) b.innerHTML = ART.mailbox(i, 1, true); });
-    const sun = el("g", { class: "sun" }, layers.top); sun.innerHTML = `<g transform="translate(${geo.W + ART.M - 26} ${-ART.M + 8}) scale(0.72)">${ART.sun(0, 0)}</g>`;
     updateStatus();
+  }
+
+  // the win show's pieces (all CSS transforms and opacity on a few nodes; nothing is rebuilt while it plays)
+  const PETAL = (s) => `M0 ${-s}C${f2(s * 0.62)} ${f2(-s * 0.6)} ${f2(s * 0.62)} ${f2(s * 0.5)} 0 ${s}C${f2(-s * 0.62)} ${f2(s * 0.5)} ${f2(-s * 0.62)} ${f2(-s * 0.6)} 0 ${-s}Z`;
+  const f2 = (n) => Math.round(n * 100) / 100;
+  function winGlow(i, big) {   // the home pool lights up in its own colour
+    const S = ART.TURTLES[i % ART.TURTLES.length], [x, y] = geo.at(game.puzzle.homes[i]);
+    const g = el("g", { transform: `translate(${x} ${y})` }, layers.winfx);
+    g.innerHTML = `<rect class="w-halo${big ? " big" : ""}" x="-46.5" y="-46.5" width="93" height="93" rx="19" fill="${S.rim}" stroke="${S.tip}" stroke-width="3"/>`;
+  }
+  function winRings(chan, i, n, delay) {   // rings in the turtle's colour spreading along the channels
+    const S = ART.TURTLES[i % ART.TURTLES.length], [x, y] = geo.at(game.puzzle.homes[i]);
+    let s = "";
+    for (let k = 0; k < n; k++) s += `<circle class="w-ring" style="animation-delay:${(delay + k * 0.45).toFixed(2)}s" cx="${x}" cy="${y}" r="46" fill="none" stroke="${S.rim}" stroke-width="5" vector-effect="non-scaling-stroke"/>`;
+    chan.insertAdjacentHTML("beforeend", s);
+  }
+  function drifters(chan, rnd) {   // lotus petals floating along the channels
+    const p = game.puzzle, U = ART.U, n = Math.min(16, 6 + p.w * p.h), T = ART.TURTLES;
+    let s = "";
+    for (let k = 0; k < n; k++) {
+      const vert = rnd() < 0.5, line = Math.floor(rnd() * ((vert ? p.w : p.h) + 1)), along = 20 + rnd() * ((vert ? p.h : p.w) * U - 40);
+      const x = vert ? line * U : along, y = vert ? along : line * U, sz = 7 + rnd() * 4, S = T[k % T.length], run = (vert ? "" : "-") + (34 + rnd() * 20).toFixed(0);
+      s += `<g transform="translate(${x.toFixed(1)} ${y.toFixed(1)})"><path class="w-drift" style="--dx:${vert ? 0 : run}px;--dy:${vert ? run : 0}px;--r:${((rnd() - 0.5) * 160).toFixed(0)}deg;animation-delay:${(-rnd() * 4.5).toFixed(2)}s" d="${PETAL(sz)}" fill="${S.petal}" stroke="${ART.O}" stroke-width="2" stroke-linejoin="round"/></g>`;
+    }
+    chan.insertAdjacentHTML("beforeend", s);
+  }
+  function petalShower(rnd) {   // the finale: petals in the four flower colours fall over the garden
+    const p = game.puzzle, U = ART.U, M = ART.M, W = p.w * U, H = p.h * U, T = ART.TURTLES, n = Math.min(48, 26 + p.w * 3), g = el("g", { class: "w-shower" }, layers.winfx);
+    let s = "";
+    for (let k = 0; k < n; k++) {
+      const x = -M + 8 + rnd() * (W + 2 * M - 16), sz = 11 + rnd() * 7, S = T[k % T.length], fall = H + 2 * M + 30;
+      s += `<g transform="translate(${x.toFixed(1)} ${-M - 14})"><path class="w-petal" style="--fall:${fall}px;--sx:${((rnd() - 0.5) * 70).toFixed(0)}px;--r:${((rnd() - 0.5) * 300).toFixed(0)}deg;animation-duration:${(2.6 + rnd() * 1.2).toFixed(2)}s;animation-delay:${(rnd() * 1.3).toFixed(2)}s" d="${PETAL(sz)}" fill="${S.petal}" stroke="${ART.O}" stroke-width="2" stroke-linejoin="round"/></g>`;
+    }
+    g.innerHTML = s;
   }
 
   function win() {
@@ -484,67 +461,36 @@
     const toCard = () => { stopShow(); if (game && game.solved) { finishedLook(); showWinCard(); Sfx.chime(); Sfx.buzz("success"); } };
     if (reduceMotion()) { finishedLook(); setTimeout(toCard, 900); return; }
 
-    const p = game.puzzle, k = p.homes.length;
-    // the same length at every size: more snails go a little faster
-    const hopStep = Math.min(0.4, 1.3 / k), hops = [...Array(k).keys()].map((i) => 0.25 + i * hopStep);
-    const camelIn = 1.85, letStep = Math.min(0.8, 2.6 / k), letters = [...Array(k).keys()].map((i) => camelIn + 0.95 + i * letStep);
-    const camelOut = letters[k - 1] + 1.3, sunAt = camelOut - 0.5, rainbow = sunAt + 0.55, sway = rainbow + 1.6, end = sway + 1.6;
-    const plan = { hops, camelIn, letters, camelOut, sun: sunAt, rainbow, sway, end };
+    const p = game.puzzle, k = p.homes.length, rnd = ART.rngOf((p.seed | 0) + 5);
+    // the same length at every size: more turtles go a little faster
+    const step = Math.min(0.5, 1.8 / k), wig = [...Array(k).keys()].map((i) => 0.3 + i * step);
+    const link = wig[k - 1] + 0.9, drift = link + 0.5, bloom = drift + 2.4, end = bloom + 3.2;
+    const plan = { wig, link, drift, bloom, end };
     Sfx.win(plan);
     const timers = [], rafs = [], at = (s, fn) => timers.push(setTimeout(fn, s * 1000));
-    // 1. each snail hops for joy in its turn
-    hops.forEach((t, i) => at(t, () => {
-      const inner = snailEl(i).querySelector(".sn-in"); inner.classList.remove("hop", "squish"); void inner.getBoundingClientRect(); inner.classList.add("hop");
-      const [x, y] = geo.at(p.homes[i]); const s = el("g", { class: "pop-in" }, layers.fx); s.innerHTML = `<g>${ART.sparkle(x - 30, y - 44, 8)}</g><g>${ART.sparkle(x + 34, y - 40, 6)}</g>`;
+    const inner = (i) => snailEl(i).querySelector(".sn-in");
+    const chan = el("g", { class: "w-chan", "clip-path": "url(#tt-chan)" }, layers.winfx);
+    // 1. each turtle wiggles on its pool in turn: its lotus opens wider, the pool glows and ripples in its colour
+    wig.forEach((t, i) => at(t, () => {
+      const c = inner(i); c.classList.remove("hop", "squish", "jig"); void c.getBoundingClientRect(); c.classList.add("jig");
+      winGlow(i, false); winRings(chan, i, 1, 0);
     }));
-    // 2. Camel pops up from the bottom of the screen, below (or beside) the garden
-    const pl = camelPlace(), cx = pl.cx;
-    let cam = null;
-    at(camelIn, () => { cam = camel(pl); if (!cam) return; cam.setAttribute("transform", `translate(0 ${camelY(pl, 0).toFixed(1)})`); tween(650, (x) => cam && cam.setAttribute("transform", `translate(0 ${camelY(pl, easeOut(x)).toFixed(1)})`), rafs); });
-    // 3. a letter flies from his satchel into each mailbox
-    letters.forEach((t, i) => at(t, () => {
-      const [hx, hy] = geo.at(p.homes[i]), tx = hx + 31, ty = hy - 30;
-      const sx = cx + 40 * CAMEL_K * pl.s, sy = camelY(pl, 1) + CAMEL_H * pl.s * 0.76;
-      const g = el("g", { class: "letter" }, layers.top);
-      g.innerHTML = ART.envelope(i);
-      const peak = Math.min(sy, ty) - 120;
-      tween(950, (x) => {
-        const e = x * x * (3 - 2 * x), X = sx + (tx - sx) * e, Y = (1 - e) * (1 - e) * sy + 2 * (1 - e) * e * peak + e * e * ty;
-        g.setAttribute("transform", `translate(${X.toFixed(1)} ${Y.toFixed(1)}) rotate(${(Math.sin(x * Math.PI) * 18 - 4).toFixed(1)}) scale(${(1.9 - 1.1 * e).toFixed(2)})`);
-      }, rafs).then(() => {
-        g.remove();
-        if (!show) return;
-        const b = layers.boxes.querySelector(`.box[data-i="${i}"]`); if (b) b.innerHTML = ART.mailbox(i, 1, true);
-        const h = el("g", { class: "heart-up" }, layers.fx); h.innerHTML = `<g>${ART.heart(hx + 6, hy - 50, 15)}</g>`;
-        const inner = snailEl(i).querySelector(".sn-in"); inner.classList.remove("hop", "squish"); void inner.getBoundingClientRect(); inner.classList.add("squish");
-      });
-    }));
-    // 4. Camel ducks away; the sun comes out and the puddles and leaves sparkle
-    at(camelOut, () => { const c = cam; if (!c) return; tween(550, (x) => c.setAttribute("transform", `translate(0 ${camelY(pl, 1 - x * x).toFixed(1)})`), rafs).then(() => c.remove()); });
-    at(sunAt, () => {
-      const s = el("g", { class: "sun sun-in" }, layers.top); s.innerHTML = `<g transform="translate(${geo.W + ART.M - 26} ${-ART.M + 8}) scale(0.72)">${ART.sun(0, 0)}</g>`;
-      const r = ART.rngOf((p.seed | 0) + 5), g = el("g", { class: "twinkles" }, layers.fx);
-      let list = [];
-      [...p.cells].forEach((c, i) => { const [x, y] = geo.at(i); if (c === "~") list.push([x - 14, y - 4, 9], [x + 20, y + 8, 6]); else if (c === "." && r() < 0.3) list.push([x - 30 + r() * 60, y - 30 + r() * 60, 5 + r() * 3]); });
-      g.innerHTML = list.map(([x, y, rr], k2) => `<g class="tw" style="animation-delay:${(k2 * 0.06).toFixed(2)}s">${ART.sparkle(x, y, rr)}</g>`).join("");
+    // 2. the ripples spread out along the channels, linking the pools
+    at(link, () => {
+      let m = ""; for (let gx = 0; gx <= p.w; gx++) m += `M${gx * ART.U} 0V${p.h * ART.U}`; for (let gy = 0; gy <= p.h; gy++) m += `M0 ${gy * ART.U}H${p.w * ART.U}`;
+      chan.insertAdjacentHTML("afterbegin", `<path class="w-link" d="${m}" fill="none" stroke="#e6fbf5" stroke-width="9" stroke-linecap="round"/>`);
+      for (let i = 0; i < k; i++) winRings(chan, i, 2, i * 0.12);
     });
-    // 5. the rainbow arches over the garden, band by band, then fades
-    at(rainbow, () => {
-      const g = el("g", { class: "rainbow" }, layers.rainbow);
-      ART.rainbowBands(p).forEach((b, k2) => {
-        const o = el("path", { d: b.d, fill: "none", stroke: "#7a4e32", "stroke-width": 10, "stroke-linecap": "round" }, g);
-        const c = el("path", { d: b.d, fill: "none", stroke: b.c, "stroke-width": 6.5, "stroke-linecap": "round" }, g);
-        [o, c].forEach((e) => { e.style.strokeDasharray = b.len.toFixed(0); e.style.strokeDashoffset = b.len.toFixed(0); e.style.transition = `stroke-dashoffset 1.3s ease-in-out ${(k2 * 0.07).toFixed(2)}s`; });
-        requestAnimationFrame(() => requestAnimationFrame(() => { o.style.strokeDashoffset = "0"; c.style.strokeDashoffset = "0"; }));
-      });
-      timers.push(setTimeout(() => g.classList.add("fade"), (end - rainbow - 0.4) * 1000));
+    // 3. petals drift on the channels and the jungle sways a little more
+    at(drift, () => { drifters(chan, rnd); document.getElementById("page-wall").classList.add("breeze"); });
+    // 4. the finale: every turtle lifts together, every pool blooms, and a shower of petals falls over the garden
+    at(bloom, () => {
+      for (let i = 0; i < k; i++) { const c = inner(i); c.classList.remove("jig"); void c.getBoundingClientRect(); c.classList.add("lift"); winGlow(i, true); winRings(chan, i, 1, 0); }
+      petalShower(rnd);
     });
-    // 6. the snails sway together
-    at(sway, () => game.pos.forEach((c, i) => { const inner = snailEl(i).querySelector(".sn-in"); inner.classList.remove("hop", "squish"); inner.style.animationDelay = `${(i * 0.12).toFixed(2)}s`; inner.classList.add("sway"); }));
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
     const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
-    if (pl.chip) Object.assign(chip.style, { left: pl.chip.left + "px", bottom: pl.chip.bottom + "px", transform: "none" });
     document.body.appendChild(chip);
     at(GRACE / 1000, () => { chip.hidden = false; });
     at(end + 0.6, toCard);
@@ -560,7 +506,6 @@
       finish();
     };
     show = { timers, rafs, skip, finish, chip };
-    wrap.classList.add("winning");   // Camel, his letters and the rainbow show over the buttons below the garden
     document.addEventListener("pointerdown", skip, true);
     document.addEventListener("keydown", skip, true);
   }

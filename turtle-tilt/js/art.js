@@ -109,7 +109,7 @@ window.ART = (function () {
     s += [-1, 1].map((q) => `<path d="M${q * 6.5} 27.5Q${q * 11.5} 29 ${q * 13} 34" fill="none" stroke="${STRIPE_R}" stroke-width="1.5" stroke-linecap="round"/><path d="M${q * 9.5} 30.5Q${q * 12.5} 33 ${q * 12.6} 37.5" fill="none" stroke="${STRIPE_Y}" stroke-width="1.4" stroke-linecap="round"/>`).join("");
     s += `<path d="M-4 44.5Q0 47 4 44.5" fill="none" stroke="${STRIPE_Y}" stroke-width="1.3" stroke-linecap="round" opacity="0"/>`;
     s += `<g transform="translate(0 -8)">${carapace(S, i)}</g>`;
-    s += `<g transform="translate(0 -8)">${bloomTop(i, 21)}</g>`;   // its flower, big, seen from above, in its home flower's colours
+    s += `<g transform="translate(0 -8)"><g class="lot">${bloomTop(i, 21)}</g></g>`;   // its flower, big, seen from above, in its home flower's colours
     [-1, 1].forEach((q) => {
       const ex = q * 6.4, ey = 35;
       s += `<ellipse cx="${ex}" cy="${ey}" rx="4.7" ry="5.5" fill="#fffaf2" ${ol(1.9)}/>`;
@@ -345,26 +345,8 @@ window.ART = (function () {
   const geometry = (p) => ({ W: p.w * U, H: p.h * U, vb: `${-M} ${-M} ${p.w * U + 2 * M} ${p.h * U + 2 * M}`, at: (c) => [(c % p.w) * U + 50, Math.floor(c / p.w) * U + 50] });
 
   /* ---------- the win show's pieces ---------- */
-  // the gift Camel throws into each home: a lotus blossom in the turtle's colour (was a letter)
-  function envelope(i) { return `<g transform="scale(0.95)">${bloomTop(i, 14)}</g>`; }
   const sparkle = (x, y, r, c = "#fff0b8") => `<path transform="translate(${f1(x)} ${f1(y)})" d="M0 ${-r}Q${r * 0.18} ${-r * 0.18} ${r} 0Q${r * 0.18} ${r * 0.18} 0 ${r}Q${-r * 0.18} ${r * 0.18} ${-r} 0Q${-r * 0.18} ${-r * 0.18} 0 ${-r}Z" fill="${c}" stroke="${O}" stroke-width="${f1(Math.max(1.4, r * 0.16))}" stroke-linejoin="round"/>`;
   const heart = (x, y, r) => mark("heart", x, y, r, "#ff9db0", O, 1.8);
-  const RAINBOW = ["#ee7a6e", "#f5a85a", "#f5d164", "#8fcf7c", "#7fb6e8", "#a99be0"];
-  function rainbowBands(p) {
-    const W = p.w * U, H = p.h * U, cx = W / 2, base = H + M / 2, RX = W * 0.46, RY = base - Math.max(100, Math.round((base - Math.min(RX * 1.35, base - 70)) / U) * U);
-    return RAINBOW.map((c, k) => {
-      const a = RX - k * 9, b = RY - k * 9, len = (Math.PI * (3 * (a + b) - Math.sqrt((3 * a + b) * (a + 3 * b)))) / 2;
-      return { c, d: `M${f1(cx - a)} ${f1(base)}A${f1(a)} ${f1(b)} 0 0 1 ${f1(cx + a)} ${f1(base)}`, len };
-    });
-  }
-  // the sun breaking through the glass, in the top corner
-  function sun(x, y) {
-    let s = `<g transform="translate(${x} ${y})">`;
-    for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4; s += `<path d="M${f1(Math.cos(a) * 30)} ${f1(Math.sin(a) * 30)}L${f1(Math.cos(a) * 42)} ${f1(Math.sin(a) * 42)}" stroke="${O}" stroke-width="7" stroke-linecap="round"/><path d="M${f1(Math.cos(a) * 30)} ${f1(Math.sin(a) * 30)}L${f1(Math.cos(a) * 42)} ${f1(Math.sin(a) * 42)}" stroke="#f9cf4f" stroke-width="3.4" stroke-linecap="round"/>`; }
-    s += `<circle r="24" fill="#f9cf4f" ${ol()}/><circle cx="-8" cy="-2" r="2.8" fill="#4a2f1c"/><circle cx="8" cy="-2" r="2.8" fill="#4a2f1c"/><path d="M-6 7Q0 12 6 7" fill="none" stroke="#4a2f1c" stroke-width="2.4" stroke-linecap="round"/>`;
-    return s + `</g>`;
-  }
-
   // the win card's picture: a turtle beside its lotus
   function thumb() {
     return `<svg viewBox="-70 -62 150 116" aria-hidden="true"><ellipse cx="4" cy="38" rx="68" ry="12" fill="${PAVE}" ${ol(2.6)}/>` +
@@ -378,5 +360,5 @@ window.ART = (function () {
     return `<svg viewBox="0 0 24 24" aria-hidden="true"><g transform="rotate(${ROT[dir]} 12 12)"><path d="M4.6 12h10.6" stroke="${O}" stroke-width="5.2" stroke-linecap="round"/><path d="M4.6 12h10.6" stroke="${CREAM}" stroke-width="2.2" stroke-linecap="round"/><path d="M14 6.6l6.2 5.4-6.2 5.4Z" fill="${CREAM}" ${ol(1.8)}/></g></svg>`;
   }
 
-  return { O, U, M, SNAILS: TURTLES, TURTLES, GRASS: PAVE, PAVE_GROUT, mark, marksOn, setMarks, snail: turtle, turtle, mat, mailbox, bloom, block, ground, frame, geometry, envelope, sparkle, heart, rainbowBands, sun, thumb, ornament, arrow, leaf, pothosLeaf, frond, tleaf, rngOf };
+  return { O, U, M, SNAILS: TURTLES, TURTLES, GRASS: PAVE, PAVE_GROUT, mark, marksOn, setMarks, snail: turtle, turtle, mat, mailbox, bloom, block, ground, frame, geometry, sparkle, heart, thumb, ornament, arrow, leaf, pothosLeaf, frond, tleaf, rngOf };
 })();

@@ -53,7 +53,6 @@ button { cursor: pointer; }
 
 /* ---------- board ---------- */
 #board-wrap { position: relative; width: min(100%, 560px, var(--fit-w, 100%)); min-width: min(100%, 160px); touch-action: none; perspective: 900px; }
-#board-wrap.winning { z-index: 6; }   /* the win: Camel pops up from the bottom of the screen, over the arrows and buttons */
 #board { display: block; width: 100%; height: auto; user-select: none; -webkit-user-select: none; overflow: visible; transform-origin: 50% 50%; }
 /* tipping the garden: a little lean the way it tilts (a tilt that moves nobody only nudges) */
 #board-wrap.tilt-left #board { animation: tilt-l 0.42s ease-out; } #board-wrap.tilt-right #board { animation: tilt-r 0.42s ease-out; }
@@ -87,11 +86,30 @@ button { cursor: pointer; }
 @keyframes ripple { 0%, 100% { transform: scale(0.7); } 50% { transform: scale(1.15); } }   /* solid: it only grows and shrinks */
 #board .hint-arrow { animation: hint-arrow 1.5s ease-in-out both; }
 @keyframes hint-arrow { 0% { opacity: 0; } 15%, 75% { opacity: 1; } 100% { opacity: 0; } }
-#board .sun-in { animation: sun-in 0.9s ease-out both; transform-box: fill-box; transform-origin: center; }
-@keyframes sun-in { from { transform: scale(0.2) rotate(-40deg); opacity: 0; } }
-#board .tw { animation: twinkle 1.2s ease-in-out both; transform-box: fill-box; transform-origin: center; }
-@keyframes twinkle { 0% { transform: scale(0); opacity: 0; } 40% { transform: scale(1.2); opacity: 1; } 100% { transform: scale(0.3); opacity: 0; } }
-#board .rainbow { transition: opacity 0.7s ease-in; } #board .rainbow.fade { opacity: 0; }
+/* the win show: turtles wiggle, pools glow and ripple along the channels, petals drift and fall (transforms and opacity only) */
+#board .sn-in.jig { animation: jig 0.9s ease-in-out both; }
+@keyframes jig { 0%, 100% { transform: rotate(0) scale(1); } 15% { transform: rotate(-9deg) scale(1.08); } 35% { transform: rotate(9deg) scale(1.08); } 55% { transform: rotate(-7deg) scale(1.05); } 75% { transform: rotate(5deg) scale(1.02); } }
+#board .sn-in.lift { animation: lift 0.8s ease-out both; }
+@keyframes lift { 0% { transform: scale(1); } 55% { transform: scale(1.2); } 100% { transform: scale(1.14); } }
+#board .lot { transform-box: fill-box; transform-origin: center; }
+#board .sn-in.jig .lot { animation: lot-open 0.9s ease-out both; }
+@keyframes lot-open { 0% { transform: scale(1); } 45% { transform: scale(1.25); } 100% { transform: scale(1.1); } }
+#board .sn-in.lift .lot { animation: lot-bloom 0.9s ease-out both; }
+@keyframes lot-bloom { 0% { transform: scale(1.1); } 100% { transform: scale(1.24); } }
+#board .w-halo { transform-box: fill-box; transform-origin: center; animation: w-halo 1.5s ease-out both; }
+#board .w-halo.big { animation-name: w-halo-big; animation-duration: 2.2s; }
+@keyframes w-halo { 0% { transform: scale(1); opacity: 0.6; } 100% { transform: scale(1.2); opacity: 0; } }
+@keyframes w-halo-big { 0% { transform: scale(1); opacity: 0.75; } 100% { transform: scale(1.32); opacity: 0; } }
+#board .w-ring { transform-box: fill-box; transform-origin: center; animation: w-ring 2.2s ease-out both; }
+@keyframes w-ring { 0% { transform: scale(0.95); opacity: 0.95; } 100% { transform: scale(4.6); opacity: 0; } }
+#board .w-link { animation: w-link 2.6s ease-in-out both; }
+@keyframes w-link { 0% { opacity: 0; } 35% { opacity: 0.7; } 100% { opacity: 0.3; } }
+#board .w-drift { transform-box: fill-box; transform-origin: center; animation: w-drift 4.5s ease-in-out infinite both; }
+@keyframes w-drift { 0% { transform: translate(0, 0) rotate(0) scale(0.5); opacity: 0; } 18%, 80% { opacity: 1; } 100% { transform: translate(var(--dx), var(--dy)) rotate(var(--r)) scale(1); opacity: 0; } }
+#board .w-petal { transform-box: fill-box; transform-origin: center; animation: w-petal 3s linear both; }
+@keyframes w-petal { 0% { transform: translate(0, 0) rotate(0); opacity: 0; } 8% { opacity: 1; } 50% { transform: translate(var(--sx), calc(var(--fall) * 0.5)) rotate(var(--r)); } 88% { opacity: 1; } 100% { transform: translate(calc(var(--sx) * -0.6), var(--fall)) rotate(calc(var(--r) * 2)); opacity: 0; } }
+#page-wall.breeze .amb-sway { animation: amb-breeze 2.3s ease-in-out infinite alternate; }
+@keyframes amb-breeze { from { transform: rotate(-4.2deg); } to { transform: rotate(4.2deg); } }
 
 .hint-slot { min-height: 30px; margin: -2px 0; width: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; }
 .hint-toast {

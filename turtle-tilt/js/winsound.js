@@ -1,9 +1,8 @@
-/* Turtle Tilt win sound: "The Postman's Round". Timed to the show: a bright little bell as each snail hops for joy, a
- * jaunty walking bass and a soft whistle as Camel the postman pops up, a paper whoosh and a mailbox "plip" for every
- * letter, a warm glass chord as the sun comes out, a harp-like run up and down the rainbow, and a swaying bell tune as
- * the snails sway together. WinSound.play(ctx, dest, gain, plan) plays it through WinFX (house/js/winfx.js) and returns
- * WinFX's handle, whose stop() fades it out quickly. plan: seconds, made by app.js (hops, camelIn, letters, camelOut,
- * sun, rainbow, sway, end). */
+/* Turtle Tilt win sound: "The Lotus Bloom". Timed to the show: a bright little bell as each turtle wiggles on its pool, a soft
+ * glass chord and a rising shimmer as the ripples link the pools, a gentle celesta tune while petals drift, and a harp-like
+ * run, a warm chord and a last bell as the turtles bloom under the petal shower. WinSound.play(ctx, dest, gain, plan) plays
+ * it through WinFX (house/js/winfx.js) and returns WinFX's handle, whose stop() fades it out quickly. plan: seconds, made by
+ * app.js (wig, link, drift, bloom, end). */
 window.WinSound = (function () {
   "use strict";
   const { N, INST } = window.WinFX;
@@ -47,24 +46,17 @@ window.WinSound = (function () {
   const PENTA = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6, N.C7];
 
   const draw = (plan) => (v) => {
-    // each snail hops: a bright little bell, climbing
-    plan.hops.forEach((t, i) => glock(v, t, PENTA[3 + i * 2], 0.04, 0.9));
-    // Camel pops up: a walking bass and a cheery whistled call
-    [N.C3, N.G3, N.A3, N.G3, N.F3, N.E3, N.D3, N.G3].forEach((f, k) => { const t = plan.camelIn + k * 0.32; if (t < plan.camelOut + 0.3) pluck(v, t, f, 0.06); });
-    whistle(v, plan.camelIn + 0.35, N.G5, 0.22, 0.03); whistle(v, plan.camelIn + 0.6, N.E5, 0.36, 0.03);
-    // every letter: a paper whoosh, then a "plip" into the mailbox and a note for its snail
-    plan.letters.forEach((t, i) => {
-      wash(v, { at: t, dur: 0.6, f: 1800, to: 3600, q: 1.4, vol: 0.022, attack: 0.08, rel: 0.3 });
-      v.tone({ at: t + 0.7, f: 900, to: 1400, glide: 0.04, dur: 0.08, vol: 0.05, type: "sine", lp: 4000, attack: 0.002 });
-      celesta(v, t + 0.72, [N.E6, N.G6, N.A6, N.C7][i % 4], 0.035, 1.1);
-    });
-    // the sun comes out: a warm glass chord
-    [N.F4, N.A4, N.C5, N.E5].forEach((f, k) => glass(v, plan.sun + k * 0.06, f, 2.2, 0.013));
-    // the rainbow: a harp-like run up, then down
-    for (let k = 0; k < 9; k++) celesta(v, plan.rainbow + k * 0.09, PENTA[k], 0.026, 0.8);
-    for (let k = 0; k < 5; k++) celesta(v, plan.rainbow + 0.95 + k * 0.11, PENTA[9 - k * 2], 0.022, 0.8);
-    // the snails sway: a gentle bell tune
-    [[N.G5, 0], [N.E5, 0.4], [N.A5, 0.8], [N.G5, 1.2]].forEach(([f, d]) => celesta(v, plan.sway + d, f, 0.034, 1.2));
+    // each turtle wiggles: a bright little bell, climbing
+    plan.wig.forEach((t, i) => glock(v, t, PENTA[3 + i * 2], 0.04, 0.9));
+    // the ripples link the pools: a warm glass chord and a soft rising shimmer
+    [N.F4, N.A4, N.C5, N.E5].forEach((f, k) => glass(v, plan.link + k * 0.08, f, 2.6, 0.013));
+    wash(v, { at: plan.link, dur: 1.6, f: 1500, to: 4200, q: 1.2, vol: 0.014, attack: 0.5, rel: 0.7 });
+    // petals drift: a gentle, wandering bell tune
+    [[N.G5, 0], [N.E5, 0.5], [N.A5, 1.0], [N.G5, 1.5], [N.D5, 2.0]].forEach(([f, d]) => celesta(v, plan.drift + d, f, 0.03, 1.2));
+    // the bloom: a harp-like run up, a warm chord, and a last bell
+    for (let k = 0; k < 10; k++) celesta(v, plan.bloom + k * 0.09, PENTA[k], 0.026, 0.9);
+    [N.C4, N.E4, N.G4, N.C5].forEach((f, k) => glass(v, plan.bloom + 0.3 + k * 0.05, f, 2.8, 0.014));
+    for (let k = 0; k < 5; k++) celesta(v, plan.bloom + 1.1 + k * 0.16, PENTA[9 - k * 2], 0.022, 0.9);
     rbell(v, plan.end - 0.1, N.C5, 0.04, 1.3);
   };
   return { play: (ctx, dest, gain, plan) => window.WinFX.play(ctx, dest, draw(plan), gain) };
