@@ -119,7 +119,7 @@ window.MR_ART = (() => {
     },
     // a glass sweet tube straight down (top in, bottom out), with brass collars and a wrapped sweet tied on
     stick() {
-      let s = `<rect x="-12" y="-46" width="24" height="92" fill="${C.glass}"/><rect x="5" y="-46" width="6" height="92" fill="${C.glassD}"/>` + L("M-12 -46V46M12 -46V46", O, 2.2);
+      let s = `<rect x="-12" y="-46" width="24" height="92" fill="${C.glass}"/><rect x="4" y="-46" width="8" height="92" fill="${C.glassD}"/>` + L("M-12 -46V46M12 -46V46", O, 2.2);
       s += collar(0, -36, true) + collar(0, 0, true) + collar(0, 36, true);
       s += L("M14 -16Q22 -14 24 -6", O, 1.6) + wrapped(30, -2, C.caramel, C.caramelD);
       return { svg: s, route: [[0, -46], [0, 46]] };
@@ -283,7 +283,13 @@ window.MR_ART = (() => {
   }
   // the little turn badge on a gap's corner
   const badge = (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})">${Ci(0, 0, 10, CREAM, 2.2)}<path d="M-4.8 1.7A5.2 5.2 0 1 1 1 5.2" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round"/><path d="M-7.3 -1.2L-4.8 2.7L-1.5 0" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-  // a big sweet jar the marbles fill: w wide, h tall, its top at y
+  // glass: a flat shaded side (the right, inside the outline) and, on a jar, one small pale curve at the top-left
+  // shoulder with a dot; no gleam streaks (the house rule)
+  function glassSide(body, x, top, h) {
+    const id = "gs" + (++mid);
+    return `<clipPath id="${id}"><path d="${body}"/></clipPath><rect x="${f1(x)}" y="${top}" width="40" height="${h + 4}" fill="${C.glassD}" clip-path="url(#${id})"/>`;
+  }
+  // a big jar the marbles fill: w wide, h tall, its top at y
   const JAR_W = 72, JAR_H = 74;
   // the lid wears the jar's colour, a darker shade of the marbles it wants; the rainbow jar's lid has every colour's band
   function bigJar(x, top, want) {
@@ -298,7 +304,8 @@ window.MR_ART = (() => {
       lid = R(x - 33, top - 8, 66, 15, c, 5.5, 2.4) + [-22, -11, 0, 11, 22].map((d) => Ci(x + d, top - 0.5, 2.2, CREAM, 0)).join("");
     }
     return {
-      back: `<ellipse cx="${x}" cy="${bot + 1}" rx="${w / 2 + 4}" ry="4.5" fill="${W.shadow}"/>` + P(body, C.glass) + `<rect x="${x + w / 2 - 14}" y="${top + 12}" width="8" height="${JAR_H - 24}" rx="4" fill="${C.glassD}"/>`,
+      back: `<ellipse cx="${x}" cy="${bot + 1}" rx="${w / 2 + 4}" ry="4.5" fill="${W.shadow}"/>` + P(body, C.glass) + glassSide(body, x + w / 2 - 17, top, JAR_H) +
+        `<path d="M${x - w / 2 + 8} ${top + 26}Q${x - w / 2 + 8} ${top + 14} ${x - w / 2 + 19} ${top + 14}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="${x - w / 2 + 8.5}" cy="${top + 33}" r="1.7" fill="#fff"/>`,
       front: P(body, "none") + `<g class="jar-lid" style="transform-origin:${x}px ${top}px">${lid}</g>`,
     };
   }
