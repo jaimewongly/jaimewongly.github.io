@@ -97,9 +97,11 @@
     else s += `<rect x="-7" y="27" width="14" height="5" rx="2" fill="${C.brassD}" stroke="${O}" stroke-width="1.8"/>`;
     s += `<circle cx="0" cy="10" r="13" fill="${C.cream}" stroke="${O}" stroke-width="2.2"/>`;
     const arrow = `<path d="M-7 -3.2H2V-8L10 0L2 8V3.2H-7Z" fill="${C.red}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
-    s += `<g class="crank" transform="translate(0 10) rotate(${down ? 90 : 0})">${arrow}</g>`;
+    const crank = `<g class="crank" transform="translate(0 10) rotate(${down ? 90 : 0})">${arrow}</g>`;
+    s += crank;
     const route = down ? [[-44, A.PY], [-4, A.PY], [0, 14], [0, 46]] : [[-44, A.PY], [44, A.PY]];
-    return mir ? { svg: `<g transform="scale(-1 1)">${s}</g>`, route: route.map(([x, y]) => [-x, y]) } : { svg: s, route };
+    // top: the arrow again, drawn over the marbles (drawBoard) so a marble waiting on the dial never hides it
+    return mir ? { svg: `<g transform="scale(-1 1)">${s}</g>`, top: `<g transform="scale(-1 1)">${crank}</g>`, route: route.map(([x, y]) => [-x, y]) } : { svg: s, top: crank, route };
   }
   // the brass elbow without its red valve wheel (Jaime: the floating pink circles served no purpose)
   function elbowPart(outS) {
@@ -123,7 +125,7 @@
     const p = cell.kind === "join" ? joinPart(cell.ins, inn || cell.ins[0]) : cell.kind === "trough" ? switchPart(cell.in, out) : cell.kind === "lolly" ? joinPart(cell.ins, cell.in) : cell.kind === "elbow" ? elbowPart(out) : cell.kind === "gum" ? gumPart(cell.in, out) : cell.kind === "hop" ? A.part("hop", out === "W" ? "E" : "W", out)
       : cell.kind === "sorter" ? A.part("sorter", "N", out, { side: cell.side, colour: cell.colour }) : A.part(cell.kind, cell.in, out);
     const x = G.cx(cell.c), y = G.cy(cell.r);
-    return { svg: p.svg, x, y, route: p.route.map(([px, py]) => [x + px * SC, y + py * SC]) };
+    return { svg: p.svg, top: p.top, x, y, route: p.route.map(([px, py]) => [x + px * SC, y + py * SC]) };
   }
   // which marbles are which colour: a sorting colour streams its glass marble; "other" (in a machine with a rainbow
   // jar) streams red, the glass colours this machine doesn't sort, and every special marble from the player's jar
@@ -192,12 +194,17 @@
     L.cells.forEach((c, i) => {
       const p = partAt(i, state[i]);
       parts += `<g class="part${c.gap ? " gap" : ""}" data-i="${i}" transform="translate(${f1(p.x)} ${f1(p.y)})"><g class="pbody"><g transform="scale(${f1(SC * 1000) / 1000})">${p.svg}</g></g>${c.gap ? `<rect class="hit" x="-50" y="-50" width="100" height="100" fill="transparent"/>` : ""}</g>`;
+      // the switch box's arrow over the marbles; a hidden copy of the part keeps its box (and so its swing and bounce)
+      // the same as the part's
+      if (p.top) ui += `<g class="part-top" data-i="${i}" transform="translate(${f1(p.x)} ${f1(p.y)})"><g class="pbody"><g transform="scale(${f1(SC * 1000) / 1000})"><g visibility="hidden">${p.svg}</g>${p.top}</g></g></g>`;
       if (c.gap) ui += A.badge(p.x + U / 2 - 13, p.y - U / 2 + 13);
     });
     $("parts").innerHTML = parts;
     $("ui").innerHTML = ui;
     drawJars();
   }
+  // a part's moving body, and its arrow on top if it has one
+  const bodies = (i) => [...document.querySelectorAll(`#parts .part[data-i="${i}"] .pbody, #ui .part-top[data-i="${i}"] .pbody`)];
   function drawJars() {
     let s = "";
     jarCols().forEach((c) => { jarIn[c].forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})">${A.marble(m.skin, m.spin, 8)}</g>`; }); });
@@ -368,8 +375,7 @@
     });
     hintGap = -1;
     drawBoard();
-    const g = $("parts").querySelector(`.part[data-i="${i}"] .pbody`);
-    if (g && !calm()) { g.classList.remove("swing"); void g.getBBox(); g.classList.add("swing"); }
+    if (!calm()) bodies(i).forEach((g) => { g.classList.remove("swing"); void g.getBBox(); g.classList.add("swing"); });
     SND.turn(1);
     hideHintBubble();
     if (S.fixed === 0 && allOk()) tip("That's it! Watch the marbles fill the jar.");
@@ -500,8 +506,7 @@
     // 2. a wave runs through the machine, from the sweet jar outwards: each part bounces with a rising note
     const order = L.cells.map((c, i) => i), t2 = 450 + cols.length * 380, gap = Math.min(200, 2200 / order.length);
     order.forEach((i, k) => later(t2 + k * gap, () => {
-      const g = $("parts").querySelector(`.part[data-i="${i}"] .pbody`);
-      if (g) { g.classList.remove("swing", "bounce"); void g.getBBox(); g.classList.add("bounce"); }
+      bodies(i).forEach((g) => { g.classList.remove("swing", "bounce"); void g.getBBox(); g.classList.add("bounce"); });
       SND.bell(k);
     }));
     const t3 = t2 + order.length * gap + 250;
@@ -509,7 +514,7 @@
     later(t3, () => { banner(); cols.forEach((c) => burst(G.cx(c), G.jarTop + 20, 16)); SND.sparkle(); SND.winTune(6, 0.2); });
     // 4. the finale: the parts sway, the jars hop, one big burst from the middle of the machine
     later(t3 + 1300, () => {
-      $("parts").querySelectorAll(".pbody").forEach((g) => g.classList.add("glad"));
+      document.querySelectorAll("#parts .pbody, #ui .pbody").forEach((g) => g.classList.add("glad"));
       $("jarMarbles").classList.add("hop");
       burst(G.bw / 2, G.bw / 2, 34); SND.star(); SND.unlock(0.15);
     });
