@@ -5,7 +5,7 @@
  *   STRATA_BOARD.groupAt(b, r, c)   -> [[r, c], ...] the group a tap there would crumble (empty: not a move)
  *   STRATA_BOARD.tap(b, r, c)       -> null, or { steps: [...], points, freed: [pieceIds], specials: [names] }
  *   STRATA_BOARD.hasMove(b), .left(b), .bonus(left), .fossilsLeft(b), .clone(b)
- *   test version (?juice=1): .opts.curve = "big" (steeper points), .rise(b, rnd, { special }) -> { over, moves, add },
+ *   the endless dig: .opts.curve = "big" (steeper points), .rise(b, rnd, { special }) -> { over, moves, add },
  *   .drop(b, piece, rnd) -> { r, c, cell } or null, .height(b)
  * A cell is null or { id, k (rock kind 0..4; -1 none), sp (special or ""), n (setting stone's taps left), piece }.
  *   rock: k >= 0. Specials on a rock: "gold" (x3), "fault" (every block of its rock crumbles), "fall" (a new row
@@ -108,7 +108,7 @@ window.STRATA_BOARD = (() => {
   const fossilsLeft = (b) => b.g.flat().filter((x) => x && x.sp === "fossil").map((x) => x.piece);
   // the end-of-layer bonus, by blocks left (Destructo's recipe)
   const bonus = (n) => (n === 0 ? 500 : n <= 4 ? 250 : n <= 9 ? 100 : n <= 15 ? 50 : 0);
-  // opts.curve "big" (the test version, ?juice=1): a steeper curve, so big groups pay off much more
+  // opts.curve "big" (the endless dig's, game.js sets it): a steeper curve, so big groups pay off much more
   const points = (n) => (opts.curve === "big" ? 10 * (n - 1) * (n - 1) : n * (n - 1) * 5);
 
   // blocks fall; fossils on the bottom row are freed; repeat; then empty columns close up to the left
@@ -203,7 +203,7 @@ window.STRATA_BOARD = (() => {
     return { steps, points: pts, freed, specials, size, chain };
   }
 
-  // ---------- the test version's endless dig (?juice=1) ----------
+  // ---------- the endless dig ----------
   // rise: a fresh row of rock comes up at the bottom and pushes the cliff up one row (you are digging down). If any
   // column is already full to the top, the cliff caves in instead ({ over: true }, nothing moves). The new row leans
   // on its neighbours and the rock above (so it makes groups), and may hold one special from the difficulty's pool.
@@ -237,7 +237,7 @@ window.STRATA_BOARD = (() => {
     const [r, c] = ok[Math.floor(R0() * ok.length)], x = cell({ sp: "fossil", piece });
     b.g[r][c] = x; return { r, c, cell: x };
   }
-  // the tallest column, in rows (for the test version's "near the top" warning)
+  // the tallest column, in rows (for the "near the top" warning)
   const height = (b) => { let h = 0; for (let c = 0; c < b.C; c++) for (let r = 0; r < b.R; r++) if (b.g[r][c]) { h = Math.max(h, b.R - r); break; } return h; };
 
   const clone = (b) => JSON.parse(JSON.stringify(b));

@@ -5,27 +5,27 @@
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#84b5cf">
   <title>Strata · crumble the cliff, free the fossils</title>
-  <meta name="description" content="Strata: tap groups of matching rock to crumble a cliff, dig down through the Ice Age, Cretaceous, Jurassic, Triassic and Permian, and free fossil pieces to rebuild dinosaurs and other prehistoric creatures for the museum.">
+  <meta name="description" content="Strata: tap groups of matching rock to crumble a cliff that keeps rising from below, dig ever deeper through the Ice Age, Cretaceous, Jurassic, Triassic and Permian, and free fossil pieces to rebuild dinosaurs and other prehistoric creatures for the museum.">
   <meta property="og:type" content="website">
   <meta property="og:title" content="Strata · crumble the cliff, free the fossils">
   <meta property="og:description" content="Tap groups of matching rock, dig down through the ages and free fossils to rebuild prehistoric skeletons.">
   <meta property="og:url" content="https://jaimewongly.github.io/strata/">
-  <meta property="og:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=2">
+  <meta property="og:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=3">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
   <meta name="twitter:title" content="Strata · crumble the cliff, free the fossils">
-  <meta name="twitter:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=2">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/strata/og-image.jpg?v=3">
   <meta name="twitter:description" content="Tap groups of matching rock, dig down through the ages and free fossils to rebuild prehistoric skeletons.">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261231juice">
+  <link rel="stylesheet" href="css/style.css?v=20261231endless">
   <link rel="icon" id="favicon" href="data:,">
 </head>
-<body data-bg="iceage" data-era="iceage">
+<body data-bg="iceage" data-era="iceage" class="juice">
   <div class="scene" id="scene" aria-hidden="true"></div>
   <header class="hf">
     <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
@@ -42,6 +42,7 @@
     <div class="era" id="era">
       <div class="era-top"><b id="eraName">Ice Age</b><span id="eraAgo"></span></div>
       <div class="era-bot"><span id="eraLayer"></span><span class="era-score">Score <b id="score">0</b></span></div>
+      <div class="gauge" id="gauge" role="img" aria-label=""><i></i></div>
     </div>
     <div class="cliff" id="cliff">
       <div class="board" id="board" role="grid" aria-label="The cliff" tabindex="0"></div>
@@ -53,9 +54,12 @@
       <span class="run" id="run" hidden><i id="runIc"></i><span>Dig run</span><b id="runN"></b></span>
       <span class="rowchip" id="rowChip" hidden><span>New row</span><b id="rowN"></b></span>
     </div>
+    <div class="tools" id="tools"><button class="btn" id="newBtn">New dig</button></div>
   </main>
 
   <div class="layer-card" id="layerCard" hidden><b id="lcTitle"></b><span id="lcLine"></span><span id="lcBonus"></span></div>
+  <!-- a new era: a small card over the era sign, never in the way of a tap -->
+  <div class="era-card" id="eraCard" hidden aria-live="polite"><b id="ecTitle"></b><span id="ecLine"></span></div>
 
   <!-- the win card (no friends on it) -->
   <div class="win" id="win" hidden>
@@ -72,16 +76,16 @@
   <button class="btn primary back-card" id="backCard" hidden>Keep digging</button>
   <div class="win-host" id="winHost" hidden></div>
 
-  <!-- the test version (?juice=1): the end of an endless dig -->
+  <!-- the end of a dig: the rock reached the top -->
   <div class="win end" id="end" hidden>
     <div class="win-card end-card" role="dialog" aria-labelledby="endTitle">
       <h2 id="endTitle">The cliff caved in</h2>
       <p class="win-fact" id="endDepth"></p>
       <p class="win-era" id="endFinds"></p>
       <p class="end-score" id="endScore"></p>
-      <div id="zoneWrap"><div class="opt-label">Start the next dig at</div><div class="zones" id="zones" role="radiogroup" aria-label="Start the next dig at"></div></div>
-      <p class="win-count" id="zoneNote">Dig deeper to start later digs further down.</p>
+      <div id="zoneWrap"><div class="opt-label">Start the next dig at</div><div class="zones" id="zones" aria-label="Start the next dig at"></div></div>
       <button class="btn primary" id="againBtn">Dig again</button>
+      <p class="win-count" id="zoneNote">Dig deeper to start later digs further down.</p>
     </div>
   </div>
 
@@ -104,21 +108,31 @@
     <form method="dialog"><button class="btn primary">Back to the dig</button></form>
   </dialog>
 
+  <!-- New dig: start a fresh cliff at any era reached so far -->
+  <dialog id="newDig" class="sheet" aria-labelledby="ndTitle">
+    <h2 id="ndTitle">New dig</h2>
+    <div id="ndPick"><div class="opt-label">Start at</div><div class="zones" id="ndZones"></div><p class="win-count" id="ndNote"></p></div>
+    <div id="ndAsk" hidden><p class="nd-ask" id="ndAskLine"></p><div class="win-btns"><button class="btn" id="ndNo" type="button">Keep digging</button><button class="btn primary" id="ndYes" type="button"></button></div></div>
+    <form method="dialog" id="ndCancel"><button class="btn">Back to the dig</button></form>
+  </dialog>
+
   <dialog id="help" class="sheet" aria-labelledby="helpTitle">
     <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
-    <p class="juice-note" id="juiceNote" hidden><b>You are trying the new feel.</b> The dig is endless: a new row of rock rises from below every few taps (the chip under the cliff counts down), and the dig ends when the rock reaches the top. The era changes as you dig deeper, and a new dig can start at any era you have reached. Press and hold a group to see its size and points: big groups score much more. Dig the cliff down to the dashed bedrock line for a Clean cliff jackpot. Settings, Try the new feel, switches back.</p>
     <div class="how" id="how" aria-hidden="true"></div>
     <ol class="rules">
-      <li><b>Tap 2 or more touching rocks of the same kind</b> to crumble them. A <b>crystal</b> joins every group touching it, any kind, into one big crumble. The rock above falls down, and empty columns close up. Bigger groups score much more.</li>
-      <li><b>Dig runs:</b> crumble 5 or more blocks at once, tap after tap, and the run grows: every tap in a run earns extra points. A small tap ends it. Specials caught in a crumble set each other off in a <b>chain reaction</b>.</li>
+      <li><b>Tap 2 or more touching rocks of the same kind</b> to crumble them. The rock above falls down, and empty columns close up. Press and hold a group to see its size and points: bigger groups score much more.</li>
+      <li><b>The dig never stops:</b> every few taps a new row of rock rises from below and pushes the cliff up (the chip under the cliff counts down). When the rock reaches the top, the cliff caves in and the dig is over.</li>
+      <li><b>Dig deeper:</b> every row that rises is a metre down. Every 25 m you reach a new era, from the Ice Age down through the Cretaceous, the Jurassic and the Triassic to the Permian. The bar under the era sign fills up as the next one gets near. Your cliff stays just as it is and takes on the new era's rocks.</li>
+      <li><b>Clean cliff:</b> dig every block down below the dashed bedrock line for a big jackpot.</li>
+      <li><b>Dig runs:</b> crumble 5 or more blocks at once, tap after tap, and the run grows: every tap in a run earns extra points. A small tap ends it. A <b>crystal</b> joins every group touching it, any kind, into one big crumble. Specials caught in a crumble set each other off in a <b>chain reaction</b>.</li>
       <li><b>Special stones:</b> a <b>gold seam</b> scores 3 times. A <b>fault line</b> crumbles every block of its rock. A <b>rockfall</b> drops a new row in at the top. A <b>thunder stone</b>, tapped by itself, breaks the 8 blocks round it, even ironstone. A <b>setting stone</b> must crumble before its count runs out, or it sets into ironstone.</li>
-      <li><b>Free the fossils:</b> clear the rock under a fossil until it reaches the <b>bottom</b> of the cliff. It flies into your fossil book.</li>
-      <li>When no group is left, you <b>dig down</b> to the next layer, through the Ice Age, the Cretaceous, the Jurassic, the Triassic and the Permian: each era is a new place with its own kinds of rock. Fewer rocks left over earns a bonus. A fossil still stuck comes down with you. Below the Permian, a fresh cliff starts at the top.</li>
+      <li><b>Free the fossils:</b> a fossil drops onto the cliff now and then. Clear the rock under it until it reaches the <b>bottom</b> of the cliff, and it flies into your fossil book. Each era has its own creatures.</li>
+      <li><b>New dig</b> (under the cliff) starts a fresh cliff at the top, or at any era you have reached.</li>
       <li>Find every piece of a creature to rebuild its skeleton for the museum's Dinosaur Hall.</li>
     </ol>
     <h3>Special rocks</h3>
     <ul class="specials" id="specials"></ul>
-    <p class="small-print">No timer and no game over: dig at your own pace.</p>
+    <p class="small-print">No timer: the rows rise with your taps, so take as long as you like over each one.</p>
     <form method="dialog"><button class="btn primary">Let's dig</button></form>
   </dialog>
 
@@ -133,8 +147,6 @@
       <button data-bg="bone" role="radio" aria-checked="false">Bone wall</button>
     </div>
     <button class="cb-sw" id="marksBtn" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button>
-    <button class="cb-sw" id="juiceBtn" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Try the new feel (a test version)</button>
-    <button class="btn" id="newBtn">Start a fresh cliff</button>
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
@@ -151,10 +163,10 @@
   <script src="js/bones-7.js?v=20261230final"></script>
   <script src="js/bones-8.js?v=20261230final"></script>
   <script src="js/creatures.js?v=20261230final"></script>
-  <script src="js/scene.js?v=20261231juiced"></script>
-  <script src="js/board.js?v=20261231juiceb"></script>
+  <script src="js/scene.js?v=20261231endlessd"></script>
+  <script src="js/board.js?v=20261231endlessb"></script>
   <script src="js/win.js?v=20261230d"></script>
-  <script src="js/game.js?v=20261231juicec"></script>
+  <script src="js/game.js?v=20261231endlessc"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

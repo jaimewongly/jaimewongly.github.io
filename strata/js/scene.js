@@ -5,7 +5,7 @@
  *   STRATA_SCENE.rocks(era?)          -> [{ id, name, face, lip, k }] an era's five rocks in kind order (default: setEra's)
  *   STRATA_SCENE.setEra(id)           -> the era the board is drawn in; .ERA_ROCKS every era's rocks
  *   STRATA_SCENE.block(cell, era?)    -> an <svg> string (40 x 40) for a board cell
- *   STRATA_SCENE.setJuice(on)         -> the test version's bolder rocks (?juice=1)
+ *   STRATA_SCENE.setJuice(on)         -> the bold rocks (on by default since 2026-12-31; off: the first, softer set)
  *   STRATA_SCENE.setMarks(on), .marks() -> the colour-blind marks (cozy.colour-marks), a corner shape per rock kind
  *   STRATA_SCENE.backdrop(id, W, H, z) -> the full-screen scene <svg> behind the page (an era id | "amber" | "bone")
  *   STRATA_SCENE.BACKDROPS, .special(name) (a picture for How to play), .ornament(), .favicon(), .museumIcon() */
@@ -44,7 +44,7 @@ window.STRATA_SCENE = (() => {
     // the deepest and darkest: dark shales, with one pale rock salt
     permian: R5([["salt", "rock salt", "#d8c4b0"], ["greyshale", "grey shale", "#969aa0"], ["copper", "copper shale", "#4a786b"], ["plum", "plum shale", "#6a4a66"], ["blackshale", "black shale", "#24242a"]]),
   };
-  // the test version (?juice=1): bolder rocks. Each kind a clearly different hue AND lightness in every era (about
+  // the bold rocks (the endless dig's, 2026-12-31; once a test version). Each kind a clearly different hue AND lightness in every era (about
   // 40+ apart in Lab, twice the old gap), still the era's own palette, and a bolder texture per kind (the same five
   // patterns, thicker and darker, no shine strokes) so groups read at a glance, colour-blind too.
   const TEXJ = [
@@ -63,7 +63,7 @@ window.STRATA_SCENE = (() => {
     triassic: R5J([["gypsum", "gypsum", "#f7e4cc"], ["orangesand", "orange sandstone", "#f59634"], ["greenmud", "green mudstone", "#79a656"], ["redsand", "red sandstone", "#cc2f22"], ["maroon", "maroon shale", "#4c1830"]]),
     permian: R5J([["salt", "rock salt", "#efdcc6"], ["greyshale", "grey shale", "#93a8c0"], ["copper", "copper shale", "#2e9278"], ["plum", "plum shale", "#9a4c9a"], ["blackshale", "black shale", "#1e1e2a"]]),
   };
-  let juice = false;
+  let juice = true;
   const setJuice = (on) => { juice = !!on; return juice; };
   let ERA = "iceage";
   const rocks = (era) => { const set = juice ? ERA_ROCKS_J : ERA_ROCKS; return set[era || ERA] || set.iceage; };

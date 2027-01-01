@@ -81,7 +81,7 @@ R = {
     'spider-solitaire': {"keep": "#board"},
     'spot-of-tea': {},
     'stained-glass': {"zoom": 0.65, "zoomOn": "#board"},
-    'strata': {"go": ["js:(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __strata.bg('eras'); let q = 11; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; __strata.fresh(); await __strata.taps(1); document.querySelectorAll('.tip, .hint, .pts, .hand, .hot, .crack, .run, .find').forEach(e => e.remove()); })()", "wait:1500"], "keep": "#cliff", "drop": ".hint, .tip, .find"},
+    'strata': {"go": ["js:(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __strata.bg('eras'); let q = 11; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; __strata.fresh(); await __strata.rise(3); await __strata.taps(1); document.querySelectorAll('.tip, .hint, .pts, .hand, .hot, .crack, .run, .find').forEach(e => e.remove()); })()", "wait:1500"], "keep": "#cliff", "drop": ".hint, .tip, .find"},
     'stuffy-sort': {"keep": "#stage"},
     'sunny-stacks': {"compose": 1, "go": ["t:^Play"], "flat": [0, 0.7]},
     'sweet-sleuth': {"compose": 1, "bcrop": [0, 0, 0.2, 0]},

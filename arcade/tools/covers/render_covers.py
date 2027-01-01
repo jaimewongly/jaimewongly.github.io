@@ -51,9 +51,10 @@ GAME_BOARDS = {
     "double-bubble": ("double-bubble/", """(() => { document.querySelectorAll('.how, .toast').forEach(e => e.hidden = true); return true; })()""",
      """(() => { const a = document.getElementById('board').getBoundingClientRect(); return [a.left - 3, a.top - 3, a.width + 6, a.height + 6]; })()""",
      """localStorage.setItem('fins-frosting-v1', JSON.stringify({ settings: { theme: 'fish', best: 0, sound: false, found: { fish: 11, cupcake: 11 } }, state: { tiles: [{"level":1,"r":0,"c":3},{"level":1,"r":1,"c":0},{"level":2,"r":1,"c":2},{"level":2,"r":2,"c":0},{"level":3,"r":2,"c":1},{"level":4,"r":2,"c":2},{"level":5,"r":2,"c":3},{"level":9,"r":3,"c":0},{"level":8,"r":3,"c":1},{"level":7,"r":3,"c":2},{"level":6,"r":3,"c":3}], score: 5120, won: true, keepGoing: true }, history: [] }))"""),
-    # Strata (2026-12-30): a fresh Medium cliff in the Ice Age's frosty rocks, one crumble in (fossil pieces and specials)
-    "strata": ("strata/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __strata.bg('eras'); let q = +(new URLSearchParams(location.search).get('seed') || 11); Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; __strata.fresh(); await __strata.taps(1);
-      document.querySelectorAll('.tip, .hint, .pts, .hand, .hot, .crack, .run, .find').forEach(e => e.remove()); return true; })()""",
+    # Strata (2026-12-30; the endless dig 2026-12-31): a fresh Medium dig in the Ice Age's bold rocks with three rows risen,
+    # one crumble in (a fossil, specials and the dashed bedrock line)
+    "strata": ("strata/", """(async () => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __strata.bg('eras'); let q = +(new URLSearchParams(location.search).get('seed') || 11); Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; __strata.fresh(); await __strata.rise(3); await __strata.taps(1);
+      document.querySelectorAll('.tip, .hint, .pts, .hand, .hot, .crack, .run, .find, .rowchip, .era-card, .gout, .gprev').forEach(e => e.remove()); return true; })()""",
      """(() => { const r = document.getElementById('cliff').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
     # Fish Tanks (glow-up 3, 2026-12-31): an 8x8 Easy board mid-solve (seven tanks filled, a few Air marks, three to go) on
     # the pale butter wall, and the walnut shelf with the fern, net, flake tin, lit tank and air pump lifted up under the
