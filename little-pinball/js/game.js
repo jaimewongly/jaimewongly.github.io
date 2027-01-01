@@ -54,6 +54,10 @@
     table.style.width = w + 'px'; table.style.height = h + 'px';
     cv.style.width = w + 'px'; cv.style.height = h + 'px';
     cv.width = Math.round(D.VIEW.w * scale * dpr); cv.height = Math.round(D.VIEW.h * scale * dpr);
+    // iPad: room at the sides for the carousel poles (style.css .fair); phones never have room, so never show them
+    const side = (r.width - w) / 2;
+    stage.style.setProperty('--pb-w', w + 'px'); stage.style.setProperty('--pb-h', h + 'px'); stage.style.setProperty('--pb-side', side.toFixed(1) + 'px');
+    stage.classList.toggle('roomy', side >= 110);
     $('say').style.fontSize = Math.max(9.5, 13 * scale).toFixed(1) + 'px';   // the helper line grows and shrinks with the table
     if (ready) D.buildStill(T, scale * dpr);
   }
