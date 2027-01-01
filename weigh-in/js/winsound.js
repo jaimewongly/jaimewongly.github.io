@@ -1,7 +1,7 @@
 /* Best in Show win sound: "County Fair", a warm crowd and a little brass, timed to the show: a soft wooden step as each
  * thing joins the line-up (a few polite claps with each), the crowd warming up as the champion takes the stage, a short
  * cheerful fairground "ta-da" as the prize goes on with the applause swelling under it, one or two light "woo" cheers,
- * and the applause fading away (about 2 s of it at full). Everything is synthesized: claps are many short randomised
+ * and the applause fading away (about 2 s of it at full). Everything is synthesized: claps are a dense wash of short randomised
  * noise bursts, the fanfare is a few filtered saw-wave horns.
  * WinSound.play(ctx, dest, gain, plan) plays it through WinFX (house/js/winfx.js); WinSound.chime(...) is the small
  * version for the win card. plan: seconds, from js/app.js (beats: one per arrival, champAt, prizeAt, end). */
@@ -10,17 +10,24 @@ window.WinSound = (function () {
   const { N } = window.WinFX;
   const rnd = (a, b) => a + Math.random() * (b - a);
   const step = (v, at) => { v.noise({ at, f: 1800, dur: 0.03, vol: 0.016, q: 2, attack: 0.001 }); v.noise({ at, f: 420, filter: "lowpass", dur: 0.05, vol: 0.02, q: 0.7, attack: 0.002 }); };
-  // one hand clap: a tiny band of noise with a sharp start; a little room on some so the crowd has depth
-  const clap = (v, at, vol) => v.noise({ at, f: rnd(1300, 2900), dur: rnd(0.014, 0.034), vol, q: rnd(0.6, 1.4), attack: 0.001, wet: Math.random() < 0.4 ? 0.3 : 0 });
-  // applause from t0 to t1: claps per second rise to a peak at `peak` then fall away; peak loudness `vol`
-  function applause(v, t0, peak, t1, vol, rate) {
-    const dens = (t) => (t < peak ? (t - t0) / (peak - t0) : Math.max(0, 1 - (t - peak) / (t1 - peak)));
-    for (let t = t0; t < t1; t += 0.012) {
-      const d = dens(t);
-      if (Math.random() < d * d * rate * 0.012 + d * rate * 0.004) clap(v, t + rnd(0, 0.012), vol * (0.3 + 0.7 * d) * rnd(0.4, 1));
+  // one hand clap: a very short band-passed noise burst, each with its own centre pitch and Q so no two match
+  const clap = (v, at, vol) => v.noise({ at, f: rnd(1000, 3500), dur: rnd(0.008, 0.025), vol, q: rnd(0.7, 2.4), attack: 0.0008, wet: Math.random() < 0.3 ? 0.15 : 0 });
+  // applause from t0 to t1: a dense wash. Claps arrive at random (a Poisson crowd) at up to `peak` per second, the rate
+  // swelling in smoothly to the peak moment `pk` and tailing off by t1; each clap has its own random gain (and now and
+  // then a quick double clap); under them a soft continuous filtered-noise bed stands for the crowd.
+  function applause(v, t0, pk, t1, vol, peakRate) {
+    const env = (t) => (t < pk ? Math.sin(((t - t0) / (pk - t0)) * Math.PI / 2) : Math.pow(Math.cos(((t - pk) / (t1 - pk)) * Math.PI / 2), 2));
+    let t = t0;
+    while (t < t1) {
+      const d = env(t);
+      t += -Math.log(1 - Math.random()) / Math.max(4, peakRate * d);   // random gaps, shorter as the crowd warms up
+      if (t >= t1) break;
+      const g = vol * (0.25 + 0.75 * d) * Math.pow(Math.random(), 1.6);
+      clap(v, t, g);
+      if (Math.random() < 0.15) clap(v, t + rnd(0.012, 0.03), g * 0.7);
     }
-    // the soft roar underneath the individual claps
-    v.noise({ at: t0, f: 1700, dur: t1 - t0, vol: vol * 0.22, q: 0.4, attack: (peak - t0) * 0.9, wet: 0.25 });
+    const bed = (f, q, k) => v.noise({ at: t0, f, dur: t1 - t0, vol: vol * k, q, attack: (pk - t0) * 0.95, wet: 0.2 });
+    bed(1500, 0.35, 1.6); bed(2800, 0.5, 0.8);
   }
   // a fairground horn: two slightly detuned saws through a warm low-pass, with a brass-like swell in the attack
   function horn(v, at, f, dur, vol) {
@@ -47,20 +54,21 @@ window.WinSound = (function () {
     // the line-up: a wooden step each, with a few polite claps from the onlookers
     plan.beats.forEach((t, i) => {
       step(v, t - 0.08);
-      for (let k = 0; k < 2 + (i % 2); k++) clap(v, t + rnd(0, 0.25), 0.012);
+      applause(v, t, t + 0.22, t + 0.6, 0.008, 14);
     });
     // the champion takes the stage: the crowd warms up and swells to the prize
-    applause(v, plan.champAt - 0.15, plan.prizeAt + 0.5, plan.prizeAt + 2.3, 0.07, 110);
+    applause(v, plan.champAt - 0.15, plan.prizeAt + 0.5, plan.prizeAt + 2.3, 0.1, 55);
     // the prize goes on: the fanfare, then a couple of cheers
     fanfare(v, plan.prizeAt, true);
     woo(v, plan.prizeAt + 0.75, 430, 0.02);
     woo(v, plan.prizeAt + 1.15, 520, 0.016);
   };
   // the win card's small version: a quick ta-da and a short burst of hands
-  const drawChime = (v) => { fanfare(v, 0, false); applause(v, 0.1, 0.5, 1.4, 0.04, 90); };
+  const drawChime = (v) => { fanfare(v, 0, false); applause(v, 0.1, 0.5, 1.4, 0.07, 45); };
   const api = window.WinFX.play;
   return {
     play: (ctx, dest, gain, plan) => api(ctx, dest, draw(plan), gain),
     chime: (ctx, dest, gain) => api(ctx, dest, drawChime, gain),
+    applause: (ctx, dest, gain, t0, pk, t1, vol, rate) => api(ctx, dest, (v) => applause(v, t0, pk, t1, vol, rate), gain),
   };
 })();
