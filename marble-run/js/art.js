@@ -188,6 +188,80 @@ window.MR_ART = (() => {
   // where the marbles heap up in the horn's mouth (for the hopper's own drawing, before mirroring)
   const HEAP = [[-20, -36], [-7, -37], [6, -37], [19, -36], [-13, -45], [0, -46], [13, -45]];
 
+  // ---------------------------------------------------------------- the travelling show wagon (2026-12-31)
+  // The machine is built into the open side of a painted fairground wagon (Jaime's pick, "Cream & cherry"): an ivory
+  // painted body (no wood grain) with thin gold pinstripe panels and gold scrollwork at the corners, a cherry awning
+  // with cream and cherry scallops, a row of small warm marquee bulbs, a brass-and-glass carnival lamp at each corner
+  // (not paper), strings of little pennants, a painted name plate, and two big spoked wheels. The board inside is a dark
+  // calm plum so every marble colour stands out. The meadow at dusk around it is the page's backdrop (game.js).
+  const W = {
+    body: "#f6e6cc", bodyD: "#efd9b8", trim: "#c8424f", gold: "#e2b65c", goldD: "#c4973f", board: "#3d2b4f", boardLine: "#4d3a61",
+    socket: "#4a3760", socketLine: "#f3d2da", band: "#c8424f", scA: "#c8424f", scB: "#fff4e0", wheel: "#c8424f", hub: "#f6e6cc",
+    shadow: "#241830", lamp: "#ffe3a0", bulb: "#ffe9b0", flags: ["#c8424f", "#e2b65c", "#fff4e0"],
+    sky: ["#a996cf", "#cdb8df", "#f4cdb6"], far: "#b3a3cc", tent: "#c6b1d3", grass: ["#93cc6e", "#7dbd5a"], tuft: "#64a546", star: "#fff3c8",
+  };
+  C.board = W.board; C.boardLine = W.boardLine; C.socket = W.socket; C.socketLine = W.socketLine;
+  function wheel(x, y, r) {
+    let s = "";
+    for (let k = 0; k < 10; k++) { const a = (k * Math.PI) / 5; s += `M${f1(x)} ${f1(y)}L${f1(x + Math.cos(a) * (r - 6))} ${f1(y + Math.sin(a) * (r - 6))}`; }
+    return Ci(x, y, r, W.wheel, 3) + Ci(x, y, r - 6, W.hub, 2) + `<path d="${s}" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="${s}" stroke="${W.gold}" stroke-width="1.8" stroke-linecap="round"/>` + Ci(x, y, 8, C.brass, 2.4) + Ci(x, y, 2.4, O, 0);
+  }
+  // a small carnival lamp: a brass cap and base around a round glass globe with a warm light (no paper)
+  function lamp(x, y) {
+    return L(`M${x} ${y}V${y + 7}`, O, 2.4) + P(`M${x - 6} ${y + 12}L${x - 3} ${y + 7}H${x + 3}L${x + 6} ${y + 12}Z`, C.brass, 2) +
+      Ci(x, y + 20, 8.5, W.lamp, 2.2) + Ci(x, y + 20, 3.4, "#fff6d6", 0) + R(x - 5.5, y + 27, 11, 5, C.brassD, 2, 2) + Ci(x, y + 35, 2, C.brass, 1.6);
+  }
+  // gold scrollwork: a flat curl with a leaf, drawn for the top-left corner and mirrored (sx, sy = 1 or -1)
+  function scroll(x, y, sx, sy) {
+    const d = "M0 0C10 0 16 6 16 13C16 19 11 22 7 20C3 18 4 12 8 12M0 0C0 10 6 16 13 16";
+    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${sx} ${sy})"><path d="${d}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${W.gold}" stroke-width="2.4" stroke-linecap="round"/>` +
+      P("M2 2Q9 3 10 8Q4 8 2 2Z", W.gold, 1.6) + `</g>`;
+  }
+  // a string of little pennants from a to b, sagging
+  function flags(a, b, n, sag) {
+    const c = [(a[0] + b[0]) / 2 + sag[0], (a[1] + b[1]) / 2 + sag[1]], pt = (t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+    let s = L(`M${f1(a[0])} ${f1(a[1])}Q${f1(c[0])} ${f1(c[1])} ${f1(b[0])} ${f1(b[1])}`, O, 1.6);
+    for (let k = 1; k <= n; k++) {
+      const p = pt(k / (n + 1)), q = pt((k + 0.35) / (n + 1)), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, fl = ny < 0 ? -1 : 1;
+      s += P(`M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}L${f1((p[0] + q[0]) / 2 + nx * fl * 9)} ${f1((p[1] + q[1]) / 2 + ny * fl * 9)}Z`, W.flags[k % 3], 1.5);
+    }
+    return s;
+  }
+  // grass tufts and tiny flowers in the meadow around a wheel
+  function tufts(x, y) {
+    let s = "";
+    [[-44, 0], [-30, 3], [30, 2], [46, -1]].forEach(([dx, dy], k) => { const X = x + dx, Y = y + dy; s += P(`M${X - 10} ${Y}Q${X - 9} ${Y - 9} ${X - 7} ${Y - 14}Q${X - 4} ${Y - 7} ${X - 2} ${Y - 5}Q${X - 1} ${Y - 13} ${X + 1} ${Y - 19}Q${X + 3} ${Y - 10} ${X + 4} ${Y - 6}Q${X + 6} ${Y - 11} ${X + 9} ${Y - 14}Q${X + 9} ${Y - 7} ${X + 10} ${Y}Z`, W.tuft, 1.6); if (k % 2) s += L(`M${X + 13} ${Y}V${Y - 13}`, "#5e8a4f", 1.6) + [0, 72, 144, 216, 288].map((a) => Ci(X + 13 + 3.4 * Math.cos(a * Math.PI / 180), Y - 15 + 3.4 * Math.sin(a * Math.PI / 180), 2.6, CREAM, 1.2)).join("") + Ci(X + 13, Y - 15, 2, "#f2b84b", 1); });
+    return s;
+  }
+  // the wagon around the board (w wide); the board's dark panel runs down behind the jars to the sill
+  const BASE = 22;   // the painted panel below the sill, where the name plate sits
+  function wagon(w, H, sill) {
+    let s = "";
+    const bot = H + BASE, wy = bot + 2, wr = 34;
+    [w * 0.19, w * 0.81].forEach((x) => { s += R(x - 5, bot - 14, 10, 22, C.brassD, 3, 2) + wheel(x, wy, wr) + tufts(x, wy + wr + 2); });
+    s += `<rect x="-6" y="-1" width="${w + 12}" height="${bot + 6}" rx="18" fill="${W.shadow}" opacity=".35"/>` + R(-6, -6, w + 12, bot + 6, W.body, 18, 3);
+    s += `<rect x="0" y="0" width="${w}" height="${bot - 6}" rx="13" fill="none" stroke="${W.gold}" stroke-width="1.8"/>`;
+    s += R(11, 11, w - 22, sill - 11, W.board, 12, 2.4) + `<rect x="17" y="17" width="${w - 34}" height="${sill - 23}" rx="8" fill="none" stroke="${W.boardLine}" stroke-width="1.6"/>`;
+    // the lower panel: two painted side panels with gold pinstripes, and the name plate in the middle
+    const py = sill + 6, ph = bot - sill - 14, nw = Math.min(190, w * 0.46), nx = w / 2 - nw / 2, side = nx - 30;
+    [20, w - 20 - side].forEach((x) => { s += R(x, py, side, ph, W.bodyD, 5, 1.8) + `<rect x="${f1(x + 4)}" y="${f1(py + 4)}" width="${f1(side - 8)}" height="${f1(ph - 8)}" rx="3" fill="none" stroke="${W.gold}" stroke-width="1.4"/>`; });
+    s += R(nx, py - 2, nw, ph + 4, W.gold, 7, 2.2) + R(nx + 4, py + 2, nw - 8, ph - 4, "#fff4e0", 5, 1.6) +
+      `<text x="${w / 2}" y="${f1(py + ph / 2 + 6.5)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="18" font-weight="600" fill="${W.trim}">The Marble Show</text>`;
+    s += scroll(-1, bot - 7, 1, -1) + scroll(w + 1, bot - 7, -1, -1) + scroll(nx - 6, py + ph / 2 - 6, -1, 1) + scroll(nx + nw + 6, py + ph / 2 - 6, 1, 1);
+    // the awning: a band with marquee bulbs, a row of scallops over the top of the board, a lamp at each corner and a
+    // string of pennants down each side
+    const x0 = -16, x1 = w + 16, m = Math.round((x1 - x0) / 38), sw = (x1 - x0) / m;
+    s += flags([x0 + 2, -14], [-6, 120], 4, [-9, 2]) + flags([x1 - 2, -14], [w + 6, 120], 4, [9, 2]);
+    s += R(x0, -38, x1 - x0, 26, W.band, 9, 3);
+    for (let k = 0; k < m; k++) s += `<path d="M${f1(x0 + k * sw)} -14a${f1(sw / 2)} ${f1(sw / 2.2)} 0 0 0 ${f1(sw)} 0Z" fill="${k % 2 ? W.scB : W.scA}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    const nb = Math.round((x1 - x0 - 24) / 19);
+    for (let k = 0; k <= nb; k++) s += Ci(x0 + 12 + (k * (x1 - x0 - 24)) / nb, -25, 3.6, W.bulb, 1.6);
+    s += lamp(4, -6) + lamp(w - 4, -6);
+    return s;
+  }
+  // the red pennant on the title sign
+  const pennant = () => L("M-7 11V-10", O, 2.6) + P("M-6 -10L10 -5L-6 1Z", "#e0566a", 2.2) + Ci(-7, -11, 2.2, C.brass, 1.4);
+
   // ---------------------------------------------------------------- the board, the gap sockets, the jars
   function frame(w, h) {
     return `<rect x="2" y="5" width="${w - 4}" height="${h - 4}" rx="20" fill="#1a1126"/>` + R(2, 2, w - 4, h - 4, C.brass, 20, 3) +
@@ -219,7 +293,7 @@ window.MR_ART = (() => {
       lid = R(x - 33, top - 8, 66, 15, c, 5.5, 2.4) + [-22, -11, 0, 11, 22].map((d) => Ci(x + d, top - 0.5, 2.2, CREAM, 0)).join("");
     }
     return {
-      back: `<ellipse cx="${x}" cy="${bot + 1}" rx="${w / 2 + 4}" ry="4.5" fill="#1a1126"/>` + P(body, C.glass) + `<rect x="${x + w / 2 - 14}" y="${top + 12}" width="8" height="${JAR_H - 24}" rx="4" fill="${C.glassD}"/>`,
+      back: `<ellipse cx="${x}" cy="${bot + 1}" rx="${w / 2 + 4}" ry="4.5" fill="${W.shadow}"/>` + P(body, C.glass) + `<rect x="${x + w / 2 - 14}" y="${top + 12}" width="8" height="${JAR_H - 24}" rx="4" fill="${C.glassD}"/>`,
       front: P(body, "none") + `<g class="jar-lid" style="transform-origin:${x}px ${top}px">${lid}</g>`,
     };
   }
@@ -229,13 +303,14 @@ window.MR_ART = (() => {
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) out.push([x - 25.5 + c * 17 + (r % 2 ? 1.6 : -1.6), bot - 12 - r * 16.4]);
     return out;
   }
-  // the slim cream ledge the jars stand on, with a lollipop pot and two wrapped sweets at the ends
-  // the slim shelf under the jars; its little lollipop pot and wrapped sweets only sit where no jar is (free = [left, right])
+  // the wagon's sill under the jars: a little pot of cream daisies sits where no jar is (free = [left, right])
   function ledge(w, y, free = [true, true]) {
-    let s = R(2, y, w - 4, 11, "#f6e2c8", 4, 2.6) + L(`M10 ${y + 4}H${w - 10}`, "#e8cfae", 1.4);
-    const lx = 22, ly = y;
-    if (free[0]) s += [[-7, C.rose], [0, C.caramel], [7, C.red]].map(([d, c], k) => stick(`M${lx + d} ${ly - 24}V${ly - 42 - k * 3}`) + Ci(lx + d, ly - 46 - k * 3, 7, c, 2)).join("") + R(lx - 12, ly - 26, 24, 26, C.glass, 5, 2.2);
-    if (free[1]) s += wrapped(w - 34, ly - 7, C.caramel, C.caramelD) + wrapped(w - 18, ly - 15, C.red, C.redD);
+    const pot = (x) => [[-8, -30], [0, -38], [8, -31]].map(([dx, dy]) => L(`M${x} ${y - 20}Q${x + dx * 0.4} ${y + dy / 2} ${x + dx} ${y + dy}`, "#5e8a4f", 2.4)).join("") +
+      [[-8, -30], [0, -38], [8, -31]].map(([dx, dy]) => [0, 72, 144, 216, 288].map((a) => Ci(x + dx + 4.2 * Math.cos(a * Math.PI / 180), y + dy + 4.2 * Math.sin(a * Math.PI / 180), 3.2, CREAM, 1.4)).join("") + Ci(x + dx, y + dy, 2.6, "#f2b84b", 1.4)).join("") +
+      P(`M${x - 12} ${y - 22}H${x + 12}L${x + 9} ${y}H${x - 9}Z`, "#d9825b", 2.2) + R(x - 14, y - 25, 28, 6, "#e89a72", 2.5, 2);
+    let s = "";
+    if (free[0]) s += pot(34);
+    if (free[1]) s += pot(w - 34);
     return s;
   }
 
@@ -252,5 +327,5 @@ window.MR_ART = (() => {
     return `<svg viewBox="-36 -42 84 84">${PARTS.sorter("N", "E", "blue").svg}</svg>`;
   }
 
-  return { O, C, COLS, PY, MARBLES, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon, rail };
+  return { O, C, W, COLS, PY, MARBLES, wagon, pennant, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon, rail };
 })();

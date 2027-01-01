@@ -13,10 +13,16 @@ colour tips back out and you keep playing. A machine is done when every jar is f
 (TIME / BEST per difficulty); only Hint lights up a part. Jaime's playtest of the three test ideas (2026-12-31): trace
 the colours and shared pieces "very good"; "no broken bit" (every part in a socket) was out.
 
-- **Look** (Jaime's picks from the mocks, 2026-12-31): plum-on-plum wall (#2f2140, a darker band low down, soft round
-  sweets, no stripes), a plum board (#4a3457) in a BRASS frame (#e2b65c), cream and cherry sweets, a slim cream ledge
-  with a lollipop pot and wrapped sweets. No buddy in the game (Blueberry is on the arcade cover only). Flat fills, the
-  house outline, no shine streaks.
+- **Look** (the travelling show wagon, Jaime's pick 2026-12-31, "Cream & cherry"; before it: a plum sweet factory at
+  night): the machine is built into the open side of an ivory painted wagon (no wood grain) with thin gold pinstripe
+  panels, gold scrollwork, a cherry awning with cream and cherry scallops and a row of warm marquee bulbs, a small
+  brass-and-glass carnival lamp at each corner (never paper lanterns), strings of little pennants, a "The Marble Show"
+  name plate and two big spoked wheels (`A.wagon`, colours in `A.W`). The board inside is a dark calm plum so every
+  marble colour pops. The backdrop is a dusk meadow painted by `paintBackdrop()` in game.js: a soft purple sky with a
+  few stars, a warm glow, quiet far hills and tent tops, fresh green hills with the grass line at the wagon's sill
+  wherever the board lands (so it fits every screen). Tufts and daisies by the wheels; a daisy pot on the sill where no
+  jar is. The title sign's ornament is a red pennant (left). No buddy in the game. Flat fills, the house outline, no
+  shine streaks, no stripes.
 - **Parts** (`js/art.js` PARTS, drawn in an 88 x 92 box, mirrored for the other way round; game.js draws the
   endless-game versions of a few): the brass horn (hopper, heaped with marbles), plain brass rails
   with small ruby clamps (they replaced the candy canes), a wrapper **funnel** (one, two or three

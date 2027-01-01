@@ -181,8 +181,8 @@
   // ---------------------------------------------------------------- drawing
   function drawBoard() {
     const svg = $("board");
-    svg.setAttribute("viewBox", `0 0 ${G.bw} ${G.H}`);
-    let back = A.frame(G.bw, G.bw);
+    svg.setAttribute("viewBox", `-24 -42 ${G.bw + 48} ${G.H + 108}`);
+    let back = A.wagon(G.bw, G.H, G.ledgeY);
     // a chute from each way out of the bottom row down into its jar
     jarCols().forEach((c) => { const x = G.cx(c); back += `<path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.O}" stroke-width="20.4"/><path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.C.brass}" stroke-width="16"/>` +
       `<path d="M${x - 16} ${G.jarTop - 20}H${x + 16}L${x + 9} ${G.jarTop - 4}H${x - 9}Z" fill="${A.C.brassL}" stroke="${A.O}" stroke-width="2" stroke-linejoin="round"/>`; });
@@ -203,7 +203,31 @@
     $("parts").innerHTML = parts;
     $("ui").innerHTML = ui;
     drawJars();
+    paintBackdrop();
   }
+  // the meadow behind the wagon: a sky, soft clouds, and the grass line at the wagon's sill wherever the board lands on
+  // the screen (so it fits every size: phones, the small phone, iPad, sideways)
+  const svgUrl = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
+  function paintBackdrop() {
+    const svg = $("board"), m = svg.getScreenCTM && svg.getScreenCTM();
+    if (!m || !G) return;
+    const pt = svg.createSVGPoint(); pt.x = 0; pt.y = G.ledgeY;
+    const gy = Math.round(pt.matrixTransform(m).y), W = A.W, H = innerHeight;
+    const hills = svgUrl(1200, 90, `<path d="M0 90V52Q160 10 330 40Q480 64 640 30Q820 -4 980 36Q1100 60 1200 44V90Z" fill="${W.grass[0]}"/><path d="M0 90V70Q240 46 470 66Q700 84 900 58Q1060 40 1200 62V90Z" fill="${W.grass[1]}"/>`);
+    // far off, very quiet: soft lilac hills and the tops of a few show tents
+    const tent = (x, y, r) => `<path d="M${x - r} ${y}L${x} ${y - r * 0.9}L${x + r} ${y}Z" fill="${W.tent}"/><path d="M${x} ${y - r * 0.9}V${y - r * 1.3}" stroke="${W.tent}" stroke-width="2"/><path d="M${x} ${y - r * 1.3}L${x + 8} ${y - r * 1.2}L${x} ${y - r * 1.1}Z" fill="${W.tent}"/>`;
+    const far = svgUrl(1200, 110, `<path d="M0 110V70Q140 40 300 62Q460 82 600 52Q760 24 920 58Q1060 80 1200 60V110Z" fill="${W.far}"/>` + tent(210, 64, 26) + tent(262, 66, 18) + tent(780, 50, 30) + tent(1010, 68, 20));
+    // a few small stars in the dusk sky
+    const stars = svgUrl(700, 240, [[40, 30, 1], [160, 80, 0.7], [250, 24, 0.8], [380, 60, 1], [470, 18, 0.6], [560, 96, 0.8], [640, 40, 1], [100, 150, 0.6], [320, 140, 0.7], [600, 170, 0.6]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="${W.star}"/>`).join(""));
+    const b = document.body.style, g = gy - 40;
+    b.backgroundColor = W.grass[1];
+    b.backgroundImage = [stars, hills, far, `linear-gradient(${W.sky[0]}, ${W.sky[1]} ${Math.round(g * 0.6)}px, ${W.sky[2]} ${g - 20}px, ${W.grass[1]} ${g}px)`].join(",");
+    b.backgroundRepeat = "repeat-x, repeat-x, repeat-x, no-repeat";
+    b.backgroundSize = "700px 240px, 1200px 90px, 1200px 110px, 100% 100%";
+    b.backgroundPosition = `center ${Math.round(Math.max(0, g * 0.08))}px, center ${gy - 100}px, 30% ${gy - 150}px, 0 0`;
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = W.sky[0];
+  }
+  addEventListener("resize", () => requestAnimationFrame(paintBackdrop));
   // a part's moving body, and its arrow on top if it has one
   const bodies = (i) => [...document.querySelectorAll(`#parts .part[data-i="${i}"] .pbody, #ui .part-top[data-i="${i}"] .pbody`)];
   function drawJars() {
@@ -598,7 +622,6 @@
     if (!marbleOpen(m)) { SND.nope(); toast(`Finish ${m.at - doneCount()} more machine${m.at - doneCount() === 1 ? "" : "s"} for this one`); return; }
     S.marble = m.id; save(); SND.pick();
     $("jarGrid").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === m.id)));
-    $("plateOrn").innerHTML = `<svg viewBox="-11 -11 22 22">${A.marble(S.marble, 0, 10)}</svg>`;
   });
   ["jarX", "jarOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("jarBack"))));
 
@@ -658,7 +681,8 @@
   addEventListener("pagehide", () => { if (board && mode === "play") board.t = clock.sec; save(); });
 
   // ---------------------------------------------------------------- start
-  $("plateOrn").innerHTML = `<svg viewBox="-11 -11 22 22">${A.marble(S.marble, 0, 10)}</svg>`;
+  $("plateOrn").innerHTML = `<svg viewBox="-12 -13 24 26">${A.pennant()}</svg>`;
+  document.querySelector("#partShadow feDropShadow").setAttribute("flood-color", A.W.shadow);
   $("jarArt").innerHTML = A.jar(["ruby", "g-blue", "g-pink", "g-green", "g-plum"]);
   const bankOf = (n) => { const d = n <= 8 ? "easy" : n <= 16 ? "medium" : "hard", b = BANK[d] || []; return b[(n - 1) % Math.max(1, b.length)]; };
   const qm = /[?&]machine=(\d+)/.exec(location.search), qd = /[?&]diff=(easy|medium|hard)/.exec(location.search);
