@@ -82,13 +82,13 @@ window.SND = (() => {
   // each juice bubbles at its own pitch; a mix sits between its two
   const PITCH = { red: 330, yellow: 440, blue: 262, orange: 392, green: 349, purple: 294, brown: 220 };
   let lastBubble = 0;
-  // ---- the music: a sunny lap-steel tune (Hawaiian feel), in C at 102 bpm with a lilting swing.
-  // A lap-steel lead that glides into every note (frequency ramps), with a slow swell, a long release, a gentle wide
+  // ---- the music: a sunny lap-steel tune (Hawaiian feel), in C at 124 bpm with a light, bouncy swing.
+  // A lap-steel lead that glides into every note (frequency ramps), with a quick swell, a shorter release, a gentle wide
   // vibrato and a soft echo; under it a ukulele strum, a relaxed bass on 1 and 3 and a light shaker. Sweet
   // major-6 / major-7 chords; A, B, A sections loop seamlessly. Notes are scheduled a little ahead by one 200 ms timer
   // into their own bus at half the effects' level.
   const music = (() => {
-    const BEAT = 60 / 102, BAR = BEAT * 4, MUSIC_VOL = 0.5, SW = 0.62;   // SW: where the swung off-beat eighth lands
+    const BEAT = 60 / 124, BAR = BEAT * 4, MUSIC_VOL = 0.5, SW = 0.57;   // SW: where the swung off-beat eighth lands
     const m = (n) => 440 * Math.pow(2, (n - 69) / 12);
     const CH = {   // ukulele voicing, bass root and fifth
       C6: [[60, 64, 67, 69], 36, 43], Am7: [[57, 60, 64, 67], 45, 40], Dm7: [[62, 65, 69, 72], 38, 45], G7: [[59, 62, 65, 67], 43, 38],
@@ -121,15 +121,15 @@ window.SND = (() => {
       const from = prev && Math.abs(Math.log2(prev / f)) < 1 ? prev : f * 0.94; prev = f;
       const g = c.createGain(), fl = c.createBiquadFilter(), l = c.createOscillator(), lg = c.createGain();
       fl.type = "lowpass"; fl.frequency.value = 1500; fl.Q.value = 0.7;
-      l.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.011, t + Math.min(len, 0.6));   // vibrato blooms in
-      const end = t + len + 0.55;
+      l.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.011, t + Math.min(len, 0.4));   // vibrato blooms in
+      const end = t + len + 0.3;
       for (const [type, v] of [["triangle", 1], ["sawtooth", 0.35]]) {
         const o = c.createOscillator(); o.type = type;
-        o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.11);
+        o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.08);
         l.connect(lg).connect(o.frequency);
         const og = c.createGain(); og.gain.value = v; o.connect(og).connect(fl); o.start(t); o.stop(end + 0.05);
       }
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.09);
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.045);
       g.gain.setValueAtTime(0.13, t + len * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, end);
       fl.connect(g); out(c); g.connect(echo);
       l.start(t); l.stop(end + 0.05);
@@ -150,7 +150,7 @@ window.SND = (() => {
         pluck(c, m(root), t0, 0.34, BEAT * 1.6, "triangle", 500); pluck(c, m(fifth), t0 + 2 * BEAT, 0.28, BEAT * 1.6, "triangle", 500);
         for (const [b, dir, v] of STRUM) {
           const notes = dir > 0 ? uke : uke.slice().reverse();
-          notes.forEach((n, i) => pluck(c, m(n), t0 + b * BEAT + i * 0.014, v, 0.34, "triangle", 3200));
+          notes.forEach((n, i) => pluck(c, m(n), t0 + b * BEAT + i * 0.011, v * 1.15, 0.2, "triangle", 4400));
         }
         for (let b = 0; b < 4; b++) { shake(c, t0 + b * BEAT, 0.05); shake(c, t0 + (b + SW) * BEAT, 0.03); }
         mel.forEach(([n, b, l]) => steel(c, m(n), t0 + b * BEAT, l * BEAT * 0.92));

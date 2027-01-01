@@ -126,19 +126,30 @@
     born.forEach((b, n) => { G.wet[n] = 1; G.wetAt[n] = G.tick; G.par[n] = b.par; G.entry[n] = b.entry; });
     // colours (and sludge) move one tube per step too, so a mix or a swap creeps downstream. What a tap can't
     // actually reach is dropped, so an old colour can't linger in a loop.
+    // Mixing is per connected network (Jaime's rule): every tube joined to one another is one network, and its colour
+    // is every flavour any tap pours into it, blended. Where two juices touch at all, the whole network is the blend.
     const allow = reach(prune()), col = new Uint8Array(NCH), yk = new Uint8Array(NCH);
+    const net = networks();
     for (let id = 0; id < NCH; id++) {
       if (!G.wet[id]) continue;
-      let m = 0, y = T(...cell(id).slice(0, 2)).sludge ? 1 : 0;
-      G.par[id].forEach((p) => { if (p < 0) m |= BIT[G.taps[-1 - p]]; else { m |= G.col[p]; y |= G.yuck[p]; } });
-      m &= allow.col[id]; if (!m) m = allow.col[id];
-      col[id] = m; yk[id] = y & allow.yuck[id];
-      if (born.has(id) && !sample) sample = NAME[m];
+      let y = T(...cell(id).slice(0, 2)).sludge ? 1 : 0;
+      G.par[id].forEach((p) => { if (p >= 0) y |= G.yuck[p]; });
+      col[id] = net[id]; yk[id] = y & allow.yuck[id];
+      if (born.has(id) && !sample) sample = NAME[net[id]];
     }
     const same = born.size === 0 && col.every((v, i) => v === G.col[i]) && yk.every((v, i) => v === G.yuck[i]) && links === G.par.reduce((a, p) => a + p.length, 0);
     G.col = col; G.yuck = yk; G.tick++;
     if (sample) G.sample = sample;
     return !same;
+  }
+  // colour mask of each wet tube's whole network: union-find over the wet links, OR of the taps feeding any member
+  function networks() {
+    const up = Array.from({ length: NCH }, (_, i) => i), find = (i) => { while (up[i] !== i) { up[i] = up[up[i]]; i = up[i]; } return i; };
+    for (let id = 0; id < NCH; id++) if (G.wet[id]) G.par[id].forEach((p) => { if (p >= 0 && G.wet[p]) up[find(p)] = find(id); });
+    const m = new Uint8Array(NCH), out = new Uint8Array(NCH);
+    for (let id = 0; id < NCH; id++) if (G.wet[id]) G.par[id].forEach((p) => { if (p < 0) m[find(id)] |= BIT[G.taps[-1 - p]]; });
+    for (let id = 0; id < NCH; id++) if (G.wet[id]) out[id] = m[find(id)];
+    return out;
   }
   // Instant flow: run the step-by-step flow until nothing changes, so a joined path fills at once but mixing still
   // follows where the juices meet (what's upstream of the meeting stays its own colour).
