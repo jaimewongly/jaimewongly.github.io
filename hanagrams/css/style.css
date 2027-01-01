@@ -256,3 +256,9 @@ button { cursor: pointer; }
    instead of snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
 .hs-strip { justify-content: center; gap: 4px 8px; }
 .hs-strip .hs-clock { margin-left: 0; }
+/* the strip never changes height (2026-12-31 jumpfix): on phones it is always two fixed rows (pills, then the clock),
+   so the clock's digits growing can't flip it between one row and two and shove the board about 30px */
+@media (max-width: 440px) {
+  .hs-strip { min-height: 56px; align-content: center; flex-wrap: wrap; }
+  .hs-strip .hs-left { flex: 1 0 100%; justify-content: center; }
+}
