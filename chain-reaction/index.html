@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#262860">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-title" content="Chain Reaction">
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+  <title>Chain Reaction · a fireworks chain puzzle</title>
+  <meta name="description" content="Chain Reaction: load every mortar with the right shell so one match sets off them all in a single chain, then watch the whole sky light up.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Chain Reaction · a fireworks chain puzzle">
+  <meta property="og:description" content="Load every mortar so one match lights them all, then watch the sky go up.">
+  <meta property="og:url" content="https://jaimewongly.github.io/chain-reaction/">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <style>
+    .hf { --hf-title: #d9463c; --hf-shadow: #2a2358; }
+    .hf .hf-orn { left: -18px; top: -16px; width: 36px; height: 36px; }
+  </style>
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
+  <link rel="stylesheet" href="css/style.css?v=20270101engine">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23262860'/%3E%3Cg stroke='%23ffcf4a' stroke-width='3' stroke-linecap='round'%3E%3Cpath d='M20 8v8M20 24v8M8 20h8M24 20h8'/%3E%3C/g%3E%3Ccircle cx='20' cy='20' r='4' fill='%23e8554b'/%3E%3C/svg%3E">
+</head>
+<body>
+  <canvas id="bg" aria-hidden="true"></canvas>
+  <div id="app">
+    <header class="hf">
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play" title="How to play">?</button></div>
+      <h1 class="hf-plate"><span class="hf-name">Chain Reaction</span><span class="hf-tag">a fireworks chain puzzle</span><span class="hf-orn" aria-hidden="true"><svg viewBox="0 0 36 36"><g stroke="#7a4e32" stroke-width="2.4" stroke-linecap="round"><path d="M18 4v8" stroke="#e8554b"/><path d="M18 24v8" stroke="#27c0ae"/><path d="M4 18h8" stroke="#ffcf4a"/><path d="M24 18h8" stroke="#f27aac"/></g><circle cx="18" cy="18" r="4.5" fill="#ffcf4a" stroke="#7a4e32" stroke-width="2.2"/></svg></span></h1>
+      <div class="hf-side hf-r"><button class="hf-btn" id="set-btn" aria-label="Settings" title="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
+    </header>
+
+    <div class="pickers">
+      <div class="seg" id="size-seg" role="radiogroup" aria-label="Board size">
+        <button data-size="small" role="radio">Small</button>
+        <button data-size="big" role="radio">Big</button>
+      </div>
+      <div class="diff-row">
+        <button class="pill primary hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+        <div class="seg" id="diff-seg" role="radiogroup" aria-label="Difficulty">
+          <button data-diff="easy" role="radio">Easy</button>
+          <button data-diff="medium" role="radio">Medium</button>
+          <button data-diff="hard" role="radio">Hard</button>
+        </div>
+      </div>
+    </div>
+    <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="diff-chip"></span><span class="hs-chip" id="left-chip" aria-live="polite"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
+
+    <main id="stage">
+      <canvas id="board" aria-label="Chain Reaction board"></canvas>
+      <div class="loading" id="loading" hidden>Lighting the fuses…</div>
+    </main>
+
+    <section id="tray" aria-label="Shell tray"></section>
+    <p id="tip" aria-live="polite"></p>
+    <nav class="tools">
+      <button class="pill" id="undo-btn">Undo</button>
+      <button class="pill" id="hint-btn">Hint</button>
+      <button class="pill" id="restart-btn">Restart</button>
+    </nav>
+  </div>
+  <canvas id="fx" aria-hidden="true"></canvas>
+  <div class="skip-chip" id="skip" hidden>Tap to skip</div>
+
+  <div class="modal" id="win" hidden>
+    <div class="card" role="dialog" aria-labelledby="win-title">
+      <canvas id="win-pic" width="300" height="200" aria-hidden="true"></canvas>
+      <h2 id="win-title">Every mortar lit!</h2>
+      <p id="win-info"></p>
+      <p id="win-best" hidden></p>
+      <div class="card-btns"><button class="pill" id="admire-btn">Admire it</button><button class="pill primary" id="win-new-btn">New puzzle</button></div>
+    </div>
+  </div>
+
+  <dialog id="ask" class="sheet ask">
+    <p id="ask-text"></p>
+    <div class="ask-btns"><button class="pill" id="ask-no">Keep playing</button><button class="pill primary" id="ask-yes">Yes</button></div>
+  </dialog>
+
+  <dialog id="help" class="sheet">
+    <h2>How to play</h2>
+    <ul class="rules">
+      <li>Tap a <b>shell</b> in the tray, then tap a <b>mortar</b> to load it. Tap a loaded shell to take it back. The tray holds exactly one shell for every mortar.</li>
+      <li>The <b>match</b> under the board lights the first mortar. Every loaded mortar that a burst reaches fires in turn. Light them all in one chain and the show begins.</li>
+      <li>Nothing goes off while you place shells. Each one just shows where its sparks would land, and mortars the chain reaches get a gold outline.</li>
+    </ul>
+    <div class="how-shells" id="how-shells"></div>
+    <p class="small-print">Clouds stop sparks. Every puzzle has a single answer and can be worked out without guessing.</p>
+    <form method="dialog"><button class="pill primary">Let's light them</button></form>
+  </dialog>
+
+  <dialog id="settings" class="sheet">
+    <h2>Settings</h2>
+    <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Thumps, crackles and bright little notes.</small></span></label>
+    <form method="dialog"><button class="pill primary">Done</button></form>
+  </dialog>
+
+  <script src="../house/js/house-kit.js?v=20261231fixb"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="../house/js/house-clock.js?v=20261230bestb"></script>
+  <script src="js/gen.js?v=20270101engine"></script>
+  <script src="js/art.js?v=20270101engine"></script>
+  <script src="js/sound.js?v=20270101engine"></script>
+  <script src="js/game.js?v=20270101engine"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>
