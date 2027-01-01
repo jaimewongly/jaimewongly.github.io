@@ -1,7 +1,9 @@
 /* Cozy Arcade town: New Year's Eve fireworks (Jaime, 2026-12-30).
  * By the device's own clock, from 5pm on Dec 31 (sunset; Jaime 2026-12-31) on until 2am on Jan 1, every year: the town sky turns night
  * (town-season.js S.nye) and gentle flat fireworks burst over the town, one or two at a time every few seconds.
- * A tap on empty sky launches one (with a soft "pof" if the town's sound is on). At midnight a bigger finale of about
+ * A tap on empty sky launches one. Sound (town-sound.js TOWN_SOUND.firework; only while the town's sound is on): a soft
+ * whoosh as a rocket climbs and a warm boom with a light crackle as it bursts; the town's own fireworks sound only
+ * after a first tap (softer), the finale's big ones boom deeper and roll on. At midnight a bigger finale of about
  * 20 seconds, then back to the gentle pace; from midnight a small "Happy New Year!" banner hangs in the sky.
  *
  * House flat style: flat colour sparks, no gradients, glow or screen flashes (photosensitivity), never pure white.
@@ -82,7 +84,10 @@
     const tx = x != null ? x : geo.width * (0.1 + R() * 0.8);
     const ty = y != null ? y : geo.y0 + R() * (geo.y1 - geo.y0);
     const sx = tx + (R() - 0.5) * 30 * k;
-    rockets.push({ x: sx, y: geo.hills, tx, ty, t: 0, dur: 0.75 + R() * 0.35, big: !!big, tapped: !!tapped, col: pick(COLS) });
+    const r = { x: sx, y: geo.hills, tx, ty, t: 0, dur: 0.75 + R() * 0.35, big: !!big, tapped: !!tapped, col: pick(COLS) };
+    rockets.push(r);
+    // the whoosh: always for a tapped one; the town's own only now and then in the busy finale
+    if (tapped || !(performance.now() < finaleUntil) || R() < 0.35) fwSound("up", { dur: r.dur, tap: r.tapped });
     kick();
   }
   function burst(r) {
@@ -102,8 +107,9 @@
       const a = R() * Math.PI * 2, s = speed * (0.25 + R() * 0.25);
       add(Math.cos(a) * s, Math.sin(a) * s, c2, life * 0.7, 1.5 * Math.min(1.4, k));
     }
-    if (r.tapped && window.TOWN_SOUND && window.TOWN_SOUND.isOn()) try { window.TOWN_SOUND.play("firework"); } catch (e) { /* fine */ }
+    fwSound("boom", { big: r.big, tap: r.tapped });
   }
+  const fwSound = (part, o) => { const T = window.TOWN_SOUND; if (T && T.firework) try { T.firework(part, o); } catch (e) { /* sound is a nice-to-have */ } };
   function kick() { if (!raf) { last = performance.now(); raf = requestAnimationFrame(frame); } }
   function frame(now) {
     raf = 0;

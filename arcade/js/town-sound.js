@@ -142,13 +142,33 @@
   // ---------- the sounds ----------
   // the door: one soft, short ting as the door opens, the same in every place, so the town sounds like one town
   const door = (v, f) => v.bell({ f: f || N.E6, vol: 0.035, parts: INST.chime, len: 0.3, wet: 0.25 });
-  const SOUNDS = {
-    // New Year's Eve (js/town-nye.js): a soft, low "pof" of a tapped firework, then a few tiny sparkles. Never loud
-    firework: (v) => {
-      v.noise({ at: 0, f: 520, to: 260, q: 1.1, dur: 0.22, vol: 0.06, attack: 0.008, filter: "lowpass", wet: 0.3 });
-      v.tone({ at: 0, f: 150, to: 70, dur: 0.16, vol: 0.05, type: "sine", attack: 0.006 });
-      [N.E6, N.B6, N.G6].forEach((f, i) => v.bell({ at: 0.12 + i * 0.06 + v.rnd() * 0.03, f, vol: 0.014, parts: INST.chime, len: 0.35, wet: 0.5 }));
+  // ---------- New Year's Eve fireworks (js/town-nye.js; Jaime 2026-12-31: "they totally should" have sound) ----------
+  // up: a soft rising whoosh with a faint whistle inside, as long as the rocket's climb. boom: a warm, round thump
+  // (the low sine for big speakers, a low-mid body and soft lowpass rumble that phone speakers carry), then a light
+  // scatter of tiny crackles. o.p varies the pitch a little per burst; o.big (the finale's and the last bouquet's)
+  // booms deeper and longer and rolls on with two softer echoes. Nothing bright or sharp: never louder than a place.
+  const FW = {
+    up(v, o) {
+      const d = Math.max(0.5, Math.min(1.3, o.dur || 0.9)), p = o.p || 1;
+      v.noise({ at: 0, f: 650 * p, to: 2100 * p, glide: d, q: 2.2, dur: d, vol: 0.11, attack: d * 0.45, wet: 0.25 });
+      v.tone({ at: 0.05, f: 880 * p, to: 1500 * p, glide: d * 0.9, dur: d * 0.85, vol: 0.012, attack: d * 0.4, vib: [7, 14], lp: 2400 });
     },
+    boom(v, o) {
+      const p = o.p || 1, big = !!o.big, L = big ? 1.5 : 1;
+      v.tone({ at: 0, f: 120 * p, to: 48 * p, glide: 0.35 * L, dur: 0.55 * L, vol: 0.09, attack: 0.005 });
+      v.tone({ at: 0, f: 230 * p, to: 95 * p, glide: 0.2, dur: 0.3 * L, vol: 0.12, type: "triangle", attack: 0.004, lp: 800 });
+      v.noise({ at: 0, f: 1300 * p, to: 180, glide: 0.5 * L, q: 0.7, dur: 0.75 * L, vol: 0.21, attack: 0.006, filter: "lowpass", wet: 0.55 });
+      if (big) [0.22, 0.5].forEach((at, i) => v.noise({ at: at + v.rnd() * 0.08, f: 700 * p, to: 140, glide: 0.6, q: 0.7, dur: 0.8, vol: 0.07 / (i + 1), attack: 0.05, filter: "lowpass", wet: 0.7 }));
+      if (o.crackle !== false) {
+        const n = (big ? 14 : 9) + Math.floor(v.rnd() * 5);
+        for (let i = 0; i < n; i++) v.noise({ at: 0.2 + v.rnd() * (big ? 1.1 : 0.75), f: 2600 + v.rnd() * 2400, q: 1.4, dur: 0.018 + v.rnd() * 0.02, vol: 0.02 + v.rnd() * 0.014, attack: 0.002, wet: 0.35 });
+      }
+    },
+  };
+  const SOUNDS = {
+    // New Year's Eve (js/town-nye.js, FW above): a burst's warm boom and crackle, and a launch's whoosh
+    firework: (v) => FW.boom(v, {}),
+    fireworkUp: (v) => FW.up(v, { dur: 0.9 }),
     // the castle: a tiny fanfare, soft and round (muted brass)
     castle: (v) => {
       door(v, N.G6);
@@ -262,6 +282,7 @@
   };
   // how loud each sound plays into the master (set by measuring, see VOLUME)
   const LEVEL = {
+    firework: 0.62, fireworkUp: 0.5,
     castle: 0.66, observatory: 0.574, windmill: 0.969, booknook: 0.702, bakery: 0.669, clock: 0.468, cottage: 0.457, fair: 0.412, station: 0.959, harbour: 0.686, museum: 0.526,
     open: 0.65, close: 1.12, game: 0.775, tick: 1.49, heartOn: 0.362, heartOff: 0.94, swap: 0.579, reset: 0.37, board: 0.675, page: 0.842, boardClose: 1.22, hello: 0.35, soundOn: 0.354, letter: 0.7, mailbox: 0.75, file: 0.8,
   };
@@ -334,7 +355,7 @@
   // (re)start inside a real tap or key press, so once the page has been hidden or reshown, the next real tap builds a
   // fresh context (the games' sound.js does the same). Older iPhones also want a sound begun inside the tap itself,
   // so a silent one is, once per context.
-  let stale = false;
+  let stale = false, touched = false;
   // swap the context: its breeze, rain and season beds are stopped first, not only forgotten (2026-12-30)
   function dropCtx() {
     if (amb) { try { amb.stop(); } catch (e) { /* gone */ } }
@@ -361,6 +382,7 @@
   // (2026-12-27: not only after the page was away; a context still not running, or running with its clock stopped,
   // a second or more after it was made is swapped too, on a real tap, not a press)
   function wake(e) {
+    if (e && e.isTrusted) touched = true;   // (the fireworks' own sounds wait for this: js/town-nye.js)
     if (!on) return;
     if (ctx && !(e && e.type === "pointerdown") && (frozen(ctx) || stale || (ctx.state !== "running" && ctx.__tapped)) && performance.now() - (ctx.__born || 0) > 1000) dropCtx();
     stale = false;
@@ -377,6 +399,31 @@
     const c = ensure(); if (!c) return;
     played++;
     try { lab(c, c.currentTime + 0.005, LEVEL[kind] || 1, SOUNDS[kind]); } catch (e) { /* sound is a nice-to-have */ }
+  }
+
+  // New Year's Eve fireworks (js/town-nye.js). part "up" (a launch; o.dur its climb) or "boom" (a burst; o.big).
+  // o.tap: inside a real tap on the sky, so the context may still be waking. Without it (the town's own fireworks)
+  // it sounds only after a first real tap or key anywhere, with audio already running, and never queued to sound late; those are
+  // a little softer (farther off). At most FW_MAX at once (a tapped one may go two over): a busy finale drops the extras (and their crackle first).
+  const FW_LEVEL = 0.62, FW_MAX = 5;
+  let fwEnds = [];
+  function firework(part, o) {
+    o = o || {};
+    if (o.tap && part === "up") played++;   // the tap's own sound (the hello/tick rule below)
+    if (!on || !AC || !FW[part] || document.hidden) return false;
+    let c;
+    if (o.tap) c = ensure();
+    else { c = ctx; if (!touched || !c || c.state !== "running" || stale) return false; }
+    if (!c) return false;
+    const now = performance.now();
+    fwEnds = fwEnds.filter((t) => t > now);
+    if (fwEnds.length >= FW_MAX + (o.tap ? 2 : 0)) return false;   // a tapped one nearly always sounds
+    const busy = fwEnds.length >= 3;
+    const op = Object.assign({ p: 0.88 + Math.random() * 0.26 }, o, busy ? { crackle: false } : null);
+    fwEnds.push(now + (part === "up" ? (op.dur || 0.9) : op.big ? 1.6 : 1.0) * 1000);
+    const lvl = FW_LEVEL * (o.tap ? 1 : o.big ? 0.85 : 0.6) * (part === "up" ? 0.8 : 1);
+    try { lab(c, c.currentTime + 0.005, lvl, (v) => FW[part](v, op)); } catch (e) { return false; }
+    return true;
   }
 
   // the clock tower's chime: bongs 0 for a tap (the phrase alone), 1-12 on the hour. tap: inside a real tap, so the
@@ -526,7 +573,7 @@
   addEventListener("storage", (e) => { if (e.key === KEY) { on = isOn(); if (!on) restAmbience(); drawSwitch(); } });
 
   window.TOWN_SOUND = {
-    KEY, RAIN, play, chime, chimePlan, ringing: () => performance.now() < ringing,
+    KEY, RAIN, play, chime, firework, chimePlan, ringing: () => performance.now() < ringing,
     ready: () => !!ctx && ctx.state === "running" && !stale, isOn: () => on, setOn,
     // the chime into an OfflineAudioContext through the same chain (bongs 0: the tap's phrase alone)
     renderChime(offline, bongs, at = 0.05) { kit(offline); lab(offline, at, CHIME_LEVEL, chimeSound(bongs)); return offline.startRendering(); }, played: () => played, raining: () => !!rain, seasonal: () => !!sea,
