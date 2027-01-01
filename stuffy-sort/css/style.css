@@ -63,7 +63,6 @@ button { touch-action: manipulation; font-family: inherit; color: inherit; }
 .ghost.full { visibility: hidden; }
 #stage.holding .ghost:not(.full) svg .gf { fill: #fbf0dc; }
 #stage.holding .ghost:not(.full) svg .gl { stroke: #9bc27a; }
-#stage.holding .ghost.felt:not(.full) svg .gf { fill: #5a70a4; }
 
 /* carved rules on each plank */
 .plank { position: absolute; display: flex; align-items: center; justify-content: center; gap: 6px; z-index: 4; }
