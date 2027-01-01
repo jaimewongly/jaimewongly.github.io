@@ -63,7 +63,10 @@ button { font: inherit; color: inherit; cursor: pointer; }
 .ask-btns { display: flex; gap: 8px; justify-content: center; flex-wrap: wrap; }
 /* a phone on its side: a slim header with no tagline */
 @media (max-height: 500px) {
-  .hf { padding: 22px 4px 2px; max-width: none; gap: 8px; }   /* the buttons sit just under the awning's scallops */
+  .hf { padding: 22px 18px 2px; max-width: none; gap: 8px; }   /* the buttons sit just under the awning's scallops, clear of the stall posts */
+  .hf { position: relative; }
+  .hf::before { content: ""; position: absolute; left: 12px; right: 12px; top: 19px; bottom: -2px; border-radius: 999px; z-index: -1;
+    background: rgba(255, 250, 243, .78); box-shadow: 0 2px 0 rgba(122, 78, 50, .16); }   /* one cream rail under the scallops */
   .hf-tag { display: none; }
   .hf .hf-btn { width: 36px; height: 36px; }
   .hf .hf-btn svg { width: 21px; height: 21px; }
@@ -72,3 +75,22 @@ button { font: inherit; color: inherit; cursor: pointer; }
   .hf .hf-side { gap: 6px; }
 }
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation: none !important; transition-duration: .01ms !important; } }
+
+/* cups, best and the three grumpy-gopher marks live on the header rail (playtest 3) */
+.jj-stats { display: flex; align-items: center; gap: 6px; height: 36px; padding: 0 10px; border-radius: 999px; background: #fffaf3;
+  border: 2px solid #7a4e32; box-sizing: border-box; color: #5a4636; white-space: nowrap; }
+.jj-cups { display: flex; flex-direction: column; line-height: 1; align-items: center; }
+.jj-cups b { font-weight: 600; font-size: 15px; }
+.jj-cups small { font-size: 11px; color: #85705f; margin-top: 1px; }
+.jj-lives { display: flex; gap: 2px; }
+.jj-lives svg { width: 20px; height: 20px; display: block; }
+@media (max-width: 620px) { .jj-cups small { display: none; } .jj-stats { padding: 0 7px; } .jj-lives svg { width: 17px; height: 17px; } }
+@media (max-width: 620px) {
+  .hf { gap: 4px; }
+  .hf .hf-side { gap: 4px; }
+  .hf .hf-txt { padding: 0 9px; font-size: 14px; }
+  .hf-name { font-size: 16px; }
+  .hf-plate { padding: 3px 10px 4px; margin-left: 16px; }   /* room for the strawberry ornament beside the stats */
+  .jj-stats { gap: 3px; }
+  .jj-cups b { font-size: 13px; }
+}

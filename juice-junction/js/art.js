@@ -165,9 +165,11 @@
   let GRID = null;   // the grid rect, learned from board(); lets the backdrop build the stall around it
   function crate(x, y, w, h, fruit) {   // a slatted crate with fruit heaped over the rim
     let s = "";
-    const per = Math.max(2, Math.round(w / 15));
-    for (let i = 0; i < per - 1; i++) s += `<g transform="translate(${f(x + 14 + i * (w - 28) / Math.max(1, per - 2))} ${f(y - 9)})">${fruit(.62)}</g>`;
-    for (let i = 0; i < per; i++) s += `<g transform="translate(${f(x + 8 + i * (w - 16) / (per - 1))} ${f(y - 1 + (i % 2) * 2)})">${fruit(.62)}</g>`;
+    // a full, rounded heap: three rows stacked into a dome (fruit may be one drawing or a list to mix)
+    const fr = Array.isArray(fruit) ? fruit : [fruit], per = Math.max(3, Math.round(w / 13));
+    let n = 0;
+    const row = (k, yy, inset) => { for (let i = 0; i < k; i++) s += `<g transform="translate(${f(x + inset + i * (w - 2 * inset) / Math.max(1, k - 1))} ${f(yy)})">${fr[n++ % fr.length](.5)}</g>`; };
+    row(Math.max(1, per - 3), y - 14, w * .32); row(per - 1, y - 8, w * .2); row(per, y - 2, 8);
     s += `<ellipse cx="${f(x + w / 2)}" cy="${y + h + 1}" rx="${f(w / 2 + 4)}" ry="3" fill="#5a3b2e" opacity=".14"/>`;
     s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2.5" fill="#dcae74"/>` +
       `<rect x="${x + w - 9}" y="${y}" width="9" height="${h}" fill="#c4915a"/>` +
@@ -266,8 +268,8 @@
       `<path d="M0 ${band - 9}H${w}" stroke="${O}" stroke-width="1.4" opacity=".35"/>` +
       `<path d="${edge}" fill="none" stroke="${O}" stroke-width="2"/></g>`;
     // crates of fruit on the verge, outside the play area
-    if (sx > 60) s += crate(8, roadY - 30, 56, 26, orangeFruit);
-    if (w - ex > 60) s += crate(w - 66, roadY - 30, 56, 26, watermelonSlice);
+    if (sx > 60) s += crate(8, roadY - 30, 56, 26, [strawberry, lemon]);
+    if (w - ex > 60) s += crate(w - 66, roadY - 30, 56, 26, [blueberries, strawberry, lemon]);
     return s;
   }
   function backdrop(ctx, w, h, t) {
@@ -443,8 +445,9 @@
       `<path d="M-20.4 21.4H20.4M-20.4 27H20.4M-20.4 43H20.4M-20.4 48.6H20.4" stroke="${O}" stroke-width="1.5"/>` +
       `<path d="${BAR}" fill="none" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>` +
       `<ellipse cx="0" cy="15" rx="18" ry="3.6" fill="#e6bb85" stroke="${O}" stroke-width="1.8"/>` +
-      `<g transform="translate(0 7)">${fr(.8)}</g></g>`;
-    if (marksOn()) s += `<circle cx="30" cy="35" r="6.4" fill="${J}" stroke="${O}" stroke-width="1.5"/>` + markSVG(c, 30, 35, 3.6);
+      `<ellipse cx="0" cy="35" rx="12" ry="7.4" fill="#f3dcb4" stroke="${O}" stroke-width="1.5"/>` +   // a painted label on the front
+      `<g transform="translate(0 35.4)">${fr(.5)}</g></g>`;
+    if (marksOn()) s += `<circle cx="30" cy="15" r="5.6" fill="${J}" stroke="${O}" stroke-width="1.5"/>` + markSVG(c, 30, 15, 3.2);
     // brass spigot with a little lever
     s += `<path d="M46 32H70" stroke="${O}" stroke-width="22"/><path d="M46 32H70" stroke="${J}" stroke-width="17.6"/><path d="M46 36.6H70" stroke="${JD}" stroke-width="3" opacity=".5"/>` +
       `<rect x="63" y="19.6" width="7" height="24.8" rx="1.6" fill="#e7c677" stroke="${O}" stroke-width="1.8"/><path d="M66.5 21.6V42.4" stroke="#c9a050" stroke-width="1.4"/>` +
@@ -538,8 +541,8 @@
     ctx.beginPath(); ctx.moveTo(-hwBot - .3, bot - 4.5); ctx.lineTo(hwBot + .3, bot - 4.5); ctx.lineWidth = 1.1; ctx.stroke();
     ctx.beginPath(); ctx.ellipse(0, top, hwTop, 2, 0, 0, Math.PI * 2); ctx.lineWidth = 1.5; ctx.stroke();
     if (band) {   // the small fruit(s) of the order on the glass front, like the barrel tops; a mix shows both
-      const fr = MIXOF[band] || [], n = fr.length, sz = n > 1 ? 9.5 : 12;
-      fr.forEach((fc, i) => { const fx = n > 1 ? (i ? 4.6 : -4.6) : 0, e = image(`gfruit|${fc}`, "-13 -13 26 26", sz * k, sz * k, () => (FRUIT[fc] ? FRUIT[fc](1) : "")); blit(ctx, e, fx - sz / 2, -11.5 - sz / 2, sz, sz); });
+      const fr = MIXOF[band] || [], n = fr.length, sz = n > 1 ? 8.4 : 12;
+      fr.forEach((fc, i) => { const fx = n > 1 ? (i ? 4.2 : -4.2) : 0, z = sz * 34 / 26, e = image(`gfruit|${fc}`, "-17 -17 34 34", z * k, z * k, () => (FRUIT[fc] ? FRUIT[fc](1) : "")); blit(ctx, e, fx - z / 2, -11.5 - z / 2, z, z); });
     }
     if (marksOn() && colour && !yucky) markCanvas(ctx, colour, 0, (inTop + inBot) / 2 + 2, MIXOF[colour] && MIXOF[colour].length > 1 ? 3.2 : 4);
     ctx.restore();
@@ -597,6 +600,8 @@
     s += `<g fill="${T.fur}">${silhouette}</g>`;
     // inner ears
     s += `<path d="M41,70 C35,60 39,51 47,51 C56,51 61,58 60,66 Z" fill="${T.paw}"/><path d="M159,70 C165,60 161,51 153,51 C144,51 139,58 140,66 Z" fill="${T.paw}"/>`;
+    // Cocoa: a thin flat cream rim along the ear tops (Picky; flat, no gleam)
+    if (style === "C") s += `<path d="M29,70 C27,58 32,49 43,46.5 M171,70 C173,58 168,49 157,46.5" fill="none" stroke="${T.mz}" stroke-width="3" stroke-linecap="round" opacity=".85"/>`;
     // belly, feet, paws (clipped inside)
     s += `<g clip-path="url(#bd)"><circle cx="100" cy="204" r="25" fill="${T.bel}"/><path d="${FEET}" fill="${T.sh}"/></g>`;
     if (!front) s += `<g clip-path="url(#al)"><ellipse cx="40" cy="203" rx="13" ry="11" fill="${T.paw}" ${tfL}/></g><g clip-path="url(#ar)"><ellipse cx="160" cy="203" rx="13" ry="11" fill="${T.paw}" ${tfR}/></g>`;
@@ -609,6 +614,7 @@
     // the head again on top, then its lower outline once: the only chin line
     s += `<path d="${HEAD}" fill="${T.fur}"/>`;
     s += `<g clip-path="url(#oh)"><path d="${HEAD}" fill="none" stroke="${O}" stroke-width="${SW * 2}" stroke-linejoin="round"/></g>`;
+    if (style === "C") s += `<g clip-path="url(#hd)"><path d="M66,55 C82,49.5 118,49.5 134,55" fill="none" stroke="${T.mz}" stroke-width="3.2" stroke-linecap="round" opacity=".85"/></g>`;   // and the crown
     // face (clipped to the head)
     let fc = "";
     const puff = mood === "grumpy" ? 1.12 : mood === "happy" ? 1.05 : 1;

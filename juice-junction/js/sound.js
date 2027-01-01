@@ -82,51 +82,78 @@ window.SND = (() => {
   // each juice bubbles at its own pitch; a mix sits between its two
   const PITCH = { red: 330, yellow: 440, blue: 262, orange: 392, green: 349, purple: 294, brown: 220 };
   let lastBubble = 0;
-  // ---- the hoedown: a bouncy bluegrass loop (banjo rolls, oom-pah bass, washboard, a fiddle tune), in G at 128 bpm.
-  // Three sections (A with the fiddle, B banjo-led, A again) loop seamlessly. Notes are scheduled a little ahead by
-  // one 200 ms timer (like Bonk-a-Clown's tune), into their own quieter bus under the sound effects.
+  // ---- the music: a sunny lap-steel tune (Hawaiian feel), in C at 102 bpm with a lilting swing.
+  // A lap-steel lead that glides into every note (frequency ramps), with a slow swell, a long release, a gentle wide
+  // vibrato and a soft echo; under it a ukulele strum, a relaxed bass on 1 and 3 and a light shaker. Sweet
+  // major-6 / major-7 chords; A, B, A sections loop seamlessly. Notes are scheduled a little ahead by one 200 ms timer
+  // into their own bus at half the effects' level.
   const music = (() => {
-    const BEAT = 60 / 128, BAR = BEAT * 4, MUSIC_VOL = 0.5;
-    const N = { E2: 82.41, Fs2: 92.5, G2: 98, A2: 110, B2: 123.47, C3: 130.81, D3: 146.83, G3: 196, A3: 220, B3: 246.94, C4: 261.63, D4: 293.66, E4: 329.63, Fs4: 369.99,
-      G4: 392, A4: 440, B4: 493.88, C5: 523.25, D5: 587.33, E5: 659.25, Fs5: 739.99, G5: 783.99, A5: 880 };
-    const CH = { G: [N.G2, N.D3, [N.G3, N.B3, N.D4, N.G4]], C: [N.C3, N.G2, [N.C4, N.E4, N.G4, N.C5]], D: [N.D3, N.A2, [N.D4, N.Fs4, N.A4, N.D5]] };
-    const A = [["G", [[N.B4, 0, 1], [N.D5, 1, 1], [N.G5, 2, 1.5], [N.E5, 3.5, .5]]], ["C", [[N.E5, 0, 1], [N.C5, 1, 1], [N.E5, 2, 1], [N.G5, 3, 1]]],
-      ["G", [[N.D5, 0, 1.5], [N.B4, 1.5, .5], [N.D5, 2, 1], [N.B4, 3, 1]]], ["D", [[N.A4, 0, 1], [N.D5, 1, 1], [N.Fs5, 2, 1], [N.E5, 3, 1]]],
-      ["G", [[N.G5, 0, 1], [N.Fs5, 1, .5], [N.E5, 1.5, .5], [N.D5, 2, 1], [N.B4, 3, 1]]], ["C", [[N.C5, 0, 1], [N.E5, 1, 1], [N.G5, 2, 1], [N.E5, 3, 1]]],
-      ["D", [[N.D5, 0, 1], [N.Fs5, 1, 1], [N.A4, 2, 1], [N.C5, 3, 1]]], ["G", [[N.B4, 0, 1], [N.G4, 1, 1], [N.G4, 2, 2]]]];
-    const B = [["C", []], ["G", []], ["D", []], ["G", []],
-      ["C", [[N.E5, 0, 2], [N.G5, 2, 2]]], ["G", [[N.D5, 0, 2], [N.B4, 2, 2]]], ["D", [[N.A4, 0, 1], [N.B4, 1, 1], [N.C5, 2, 1], [N.D5, 3, 1]]], ["D", [[N.Fs5, 0, 2], [N.A5, 2, 2]]]];
+    const BEAT = 60 / 102, BAR = BEAT * 4, MUSIC_VOL = 0.5, SW = 0.62;   // SW: where the swung off-beat eighth lands
+    const m = (n) => 440 * Math.pow(2, (n - 69) / 12);
+    const CH = {   // ukulele voicing, bass root and fifth
+      C6: [[60, 64, 67, 69], 36, 43], Am7: [[57, 60, 64, 67], 45, 40], Dm7: [[62, 65, 69, 72], 38, 45], G7: [[59, 62, 65, 67], 43, 38],
+      Fmaj7: [[57, 60, 64, 65], 41, 48], Fm6: [[56, 60, 62, 65], 41, 48], Em7: [[59, 62, 64, 67], 40, 47], A7: [[57, 61, 64, 67], 45, 40] };
+    const A = [["C6", [[76, 0, 2], [79, 2, 2]]], ["C6", [[81, 0, 3], [79, 3, 1]]], ["Am7", [[76, 0, 2], [72, 2, 2]]], ["Am7", [[74, 0, 1], [76, 1, 3]]],
+      ["Dm7", [[77, 0, 2], [81, 2, 2]]], ["G7", [[79, 0, 2], [77, 2, 1], [74, 3, 1]]], ["C6", [[76, 0, 4]]], ["G7", [[74, 0, 2], [71, 2, 2]]]];
+    const B = [["Fmaj7", [[81, 0, 2], [84, 2, 2]]], ["Fm6", [[80, 0, 4]]], ["Em7", [[79, 0, 2], [76, 2, 2]]], ["A7", [[73, 0, 2], [76, 2, 2]]],
+      ["Dm7", [[77, 0, 3], [76, 3, 1]]], ["G7", [[74, 0, 2], [79, 2, 2]]], ["C6", [[84, 0, 4]]], ["G7", [[83, 0, 2], [79, 2, 2]]]];
     const SONG = A.concat(B, A);
-    const ROLL = [0, 1, 2, 3, 2, 1, 3, 2];   // the banjo's forward-backward roll through the chord, in eighths
-    let bus = null, busCtx = null, want = true, rest = false, next = 0, bar = 0, timer = null;
-    const out = (c) => { if (busCtx !== c) { bus = c.createGain(); bus.gain.value = MUSIC_VOL; bus.connect(master); busCtx = c; } return bus; };
-    function voice(c, f, t, len, vol, type, lp, vib) {
+    // the strum: down on 1, down-up on 2, up on the and of 3, down-up on 4 (swung); present but never busy
+    const STRUM = [[0, 1, 0.075], [1, 1, 0.06], [1 + SW, -1, 0.045], [2 + SW, -1, 0.05], [3, 1, 0.06], [3 + SW, -1, 0.045]];
+    let bus = null, echo = null, busCtx = null, want = true, rest = false, next = 0, bar = 0, timer = null, prev = 0;
+    const out = (c) => {
+      if (busCtx !== c) {
+        bus = c.createGain(); bus.gain.value = MUSIC_VOL; bus.connect(master);
+        const d = c.createDelay(1), fb = c.createGain(), wet = c.createGain(), lp = c.createBiquadFilter();   // the steel's soft echo
+        d.delayTime.value = BEAT * 0.75; fb.gain.value = 0.28; wet.gain.value = 0.32; lp.type = "lowpass"; lp.frequency.value = 1800;
+        echo = c.createGain(); echo.connect(bus); echo.connect(d); d.connect(lp).connect(fb).connect(d); lp.connect(wet).connect(bus);
+        busCtx = c;
+      }
+      return bus;
+    };
+    function pluck(c, f, t, vol, len, type, lp) {
       const o = c.createOscillator(), g = c.createGain(), fl = c.createBiquadFilter();
-      o.type = type; o.frequency.setValueAtTime(f, t); fl.type = "lowpass"; fl.frequency.value = lp;
-      if (vib) { const l = c.createOscillator(), lg = c.createGain(); l.frequency.value = 5.6; lg.gain.value = f * 0.006; l.connect(lg).connect(o.frequency); l.start(t); l.stop(t + len + 0.05); }
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + (vib ? 0.05 : 0.004));
-      if (vib) g.gain.setValueAtTime(vol, t + len * 0.75);
-      g.gain.exponentialRampToValueAtTime(0.0001, t + len);
+      o.type = type; o.frequency.value = f; fl.type = "lowpass"; fl.frequency.value = lp;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + len);
       o.connect(fl).connect(g).connect(out(c)); o.start(t); o.stop(t + len + 0.05);
     }
-    function brush(c, t, vol) {   // washboard / brushed snare: a short, bright scratch of noise
+    function steel(c, f, t, len) {   // glide in from the last note, swell, wide vibrato, long release
+      const from = prev && Math.abs(Math.log2(prev / f)) < 1 ? prev : f * 0.94; prev = f;
+      const g = c.createGain(), fl = c.createBiquadFilter(), l = c.createOscillator(), lg = c.createGain();
+      fl.type = "lowpass"; fl.frequency.value = 1500; fl.Q.value = 0.7;
+      l.frequency.value = 5.2; lg.gain.setValueAtTime(0, t); lg.gain.linearRampToValueAtTime(f * 0.011, t + Math.min(len, 0.6));   // vibrato blooms in
+      const end = t + len + 0.55;
+      for (const [type, v] of [["triangle", 1], ["sawtooth", 0.35]]) {
+        const o = c.createOscillator(); o.type = type;
+        o.frequency.setValueAtTime(from, t); o.frequency.exponentialRampToValueAtTime(f, t + 0.11);
+        l.connect(lg).connect(o.frequency);
+        const og = c.createGain(); og.gain.value = v; o.connect(og).connect(fl); o.start(t); o.stop(end + 0.05);
+      }
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(0.13, t + 0.09);
+      g.gain.setValueAtTime(0.13, t + len * 0.8); g.gain.exponentialRampToValueAtTime(0.0001, end);
+      fl.connect(g); out(c); g.connect(echo);
+      l.start(t); l.stop(end + 0.05);
+    }
+    function shake(c, t, vol) {
       if (!noise) { noise = c.createBuffer(1, Math.floor(c.sampleRate * 1.2), c.sampleRate); const d = noise.getChannelData(0); for (let i = 0; i < d.length; i++) d[i] = Math.random() * 2 - 1; }
-      const src = c.createBufferSource(), bp = c.createBiquadFilter(), g = c.createGain();
-      src.buffer = noise; bp.type = "bandpass"; bp.frequency.value = 5200; bp.Q.value = 0.9;
-      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.004); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.07);
-      src.connect(bp).connect(g).connect(out(c)); src.start(t, Math.random() * 0.8); src.stop(t + 0.1);
+      const src = c.createBufferSource(), hp = c.createBiquadFilter(), g = c.createGain();
+      src.buffer = noise; hp.type = "highpass"; hp.frequency.value = 6500;
+      g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(vol, t + 0.012); g.gain.exponentialRampToValueAtTime(0.0001, t + 0.06);
+      src.connect(hp).connect(g).connect(out(c)); src.start(t, Math.random() * 0.8); src.stop(t + 0.08);
     }
     function pump() {
       if (!want || rest || !on || !ctx || ctx.state !== "running" || document.hidden) { next = 0; return; }
       const c = ctx, now = c.currentTime;
-      if (!next || next < now - 0.5 || next > now + BAR + 2) next = now + 0.15;
+      if (!next || next < now - 0.5 || next > now + BAR + 2) { next = now + 0.15; prev = 0; }
       while (next < now + 0.6) {
-        const [ch, mel] = SONG[bar % SONG.length], [root, fifth, tones] = CH[ch], t0 = next;
-        voice(c, root, t0, BEAT * 0.9, 0.4, "triangle", 600); voice(c, fifth, t0 + 2 * BEAT, BEAT * 0.9, 0.34, "triangle", 600);   // oom ... pah
-        for (let i = 0; i < 8; i++) voice(c, tones[ROLL[i]] * 2, t0 + i * BEAT / 2 + (i % 2 ? 0.012 : 0), 0.16, i % 2 ? 0.07 : 0.1, "square", 2600);   // banjo roll
-        [1, 3].forEach((b) => brush(c, t0 + b * BEAT, 0.2));
-        [0.5, 1.5, 2.5, 3.5].forEach((b) => brush(c, t0 + b * BEAT, 0.06));
-        mel.forEach(([f, b, l]) => voice(c, f, t0 + b * BEAT, l * BEAT * 0.95, 0.12, "sawtooth", 1700, true));   // the fiddle
+        const [name, mel] = SONG[bar % SONG.length], [uke, root, fifth] = CH[name], t0 = next;
+        pluck(c, m(root), t0, 0.34, BEAT * 1.6, "triangle", 500); pluck(c, m(fifth), t0 + 2 * BEAT, 0.28, BEAT * 1.6, "triangle", 500);
+        for (const [b, dir, v] of STRUM) {
+          const notes = dir > 0 ? uke : uke.slice().reverse();
+          notes.forEach((n, i) => pluck(c, m(n), t0 + b * BEAT + i * 0.014, v, 0.34, "triangle", 3200));
+        }
+        for (let b = 0; b < 4; b++) { shake(c, t0 + b * BEAT, 0.05); shake(c, t0 + (b + SW) * BEAT, 0.03); }
+        mel.forEach(([n, b, l]) => steel(c, m(n), t0 + b * BEAT, l * BEAT * 0.92));
         bar++; next += BAR;
       }
     }
@@ -135,7 +162,7 @@ window.SND = (() => {
       set(v) { want = !!v; if (want && !timer) timer = setInterval(pump, 200); },
       rest(v) { rest = !!v; if (rest) next = 0; },
       start() { if (!timer) timer = setInterval(pump, 200); },
-      restart() { bar = 0; next = 0; rest = false; },
+      restart() { bar = 0; next = 0; prev = 0; rest = false; },
     };
   })();
   return {

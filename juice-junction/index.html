@@ -20,14 +20,14 @@
     .hf { --hf-title: #e0574b; --hf-shadow: #efcdb0; }
     .hf .hf-orn { left: -18px; top: -16px; width: 34px; height: 38px; }
   </style>
-  <link rel="stylesheet" href="css/style.css?v=20261231tune2d">
+  <link rel="stylesheet" href="css/style.css?v=20261231tune3">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M9 8h22l-3 26H12z' fill='%23fffaf3' stroke='%237a4e32' stroke-width='2.6' stroke-linejoin='round'/%3E%3Cpath d='M10.6 17h18.8l-1.9 17H12.5z' fill='%23f39238'/%3E%3C/svg%3E">
 </head>
 <body>
   <canvas id="cv" aria-label="Juice Junction board"></canvas>
   <div id="app">
     <header class="hf">
-      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
+      <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button><div class="jj-stats" id="stats" aria-live="polite"><span class="jj-cups"><b id="cups">0 cups</b><small id="best">Best 0</small></span><span class="jj-lives" id="lives" aria-label="Grumpy gophers"></span></div></div>
       <h1 class="hf-plate"><span class="hf-name">Juice Junction</span><span class="hf-tag">a juice-pouring rush</span><span class="hf-orn" aria-hidden="true" id="orn"><svg viewBox="0 0 34 38"><path d="M5 5h24l-3 29H8z" fill="#fffaf3" stroke="#7a4e32" stroke-width="2.6" stroke-linejoin="round"/><path d="M6.6 15h20.8l-2 19H8.6z" fill="#f39238"/><path d="M22 2l-3 14" stroke="#7a4e32" stroke-width="2.6" stroke-linecap="round"/></svg></span></h1>
       <div class="hf-side hf-r"><button class="hf-txt" id="pause-btn">Pause</button><button class="hf-txt" id="restart-btn">Restart</button><button class="hf-btn" id="settings-btn" aria-label="Settings"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg></button></div>
     </header>
@@ -57,7 +57,7 @@
   <dialog id="settings" class="sheet">
     <h2>Settings</h2>
     <label class="toggle"><input type="checkbox" id="opt-sound"> <span>Sound<small>Bubbles, pours and happy slurps.</small></span></label>
-    <label class="toggle"><input type="checkbox" id="opt-music"> <span>Music<small>A bouncy hoedown while you pour.</small></span></label>
+    <label class="toggle"><input type="checkbox" id="opt-music"> <span>Music<small>A sunny steel-guitar tune while you pour.</small></span></label>
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
 
@@ -68,9 +68,9 @@
 
   <script src="../house/js/house-kit.js?v=20261231fixb"></script>
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
-  <script src="js/art.js?v=20261231tune2"></script>
-  <script src="js/sound.js?v=20261231tune2c"></script>
-  <script src="js/game.js?v=20261231tune2b"></script>
+  <script src="js/art.js?v=20261231tune3b"></script>
+  <script src="js/sound.js?v=20261231tune3c"></script>
+  <script src="js/game.js?v=20261231tune3d"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
