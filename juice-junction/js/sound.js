@@ -82,13 +82,13 @@ window.SND = (() => {
   // each juice bubbles at its own pitch; a mix sits between its two
   const PITCH = { red: 330, yellow: 440, blue: 262, orange: 392, green: 349, purple: 294, brown: 220 };
   let lastBubble = 0;
-  // ---- the music: a sunny lap-steel tune (Hawaiian feel), in C at 124 bpm with a light, bouncy swing.
+  // ---- the music: a sunny lap-steel tune (Hawaiian feel), in C at 140 bpm with a light, bouncy swing.
   // A lap-steel lead that glides into every note (frequency ramps), with a quick swell, a shorter release, a gentle wide
   // vibrato and a soft echo; under it a ukulele strum, a relaxed bass on 1 and 3 and a light shaker. Sweet
   // major-6 / major-7 chords; A, B, A sections loop seamlessly. Notes are scheduled a little ahead by one 200 ms timer
   // into their own bus at half the effects' level.
   const music = (() => {
-    const BEAT = 60 / 124, BAR = BEAT * 4, MUSIC_VOL = 0.5, SW = 0.57;   // SW: where the swung off-beat eighth lands
+    const BEAT = 60 / 140, BAR = BEAT * 4, MUSIC_VOL = 0.5, SW = 0.57;   // SW: where the swung off-beat eighth lands
     const m = (n) => 440 * Math.pow(2, (n - 69) / 12);
     const CH = {   // ukulele voicing, bass root and fifth
       C6: [[60, 64, 67, 69], 36, 43], Am7: [[57, 60, 64, 67], 45, 40], Dm7: [[62, 65, 69, 72], 38, 45], G7: [[59, 62, 65, 67], 43, 38],
