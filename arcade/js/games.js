@@ -937,9 +937,10 @@ window.ARCADE_GAMES = [
       return { stats: [n && `${n} beetle${n === 1 ? "" : "s"} found`], cont: !!(d && d.game && Array.isArray(d.game.cards)) }; } },
   // STRATA (2026-12-30): a cliff of rock bands at a lantern-lit dig. Tap a group of two or more same rocks and it
   // crumbles; blocks fall and columns close up. Fossil pieces that reach the bottom fly to the fossil book, and a finished
-  // skeleton gets its own show. Endless layers down through the eras (Ice Age to Permian), Easy, Medium or Hard.
-  // Saves in strata.v1 (best per difficulty, the layer in progress) and strata.found (the creatures, for the museum).
-  { id: "strata", name: "Strata", url: "/strata/", img: "img/strata.jpg", saves: ["strata."], blurb: "Crumble a cliff of rock and free the fossils inside, digging down from a glacier cave through a fern grotto, a sea cliff and a red canyon to the deep Permian bedrock, a skeleton at a time.", color: "#e7c3b1", tags: ["puzzle"],
+  // skeleton gets its own show. One endless dig (2026-12-31): a new row of rock rises from below every few taps, the era
+  // changes every 25 m (Ice Age to Permian) and the dig ends when the rock reaches the top; Easy, Medium or Hard.
+  // Saves in strata.v1 (best per difficulty, the dig in progress, the deepest era) and strata.found (the creatures, for the museum).
+  { id: "strata", name: "Strata", url: "/strata/", img: "img/strata.jpg", saves: ["strata."], blurb: "Crumble the rock before the rising cliff reaches the top and free the fossils inside, digging ever deeper from a glacier cave through a fern grotto, a sea cliff and a red canyon to the deep Permian bedrock.", color: "#e7c3b1", tags: ["puzzle"],
     read: (s) => { const d = s.json("strata.found"), n = d && d.found && typeof d.found === "object" ? s.vals(d.found).length : 0, v = s.json("strata.v1") || {}, cur = v.cur && typeof v.cur === "object" ? v.cur : {};
       return { stats: [n && `${n} fossil${n === 1 ? "" : "s"} found`], cont: s.vals(cur).some((c) => c && typeof c === "object") }; } },
   // Hoodoo Digs (built 2026-12-27; launched by the hub with its cover, share picture and portfolio card).
