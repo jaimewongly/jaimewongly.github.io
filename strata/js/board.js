@@ -5,6 +5,8 @@
  *   STRATA_BOARD.groupAt(b, r, c)   -> [[r, c], ...] the group a tap there would crumble (empty: not a move)
  *   STRATA_BOARD.tap(b, r, c)       -> null, or { steps: [...], points, freed: [pieceIds], specials: [names] }
  *   STRATA_BOARD.hasMove(b), .left(b), .bonus(left), .fossilsLeft(b), .clone(b)
+ *   test version (?juice=1): .opts.curve = "big" (steeper points), .rise(b, rnd, { special }) -> { over, moves, add },
+ *   .drop(b, piece, rnd) -> { r, c, cell } or null, .height(b)
  * A cell is null or { id, k (rock kind 0..4; -1 none), sp (special or ""), n (setting stone's taps left), piece }.
  *   rock: k >= 0. Specials on a rock: "gold" (x3), "fault" (every block of its rock crumbles), "fall" (a new row
  *   tumbles in), "set" (sets into ironstone when n reaches 0). Blocks of their own (k -1): "crystal" (joins every
@@ -20,6 +22,8 @@ window.STRATA_BOARD = (() => {
   const cell = (o) => Object.assign({ id: nid++, k: -1, sp: "", n: 0, piece: "" }, o);
   const isRock = (x) => !!x && x.k >= 0;
   const SET_TAPS = { medium: 10, hard: 8 };
+  // the specials each difficulty can bring
+  const SPECIALS = { easy: ["gold", "fault", "fall", "thunder", "crystal"], medium: ["gold", "fault", "fall", "thunder", "crystal", "set"], hard: ["gold", "fault", "thunder", "crystal", "set", "set"] };
 
   // a fresh layer. kinds: how many rocks (4 or 5). specials: how many specials to scatter (one of each at most, like
   // Destructo). fossils: piece ids to bury in the top half; carry: pieces still stuck from the last layer (also buried).
@@ -42,7 +46,7 @@ window.STRATA_BOARD = (() => {
       used.add(s[1]); g[s[0]][s[1]] = cell({ sp: "fossil", piece });
     });
     // the specials: a mix chosen by difficulty
-    const pool = { easy: ["gold", "fault", "fall", "thunder", "crystal"], medium: ["gold", "fault", "fall", "thunder", "crystal", "set"], hard: ["gold", "fault", "thunder", "crystal", "set", "set"] }[b.diff];
+    const pool = SPECIALS[b.diff];
     const n = { easy: 2, medium: 3, hard: 3 }[b.diff];
     const bag = pool.slice(), chosen = [];
     while (chosen.length < n && bag.length) { const i = Math.floor(rnd() * bag.length); const sp = bag.splice(i, 1)[0]; if (sp !== "set" || !chosen.includes("set") || b.diff === "hard") chosen.push(sp); }
@@ -104,7 +108,8 @@ window.STRATA_BOARD = (() => {
   const fossilsLeft = (b) => b.g.flat().filter((x) => x && x.sp === "fossil").map((x) => x.piece);
   // the end-of-layer bonus, by blocks left (Destructo's recipe)
   const bonus = (n) => (n === 0 ? 500 : n <= 4 ? 250 : n <= 9 ? 100 : n <= 15 ? 50 : 0);
-  const points = (n) => n * (n - 1) * 5;
+  // opts.curve "big" (the test version, ?juice=1): a steeper curve, so big groups pay off much more
+  const points = (n) => (opts.curve === "big" ? 10 * (n - 1) * (n - 1) : n * (n - 1) * 5);
 
   // blocks fall; fossils on the bottom row are freed; repeat; then empty columns close up to the left
   function settle(b, steps, freed) {
@@ -198,7 +203,44 @@ window.STRATA_BOARD = (() => {
     return { steps, points: pts, freed, specials, size, chain };
   }
 
+  // ---------- the test version's endless dig (?juice=1) ----------
+  // rise: a fresh row of rock comes up at the bottom and pushes the cliff up one row (you are digging down). If any
+  // column is already full to the top, the cliff caves in instead ({ over: true }, nothing moves). The new row leans
+  // on its neighbours and the rock above (so it makes groups), and may hold one special from the difficulty's pool.
+  function rise(b, rnd, o) {
+    const R0 = rnd || Math.random, sp = (o && o.special) || 0;
+    for (let c = 0; c < b.C; c++) if (b.g[0][c]) return { over: true, moves: [], add: [] };
+    const moves = [];
+    for (let r = 0; r < b.R - 1; r++) for (let c = 0; c < b.C; c++) { const x = b.g[r + 1][c]; b.g[r][c] = x; if (x) moves.push({ id: x.id, r, c }); }
+    const row = [];
+    for (let c = 0; c < b.C; c++) {
+      let k = Math.floor(R0() * b.kinds); const p = R0(), up = b.g[b.R - 2][c];
+      if (c > 0 && p < 0.22) k = row[c - 1].k; else if (p < 0.36 && isRock(up)) k = up.k;
+      row.push(cell({ k }));
+    }
+    if (R0() < sp) {
+      const pool = SPECIALS[b.diff] || SPECIALS.medium, s = pool[Math.floor(R0() * pool.length)], c = Math.floor(R0() * b.C);
+      if (s === "crystal" || s === "thunder") row[c] = cell({ sp: s }); else { row[c].sp = s; if (s === "set") row[c].n = SET_TAPS[b.diff] || 10; }
+    }
+    const add = row.map((x, c) => { b.g[b.R - 1][c] = x; return { r: b.R - 1, c, cell: x }; });
+    return { over: false, moves, add };
+  }
+  // drop: a fossil comes in from the top and lands on a column with rock under it (never one already holding a fossil,
+  // never so high it touches the top). Dig the rock out from under it, as ever, to free it. null: no room just now.
+  function drop(b, piece, rnd) {
+    const R0 = rnd || Math.random, ok = [];
+    for (let c = 0; c < b.C; c++) {
+      let n = 0, fos = false; for (let r = 0; r < b.R; r++) { const x = b.g[r][c]; if (x) { n++; if (x.sp === "fossil") fos = true; } }
+      if (n >= 2 && n <= b.R - 3 && !fos) ok.push([b.R - 1 - n, c]);
+    }
+    if (!ok.length) return null;
+    const [r, c] = ok[Math.floor(R0() * ok.length)], x = cell({ sp: "fossil", piece });
+    b.g[r][c] = x; return { r, c, cell: x };
+  }
+  // the tallest column, in rows (for the test version's "near the top" warning)
+  const height = (b) => { let h = 0; for (let c = 0; c < b.C; c++) for (let r = 0; r < b.R; r++) if (b.g[r][c]) { h = Math.max(h, b.R - r); break; } return h; };
+
   const clone = (b) => JSON.parse(JSON.stringify(b));
   const restore = (o) => { const b = clone(o); let m = 0; b.g.flat().forEach((x) => { if (x && x.id > m) m = x.id; }); if (m >= nid) nid = m + 1; return b; };
-  return { make, groupAt, tap, hasMove, left, fossilsLeft, bonus, points, clone, restore, isRock, opts };
+  return { make, groupAt, tap, hasMove, left, fossilsLeft, bonus, points, clone, restore, isRock, opts, rise, drop, height };
 })();
