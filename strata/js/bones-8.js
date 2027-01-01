@@ -283,10 +283,8 @@
   const SHO_BACK = [[58, 64], [108, 54], [158, 60]], SHO_TAIL = [[6, 98], [20, 88], [38, 74], [58, 64]];
   A.add("shoni", {
     box: [0, 12, 244, 116], pose: "swim",
-    order: ["bodyPrint", "fluke", "hindFar", "foreFar", "tail", "spine", "ribs", "hindNear", "foreNear", "skull"],
+    order: ["hindFar", "foreFar", "tail", "spine", "ribs", "hindNear", "foreNear", "skull"],
     parts: {
-      bodyPrint: (k) => skin(k, "M164 56C140 48 100 46 70 52C56 56 46 62 40 70L44 80C70 98 112 104 140 96C156 90 166 80 168 68Z"),
-      fluke: (k) => skin(k, "M40 72C30 64 20 56 10 48C7 48 6 51 7 54C10 64 14 74 18 84C13 93 9 101 5 108C15 102 27 92 38 82Z"),
       tail: (k) => chain(k, SHO_TAIL, 12, 2.4, 9.4, 0.4) + chevrons(k, SHO_TAIL, 8, 2.4, 5.4, 0.2, 0.9, 1.5),
       spine: (k) => chain(k, SHO_BACK, 12, 9.4, 10, 0.5),
       // a deep, rounded ribcage
@@ -303,8 +301,8 @@
           hole(k2, 7, -13, 5, 4.8) + eyeRing(k2, 7, -13, 3.4, 10) + `<ellipse cx="7" cy="-13" rx="1.8" ry="1.7" fill="${k2.ghost ? k2.hole : "#94664a"}"/>` +
           hole(k2, 31, -10.6, 3, 1.2, 8) + hole(k2, -5, -11, 1.4, 2.4), 0, 0)(k)),
     },
-    pieces: { skull: { parts: ["skull"] }, body: { parts: ["bodyPrint", "spine", "ribs"] },
-      flippers: { parts: ["hindFar", "foreFar", "hindNear", "foreNear"] }, tail: { parts: ["fluke", "tail"] } },
+    pieces: { skull: { parts: ["skull"] }, body: { parts: ["spine", "ribs"] },
+      flippers: { parts: ["hindFar", "foreFar", "hindNear", "foreNear"] }, tail: { parts: ["tail"] } },
   });
 
   // ======================= Tanystropheus: a little lizard-like body on a very long, stiff neck of 13 long bones =======================
