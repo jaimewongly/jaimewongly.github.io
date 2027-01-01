@@ -183,7 +183,7 @@
   // ---------------------------------------------------------------- drawing
   function drawBoard() {
     const svg = $("board");
-    svg.setAttribute("viewBox", `-8 -84 ${G.bw + 16} ${G.H + A.BASE + A.GROUND + 94}`);   // the awning's ends spill a little past the sides
+    svg.setAttribute("viewBox", `-8 -94 ${G.bw + 16} ${G.H + A.BASE + A.GROUND + 104}`);   // the awning's ends spill a little past the sides
     let back = A.wagon(G.bw, G.H, G.ledgeY);
     // a chute from each way out of the bottom row down into its jar
     jarCols().forEach((c) => { const x = G.cx(c); back += `<path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.O}" stroke-width="20.4"/><path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.C.brass}" stroke-width="16"/>` +

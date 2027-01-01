@@ -213,6 +213,11 @@ window.MR_ART = (() => {
     return L(`M${x} ${y}V${y + 7}`, O, 2.4) + P(`M${x - 6} ${y + 12}L${x - 3} ${y + 7}H${x + 3}L${x + 6} ${y + 12}Z`, C.brass, 2) +
       Ci(x, y + 20, 8.5, W.lamp, 2.2) + Ci(x, y + 20, 3.4, "#fff6d6", 0) + R(x - 5.5, y + 27, 11, 5, C.brassD, 2, 2) + Ci(x, y + 35, 2, C.brass, 1.6);
   }
+  // the same lamp standing on a short brass post (its base at y)
+  function standLamp(x, y) {
+    return R(x - 7, y - 4, 14, 5, C.brassD, 2, 2) + R(x - 2.5, y - 12, 5, 9, C.brass, 2, 1.8) + R(x - 6, y - 16, 12, 5, C.brassD, 2, 2) +
+      Ci(x, y - 25, 9, W.lamp, 2.2) + Ci(x, y - 25, 3.6, "#fff6d6", 0) + P(`M${x - 7} ${y - 32}L${x - 3} ${y - 37}H${x + 3}L${x + 7} ${y - 32}Z`, C.brass, 2) + Ci(x, y - 39, 2.2, C.brass, 1.6);
+  }
   // gold scrollwork: a flat curl with a leaf, drawn for the top-left corner and mirrored (sx, sy = 1 or -1)
   function scroll(x, y, sx, sy, k = 1) {
     const d = "M0 0C12 0 20 7 20 16C20 23 14 27 9 24C5 22 6 15 11 15M0 0C0 12 7 20 16 20", inner = "M5 3C12 4 16 9 16 15M3 5C4 12 8 16 14 17";
@@ -224,8 +229,8 @@ window.MR_ART = (() => {
     const c = [(a[0] + b[0]) / 2 + sag[0], (a[1] + b[1]) / 2 + sag[1]], pt = (t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
     let s = L(`M${f1(a[0])} ${f1(a[1])}Q${f1(c[0])} ${f1(c[1])} ${f1(b[0])} ${f1(b[1])}`, O, 1.6);
     for (let k = 1; k <= n; k++) {
-      const p = pt(k / (n + 1)), q = pt((k + 0.35) / (n + 1)), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, fl = ny < 0 ? -1 : 1;
-      s += P(`M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}L${f1((p[0] + q[0]) / 2 + nx * fl * 9)} ${f1((p[1] + q[1]) / 2 + ny * fl * 9)}Z`, W.flags[k % 3], 1.5);
+      const p = pt((k - 0.2) / (n + 0.6)), q = pt((k + 0.45) / (n + 0.6)), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, fl = ny < 0 ? -1 : 1;
+      s += P(`M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}L${f1((p[0] + q[0]) / 2 + nx * fl * 13)} ${f1((p[1] + q[1]) / 2 + ny * fl * 13)}Z`, W.flags[k % 3], 1.6);
     }
     return s;
   }
@@ -261,15 +266,19 @@ window.MR_ART = (() => {
     // the awning: a band with marquee bulbs, a row of scallops over the top of the board, a lamp at each corner and a
     // string of pennants down each side
     const x0 = -16, x1 = w + 16, m = Math.round((x1 - x0) / 38), sw = (x1 - x0) / m;
-    // a gold pole on top of the awning with a pennant, and a string of little flags from it down to each awning end
-    const pole = [w / 2, -66];
-    s += flags([x0 + 6, -38], pole, 5, [0, 12]) + flags([x1 - 6, -38], pole, 5, [0, 12]);
-    s += L(`M${w / 2} -38V-70`, O, 5) + L(`M${w / 2} -38V-70`, W.gold, 2.2) + P(`M${w / 2 + 1} -80L${w / 2 + 22} -74L${w / 2 + 1} -67Z`, W.trim, 2) + Ci(w / 2, -71, 3.4, W.gold, 1.8);
+    // a peaked cornice over the band with a gold trim line, a turned brass finial at the peak, a carnival lamp
+    // standing on each end, and a string of pennants from the finial down to each lamp
+    const pk = w / 2;
+    s += P(`M${x0} -30Q${x0} -46 ${x0 + 14} -47L${pk - 46} -50Q${pk} -72 ${pk + 46} -50L${x1 - 14} -47Q${x1} -46 ${x1} -30Z`, W.band, 3) +
+      L(`M${x0 + 8} -40Q${x0 + 9} -42 ${x0 + 16} -42L${pk - 44} -45Q${pk} -64 ${pk + 44} -45L${x1 - 16} -42Q${x1 - 9} -42 ${x1 - 8} -40`, W.gold, 2);
+    const fin = [pk, -76];
+    s += flags([x0 + 10, -70], fin, 6, [0, 14]) + flags([x1 - 10, -70], fin, 6, [0, 14]);
+    s += R(pk - 9, -64, 18, 6, C.brassD, 2.5, 2) + `<ellipse cx="${pk}" cy="-69" rx="6.5" ry="5" fill="${C.brass}" stroke="${O}" stroke-width="2"/>` + R(pk - 2.5, -79, 5, 8, C.brass, 2, 1.8) + Ci(pk, -84, 5.5, C.brass, 2.2);
+    s += standLamp(x0 + 10, -46) + standLamp(x1 - 10, -46);
     s += R(x0, -38, x1 - x0, 26, W.band, 9, 3);
     for (let k = 0; k < m; k++) s += `<path d="M${f1(x0 + k * sw)} -14a${f1(sw / 2)} ${f1(sw / 2.2)} 0 0 0 ${f1(sw)} 0Z" fill="${k % 2 ? W.scB : W.scA}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`;
-    const nb = Math.round((x1 - x0 - 24) / 19);
-    for (let k = 0; k <= nb; k++) s += Ci(x0 + 12 + (k * (x1 - x0 - 24)) / nb, -25, 3.6, W.bulb, 1.6);
-    s += lamp(4, -6) + lamp(w - 4, -6);
+    // twelve warm marquee bulbs, each on a flat pale halo
+    for (let k = 0; k < 12; k++) { const bx = x0 + 16 + (k * (x1 - x0 - 32)) / 11; s += `<ellipse cx="${f1(bx)}" cy="-25" rx="9" ry="7.5" fill="#fff4e0" opacity=".55"/>` + Ci(bx, -25, 4.8, W.bulb, 1.8); }
     return s;
   }
   // the red pennant on the title sign
