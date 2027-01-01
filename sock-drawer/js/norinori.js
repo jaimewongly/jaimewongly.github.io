@@ -126,35 +126,20 @@
     }
     return true;
   }
-  // "what if" kept short (2026-12-31, no guessing): try a square and follow only PEEK quick steps; if a drawer or
-  // pair right beside it breaks, the square is the other way. It used to follow the rules to the end of the board,
-  // which is trial and error.
-  const PEEK = 4;
-  function trialStep(G, st) {
-    for (let i = 0; i < G.N; i++) if (st[i] === U) {
-      for (const v of [S, E]) {
-        const t = st.slice(); t[i] = v;
-        if (!runRules(G, t, 1, PEEK) || contradiction(G, t)) return { sets: [[i, v === S ? E : S]], why: v === S ? "trial-not-sock" : "trial-sock", focus: [i] };
-      }
-    }
-    return null;
-  }
+  // No "what if" at all (2026-12-31, Jaime: no guessing, not even a short look ahead): every puzzle is finished by
+  // the drawer and pair rules alone. Tough is harder by needing more drawer-counting steps, never by trial.
   const solved = (st) => st.indexOf(U) < 0;
 
-  // Score: 0 = basic rules only, 1 = needs drawer-counting, 2+k = needs k "what if" trials; -1 = needs real guessing.
+  // Score: 0 = basic rules only, 1 = needs drawer-counting; -1 = the rules alone can't finish it.
   function score(p) {
     const G = prep(p), st = new Int8Array(G.N);
     runRules(G, st, 0); if (solved(st)) return contradiction(G, st) ? -1 : 0;
     runRules(G, st, 1); if (solved(st)) return contradiction(G, st) ? -1 : 1;
-    for (let k = 1; k < 400; k++) {
-      const d = trialStep(G, st); if (!d) return -1; apply(st, d);
-      runRules(G, st, 1); if (solved(st)) return contradiction(G, st) ? -1 : 1 + k;
-    }
     return -1;
   }
 
   // A finer grade for the same-drawer rule: how many times the solver has to fall back on counting a drawer's ways
-  // (each followed by the basic rules again), and how many "what if" trials on top. -1 = needs real guessing.
+  // (each followed by the basic rules again). trials is always 0 now (no "what if"). -1 = the rules can't finish it.
   function grade(p) {
     const G = prep(p), st = new Int8Array(G.N);
     let counts = 0, trials = 0;
@@ -164,8 +149,7 @@
       let d = mediumStep(G, st);
       if (d && d.bad) return { counts: -1, trials: -1 };
       if (d) { apply(st, d); counts++; continue; }
-      d = trialStep(G, st); if (!d) return { counts: -1, trials: -1 };
-      apply(st, d); trials++;
+      return { counts: -1, trials: -1 };   // stuck: the rules alone can't go on, so it isn't used
     }
     return { counts: -1, trials: -1 };
   }
@@ -285,8 +269,8 @@
     return countSolutions(L, 2).count === 1;
   }
 
-  // How hard a puzzle is, for the same-drawer rule: each time the solver must count a drawer's ways is one, each
-  // "what if" trial four. (The old grade, score(), counted trials only: with pairs kept in one drawer nearly every
+  // How hard a puzzle is, for the same-drawer rule: each time the solver must count a drawer's ways is one (no
+  // "what if" trials any more). (The old grade, score(), counted trials only: with pairs kept in one drawer nearly every
   // puzzle needs none, so it could no longer tell Gentle from Tough.)
   function hardness(p) { const g = grade(p); return g.counts < 0 ? -1 : g.counts + 4 * g.trials; }
   // Tiers by board size: [most for Gentle, most for Tricky]; more than that is Tough.
@@ -346,10 +330,8 @@
       if (st[i] === S && p.sol[i] !== 1) return { wrong: i, why: "wrong-sock", focus: [i] };
       if (st[i] === E && p.sol[i] === 1) return { wrong: i, why: "wrong-dot", focus: [i] };
     }
-    let d = easyStep(G, st) || mediumStep(G, st);
+    const d = easyStep(G, st) || mediumStep(G, st);
     if (d && !d.bad) return d;
-    d = trialStep(G, st);
-    if (d) return d;
     const i = st.findIndex((v, k) => v === U);
     return i < 0 ? null : { sets: [[i, p.sol[i] ? S : E]], why: "peek", focus: [i] };
   }

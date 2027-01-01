@@ -77,10 +77,9 @@ button { font-family: inherit; color: inherit; }
 @keyframes mr-glad { 0%, 100% { transform: rotate(0); } 25% { transform: rotate(-4deg); } 75% { transform: rotate(4deg); } }
 .glow { animation: mr-glow 1.4s ease-in-out infinite; }
 @keyframes mr-glow { 0%, 100% { opacity: .35; } 50% { opacity: 1; } }
-.jar-lid { transform: translateY(-12px) rotate(-12deg); opacity: 0; transform-box: view-box; }
-.jar-lid.on { transform: none; opacity: 1; }
-.jar-lid.pop { animation: mr-lid .5s cubic-bezier(.3, 1.6, .5, 1) both; }
-@keyframes mr-lid { 0% { transform: translateY(-40px) rotate(-14deg); opacity: 0; } 60% { opacity: 1; } 100% { transform: none; opacity: 1; } }
+.jar-lid { transform-box: view-box; }
+.jar-lid.pop { animation: mr-lid .6s cubic-bezier(.3, 1.6, .5, 1) both; }
+@keyframes mr-lid { 0% { transform: none; } 35% { transform: translateY(-22px) rotate(-10deg); } 100% { transform: none; } }
 .hint-bubble { animation: mr-pop .3s cubic-bezier(.3, 1.6, .5, 1) both; transform-box: fill-box; transform-origin: center; }
 @keyframes mr-pop { 0% { transform: scale(.6); opacity: .3; } 100% { transform: scale(1); opacity: 1; } }
 .skip-note { position: absolute; left: 50%; bottom: 34px; transform: translateX(-50%); z-index: 5; margin: 0; padding: 4px 12px; background: var(--paper); border: 2px solid var(--O); border-radius: 12px; font-size: 13px; font-weight: 600; color: #6f5a49; pointer-events: none; }

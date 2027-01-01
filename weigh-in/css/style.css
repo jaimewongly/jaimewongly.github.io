@@ -276,3 +276,7 @@ body.dragging, body.dragging * { cursor: grabbing !important; }
 .peek.below::after { bottom: auto; top: -9px; transform: rotate(225deg); }
 @keyframes peek-in { from { transform: scale(.55); opacity: 0; } }
 @media (prefers-reduced-motion: reduce) { .peek { animation: none; } }
+/* the status strip (2026-12-31 stripc): the pills and the clock sit together in the middle with an even gap,
+   instead of snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
+.hs-strip { justify-content: center; gap: 4px 8px; }
+.hs-strip .hs-clock { margin-left: 0; }
