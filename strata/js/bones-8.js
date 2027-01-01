@@ -280,13 +280,22 @@
   });
 
   // ======================= Shonisaurus: a giant ichthyosaur, a deep body, long narrow flippers, a long thin toothless snout =======================
+  // the skin print is detailed like the bones: a darker belly band, soft skin folds and a few speckles (the print is flat pale stone, so without these the body and fluke read as a bare outline)
+  const shoSkin = (k, d, extra) => skin(k, d) + (k.ghost ? "" : `<g fill="none" stroke="#d2b582" stroke-linecap="round" stroke-linejoin="round">${extra}</g>`);
   const SHO_BACK = [[58, 64], [108, 54], [158, 60]], SHO_TAIL = [[6, 98], [20, 88], [38, 74], [58, 64]];
   A.add("shoni", {
     box: [0, 12, 244, 116], pose: "swim",
     order: ["bodyPrint", "fluke", "hindFar", "foreFar", "tail", "spine", "ribs", "hindNear", "foreNear", "skull"],
     parts: {
-      bodyPrint: (k) => skin(k, "M164 56C140 48 100 46 70 52C56 56 46 62 40 70L44 80C70 98 112 104 140 96C156 90 166 80 168 68Z"),
-      fluke: (k) => skin(k, "M40 72C30 64 20 56 10 48C7 48 6 51 7 54C10 64 14 74 18 84C13 93 9 101 5 108C15 102 27 92 38 82Z"),
+      bodyPrint: (k) => shoSkin(k, "M164 56C140 48 100 46 70 52C56 56 46 62 40 70L44 80C70 98 112 104 140 96C156 90 166 80 168 68Z",
+        `<path d="M50 79C74 95 112 100 140 93C154 88 163 80 166 70" stroke-width="3.6" opacity=".55"/>` +
+        `<path d="M60 70C86 73 118 75 152 73M56 75C84 82 120 86 156 82M66 64C92 66 124 66 158 65" stroke-width="1"/>` +
+        `<path d="M52 66C48 67 45 69 42 71M148 60C156 60 162 62 166 64" stroke-width="1"/>` +
+        `<g fill="#d2b582" stroke="none"><circle cx="80" cy="86" r="1.1"/><circle cx="100" cy="92" r="1.2"/><circle cx="122" cy="94" r="1"/><circle cx="142" cy="88" r="1.2"/><circle cx="70" cy="80" r=".9"/><circle cx="154" cy="76" r="1"/><circle cx="64" cy="62" r=".9"/><circle cx="112" cy="58" r="1"/><circle cx="138" cy="60" r=".9"/></g>`),
+      fluke: (k) => shoSkin(k, "M40 72C30 64 20 56 10 48C7 48 6 51 7 54C10 64 14 74 18 84C13 93 9 101 5 108C15 102 27 92 38 82Z",
+        `<path d="M38 76L11 51M38 77L13 62M38 78L16 74M38 79L17 86M38 80L13 98M38 81L8 106" stroke-width="1"/>` +
+        `<path d="M9 50C9 58 13 70 17 82C13 92 9 100 6 106" stroke-width="2.6" opacity=".55"/>` +
+        `<g fill="#d2b582" stroke="none"><circle cx="24" cy="70" r="1"/><circle cx="27" cy="80" r="1.1"/><circle cx="21" cy="90" r="1"/><circle cx="30" cy="62" r=".9"/></g>`),
       tail: (k) => chain(k, SHO_TAIL, 12, 2.4, 9.4, 0.4) + chevrons(k, SHO_TAIL, 8, 2.4, 5.4, 0.2, 0.9, 1.5),
       spine: (k) => chain(k, SHO_BACK, 12, 9.4, 10, 0.5),
       // a deep, rounded ribcage
