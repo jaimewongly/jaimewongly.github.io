@@ -65,7 +65,7 @@
     const k = bk(n, d);
     if (making || goodP(save.ready[k], +n)) return;
     if (worker === null) {
-      try { worker = new Worker("js/worker.js?v=20261231ng"); worker.onmessage = (e) => made(e.data); }
+      try { worker = new Worker("js/worker.js?v=20261231nowhatif"); worker.onmessage = (e) => made(e.data); }
       catch (e) { worker = false; }
     }
     making = k;
