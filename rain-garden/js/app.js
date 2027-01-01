@@ -351,6 +351,7 @@
     const src = d.from >= 0 ? layers.cans.querySelector(`.can[data-i="${d.from}"]`) : null;
     if (src) src.style.opacity = "";
     if (ev.type === "pointercancel" || !game || game.solved) return;
+    d.to = cellAt(ev.clientX, ev.clientY - (d.touch ? 64 : 30));   // drop where the finger lifts, even if the last moves came too fast to track
     drag = d;   // dropOk reads drag.from
     const to = d.to, ok = dropOk(to), off = to < 0;
     drag = null;
