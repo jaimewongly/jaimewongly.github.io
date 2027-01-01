@@ -119,11 +119,10 @@ window.MR_ART = (() => {
       s += pipe("M0 32V48", C.brass, 16) + P("M-17 16H17L7 34H-7Z", C.wrap) + `<path d="M8 17H15L6 32H2Z" fill="${C.wrapD}"/>` + P("M-17 16H17L7 34H-7Z", "none") + L("M-10 22H10", C.wrapD, 1.4);
       return { svg: s, route: [[-44, PY], [-14, PY], [-4, 18], [0, 30], [0, 46]] };
     },
-    // a glass sweet tube straight down (top in, bottom out), with brass collars and a wrapped sweet tied on
+    // a glass tube straight down (top in, bottom out), with brass collars
     stick() {
       let s = `<rect x="-12" y="-46" width="24" height="92" fill="${C.glass}"/><rect x="4" y="-46" width="8" height="92" fill="${C.glassD}"/>` + L("M-12 -46V46M12 -46V46", O, 2.2);
       s += collar(0, -36, true) + collar(0, 0, true) + collar(0, 36, true);
-      s += L("M14 -16Q22 -14 24 -6", O, 1.6) + wrapped(30, -2, C.caramel, C.caramelD);
       return { svg: s, route: [[0, -46], [0, 46]] };
     },
     // a brass elbow pipe (top in, out to the side), with a little valve wheel
@@ -161,7 +160,8 @@ window.MR_ART = (() => {
       s += Ci(0, -2, 27, C.brass, 2.6) + `<path d="M-19 -21A27 27 0 0 1 19 -21" fill="none" stroke="${C.brassL}" stroke-width="3"/>`;
       [0, 60, 120, 180, 240, 300].forEach((a) => { const t = (a * Math.PI) / 180; s += Ci(f1(22 * Math.cos(t)), f1(-2 + 22 * Math.sin(t)), 1.8, C.brassD, 0); });
       s += Ci(0, -2, 16.5, col[0], 2.4) + Ci(0, -2, 9.5, CREAM, 2) + Ci(0, -2, 5, col[1], 1.6);
-      s += P("M26 -1L33 -6L33 4Z", col[1], 2);
+      // the diverter flap: a solid brass flap on a clear pivot
+      s += P("M25 -7L39 -13Q43 -12 42 -8L28 2Z", C.brass, 2.2) + L("M29 -4L39 -9", C.brassD, 1.4) + Ci(27, -3, 3, C.brassD, 1.6) + Ci(27, -3, 1.1, O, 0);
       return { svg: s, route: down ? [[0, -46], [0, -28], [-3, -12], [0, 4], [0, 46]] : [[0, -46], [0, -28], [4, -10], [14, PY], [44, PY]] };
     },
     // GAP: the caramel chute with its tipping kettle. Side in; across, or down through the gate.

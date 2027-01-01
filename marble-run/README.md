@@ -26,7 +26,7 @@ the colours and shared pieces "very good"; "no broken bit" (every part in a sock
 - **Parts** (`js/art.js` PARTS, drawn in an 88 x 92 box, mirrored for the other way round; game.js draws the
   endless-game versions of a few): the brass horn (hopper, heaped with marbles), plain brass rails
   with small ruby clamps (they replaced the candy canes), a wrapper **funnel** (one, two or three
-  ways in, down out; the one-sided funnel lost its hanging lollipop, whose stick looked like a way in), a glass sweet
+  ways in, down out; the one-sided funnel lost its hanging lollipop, whose stick looked like a way in), a glass
   tube, a brass elbow (no red valve wheel: Jaime asked what the floating pink circles were for), and the **sorter
   drum**. The turnable parts: the red **dispenser** (a gumball-machine shape, kept by Jaime; top in; out two or three of left / down / right; its globe holds
   only the colours in play) and the **switch box** (side in; across or down; a brass box with a cream dial whose red
