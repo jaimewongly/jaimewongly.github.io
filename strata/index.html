@@ -22,7 +22,7 @@
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
-  <link rel="stylesheet" href="css/style.css?v=20261230hollow">
+  <link rel="stylesheet" href="css/style.css?v=20261231juice">
   <link rel="icon" id="favicon" href="data:,">
 </head>
 <body data-bg="iceage" data-era="iceage">
@@ -51,6 +51,7 @@
       <div class="find" id="find" hidden><span class="find-art" id="findArt"></span><span class="find-txt"><b id="findName"></b><span id="findLine"></span></span></div>
       <i class="cursor" id="cursor" hidden></i>
       <span class="run" id="run" hidden><i id="runIc"></i><span>Dig run</span><b id="runN"></b></span>
+      <span class="rowchip" id="rowChip" hidden><span>New row</span><b id="rowN"></b></span>
     </div>
   </main>
 
@@ -70,6 +71,19 @@
   </div>
   <button class="btn primary back-card" id="backCard" hidden>Keep digging</button>
   <div class="win-host" id="winHost" hidden></div>
+
+  <!-- the test version (?juice=1): the end of an endless dig -->
+  <div class="win end" id="end" hidden>
+    <div class="win-card end-card" role="dialog" aria-labelledby="endTitle">
+      <h2 id="endTitle">The cliff caved in</h2>
+      <p class="win-fact" id="endDepth"></p>
+      <p class="win-era" id="endFinds"></p>
+      <p class="end-score" id="endScore"></p>
+      <div id="zoneWrap"><div class="opt-label">Start the next dig at</div><div class="zones" id="zones" role="radiogroup" aria-label="Start the next dig at"></div></div>
+      <p class="win-count" id="zoneNote">Dig deeper to start later digs further down.</p>
+      <button class="btn primary" id="againBtn">Dig again</button>
+    </div>
+  </div>
 
   <!-- a creature's own card: its skeleton so far, its pieces and its fact -->
   <dialog id="info" class="sheet" aria-labelledby="infoTitle">
@@ -92,6 +106,7 @@
 
   <dialog id="help" class="sheet" aria-labelledby="helpTitle">
     <h2 id="helpTitle" tabindex="-1" autofocus>How to play</h2>
+    <p class="juice-note" id="juiceNote" hidden><b>You are trying the new feel.</b> The dig is endless: a new row of rock rises from below every few taps (the chip under the cliff counts down), and the dig ends when the rock reaches the top. The era changes as you dig deeper, and a new dig can start at any era you have reached. Press and hold a group to see its size and points: big groups score much more. Dig the cliff down to the dashed bedrock line for a Clean cliff jackpot. Settings, Try the new feel, switches back.</p>
     <div class="how" id="how" aria-hidden="true"></div>
     <ol class="rules">
       <li><b>Tap 2 or more touching rocks of the same kind</b> to crumble them. A <b>crystal</b> joins every group touching it, any kind, into one big crumble. The rock above falls down, and empty columns close up. Bigger groups score much more.</li>
@@ -118,6 +133,7 @@
       <button data-bg="bone" role="radio" aria-checked="false">Bone wall</button>
     </div>
     <button class="cb-sw" id="marksBtn" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Colour-blind marks</button>
+    <button class="cb-sw" id="juiceBtn" type="button" role="switch" aria-checked="false"><span class="sw" aria-hidden="true"></span>Try the new feel (a test version)</button>
     <button class="btn" id="newBtn">Start a fresh cliff</button>
     <form method="dialog"><button class="btn primary">Done</button></form>
   </dialog>
@@ -135,10 +151,10 @@
   <script src="js/bones-7.js?v=20261230final"></script>
   <script src="js/bones-8.js?v=20261230final"></script>
   <script src="js/creatures.js?v=20261230final"></script>
-  <script src="js/scene.js?v=20261230erasd"></script>
-  <script src="js/board.js?v=20261230erasb"></script>
+  <script src="js/scene.js?v=20261231juiced"></script>
+  <script src="js/board.js?v=20261231juiceb"></script>
   <script src="js/win.js?v=20261230d"></script>
-  <script src="js/game.js?v=20261231fix"></script>
+  <script src="js/game.js?v=20261231juicec"></script>
   <script>if ("serviceWorker" in navigator && location.protocol === "https:") addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

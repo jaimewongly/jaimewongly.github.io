@@ -8,9 +8,9 @@
                 sits inside one row (or column) owns that line's stars, and the other way round.
      2 (medium) "it would leave a line or patch with no room": try a star, cross out its neighbours,
                 and see if anything is left short; two patches inside two lines (and the other way round).
-     3 (hard)   three or four patches inside as many lines; try a star and follow the easy steps
-                until something breaks.
-   A puzzle the solver finishes has exactly one answer, because every step is a sure thing. */
+     3 (hard)   three or four patches inside as many lines (and the other way round).
+   No level uses "what if" (2026-12-31): Hard is harder by its bigger patch-and-line patterns, never by trying a
+   star and following it. A puzzle the solver finishes has exactly one answer, because every step is a sure thing. */
 (function () {
   const STAR = 1, EMPTY = 2;
 
@@ -170,9 +170,9 @@
     return 0;
   }
 
-  /* try a star and follow the easy steps a short way: if something right beside it breaks within PEEK rounds, no
-     star there. (2026-12-31, no guessing: this used to follow the easy steps up to 400 rounds, across the whole
-     board, which is trial and error; now it is a short, local look.) */
+  /* old look ahead: try a star and follow the easy steps two rounds; if something breaks, no star there. New
+     windows never need it (2026-12-31: no "what if" at any level). solve() only reaches it (level 4) on a window
+     saved before then, so the Hint can still find that window's answer. */
   const PEEK = 2;
   function deepTry(p, st) {
     for (let i = 0; i < p.N; i++) {
@@ -191,7 +191,7 @@
     return 0;
   }
 
-  function solve(p, maxLevel = 3, givenSt) {
+  function solve(p, maxLevel = 4, givenSt) {
     const st = givenSt ? Int8Array.from(givenSt) : new Int8Array(p.N);
     const steps = [0, 0, 0, 0];
     let guard = 0;
@@ -205,9 +205,10 @@
         if (r) { steps[2]++; continue; }
       }
       if (maxLevel >= 3) {
-        r = setRule(p, st, 3) || setRule(p, st, 4) || deepTry(p, st);
+        r = setRule(p, st, 3) || setRule(p, st, 4);
         if (r) { steps[3]++; continue; }
       }
+      if (maxLevel >= 4 && deepTry(p, st)) continue;   // only a window saved before 2026-12-31
       break;
     }
     let done = 0; for (let i = 0; i < p.N; i++) if (st[i]) done++;
@@ -348,8 +349,10 @@
   }
 
   function generate(n, diff, seed) {
-    const R = rng(seed), k = starsFor(n), L = LEVELS[diff];
-    let spare = null;   // Hard: a logic-only window past Easy, in case none needs the look ahead (small windows)
+    // a 5x5 window has no room for the level-3 patterns, so its Hard is graded like Medium straight away (the same
+    // kind of window it always fell back to, without a second of fruitless trying)
+    const R = rng(seed), k = starsFor(n), L = diff === 'hard' && n <= 5 ? 2 : LEVELS[diff];
+    let spare = null;   // Hard: a rules-only window past Easy, in case none needs the level-3 patterns (small windows)
     for (let attempt = 0; attempt < 60; attempt++) {
       const star = plantStars(n, k, R); if (!star) continue;
       let reg = growRegions(n, k, star, R); if (!reg) continue;
