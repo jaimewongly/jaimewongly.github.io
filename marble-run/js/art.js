@@ -1,7 +1,7 @@
 /* Marble Machine: the drawings (see README.md).
  *
- * A sweet factory at night: a plum-on-plum wall, a plum board in a brass frame, cream and cherry sweets, and the
- * player's own marbles. Flat fills, one #7a4e32 outline, no gradients and no shine streaks (a marble keeps its one
+ * A travelling show wagon's marble machine: brass parts on a dark calm board in a painted wagon, in a meadow, and
+ * the player's own marbles. Flat fills, one #7a4e32 outline, no gradients and no shine streaks (a marble keeps its one
  * small highlight dot). Every machine part is drawn in a 88 x 92 box around (0, 0), the way a marble comes in from
  * the left or the top; game.js mirrors it for parts that face the other way and scales it to the board's cells.
  * Side doors sit at y = +10 (the marble's centre), top and bottom doors at x = 0.
@@ -37,7 +37,7 @@ window.MR_ART = (() => {
     { id: "ringed", name: "Ringed Planet", at: 21 },
     { id: "galaxy", name: "Starry Night", at: 24 },
   ];
-  // the factory's plain glass marbles: every machine streams these, mixed with the special marbles in the player's jar,
+  // the show's plain glass marbles: every machine streams these, mixed with the special marbles in the player's jar,
   // so the stream is always colourful (Jaime, 2026-12-31)
   const GLASS = { "g-blue": ["#5b9bd5", "#4680b8"], "g-green": ["#6cc17a", "#4fa25e"], "g-sun": ["#f5c84c", "#dba92e"], "g-pink": ["#f08cb0", "#d66d93"], "g-plum": ["#a98ad8", "#8a6bbc"], "g-orange": ["#f39a5b", "#d97d3e"] };
   // the sorting colours: [the marble, the darker shade its jar lid wears]

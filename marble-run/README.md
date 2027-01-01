@@ -2,9 +2,9 @@
 
 (Was Marble Run until 2026-12-31: the folder, the save key and the arcade id stay `marble-run`.)
 
-Fix the sweet factory's marble machine and sort the marbles. **Endless** since 2026-12-31 (Jaime: "YES YES YES"): no
-levels, a fresh machine every time, Easy / Medium / Hard, and New. Marbles in several colours pour out of the big sweet
-jar all the time; tap a turnable part (in a dashed socket) to turn it. **Every turn of every part leads into a real
+Fix the travelling show wagon's marble machine and sort the marbles. **Endless** since 2026-12-31 (Jaime: "YES YES YES"): no
+levels, a fresh machine every time, Easy / Medium / Hard, and New. Marbles in several colours pour out of the brass
+horn all the time; tap a turnable part (in a dashed socket) to turn it. **Every turn of every part leads into a real
 part**, so no bit looks broken and every marble lands in some jar: the puzzle is tracing where each colour goes. Sorter
 drums send their colour out of the side and every other colour straight down, and some parts sit on the way of two
 colours at once (**shared pieces**: turning one for pink moves blue too). Each jar's lid is a darker shade of the colour
@@ -18,10 +18,11 @@ the colours and shared pieces "very good"; "no broken bit" (every part in a sock
   with a lollipop pot and wrapped sweets. No buddy in the game (Blueberry is on the arcade cover only). Flat fills, the
   house outline, no shine streaks.
 - **Parts** (`js/art.js` PARTS, drawn in an 88 x 92 box, mirrored for the other way round; game.js draws the
-  endless-game versions of a few): the sweet jar (hopper), candy-cane rails, a wrapper **funnel** (one, two or three
+  endless-game versions of a few): the brass horn (hopper, heaped with marbles), plain brass rails
+  with small ruby clamps (they replaced the candy canes), a wrapper **funnel** (one, two or three
   ways in, down out; the one-sided funnel lost its hanging lollipop, whose stick looked like a way in), a glass sweet
   tube, a brass elbow (no red valve wheel: Jaime asked what the floating pink circles were for), and the **sorter
-  drum**. The turnable parts: the **gumball machine** (top in; out two or three of left / down / right; its globe holds
+  drum**. The turnable parts: the red **dispenser** (a gumball-machine shape, kept by Jaime; top in; out two or three of left / down / right; its globe holds
   only the colours in play) and the **switch box** (side in; across or down; a brass box with a cream dial whose red
   arrow points the way out; it replaced the caramel chute's kettle, which Jaime couldn't read).
 - **Machines** (`js/gen.js`, in `js/worker.js`): a grid of parts with every edge agreed on both sides (no dead ends,

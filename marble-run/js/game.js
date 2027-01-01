@@ -1,7 +1,7 @@
 /* Marble Machine: the game (see README.md). Endless since 2026-12-31: no levels, a fresh machine every time.
  *
- * Fix the machine. Marbles in several colours pour out of the sweet jar nonstop; tap a turnable part (a gumball
- * machine or a switch box, in a dashed socket) to turn it. Every turn of every part leads somewhere real, so the
+ * Fix the machine. Marbles in several colours pour out of the brass horn nonstop; tap a turnable part (a red
+ * dispenser or a switch box, in a dashed socket) to turn it. Every turn of every part leads somewhere real, so the
  * puzzle is tracing where each colour goes: sorter drums send their colour out of the side, and a part on the way of
  * two colours (a shared piece) moves both. A machine is done when every jar is full; the win is one long show.
  * Easy / Medium / Hard (js/gen.js, in js/worker.js; one machine is made ahead so a phone never waits).
@@ -74,7 +74,7 @@
     return { n, bw, H: ledgeY + 14, jarTop, ledgeY, cx: (c) => F + c * U + U / 2, cy: (r) => F + r * U + U / 2 };
   }
   // a part in its cell: the drawing and the marble's way through, in board units
-  // the candy funnel: marbles from the left, right and/or top all drop out of the bottom
+  // the funnel: marbles from the left, right and/or top all drop out of the bottom
   const pipeS = (d, fill, w) => `<path d="${d}" fill="none" stroke="${A.O}" stroke-width="${w + 4.4}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linejoin="round"/>`;
   // the brass rails with their small ruby clamps (no candy canes)
   const caneS = (d, x) => A.rail(d, [[x, 19]]);
@@ -112,7 +112,7 @@
     const route = [[0, -46], [0, -2], [3, 7], [12, A.PY], [44, A.PY]];
     return outS === "W" ? { svg: `<g transform="scale(-1 1)">${s}</g>`, route: route.map(([x, y]) => [-x, y]) } : { svg: s, route };
   }
-  // the gumball globe holds only this machine's colours
+  // the dispenser's globe holds only this machine's colours
   function gumPart(inS, outS) {
     const p = A.part("gum", inS, outS), cols = L ? L.classes.filter((k) => A.COLS[k]) : [];
     if (!cols.length) return p;
@@ -148,7 +148,7 @@
     let spillAt = Infinity, jar = null;
     if (fl.end.jar !== undefined) { jar = fl.end.jar; add([G.cx(jar), G.jarTop - 12]); }
     else {
-      // off the machine: the marble rolls on a little, drops and fades (it comes back round from the sweet jar)
+      // off the machine: the marble rolls on a little, drops and fades (it comes back round from the horn)
       const e = pts[pts.length - 1], o = fl.end.out;
       spillAt = lenTo(pts);
       if (o === "S") { add([e[0], e[1] + 30]); add([e[0], e[1] + 70]); }
@@ -212,7 +212,7 @@
     $("jarMarbles").innerHTML = s;
     $("jarFront").innerHTML = jarCols().map((c) => G.jars[c].front).join("");
   }
-  // the heap in the sweet jar: every colour this machine pours
+  // the heap in the horn: every colour this machine pours
   function heapSvg() {
     const h = L.cells[0], x = G.cx(h.c), y = G.cy(h.r), mir = h.out === "W" ? -1 : 1;
     const sk = L.classes.map((k) => (k === LV.OTHER ? null : GSKIN[k])).filter(Boolean).concat(L.rainbow ? OTHER_SKINS.slice(0, 4) : []);
@@ -444,7 +444,7 @@
       }
       const p = paths[m.k];
       if (m.d >= p.total) {
-        if (p.jar === null) return;   // rolled off the machine: back round to the sweet jar
+        if (p.jar === null) return;   // rolled off the machine: back round to the horn
         const c = p.jar, x = G.cx(c);
         if (p.ok && jarRes[c] < CAP) {
           const slot = A.jarSlots(x, G.jarTop)[jarRes[c]];
@@ -504,7 +504,7 @@
       const lid = $("jarFront").querySelectorAll(".jar-lid")[j]; if (lid) { lid.classList.remove("pop"); void lid.getBBox(); lid.classList.add("pop"); }
       SND.star(); burst(G.cx(c), G.jarTop - 4, 8);
     }));
-    // 2. a wave runs through the machine, from the sweet jar outwards: each part bounces with a rising note
+    // 2. a wave runs through the machine, from the horn outwards: each part bounces with a rising note
     const order = L.cells.map((c, i) => i), t2 = 450 + cols.length * 380, gap = Math.min(200, 2200 / order.length);
     order.forEach((i, k) => later(t2 + k * gap, () => {
       bodies(i).forEach((g) => { g.classList.remove("swing", "bounce"); void g.getBBox(); g.classList.add("bounce"); });
