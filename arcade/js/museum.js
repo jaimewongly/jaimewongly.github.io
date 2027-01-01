@@ -227,14 +227,21 @@
     const skull = (() => { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find("trex-skull") : ""; } catch (e) { return ""; } })();
     // (2026-12-30) the two wings side by side: the Conservatory (new) and the Dinosaur Hall, over the four room cards
     const cvNew = !isTried("conservatory", "visit"), pc = cnt.plant;
-    $("mu-cards").innerHTML = (CV ? `<button type="button" class="mu-door-card mu-wing mu-cons-card" data-room="conservatory" aria-label="Go into the Conservatory, ${coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]} grown`}${cvNew ? ", new" : ""}">
-      <span class="pic" style="background:#cfe5d6">${CV.thumb()}</span><span class="tx"><b>Conservatory</b><small>${coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]}`}</small></span>${cvNew ? `<i class="mu-new" aria-hidden="true">New</i>` : ""}</button>` : "")
-      + `<button type="button" class="mu-door-card mu-dino-card${CV ? " mu-wing" : ""}" data-room="dinohall" aria-label="Go into the Dinosaur Hall, ${fc[0]} of ${fc[1]} creatures found${fresh ? ", new" : ""}">
-      <span class="pic">${skull}</span><span class="tx"><b>Dinosaur Hall</b><small>${CV ? "" : "the new wing · "}${fc[0]} of ${fc[1]} found</small></span>${CV ? "" : `<span class="go">Go in${A.ICON.next}</span>`}${fresh ? `<i class="mu-new" aria-hidden="true">New</i>` : ""}</button>`
-      + ORDER.map((id) => `<button type="button" class="mu-door-card" data-room="${id}">
-      <span class="pic" style="background:${{ aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" }[id]}">${{ aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` }[id]}</span><b>${ROOMS[id].name}</b><small>${id === "aquarium" ? `${cnt.fish[0]} of ${cnt.fish[1]}` : countLine(id).replace(/ of (\d+) .*/, " of $1")}<i> ${ROOMS[id].things}</i></small><span class="go">Go in${A.ICON.next}</span></button>`).join("")
-      + (L ? `<button type="button" class="mu-door-card mu-jz-card" data-room="lounge" aria-label="Go into the Jazz Lounge${isTried("lounge", "visit") ? "" : ", new"}">
-      <span class="pic" style="background:#26305c">${L.thumb()}</span><b>Lounge</b><small>live jazz</small><span class="go">Go in${A.ICON.next}</span>${isTried("lounge", "visit") ? "" : `<i class="mu-new" aria-hidden="true">New</i>`}</button>` : "");
+    // (2027-01-01) all six doors one style, in the arches' order: a picture badge, the name, the count line
+    const newTag = (on) => on ? `<i class="mu-new" aria-hidden="true">New</i>` : "";
+    const door = (id, cls, bg, pic, name, line, label, tag) => `<button type="button" class="mu-door-card mu-wing ${cls}" data-room="${id}"${label ? ` aria-label="${label}"` : ""}>
+      <span class="pic" style="background:${bg}">${pic}</span><span class="tx"><b>${name}</b><small>${line}</small></span>${tag || ""}</button>`;
+    const roomCard = (id) => door(id, "", { aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" }[id],
+      { aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` }[id],
+      ROOMS[id].name, id === "aquarium" ? `${cnt.fish[0]} of ${cnt.fish[1]}` : countLine(id).replace(/ of (\d+) .*/, " of $1"));
+    $("mu-cards").innerHTML = roomCard("aquarium") + roomCard("cafe")
+      + (CV ? door("conservatory", "mu-cons-card", "#cfe5d6", CV.thumb(), "Conservatory", coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]}`,
+        `Go into the Conservatory, ${coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]} grown`}${cvNew ? ", new" : ""}`, newTag(cvNew)) : "")
+      + roomCard("bugzoo")
+      + door("dinohall", "mu-dino-card", "#f8e7c6", skull, "Dinosaur Hall", `${fc[0]} of ${fc[1]} found`,
+        `Go into the Dinosaur Hall, ${fc[0]} of ${fc[1]} creatures found${fresh ? ", new" : ""}`, newTag(fresh))
+      + (L ? door("lounge", "mu-jz-card", "#26305c", L.thumb(), "Lounge", "live jazz",
+        `Go into the Jazz Lounge${isTried("lounge", "visit") ? "" : ", new"}`, newTag(!isTried("lounge", "visit"))) : "");
     const layout = +((/[?&]entrance=(\d)/.exec(location.search) || [])[1] || 1);
     const hall = (/[?&]hall=([abc])/.exec(location.search) || [])[1];   // the entrance floor's arrangement, for comparing (museum-art.js)
     $("mu-hall-art").innerHTML = A.hall({ done, counts: cnt, end: hallEnd(), layout, hall });
