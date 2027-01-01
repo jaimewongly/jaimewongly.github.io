@@ -59,6 +59,21 @@ SHUT_DIALOGS = """(() => {
     for (const k of ['keydown', 'keyup']) t.dispatchEvent(new KeyboardEvent(k, { key: 'Escape', code: 'Escape', keyCode: 27, bubbles: true }));
   return 1; })()"""
 
+# House rule (new-game-launch.md): a help sheet opens scrolled to the top. Finds an open sheet whose own or
+# inner scroller overflows and is not at scrollTop 0; returns a short description of the first one, or "".
+SHEET_SCROLL = """(() => {
+  const open = [...document.querySelectorAll('dialog[open], [role=dialog]')].filter((d) => d.tagName === 'DIALOG' || d.offsetParent !== null);
+  for (const d of open) for (const e of [d, ...d.querySelectorAll('*')])
+    if (e.scrollTop > 0 && e.scrollHeight > e.clientHeight + 1) return (d.id || d.className || 'dialog') + ' opens scrolled to ' + Math.round(e.scrollTop) + ' px of ' + (e.scrollHeight - e.clientHeight);
+  return '';
+})()"""
+# Then the same for the "?" button: open it, look once it has settled, leave the sheet shut again.
+HELP_SCROLL = """new Promise((ok) => {
+  const b = [...document.querySelectorAll('button[aria-label="How to play"]')].find((x) => x.offsetParent !== null); if (!b || b.offsetParent === null || b.disabled) return ok('none');
+  try { b.click(); } catch (e) { return ok('none'); }
+  setTimeout(() => ok(%s), 150);
+})""" % SHEET_SCROLL
+
 
 # --self-test adds this to a temporary copy of a game: one of each kind of trouble the robot should catch.
 BREAK = """
@@ -327,6 +342,13 @@ class Checker:
                 else:
                     shot("first")
                     watch({})
+                    # sheets open at the top: the first-visit help as it stands, then the "?" button's sheet (same page, ~0.2 s)
+                    bad = b.js(SHEET_SCROLL)
+                    if not bad:
+                        b.js(SHUT_DIALOGS); self._wait(st, 0.1)
+                        bad = b.js(HELP_SCROLL)
+                        if bad == "none": bad = ""
+                    if bad: res["why"].append("help sheet not at the top: " + str(bad))
                     # a second visit: the first-visit help has been seen, so this pictures the game itself
                     b.js(SHUT_DIALOGS); self._wait(st, 0.4)
                     settle(load(url)); b.js(SHUT_DIALOGS); self._wait(st, 0.4); shot("again")
