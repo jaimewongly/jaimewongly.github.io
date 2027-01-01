@@ -19,13 +19,14 @@
 
   // ---------------------------------------------------------------- tuning (all in seconds)
   const TUNE = {
-    step: (n) => Math.max(0.27, 0.36 - n * 0.004),          // juice moves one tube per step
-    patience: (n) => Math.max(15, 34 - n * 0.7),             // how long a friend waits
-    mix: (n) => Math.min(0.6, 0.15 + n * 0.03),              // chance an order is a mix
-    sludge: (n) => Math.min(7, 2 + Math.floor(n / 4)),       // sludge tiles on the board
-    fill: 1.1,                                               // a glass fills in this long
+    // juice flows instantly (playtest 12-31): a joined path fills at once, a broken one empties at once
+    patience: (n) => Math.max(35, 85 - n * 1.2),             // how long a friend waits (n = cups served)
+    mix: (n) => (n < 4 ? 0 : Math.min(0.55, 0.12 + (n - 4) * 0.03)),   // chance an order is a mix: none for the first 4 cups
+    sludge: (n) => (n < 3 ? 0 : Math.min(6, 1 + Math.floor((n - 3) / 4))),   // sludge tiles on the board
+    firstArrive: [0.5, 10, 20, 30],                          // the first friends step up one at a time, ~10 s apart
+    fill: 0.8,                                               // a glass fills in this long
     swapFlash: 1.3,                                          // the Swap! blink after a used tap changes flavour
-    arrive: [1.2, 2.6],                                      // a new friend steps up after this long
+    arrive: [2, 4],                                      // a new friend steps up after this long
     leave: 1.5,                                              // cheer / grumble time before leaving
   };
 
@@ -49,8 +50,8 @@
       taps: ["red", "yellow", "blue"],
       wet: new Uint8Array(NCH), wetAt: new Float64Array(NCH), entry: new Int8Array(NCH).fill(-1),
       col: new Uint8Array(NCH), yuck: new Uint8Array(NCH), par: Array.from({ length: NCH }, () => []),
-      nextTick: 0, slots: [null, null, null, null], slotNext: [0.6, 2.2, 4.2, 7], who: 0,
-      swap: null, tipUntil: S.games < 3 ? 12 : 0,
+      nextTick: 0, slots: [null, null, null, null], slotNext: shuffle(TUNE.firstArrive.map((x, i) => (i ? x + rnd(-2, 2) : x))), who: 0, tick: 0,
+      swap: null,
     };
     addSludge();
     shuffle(G.taps);
@@ -99,7 +100,7 @@
     prune(); const born = new Map();
     let sample = null;
     for (let id = 0; id < NCH; id++) {
-      if (!G.wet[id] || G.wetAt[id] >= G.time - 1e-6) continue;
+      if (!G.wet[id] || G.wetAt[id] >= G.tick) continue;
       const [r, c, k] = cell(id);
       for (const d of dirs(T(r, c), k)) {
         const nr = r + DR[d], nc = c + DC[d];
@@ -116,7 +117,8 @@
       if (!G.wet[n]) { if (!born.has(n)) born.set(n, { par: [], entry: 3 }); born.get(n).par.push(-1 - k); }
       else if (!G.par[n].includes(-1 - k)) G.par[n].push(-1 - k);
     });
-    born.forEach((b, n) => { G.wet[n] = 1; G.wetAt[n] = G.time; G.par[n] = b.par; G.entry[n] = b.entry; });
+    const links = G.par.reduce((a, p) => a + p.length, 0);
+    born.forEach((b, n) => { G.wet[n] = 1; G.wetAt[n] = G.tick; G.par[n] = b.par; G.entry[n] = b.entry; });
     // colours (and sludge) move one tube per step too, so a mix or a swap creeps downstream. What a tap can't
     // actually reach is dropped, so an old colour can't linger in a loop.
     const allow = reach(prune()), col = new Uint8Array(NCH), yk = new Uint8Array(NCH);
@@ -128,8 +130,17 @@
       col[id] = m; yk[id] = y & allow.yuck[id];
       if (born.has(id) && !sample) sample = NAME[m];
     }
-    G.col = col; G.yuck = yk;
-    if (sample) SND.bubble(sample);
+    const same = born.size === 0 && col.every((v, i) => v === G.col[i]) && yk.every((v, i) => v === G.yuck[i]) && links === G.par.reduce((a, p) => a + p.length, 0);
+    G.col = col; G.yuck = yk; G.tick++;
+    if (sample) G.sample = sample;
+    return !same;
+  }
+  // Instant flow: run the step-by-step flow until nothing changes, so a joined path fills at once but mixing still
+  // follows where the juices meet (what's upstream of the meeting stays its own colour).
+  function settle() {
+    G.sample = null;
+    for (let i = 0; i < 400 && tick(); i++);
+    if (G.sample) SND.bubble(G.sample);
   }
   function reach(kids) {
     const col = new Uint8Array(NCH), yuck = new Uint8Array(NCH);
@@ -264,7 +275,7 @@
         if (G.time >= c.leaveAt) { G.slots[s] = null; G.slotNext[s] = G.time + rnd(...TUNE.arrive); if (G.grumpy >= 3 && !G.over) gameOver(); }
         continue;
       }
-      const o = outlet(s), here = o >= 0 && G.wet[o] && G.time - G.wetAt[o] >= stepLen() * 0.9 ? NAME[G.col[o]] : null;
+      const o = outlet(s), here = o >= 0 && G.wet[o] ? NAME[G.col[o]] : null;
       // half of a mix they ordered isn't poured yet: they wait for the other juice to join it
       const flowing = here && !(MIXES[c.order] && MIXES[c.order].includes(here) && !G.yuck[o]);
       if (flowing) {
@@ -310,13 +321,12 @@
       group.forEach((g) => { const cc = G.slots[g], ok = cc.juice === cc.order && !cc.yucky; if (ok) happy++; finish(g, ok); });
       outs.forEach((o) => { if (o >= 0) ancestors(o).forEach((i) => G.par[i].forEach((p) => { if (p < 0) used.add(-1 - p); })); });
       outs.forEach((o) => { if (o >= 0) drainRoute(o); });
-      if (happy >= 2) { SND.sparkle(); G.double = { until: G.time + 1.4, n: happy, y: gyOf(group) }; }
+      if (happy >= 2) { SND.sparkle(); toast(happy + " at once!", 1.6); }
       swapUsed([...used]);
       return;
     }
   }
   const gyOf = (group) => group.reduce((a, g) => a + SLOT_ROWS[g], 0) / group.length;
-  const stepLen = () => TUNE.step(G.cups);
 
   // A tap that was just poured from changes flavour straight away (like the original game). The three flavours stay
   // on the three taps: one used tap trades with another tap, two or three used taps all move round one place.
@@ -350,8 +360,10 @@
     const dt = Math.min(0.1, last ? (ts - last) / 1000 : 0); last = ts;
     if (!paused && !G.over && !blocked()) {
       G.time += dt;
-      while (G.time >= G.nextTick) { tick(); G.nextTick += stepLen(); }
+      settle();
       friends(dt);
+      settle();
+      tips();
     }
     draw();
   }
@@ -362,9 +374,18 @@
     $("over-sub").textContent = `You served ${G.cups} cup${G.cups === 1 ? "" : "s"}. Best: ${S.best}.`;
     setTimeout(() => { $("over").hidden = false; }, 700);
   }
-  function updateBar() {
-    $("cups").innerHTML = `Cups served <b>${G.cups}</b> · Best ${S.best}`;
-    $("grumps").innerHTML = "Grumpy " + [0, 1, 2].map((i) => `<i class="${i < G.grumpy ? "on" : ""}"></i>`).join("");
+  function updateBar() { /* the score and grumpy faces are drawn in the taps column (drawStats) */ }
+  // toasts and tips sit over the title strip, never on the board; tips only in the first 3 games
+  let toastT = 0;
+  function toast(text, secs = 3) {
+    const el = $("toast"); el.textContent = text; el.classList.add("show");
+    clearTimeout(toastT); toastT = setTimeout(() => el.classList.remove("show"), secs * 1000);
+  }
+  const TIPS = [[0.8, "Tap a tube to turn it"], [5.5, "Join each tap to a gopher who wants that juice"]];
+  function tips() {
+    if (S.games >= 3 || G.tipN >= TIPS.length) return;
+    G.tipN = G.tipN || 0;
+    if (G.time >= TIPS[G.tipN][0]) { toast(TIPS[G.tipN][1], 4); G.tipN++; }
   }
   function setPaused(v) { paused = v; $("paused").hidden = !v; $("pause-btn").textContent = v ? "Resume" : "Pause"; }
 
@@ -374,10 +395,10 @@
     const w = cv.clientWidth, h = cv.clientHeight, dpr = Math.min(3, window.devicePixelRatio || 1);
     cv.width = Math.round(w * dpr); cv.height = Math.round(h * dpr);
     ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
-    const st = $("stage").getBoundingClientRect();   // the play area between the title and the buttons
-    const s = Math.floor(Math.max(16, Math.min((st.height - 8) / R, (st.width - 8) / (C + 5.1), 64)));
+    const st = $("stage").getBoundingClientRect();   // the play area under the title strip
+    const s = Math.floor(Math.max(16, Math.min((st.height - 4) / R, (st.width - 4) / (C + 5.1), 64)));
     const total = s * (C + 5.1), x0 = Math.round(st.left + (st.width - total) / 2);
-    L = { w, h, s, tx: x0, gx: x0 + Math.round(s * 1.7), gy: Math.round(st.top + (st.height - s * R) / 2) };
+    L = { w, h, s, top: st.top, tx: x0, gx: x0 + Math.round(s * 1.7), gy: Math.round(st.top + (st.height - s * R) / 2) };
     L.cx = L.gx + C * s;
   }
   const ART = () => window.JJArt || {};
@@ -445,13 +466,11 @@
   const art = (name, ...a) => { const f = ART()[name]; try { (typeof f === "function" ? f : PH[name]).call(ART(), ctx, ...a); } catch (e) { PH[name](ctx, ...a); } };
 
   function fillsFor(r, c, t) {
-    const fills = [null, null, null, null], half = stepLen() / 2;
+    const fills = [null, null, null, null];
     for (let k = 0; k < 2; k++) {
       const id = cid(r, c, k), ds = dirs(t, k); if (!ds || !G.wet[id]) continue;
-      const f = (G.time - G.wetAt[id]) / half;
       ds.forEach((d) => {
-        const inward = d === G.entry[id], a = inward ? Math.min(1, f) : Math.max(0, Math.min(1, f - 1));
-        fills[(d - t.rot + 8) % 4] = { c: NAME[G.col[id]] || "red", a, inward, y: !!G.yuck[id] };
+        fills[(d - t.rot + 8) % 4] = { c: NAME[G.col[id]] || "red", a: 1, inward: d === G.entry[id], y: !!G.yuck[id] };
       });
     }
     return fills;
@@ -476,7 +495,7 @@
       art("tap", tx, gy + r * s - s * 0.2, gx - tx, s * 1.4, name, pouring, t);
     });
     // friends
-    const gw = Math.round(s * 0.72), gh = Math.round(s * 0.95), cs = Math.round(s * 1.55);
+    const gw = Math.round(s * 0.72), gh = Math.round(s * 0.95), cs = Math.round(s * 1.45);
     for (let sl = 0; sl < 4; sl++) {
       const c = G.slots[sl], yc = gy + (SLOT_ROWS[sl] + 0.5) * s;
       ctx.save(); ctx.fillStyle = "#7a4e32"; rr(cx, yc - s * 0.12, 8, s * 0.24, 3); ctx.fill(); ctx.restore();   // the outlet spout
@@ -486,7 +505,7 @@
       const gX = cx + 10, gY = Math.round(yc - gh / 2);
       art("glass", gX, gY, gw, gh, c.fill > 0 ? c.juice : c.order, c.fill, c.yucky);
       if (c.fill > 0) { ctx.save(); ctx.fillStyle = hex(c.order); ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 2; ctx.beginPath(); ctx.arc(gX + gw / 2, gY - 5, 5, 0, 7); ctx.fill(); ctx.stroke(); ctx.restore(); }
-      const cX = gX + gw + 4, cY = Math.max(2, Math.min(L.h - cs - 10, Math.round(yc - cs / 2 - 4)));
+      const cX = gX + gw + 4, cY = Math.max(L.top + 2, Math.min(L.h - cs - 10, Math.round(yc - cs / 2 - 4)));   // never under the title strip
       art("customer", cX, cY, cs, c.who, c.mood, t, c.order);
       if (c.mood === "wait" || c.mood === "worried") art("patience", cX + cs * 0.12, cY + cs + 1, cs * 0.76, 8, c.pat / c.patMax);
       ctx.restore();
@@ -496,8 +515,25 @@
       const left = G.swap.until - t, blink = Math.floor(left * 4) % 2 === 0;
       G.swap.taps.forEach((k) => chip(tx + (gx - tx) / 2, gy + TAP_ROWS[k] * s - s * 0.35, "Swap!", blink ? "#e0574b" : "#fffaf3", blink ? "#fff" : "#e0574b"));
     }
-    if (G.double && t < G.double.until) chip(cx + s * 1.6, gy + (G.double.y + 0.5) * s, G.double.n + " at once!", "#fffaf3", "#e0574b", Math.min(1, (G.double.until - t) / 0.4));
-    if (t < G.tipUntil && !G.over) chip(gx + s * C / 2, gy + 14, "Tap a tube to turn it. Lead each juice to the friend who wants it.", "#fffaf3", "#5a4636", Math.min(1, (G.tipUntil - t) / 0.8));
+    drawStats();
+  }
+  // cups served and best at the top of the taps column, the three grumpy faces at the bottom (space the taps leave free)
+  function drawStats() {
+    const { s, tx, gx, gy } = L, w = gx - tx - 6, x = tx + 1, f = Math.max(11, Math.round(s * 0.3));
+    ctx.save();
+    ctx.fillStyle = "#fffaf3"; ctx.strokeStyle = "#7a4e32"; ctx.lineWidth = 2;
+    rr(x, gy + 2, w, s * 0.72, 10); ctx.fill(); ctx.stroke();
+    ctx.fillStyle = "#5a4636"; ctx.textAlign = "center"; ctx.textBaseline = "middle";
+    ctx.font = `600 ${f + 2}px Fredoka, system-ui, sans-serif`; ctx.fillText(`${G.cups} cup${G.cups === 1 ? "" : "s"}`, x + w / 2, gy + 2 + s * 0.25);
+    ctx.font = `500 ${f - 1}px Fredoka, system-ui, sans-serif`; ctx.fillStyle = "#85705f"; ctx.fillText(`Best ${S.best}`, x + w / 2, gy + 2 + s * 0.53);
+    const y = gy + R * s - s * 0.42, r = Math.min(s * 0.16, w / 8);
+    ctx.fillStyle = "#fffaf3"; rr(x, y - s * 0.3, w, s * 0.6, 10); ctx.fill(); ctx.stroke();
+    for (let i = 0; i < 3; i++) {
+      const cx2 = x + w / 2 + (i - 1) * r * 2.6;
+      ctx.beginPath(); ctx.arc(cx2, y, r, 0, 7); ctx.fillStyle = i < G.grumpy ? "#8e6fc0" : "#fff"; ctx.fill(); ctx.stroke();
+      if (i < G.grumpy) { ctx.beginPath(); ctx.lineWidth = 1.6; ctx.arc(cx2, y + r * 0.75, r * 0.45, Math.PI + 0.5, -0.5); ctx.stroke(); ctx.lineWidth = 2; }
+    }
+    ctx.restore();
   }
   function chip(x, y, text, bg, fg, alpha = 1) {
     ctx.save(); ctx.globalAlpha = alpha; ctx.font = "600 14px Fredoka, system-ui, sans-serif";
@@ -518,7 +554,7 @@
   });
   function turnTile(r, c) {
     const t = T(r, c); if (t.kind === "cross") { t.turnAt = G.time; SND.tick(); return; }
-    t.rot = (t.rot + 1) % 4; t.turnAt = G.time; drainTile(r, c); SND.tick();
+    t.rot = (t.rot + 1) % 4; t.turnAt = G.time; drainTile(r, c); settle(); SND.tick();
   }
 
   // ---------------------------------------------------------------- buttons
@@ -549,15 +585,14 @@
 
   // test switches (smoke robot, screenshots): ?demo=mid starts a run already under way
   window.__jj = {
-    get G() { return G; }, TUNE, solve, route, tick,
+    get G() { return G; }, TUNE, solve, route, tick, settle,
     demoMid() {
       $("help").open && $("help").close();
-      newRun(); G.cups = 7; G.grumpy = 1; G.tipUntil = 0; S.best = Math.max(S.best, 12);
+      newRun(); G.cups = 7; G.grumpy = 1; G.tipN = 9; S.best = Math.max(S.best, 12);
       for (let s = 0; s < 4; s++) arrive(s);
       G.slots[3].pat = G.slots[3].patMax * 0.25; G.slots[3].mood = "worried";
       solve(0); solve(1);
-      for (let i = 0; i < 14; i++) { G.time += stepLen(); tick(); }
-      G.nextTick = G.time; updateBar();
+      settle(); G.time = 5; updateBar();
       return 1;
     },
   };
