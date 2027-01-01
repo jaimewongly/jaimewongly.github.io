@@ -197,10 +197,11 @@
   // (The "one at a time" twist, where tray blocks unlocked one by one and placed blocks stayed put, was taken out
   // 2026-12-31 (Jaime: "just kind of annoying"): every block in a level can be picked, moved and turned from the start.)
   // ---------- the tray ----------
+  const propUp = () => blocks.some(b => b.state === "world" && b.spec.vanish);   // a dotted prop still standing: the settle waits for it
   function renderTray() {
     const t = $("tray");
     const waiting = blocks.map((b, j) => [b, j]).filter(([b]) => b.state === "tray" || b.state === "held");
-    if (!waiting.length) { t.innerHTML = `<div class="empty">All placed. Letting it settle…</div>`; placeCue(); return; }
+    if (!waiting.length) { t.innerHTML = `<div class="empty">${propUp() ? "All placed. The dotted prop vanishes soon…" : "All placed. Letting it settle…"}</div>`; placeCue(); return; }
     // Jaime 12-31: the tray's size is decided ONCE per level (from every block, at any turn) and never changes as
     // pieces leave it or turn, so the board above never jumps between one and two rows
     const fresh = trayFit.level !== level || trayFit.w !== t.clientWidth;
@@ -459,9 +460,36 @@
   // No countdown (Jaime: it made the game feel slow). Once every block is placed, the level is won
   // as soon as the whole stack has stayed still for a moment.
   // Safeguards so physics jitter can never stop a level finishing (Jaime): a gentler stillness check
-  // that wins after LOOSE_MS, and a hard limit HARD_MS after the last block went down, as long as the
-  // tower is still standing: every block above the stones' top (below their underside when gravity is up).
-  const LOOSE_MS = 1500, HARD_MS = 6000;
+  // that wins after LOOSE_MS, the visibly-still watch and the hard cap below.
+  const LOOSE_MS = 1500;
+  // Visibly still (Jaime 12-31: a stack with no movement you could see kept "Letting it settle…" for far too long,
+  // because the speed checks above also count sub-pixel jitter and slow rocking, and the hold could be called off
+  // again and again). So the stack's real places are watched too: if no block has moved more than STILL_PX or turned
+  // more than STILL_TURN over the last STILL_WIN, it is settled and wins. If the look-ahead has just seen it fall
+  // (an iffy stack, which should get its chance to topple), it has to stay that still for STILL_LONG instead.
+  // And caps: CAP_MS after the count began, a tower that is standing and not moving fast wins, unless the look-ahead
+  // says it will fall (those towers really do go): they get until CAP_LAST, then win too unless they are still
+  // visibly sliding or tipping away (that ends in a splash, or comes to rest and is visibly still).
+  const STILL_WIN = 1200, STILL_LONG = 3000, STILL_PX = 0.6, STILL_TURN = 0.005, CAP_MS = 6000, CAP_LAST = 10000;
+  const SLIDE_PX = 3, SLIDE_TURN = 0.03;   // after CAP_LAST, a tower the look-ahead says will fall wins unless it is still on its way somewhere
+  let seen = [];   // the last STILL_LONG of places: { t, p: [[x, y, angle] or null, for each block] }
+  function watch(now) {
+    seen.push({ t: now, p: blocks.map(b => b.state === "world" ? [b.body.position.x, b.body.position.y, b.body.angle] : null) });
+    while (seen.length > 1 && now - seen[1].t >= STILL_LONG) seen.shift();
+  }
+  function stillFor(win, now) {   // has nothing visibly moved for `win` ms?
+    if (now - seen[0].t < win - 40) return false;   // not watched for long enough yet
+    const fr = seen.filter(f => now - f.t <= win);
+    return blocks.every((b, j) => {
+      if (b.state !== "world") return true;
+      let x0 = Infinity, x1 = -Infinity, y0 = Infinity, y1 = -Infinity, a0 = Infinity, a1 = -Infinity;
+      for (const f of fr) {
+        const q = f.p[j]; if (!q) return false;   // it came into the world during the window
+        x0 = Math.min(x0, q[0]); x1 = Math.max(x1, q[0]); y0 = Math.min(y0, q[1]); y1 = Math.max(y1, q[1]); a0 = Math.min(a0, q[2]); a1 = Math.max(a1, q[2]);
+      }
+      return x1 - x0 < STILL_PX && y1 - y0 < STILL_PX && a1 - a0 < STILL_TURN;
+    });
+  }
   // When a check passes, the tower is held for HOLD_MS ("Holding…", a ring on the stone) before the win.
   // If a block crosses the base line, moves fast, or the tower creeps (its average place over the
   // first half-second differs from the last half-second), it was not really balanced: the hold is
@@ -470,10 +498,15 @@
   const HOLD_MS = 1500, WIN_MS = 500, DRIFT = 3, TURN = 0.035;
   let stillSince = 0, looseSince = 0, winWhy = "", holdSince = 0, holdA = [], holdB = [];   // winWhy: which check ended the level (for tools/check.js)
   let vetoes = 0;   // holds in a row the tower passed for real but the look-ahead turned down
-  function stopCount() { countStart = 0; stillSince = 0; looseSince = 0; holdSince = 0; peek = null; peekAgain = 0; falls = false; vetoes = 0; }
+  function sliding(now) {   // has any block got somewhere else over the last STILL_LONG? (rocking on the spot doesn't count)
+    if (now - seen[0].t < STILL_LONG - 40) return true;
+    const a = seen[0].p, z = seen[seen.length - 1].p;
+    return blocks.some((b, j) => a[j] && z[j] && (Math.hypot(z[j][0] - a[j][0], z[j][1] - a[j][1]) > SLIDE_PX || Math.abs(z[j][2] - a[j][2]) > SLIDE_TURN));
+  }
+  function stopCount() { seen = []; countStart = 0; stillSince = 0; looseSince = 0; holdSince = 0; peek = null; peekAgain = 0; falls = false; vetoes = 0; }
   const calm = (lim, alim) => blocks.every(b => b.state !== "world" || (b.body.speed < lim && Math.abs(b.body.angularVelocity) < alim));
   const settled = () => calm(0.06, 0.003);
-  const nearlyStill = () => calm(0.08, 0.004), fairlyCalm = () => calm(0.25, 0.012);
+  const nearlyStill = () => calm(0.08, 0.004);
   function standingOf(sts, bodies, g) {
     if (!sts.length) return true;
     const sl = level.slack || 6;   // a seesaw tips a little: its ends may dip below the pivot's top
@@ -545,6 +578,7 @@
       }
       if (b.spec.vanish && now - b.placedAt > b.spec.vanish) {
         Composite.remove(engine.world, b.body); b.state = "gone"; poofs.push({ x: b.body.position.x, y: b.body.position.y, t: now }); SND.poof(); checkAll();
+        if (!propUp()) trayNote("All placed. Letting it settle…");
         continue;
       }
       if (lost(b.body)) { roundOver(b, now); return; }
@@ -552,8 +586,12 @@
     if (countStart) {
       if (!settled()) stillSince = 0; else if (!stillSince) stillSince = now;
       if (!nearlyStill() || !standing()) looseSince = 0; else if (!looseSince) looseSince = now;
+      watch(now);
       if (now - countStart < 300) return;
       if (level.wave && now - countStart < WAVE_GAP + 400) return;   // ride out a wave first
+      const fallSeen = falls, el0 = now - countStart;
+      if (standing() && stillFor(fallSeen ? STILL_LONG : STILL_WIN, now)) { winWhy = "visibly still"; win(); return; }
+      if (el0 >= (fallSeen ? CAP_LAST : CAP_MS) && standing() && calm(0.5, 0.02) && (!fallSeen || !sliding(now))) { winWhy = "time limit"; win(); return; }
       if (peek) {
         const ok = advancePeek();
         if (ok && nearlyStill() && standing()) { winWhy = "look-ahead"; win(); return; }
@@ -579,7 +617,7 @@
         if (falls && now - fallsAt < 3000 && ++vetoes < 3) return off();
         return win();
       }
-      winWhy = stillSince && now - stillSince >= SETTLE_MS ? "still" : looseSince && now - looseSince >= LOOSE_MS ? "nearly still" : now - countStart >= HARD_MS && standing() && fairlyCalm() ? "time limit" : "";
+      winWhy = stillSince && now - stillSince >= SETTLE_MS ? "still" : looseSince && now - looseSince >= LOOSE_MS ? "nearly still" : "";
       if (winWhy) {
         holdSince = now;
         holdA = blocks.map(() => ({ x: 0, y: 0, a: 0, n: 0 })); holdB = blocks.map(() => ({ x: 0, y: 0, a: 0, n: 0 }));
@@ -984,7 +1022,8 @@
     place(j, x, y, ang = 0) { blocks[j].angle = ang; startHold(j, { x, y }); moveHeld({ x, y }); drop(false); },
     // run the world `ms` forward as fast as it will go
     run(ms) { quiet = true; for (let t = 0; t < ms; t += 1000 / 60) { Engine.update(engine, 1000 / 60); skew += 1000 / 60; step(performance.now() + skew); } quiet = false; },
-    gravity: () => engine.gravity.y };
+    gravity: () => engine.gravity.y,
+    settleState: () => ({ countStart, stillSince, looseSince, holdSince, vetoes, falls, peek: !!peek, peekAgain, now: clock() }) };
   // for the test robot, on this computer only: start the island's party as if the level were balanced
   if (/^(127\.0\.0\.1|localhost)$/.test(location.hostname)) window.__balance.win = () => { if (phase === "won") return false; win(); return true; };
 })();

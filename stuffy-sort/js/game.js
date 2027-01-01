@@ -14,7 +14,8 @@
   // ---------- colours and drawing bits ----------
   const COL = { red: "#e5534b", blue: "#7fb6e8", yellow: "#f5bf4f", green: "#8cc98a" };
   const DARK = { red: "#c4463e", blue: "#5b8fc4", yellow: "#d9a63e", green: "#5f9e6a" };
-  const OAK = { frame: "#d9a066", dark: "#b97f4a", top: "#ecc48f", grainC: "#c18450", back: "#f0d3a8", seam: "#d9ad78", ghostFill: "#f7e4c6", ghostLine: "#c9a070", carve: "#9c6a3c" };
+  // honey oak (Jaime, 2026-12-31: the richer oak from mock B, the old one read pale and washed out)
+  const OAK = { frame: "#d08a4a", dark: "#a8693a", top: "#eab06f", grainC: "#b06f3a", back: "#e9bd85", seam: "#d29a5c", ghostFill: "#f4d6a8", ghostLine: "#b98250", carve: "#8a5428" };
   const VB = [-34, -50, 268, 306], GROUND = 254;          // plushie art box; soles rest on y = GROUND
   const heartP = (x, y, k) => `M${x},${y + 6 * k} C${x - 9 * k},${y - 1 * k} ${x - 7 * k},${y - 9 * k} ${x},${y - 4 * k} C${x + 7 * k},${y - 9 * k} ${x + 9 * k},${y - 1 * k} ${x},${y + 6 * k} Z`;
   let UID = 0;
@@ -172,7 +173,7 @@
   function caseSvg() {
     const { rows, inTop, panelBot, fb, faceH, frontH, cb } = L, Lx = 4, Rx = W - 4, pid = "oakb" + (++PID);
     let s = `<svg class="case" width="${L.SW}" height="${L.H}" viewBox="0 0 ${L.SW} ${L.H}" aria-hidden="true">`;
-    s += `<defs><pattern id="${pid}" x="${x0}" width="${(x1 - x0) / 7}" height="600" patternUnits="userSpaceOnUse"><rect width="60" height="600" fill="${OAK.back}"/><rect x="${(x1 - x0) / 7 - 2}" width="2" height="600" fill="${OAK.seam}"/><path d="M14,40 C16,110 12,190 15,280 M30,320 C32,400 28,470 31,560" stroke="#e3be8d" stroke-width="1.6" fill="none"/></pattern></defs>`;
+    s += `<defs><pattern id="${pid}" x="${x0}" width="${(x1 - x0) / 7}" height="600" patternUnits="userSpaceOnUse"><rect width="60" height="600" fill="${OAK.back}"/><rect x="${(x1 - x0) / 7 - 2}" width="2" height="600" fill="${OAK.seam}"/><path d="M14,40 C16,110 12,190 15,280 M30,320 C32,400 28,470 31,560" stroke="#dcac72" stroke-width="1.6" fill="none"/></pattern></defs>`;
     // feet, then frame + crown as ONE outline (scallops are arcs along the top)
     if (GLOW) for (const fx of [31, W - 31]) s += `<path d="M${fx - 15},${fb - 4} H${fx + 15} V${fb + 1} Q${fx + 15},${fb + 11} ${fx},${fb + 11} Q${fx - 15},${fb + 11} ${fx - 15},${fb + 1} Z" fill="${OAK.dark}" stroke="${O}" stroke-width="3" stroke-linejoin="round"/><path d="M${fx - 8},${fb + 4} Q${fx - 6},${fb + 7} ${fx - 2},${fb + 7.6}" fill="none" stroke="${OAK.frame}" stroke-width="2" stroke-linecap="round"/>`;
     else s += `<rect x="18" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/><rect x="${W - 44}" y="${fb - 4}" width="26" height="13" rx="6" fill="${OAK.dark}" stroke="${O}" stroke-width="3"/>`;
@@ -194,18 +195,18 @@
       for (let i = 0; i < n; i++) {
         if ((nook && i >= 4 && i < 8) || (TREATS === "shoulders" && (i < 3.5 || i > 8))) continue;
         const cx = Lx + sw * (i + 0.5), rr = sw / 2 - 5;
-        s += `<path d="M${cx - rr},${cb + 1} a${rr},${rr * 0.92} 0 0 1 ${rr * 2},0" fill="none" stroke="#f6dcb0" stroke-width="2.8" stroke-linecap="round"/>`;
+        s += `<path d="M${cx - rr},${cb + 1} a${rr},${rr * 0.92} 0 0 1 ${rr * 2},0" fill="none" stroke="#f8d6a2" stroke-width="2.8" stroke-linecap="round"/>`;
       }
       if (nook) {   // the same pale bead carried along the flat ledge, curving up into the scallop beads either side
         const a = Lx + 4 * sw, b = Lx + 8 * sw, y = cb + 5;
-        s += `<path d="M${a - 5},${cb + 1} Q${a - 3},${y} ${a + 2},${y} H${b - 2} Q${b + 3},${y} ${b + 5},${cb + 1}" fill="none" stroke="#f6dcb0" stroke-width="2.8" stroke-linecap="round"/>`;
+        s += `<path d="M${a - 5},${cb + 1} Q${a - 3},${y} ${a + 2},${y} H${b - 2} Q${b + 3},${y} ${b + 5},${cb + 1}" fill="none" stroke="#f8d6a2" stroke-width="2.8" stroke-linecap="round"/>`;
       }
     }
     const carved = (x, y, k) => {
-      if (!GLOW) return `<path d="${heartP(x, y, k)}" fill="#c98d55" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
+      if (!GLOW) return `<path d="${heartP(x, y, k)}" fill="#b8763c" stroke="${O}" stroke-width="2.5" stroke-linejoin="round"/>`;
       const id = "hc" + (++UID);   // engraved like the rule cards: sunken, with a shadow just inside the top edge
-      return `<clipPath id="${id}"><path d="${heartP(x, y, k)}"/></clipPath><path d="${heartP(x, y, k)}" fill="#a8743f"/>` +
-        `<path d="${heartP(x, y + 2, k)}" fill="#c98d55" clip-path="url(#${id})"/><path d="${heartP(x, y, k)}" fill="none" stroke="${OAK.carve}" stroke-width="2" stroke-linejoin="round"/>`;
+      return `<clipPath id="${id}"><path d="${heartP(x, y, k)}"/></clipPath><path d="${heartP(x, y, k)}" fill="#8a5428"/>` +
+        `<path d="${heartP(x, y + 2, k)}" fill="#b8763c" clip-path="url(#${id})"/><path d="${heartP(x, y, k)}" fill="none" stroke="${OAK.carve}" stroke-width="2" stroke-linejoin="round"/>`;
     };
     if (TREATS !== "nook") s += carved(W / 2, cb + 4, 1.2);
     else if (HEART === "two") for (const k of [-5, -4, -3, 3, 4, 5]) s += carved(W / 2 + k * sw, cb + 11, 1);
@@ -219,16 +220,16 @@
       if (GLOW) {
         const top = inTop + r * L.rowH;
         // the inside of each cubby is in shadow under the shelf above and along the left wall
-        s += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="10" fill="#d9a873"/><rect x="${x0}" y="${top}" width="7" height="${faceY - top}" fill="#e2b783"/>`;
+        s += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="10" fill="#cf955a"/><rect x="${x0}" y="${top}" width="7" height="${faceY - top}" fill="#dba66b"/>`;
       }
       s += `<path d="M${x0},${faceY} H${x1} M${x0},${fy} H${x1}" stroke="${O}" stroke-width="3"/>`;
       if (r < rows - 1) s += `<path d="M${x0},${fy + frontH} H${x1}" stroke="${O}" stroke-width="3"/>`;
     }
     s += `<rect x="${x0}" y="${inTop}" width="${x1 - x0}" height="${panelBot - inTop}" fill="none" stroke="${O}" stroke-width="3"/>`;
-    // the toy bin: a felt-lined wooden crate with one low front lip per row
+    // the toy bin: a honey oak crate lined in slate-blue felt (Jaime, 2026-12-31: darker than cream, so the plushies pop), one low front lip per row
     const bx = L.binX, bw = L.binW, by = L.binTop, bh = L.binH;
-    s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="#f6dcb4" stroke="${O}" stroke-width="3"/>`;
-    s += `<rect x="${bx + 8}" y="${by + 8}" width="${bw - 16}" height="${bh - 16}" rx="9" fill="#fbe9cf" stroke="#e3c393" stroke-width="2" stroke-dasharray="6 5"/>`;
+    s += `<rect x="${bx}" y="${by}" width="${bw}" height="${bh}" rx="14" fill="${OAK.frame}" stroke="${O}" stroke-width="3"/>`;
+    s += `<rect x="${bx + 8}" y="${by + 8}" width="${bw - 16}" height="${bh - 16}" rx="9" fill="#3b4f7e" stroke="#a9b8de" stroke-width="2" stroke-dasharray="6 5"/>`;
     s += `</svg>`;
     // the front lips sit over the bin plushies' feet, so they're drawn in a second layer
     let lips = `<svg class="lips" width="${L.SW}" height="${L.H}" viewBox="0 0 ${L.SW} ${L.H}" aria-hidden="true" style="position:absolute;left:0;top:0;z-index:5;pointer-events:none">`;
@@ -307,8 +308,8 @@
     const scroll = (cx, cy, dir) => {   // a leafy S-scroll with a curl at its outer end, pointing toward the cards
       const d = `M${cx - 17 * dir},${cy + 1} c${4 * dir},-1 ${3 * dir},-6.5 ${-1 * dir},-6 c${-4 * dir},0.6 ${-3.6 * dir},7 ${2 * dir},8.2 c${7 * dir},1.3 ${11 * dir},-8 ${19 * dir},-8 c${5 * dir},0 ${8 * dir},2.6 ${12 * dir},5.8`;
       const leaf = `M${cx + 2 * dir},${cy - 3.6} q${3.6 * dir},-6.4 ${9 * dir},-5.2 q${-1.6 * dir},5 ${-9 * dir},5.2 Z`;
-      return `<g transform="translate(${cx} ${cy}) scale(1.22) translate(${-cx} ${-cy})"><path d="${d}" transform="translate(0 1.4)" fill="none" stroke="#e9b57c" stroke-width="2.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${OAK.carve}" stroke-width="2.2" stroke-linecap="round"/>` +
-        `<path d="${leaf}" fill="#c98d55" stroke="${OAK.carve}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${cx + 16 * dir}" cy="${cy + 4.6}" r="1.9" fill="${OAK.carve}"/></g>`;
+      return `<g transform="translate(${cx} ${cy}) scale(1.22) translate(${-cx} ${-cy})"><path d="${d}" transform="translate(0 1.4)" fill="none" stroke="#eab06f" stroke-width="2.2" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${OAK.carve}" stroke-width="2.2" stroke-linecap="round"/>` +
+        `<path d="${leaf}" fill="#b8763c" stroke="${OAK.carve}" stroke-width="1.8" stroke-linejoin="round"/><circle cx="${cx + 16 * dir}" cy="${cy + 4.6}" r="1.9" fill="${OAK.carve}"/></g>`;
     };
     for (let s = 0; s < L.rows; s++) {
       const cs = chipEls[s]; if (!cs || !cs.length) continue;
@@ -386,13 +387,15 @@
     $("hint").disabled = won;
   }
   // scale the 375-wide board to the room there is (a little bigger on wide screens)
+  const SHORT = () => window.innerHeight < 700 && window.innerWidth < 700;
   function fit() {
     if (!L) return;
     const wrap = $("wrap"), aw = wrap.clientWidth - 8;
     const used = [".hf", ".bar", "#strip", "#msg", ".controls"].reduce((a, q) => { const e = document.querySelector(q), cs = getComputedStyle(e);
       // the message bubble grows to three lines once a plushie is picked up: keep that room from the start, so the page never
       // ends up taller than the screen (it scrolled a little on iPhones and iPads)
-      const h = q === "#msg" ? Math.max(e.offsetHeight, Math.ceil(3 * (parseFloat(cs.lineHeight) || 20) + 21)) : e.offsetHeight;
+      // short phones (375x667, 360x640): the bubble is set smaller there and keeps room for two lines, so the bookcase gets that height
+      const h = q === "#msg" ? Math.max(e.offsetHeight, Math.ceil((SHORT() ? 2 : 3) * (parseFloat(cs.lineHeight) || 20) + 21)) : e.offsetHeight;
       return a + h + parseFloat(cs.marginTop) + parseFloat(cs.marginBottom); }, 0);
     const app = getComputedStyle($("app")), pads = parseFloat(app.paddingTop) + parseFloat(app.paddingBottom);
     const ah = Math.max(260, window.innerHeight - used - pads - 6);
@@ -857,7 +860,7 @@
     document.body.classList.toggle("look-attic", ATT());
     lookBtns.forEach((b) => b.setAttribute("aria-checked", String(b.dataset.look === LOOK)));
     $("orn").innerHTML = ATT() ? ATTIC.babaHead(true) : ORN_CUTE;
-    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = ATT() ? ATTIC.C.wall : "#4a5582";
+    const m = document.querySelector('meta[name="theme-color"]'); if (m) m.content = ATT() ? ATTIC.C.wall : "#3b4f7e";
   }
   // switching keeps the puzzle: only the drawings change (seats, rule marks and hints stay as they were)
   function setLook(l) {
