@@ -238,6 +238,7 @@ button { cursor: pointer; }
 @keyframes room { 50% { opacity: 0.45; } }
 #board .bay.drop { stroke: #2f9e55; stroke-width: 3; fill: #8fdc9f; animation: none; opacity: 1; }
 #board .bridge.drop > rect:first-child { stroke: #2f9e55; stroke-width: 3.4; }
+#board .veh.drop .lift { filter: drop-shadow(0 0 4px #2f9e55) drop-shadow(0 0 2px #2f9e55); }
 #board.dragging { cursor: grabbing; }
 #board .veh.ghost .lift { transform: translate(-2px, -4px) scale(1.14); transition: none; }
 #board .veh.ghost .shadow { opacity: 0.3; }

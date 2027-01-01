@@ -415,7 +415,10 @@
   // whole selection goes; press an unselected car and it picks what a tap would (that car and every car behind it).
   let drag = null;
   const DRAG_SLOP = 6;
-  function dragTarget(q) {   // the siding under the finger and whether the cars fit
+  // pulling cars out of a siding: there is one move, to fetch that car and the ones in front of it, and the train is where it lands
+  function nearTrain(q) { return st[0].concat("eng").some((c) => { const v = vehicles[c] && vehicles[c].at; return v && Math.hypot(q.x - v.x, q.y - v.y) < 46; }); }
+  function dragTarget(q, d) {   // the siding under the finger and whether the cars fit
+    if (d && d.fetch) return { fetch: true, ok: nearTrain(q) };
     const h = hitTest(q);
     if (!h || h.siding == null) return null;
     const n = st[0].length - sel;
@@ -423,7 +426,9 @@
   }
   function dragLight(t) {
     layers.ground.querySelectorAll(".bay.drop").forEach((b) => b.classList.remove("drop"));
+    layers.cars.querySelectorAll(".veh.drop").forEach((b) => b.classList.remove("drop"));
     if (layers.bridge) layers.bridge.classList.remove("drop");
+    if (t && t.fetch) { if (t.ok) st[0].concat("eng").forEach((c) => vehicles[c].g.classList.add("drop")); return; }
     if (!t || !t.ok) return;
     const tsd = geo.sidings.find((s) => s.isTT);
     if (tsd && tsd.i === t.i) { if (layers.bridge) layers.bridge.classList.add("drop"); }
@@ -441,7 +446,12 @@
     dragLight(null);
     swallowClick();
     if (game !== d.game) return;
-    const q = cancel ? null : svgPoint(ev), t = q && dragTarget(q);
+    const q = cancel ? null : svgPoint(ev), t = q && dragTarget(q, d);
+    if (d.fetch) {   // a fetch: dropped on the train it is the tapped move, anywhere else nothing changes
+      if (t && t.ok) { window.cozyHaptic && cozyHaptic("light"); Sfx.tap(); play({ s: d.fetch.i, j: st[0].length + d.fetch.k + 1 }); }
+      else tip("");
+      return;
+    }
     if (t && t.ok) { window.cozyHaptic && cozyHaptic("light"); Sfx.tap(); play({ s: t.i, j: sel }); return; }
     let told = false;
     if (t) {   // over a siding with no room: the same answer as tapping it
@@ -461,11 +471,11 @@
       snap(); clearHint();
       d.on = true;
       d.prevSel = sel;
-      if (!(sel >= 0 && d.car >= sel)) { sel = d.car; Sfx.pick(); }
-      markSel();
-      tip("");
+      // a siding car leaves the selection alone (a tap on a siding with cars selected means "drop them here", so the fetch is the only meaning left)
+      if (d.fetch) { Sfx.pick(); tip("Drop on the train to fetch."); }
+      else { if (!(sel >= 0 && d.car >= sel)) { sel = d.car; Sfx.pick(); } markSel(); tip(""); }
       const g = el("g", { class: "drag-ghost", "pointer-events": "none" }, layers.yard);
-      st[0].slice(sel).forEach((c) => { const v = vehicles[c]; if (!v || !v.at) return; const cl = v.g.cloneNode(true); cl.removeAttribute("data-c"); cl.setAttribute("class", "veh car ghost"); cl.dataset.t = v.g.getAttribute("transform"); g.appendChild(cl); });
+      (d.fetch ? st[d.fetch.i + 1].slice(0, d.fetch.k + 1) : st[0].slice(sel)).forEach((c) => { const v = vehicles[c]; if (!v || !v.at) return; const cl = v.g.cloneNode(true); cl.removeAttribute("data-c"); cl.setAttribute("class", "veh car ghost"); cl.dataset.t = v.g.getAttribute("transform"); g.appendChild(cl); });
       d.ghost = g;
       board.classList.add("dragging");
       try { board.setPointerCapture(d.id); } catch (e) { /* fine */ }
@@ -475,7 +485,7 @@
     const sc = board.getBoundingClientRect().width / ART.W || 1;
     const dx = q.x - d.q0.x, dy = q.y - d.q0.y - d.lift / sc;
     d.ghost.querySelectorAll(".ghost").forEach((cl) => cl.setAttribute("transform", `translate(${f1(dx)} ${f1(dy)}) ${cl.dataset.t}`));
-    dragLight(dragTarget(q));
+    dragLight(dragTarget(q, d));
   }
   function swallowClick() {   // the click a finished drag leaves behind must not also tap
     const eat = (e) => { e.preventDefault(); e.stopPropagation(); board.removeEventListener("click", eat, true); };
@@ -486,8 +496,8 @@
     if (drag || !game || show || game.solved || finished || (ev.pointerType === "mouse" && ev.button !== 0)) return;
     const q = svgPoint(ev); if (!q) return;
     const h = hitTest(q);
-    if (!h || h.train == null) return;
-    drag = { id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, q0: q, car: h.train, on: false, game, lift: ev.pointerType === "mouse" ? 30 : 64 };
+    if (!h || (h.train == null && !(h.siding != null && h.car >= 0))) return;
+    drag = { fetch: h.train == null ? { i: h.siding, k: h.car } : null, id: ev.pointerId, x0: ev.clientX, y0: ev.clientY, q0: q, car: h.train, on: false, game, lift: ev.pointerType === "mouse" ? 30 : 64 };
     window.addEventListener("pointermove", dragMove, true);
     window.addEventListener("pointerup", dragUp, true);
     window.addEventListener("pointercancel", dragCancel, true);
