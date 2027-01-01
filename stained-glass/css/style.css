@@ -80,7 +80,7 @@ button { cursor: pointer; }
 @keyframes spark { 0% { transform: scale(0.2); opacity: 0; } 30% { transform: scale(1.1); opacity: 1; } 100% { transform: scale(0.6); opacity: 0; } }
 @keyframes shine-cell { 0% { opacity: 0; } 50% { opacity: 0.55; } 100% { opacity: 0; } }
 
-.hint-slot { min-height: 30px; margin: -2px 0; width: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; }
+.hint-slot { min-height: 47px; margin: -2px 0; width: 100%; display: flex; justify-content: center; align-items: center; pointer-events: none; }
 .hint-toast {
   max-width: 100%; padding: 4px 14px; border-radius: 16px; background: var(--paper); color: var(--text); border: 2px solid var(--ink);
   font-size: 0.9rem; line-height: 1.2; font-weight: 500; text-align: center; text-wrap: balance;
