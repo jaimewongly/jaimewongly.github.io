@@ -84,6 +84,7 @@
   let lastSt = null;
   function drawBackdrop() {
     const cv = $("bg"), W = innerWidth, H = innerHeight, d = sizeCanvas(cv, W, H), c = cv.getContext("2d");
+    document.documentElement.style.setProperty("--town", Math.round(A.townGap(W, H)) + "px");
     c.setTransform(d, 0, 0, d, 0, 0); townTop = A.backdrop(c, W, H, d, () => { const c2 = $("bg").getContext("2d"); c2.setTransform(d, 0, 0, d, 0, 0); townTop = A.backdrop(c2, W, H, d); });
     const fx = $("fx"); fx.width = Math.round(W * d); fx.height = Math.round(H * d); fx.style.width = "100%"; fx.style.height = "100%";
   }
@@ -146,11 +147,8 @@
       const key = t + ":" + l + ":" + (t === sel); if (b.__k !== key) { b.__k = key; b.innerHTML = A.chipSvg(A.KINDS[t], l, l <= 0, t === sel); }
       b.setAttribute("aria-label", A.TYPE_NAME[t] + ", " + l + " left");
     });
-    HOUSE_STATUS.chip($("diff-chip"), [["", cap(pick.diff) + " · " + cap(pick.size)]]);
     HOUSE_STATUS.chip($("left-chip"), [["Shells left", shellsLeft()]]);
     $("undo-btn").disabled = !hist.length || won; $("restart-btn").disabled = !hist.length || won; $("hint-btn").disabled = won || busy;
-    $("size-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.size === pick.size)));
-    $("diff-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.diff === pick.diff)));
   }
 
   // ---------------- saving ----------------
@@ -352,14 +350,15 @@
   $("ask-yes").addEventListener("click", () => { $("ask").close(); const f = askYes; askYes = null; if (f) f(); });
   $("ask-no").addEventListener("click", () => $("ask").close());
   const progress = () => puz && !won && hist.length > 0;
-  function changePick(k, v) {
-    const go = () => { pick[k] = v; newPuzzle(); };
-    if (pick[k] === v && !won) return;
-    if (progress()) ask("Start a new puzzle? This one will be lost.", "New puzzle", go); else go();
-  }
-  $("size-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) changePick("size", b.dataset.size); });
-  $("diff-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) changePick("diff", b.dataset.diff); });
-  $("new-btn").addEventListener("click", () => { if (progress()) ask("Start a new puzzle? This one will be lost.", "New puzzle", () => newPuzzle()); else newPuzzle(); });
+  // New puzzle sheet: size and difficulty live here, so the play screen keeps its room (and the town)
+  let tmp = null;
+  const paintSeg = () => { $("size-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.size === tmp.size))); $("diff-seg").querySelectorAll("button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.diff === tmp.diff))); };
+  function openNew() { tmp = { size: pick.size, diff: pick.diff }; paintSeg(); $("ns-warn").hidden = !progress(); $("newsheet").showModal(); }
+  $("size-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tmp.size = b.dataset.size; paintSeg(); } });
+  $("diff-seg").addEventListener("click", (e) => { const b = e.target.closest("button"); if (b) { tmp.diff = b.dataset.diff; paintSeg(); } });
+  $("ns-no").addEventListener("click", () => $("newsheet").close());
+  $("ns-go").addEventListener("click", () => { $("newsheet").close(); pick.size = tmp.size; pick.diff = tmp.diff; newPuzzle(); });
+  $("new-btn").addEventListener("click", openNew);
   $("undo-btn").addEventListener("click", undo); $("hint-btn").addEventListener("click", hint); $("restart-btn").addEventListener("click", restart);
   const help = $("help");
   $("help-btn").addEventListener("click", () => { help.showModal(); help.scrollTop = 0; });
