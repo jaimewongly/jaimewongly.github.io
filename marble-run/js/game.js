@@ -217,19 +217,27 @@
     const gy = Math.round(pt.matrixTransform(m).y), W = A.W, H = innerHeight;
     const hills = svgUrl(1200, 90, `<path d="M0 90V52Q160 10 330 40Q480 64 640 30Q820 -4 980 36Q1100 60 1200 44V90Z" fill="${W.grass[0]}"/><path d="M0 90V70Q240 46 470 66Q700 84 900 58Q1060 40 1200 62V90Z" fill="${W.grass[1]}"/>`);
     // far off, very quiet: soft lilac hills and the tops of a few show tents
-    const tent = (x, y, r) => `<path d="M${x - r} ${y}L${x} ${y - r * 0.9}L${x + r} ${y}Z" fill="${W.tent}"/><path d="M${x} ${y - r * 0.9}V${y - r * 1.3}" stroke="${W.tent}" stroke-width="2"/><path d="M${x} ${y - r * 1.3}L${x + 8} ${y - r * 1.2}L${x} ${y - r * 1.1}Z" fill="${W.tent}"/>`;
-    const far = svgUrl(1200, 110, `<path d="M0 110V70Q140 40 300 62Q460 82 600 52Q760 24 920 58Q1060 80 1200 60V110Z" fill="${W.far}"/>` + tent(210, 64, 26) + tent(262, 66, 18) + tent(780, 50, 30) + tent(1010, 68, 20));
-    // a few small stars in the dusk sky
-    const stars = svgUrl(700, 240, [[40, 30, 1], [160, 80, 0.7], [250, 24, 0.8], [380, 60, 1], [470, 18, 0.6], [560, 96, 0.8], [640, 40, 1], [100, 150, 0.6], [320, 140, 0.7], [600, 170, 0.6]].map(([x, y, k]) => `<path transform="translate(${x} ${y}) scale(${k * 1.9})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="${W.star}" stroke="#7a4e32" stroke-width=".7" stroke-linejoin="round"/>`).join(""));
-    const b = document.body.style, g = gy - 40;
+    const tent = (x, y, r) => `<path d="M${x - r} ${y}L${x} ${y - r * 0.9}L${x + r} ${y}Z" fill="${W.far}"/><path d="M${x} ${y - r * 0.9}V${y - r * 1.3}" stroke="${W.tent}" stroke-width="2"/><path d="M${x} ${y - r * 1.3}L${x + 8} ${y - r * 1.2}L${x} ${y - r * 1.1}Z" fill="${W.tent}"/>`;
+    const far = svgUrl(1200, 110, `<path d="M0 110V70Q140 40 300 62Q460 82 600 52Q760 24 920 58Q1060 80 1200 60V110Z" fill="${W.tent}"/>` + tent(210, 64, 26) + tent(262, 66, 18) + tent(780, 50, 30) + tent(1010, 68, 20));
+    const g = gy - 40;
     // the worn dirt track the wheels stand on, right across the screen
     const tp = svg.createSVGPoint(); tp.x = 0; tp.y = G.H + A.BASE + A.GROUND; const ty = Math.round(tp.matrixTransform(m).y), th = Math.max(8, Math.round(14 * m.a / 0.8));
     const track = `linear-gradient(transparent ${ty - th / 2 - 2}px, #d9b98f ${ty - th / 2 - 2}px, #d9b98f ${ty - th / 2}px, #e8cfae ${ty - th / 2}px, #e8cfae ${ty + th / 2}px, #d9b98f ${ty + th / 2}px, #d9b98f ${ty + th / 2 + 2}px, transparent ${ty + th / 2 + 2}px)`;
+    // the sky art for this screen: a low warm setting sun behind the wagon, and twinkles only in open sky (none on the
+    // title card, the chips, the buttons or the wagon)
+    const VW = innerWidth, keep = [".hf", ".opts", ".tools", "#bg"].map((q) => document.querySelector(q)).filter(Boolean).map((e) => e.getBoundingClientRect());
+    const free = (x, y) => y > 6 && y < g - 70 && keep.every((r) => x < r.left - 14 || x > r.right + 14 || y < r.top - 14 || y > r.bottom + 14);
+    let art = `<circle cx="${Math.round(VW / 2)}" cy="${g - 18}" r="${Math.round(Math.min(VW * 0.32, 150))}" fill="${W.lamp}" opacity=".75"/>`;
+    const spots = [[0.06, 0.05], [0.22, 0.13], [0.4, 0.03], [0.62, 0.11], [0.8, 0.04], [0.94, 0.15], [0.12, 0.3], [0.33, 0.24], [0.55, 0.28], [0.75, 0.22], [0.9, 0.34], [0.04, 0.46], [0.27, 0.42], [0.7, 0.44], [0.96, 0.55], [0.03, 0.66], [0.97, 0.75], [0.05, 0.86], [0.95, 0.92]];
+    let n = 0;
+    spots.forEach(([fx, fy], k) => { const x = Math.round(fx * VW), y = Math.round(fy * (g - 70)); if (n < 9 && free(x, y)) { n++; art += `<path transform="translate(${x} ${y}) scale(${k % 3 ? 1.5 : 1.9})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="${W.star}" stroke="#7a4e32" stroke-width=".7" stroke-linejoin="round"/>`; } });
+    const sky = svgUrl(VW, Math.max(1, g), art);
+    const b = document.body.style;
     b.backgroundColor = W.grass[1];
-    b.backgroundImage = [track, stars, hills, far, `linear-gradient(${W.sky[0]}, ${W.sky[1]} ${Math.round(g * 0.6)}px, ${W.sky[2]} ${g - 20}px, ${W.grass[1]} ${g}px)`].join(",");
-    b.backgroundRepeat = "no-repeat, repeat-x, repeat-x, repeat-x, no-repeat";
-    b.backgroundSize = "100% 100%, 700px 240px, 1200px 90px, 1200px 110px, 100% 100%";
-    b.backgroundPosition = `0 0, center ${Math.round(Math.max(0, g * 0.08))}px, center ${gy - 100}px, 30% ${gy - 150}px, 0 0`;
+    b.backgroundImage = [track, hills, far, sky, `linear-gradient(${W.sky[0]}, ${W.sky[1]} ${Math.round(g * 0.6)}px, ${W.sky[2]} ${g - 30}px, ${W.grass[1]} ${g}px)`].join(",");
+    b.backgroundRepeat = "no-repeat, repeat-x, repeat-x, no-repeat, no-repeat";
+    b.backgroundSize = `100% 100%, 1200px 90px, 1200px 110px, ${VW}px ${Math.max(1, g)}px, 100% 100%`;
+    b.backgroundPosition = `0 0, center ${gy - 100}px, 30% ${gy - 150}px, 0 0, 0 0`;
     const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = W.sky[0];
   }
   addEventListener("resize", () => requestAnimationFrame(paintBackdrop));
