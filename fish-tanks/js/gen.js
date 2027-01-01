@@ -103,12 +103,14 @@
     return changed;
   }
 
-  function propagate(b, targets, opts, tier, queue) {
+  // spread = false: only look at the lines in `queue` once (a quick local look, used by tier 3)
+  function propagate(b, targets, opts, tier, queue, spread = true) {
     const fn = tier <= 0 ? lineSimple : tier === 1 ? lineBounds : lineDp;
     const pending = new Set(queue === undefined ? b.lines.keys() : queue);
     while (pending.size) {
       const li = pending.values().next().value; pending.delete(li);
-      for (const t of fn(b, li, targets[li], opts)) for (const l of b.tankLines[t]) pending.add(l);
+      const moved = fn(b, li, targets[li], opts);
+      if (spread) for (const t of moved) for (const l of b.tankLines[t]) pending.add(l);
     }
   }
 
@@ -139,7 +141,9 @@
           for (const L of [...opts[t]].sort((x, y) => x - y)) {
             const trial = copyOpts(opts);
             trial[t] = new Set([L]);
-            try { propagate(b, targets, trial, 2, b.tankLines[t]); }
+            // (2026-12-31, no guessing: only the tank's own rows and columns are checked, a short local look;
+            // this used to follow the change across the whole board, which is trial and error)
+            try { propagate(b, targets, trial, 2, b.tankLines[t], false); }
             catch (e) { if (!(e instanceof Contradiction)) throw e; opts[t].delete(L); progressed = true; }
           }
           if (progressed) break;

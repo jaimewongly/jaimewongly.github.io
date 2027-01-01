@@ -7,8 +7,7 @@
 //             kind "grav"    the gravity block: flips gravity a moment after it's placed
 //             turn: n        starts in the tray turned n eighths of the way round
 //   gravity:  1 is normal, -1 starts the level falling upwards (a world setting, unused for now)
-//   order:    one at a time: only this many blocks can be picked at first; each placed block unlocks the next,
-//             and placed blocks stay put
+//   (order, "one at a time" blocks unlocking one by one, was taken out 2026-12-31: every block is free from the start)
 //   wave:     (tried, not used) the stones are shoved by a passing wave every few seconds
 //   tip:      a friendly line under the board
 window.LEVELS = (() => {
@@ -31,14 +30,10 @@ window.LEVELS = (() => {
 
   // Third playtest: no two levels alike, awkward new pieces (Z, arch, crescent, hub, coconut cluster, totem),
   // and a steady climb to the finale. Every level's answer stands for good, not just for a moment. Pieces that must rock start round side down, so few turns are needed.
+  const BASE0 = 7;   // the first base level still in the game is "b7"
   const base = [
-    { name: "Moonrise", platform: [slab(260)], blocks: ["half", "long", { k: "half", turn: 4 }, "rect", "square"], tip: "One half circle sits flat, the other rocks. A long plank across both calms them down." },
-    { name: "Two rockers", platform: [slab(260)], blocks: ["small", "square", "long", "half", "square", "half"], tip: "Two rocking half circles, one long plank. Keep the weight even." },
-    { name: "Coconut cradle", platform: [slab(220)], blocks: ["plank", "saddle", "moon", "circle", "circle"], tip: "Coconuts roll. Give each one something to sit in." },
-    { name: "Starfish", platform: [slab(160)], blocks: ["hub", "long", "square", "square"], tip: "Tap a block to turn it. The star stands best on two arms." },
-    { name: "Arch bridge", platform: [pillar(241), pillar(359)], blocks: ["arch", "plank", { k: "half", turn: 4 }, { k: "half", turn: 4 }, "square"], tip: "Bridge the gap first, then build on top." },
-    { name: "Zig and zag", platform: [slab(160), rock(260, 400)], blocks: ["zee", "zee", "plank", "small", "small"], tip: "Not enough room to stack them. Some shapes fit together like puzzle pieces." },
-    { name: "Totem pole", platform: [slab(260)], blocks: [{ k: "half", turn: 4 }, { k: "half", turn: 4 }, "plank", "totem", "cluster"], tip: "A tall totem on a rocking base. Keep it right in the middle." },
+    // (the first seven, Moonrise to Totem pole, were taken out 2026-12-31 with the Scaffold twist: Jaime found the first
+    // eight levels "no thought required at all". The rest keep their ids, so this list starts at "b7".)
     { name: "Tower of moons", platform: [slab(220)], blocks: ["small", "plank", "half", "plank", "bighalf"], tip: "One rocker on top of another. Keep everything in the middle." },
     { name: "Mushroom", platform: [slab(180), rock(260, 360)], blocks: ["square", "square", { k: "tee", turn: 4 }, "slot"], tip: "Not much room under the rock. Weigh each side of the cap the same." },
     { name: "All together", platform: [slab(220)], blocks: ["circle", "saddle", "plank", "circle", { k: "tee", turn: 4 }, "saddle", "slot"], tip: "Everything you've learned, all at once." },
@@ -59,21 +54,17 @@ window.LEVELS = (() => {
   const twists = [
     // vanishing blocks as scaffolding: the dotted block props one end of the plank while you add the weight that
     // balances it, then it vanishes and the plank must hold on its own
-    { id: "scaffold", name: "Scaffold", twist: "A dotted block is a prop: it holds things up for a while, then vanishes.",
-      platform: [pillar(300, 40), pillar(432, 60, 610), rock(240, 446)],
-      blocks: ["long", { k: "small", vanish: 8000 }, "cluster", "rect"],
-      tip: "Prop the plank's end on the little stone, load it, then balance it before the prop vanishes (8 seconds)." },
     { id: "scaffold2", name: "Hold it up", twist: "Use the dotted prop while you build, then let it go.",
       platform: [pillar(300, 40), pillar(168, 60, 610), rock(240, 446)],
       blocks: ["long", { k: "small", vanish: 8000 }, "cup", "circle", "rect"],
       tip: "The prop lasts 8 seconds. The coconut and its cup need something just as heavy on the other side." },
-    // one at a time: each block placed unlocks the next, and placed blocks stay put
-    { id: "order2", name: "Leave room", twist: "The coconuts come first. Build around them.", order: 1,
+    // (these two were "one at a time" levels; that twist was taken out 2026-12-31, so now they're plain towers)
+    { id: "order2", name: "Leave room", twist: "Two trunks, a bridge and coconuts.",
       platform: [slab(260)], blocks: ["cluster", "tall", "tall", "long", "cup", "circle"],
-      tip: "The coconuts come first, and the bridge comes later. Where should they go?" },
-    { id: "order3", name: "Rockers first", twist: "A tall rocking tower, one block at a time.", order: 1,
+      tip: "The coconut cluster needs a spot, and so does the bridge. Where should each go?" },
+    { id: "order3", name: "Rockers first", twist: "A tall rocking tower.",
       platform: [slab(260)], blocks: [ROCK, ROCK, "long", "tall", "tall", "long", "cup", "circle"],
-      tip: "Rockers at the bottom, a coconut at the very top. Every block has to stand before the next." },
+      tip: "Rockers at the bottom, a coconut in its cup at the very top." },
     // a seesaw on a skinny stone; dark basalt is three times as heavy as the rest
     { id: "seesaw", name: "Seesaw", twist: "A plank on a skinny stone tips easily. Dark basalt is three times as heavy.",
       platform: [pillar(300, 56), rock(360, 450)], blocks: ["long", "cup", HEAVY("square"), "circle"],
@@ -103,27 +94,25 @@ window.LEVELS = (() => {
       tip: "Only the longest slab reaches across. Then two coconuts, each in its own cradle." },
     { name: "Heavy end", platform: [pillar(300, 40), rock(360, 440)], blocks: ["taper", "bean", "pebble", { k: "pebble", heavy: true }],
       tip: "The slab is thicker at one end, so its middle isn't its balance point. Dark basalt is three times as heavy." },
-    { name: "Rubble tower", order: 2, platform: [slab(220)], blocks: ["boulder", "boulder", "long", "pebble", "pebble", "tbar", "bean", "circle", "sickle", "circle"],
-      tip: "The last one: every tricky stone, two to pick from at a time, and each stays where you put it." },
+    { name: "Rubble tower", platform: [slab(220)], blocks: ["boulder", "boulder", "long", "pebble", "pebble", "tbar", "bean", "circle", "sickle", "circle"],
+      tip: "The last one: every tricky stone in one tall tower." },
   ];
   const norm = l => Object.assign({ gravity: 1 }, l, { blocks: l.blocks.map(b => typeof b === "string" ? { k: b } : b) });
   // One sequence (Jaime: twists merged into the main levels, each where its difficulty fits). Every level has a
-  // lasting id, so saved ticks stay with their level whatever its place: the first eighteen keep "b0" to "b17",
+  // lasting id, so saved ticks stay with their level whatever its place: the base levels keep "b7" to "b17",
   // the twist levels "t-…". `intro`: a small card the first time a twist turns up.
   const ids = {};
-  base.forEach((l, i) => { ids["b" + i] = Object.assign({ id: "b" + i }, l); });
+  base.forEach((l, i) => { ids["b" + (i + BASE0)] = Object.assign({ id: "b" + (i + BASE0) }, l); });
   twists.forEach(l => { ids["t-" + l.id] = Object.assign({}, l, { id: "t-" + l.id }); });
   tricky.forEach((l, i) => { ids["c" + i] = Object.assign({ id: "c" + i, grip: true }, l); });   // grip: see game.js (lopsided stones come to rest)
   const intro = (id, title, text) => { ids[id].intro = { title, text }; };
-  // one at a time in two main levels too: Twin palms introduces it, and the Grand finale ends with it
-  Object.assign(ids.b10, { order: 2, tip: "Blocks unlock one at a time and stay where you put them. Two trunks, a bridge, a coconut each side." });
-  Object.assign(ids.b17, { order: 1, tip: "The tallest tower yet, one block at a time. Every block stays where you put it." });
-  intro("t-scaffold", "New: a disappearing prop!", "A dotted block holds things up for a while, then vanishes. Use it as a prop while you build, and balance everything before it goes.");
+  intro("t-scaffold2", "New: a disappearing prop!", "A dotted block holds things up for a while, then vanishes. Use it as a prop while you build, and balance everything before it goes.");
   intro("t-seesaw", "New: seesaw and basalt!", "A plank on a skinny stone tips at the slightest push. The dark basalt stone is three times as heavy as the others.");
   intro("t-gravity2", "New: gravity flip!", "The lilac block flips gravity a moment after you place it. Your stack has to hold either way up.");
   intro("c1", "New: tricky stones!", "These stones are lumpy, lopsided or heavier at one end, and some only fit one way round. Look before you stack.");
-  intro("b10", "New: one at a time!", "Only the first blocks can be picked. Each one you place unlocks the next, and placed blocks stay put, so leave room for what's coming.");
-  const seq = ["b0", "b1", "b2", "b3", "b4", "t-scaffold", "b5", "b6", "t-seesaw", "b7", "t-gravity2", "b8", "b9",
+  // 2026-12-31: the first eight (b0 to b4, t-scaffold, b5, b6) were taken out; saved ticks stay keyed by id, so
+  // anyone past them keeps their place and anyone who hadn't got that far starts at the new level 1, Seesaw
+  const seq = ["t-seesaw", "b7", "t-gravity2", "b8", "b9",
     "b10", "b11", "t-order2", "b12", "b13", "t-scaffold2", "b14", "t-seesaw2", "b15", "t-order3", "b16", "b17",
     "c1", "c5", "c2", "c4", "c0", "c3", "c6", "c7"];   // chapter three, tricky stones, roughly easiest first
   return { base: seq.map(id => norm(ids[id])), twists: [], WATER: 660, W: 600, H: 800 };
