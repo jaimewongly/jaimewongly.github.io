@@ -108,7 +108,8 @@ window.ART = (() => {
     return `<g transform="translate(${x} ${base})"><clipPath id="${id}"><rect x="-4" y="-24" width="40" height="24"/></clipPath><g clip-path="url(#${id})">${cs('fill="#7a4e32" stroke="#7a4e32" stroke-width="4"')}${cs(`fill="${GREEND}"`)}</g><path d="M-1.5 0 H32" stroke="#7a4e32" stroke-width="2"/></g>`;
   }
   function townSvg() {   // the five real town buildings, recoloured, in the mock's 390x844 frame (transparent behind)
-    let s = "";
+    // small bushes first, tucked BEHIND the buildings as accents in the gaps (Jaime: an accent, not drawn over them)
+    let s = [98, 169, 240, 305].map((x) => `<g transform="translate(${x} ${B + 2}) scale(0.5)">${shrub(-15.5, 0)}</g>`).join("");
     const T = window.TOWN_ART;
     if (T && T.BUILDINGS) PL.forEach(([p, id, x, k]) => {
       try {
@@ -119,7 +120,6 @@ window.ART = (() => {
         s += `<g transform="translate(${x} ${B - 2}) scale(${k})">${d.replace(/#[0-9a-fA-F]{6}/g, tf)}</g>`;
       } catch (err) { /* a building that fails to draw is left out */ }
     });
-    [106, 172, 240, 304].forEach((x) => { s += shrub(x - 15, B + 3); });
     return s;
   }
   const stripScale = (W, H) => Math.max(0.5, Math.min(W / 390, H / 844, 1.5));
