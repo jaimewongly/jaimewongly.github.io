@@ -2,7 +2,7 @@
    Every window it sends back was built by the generator (solvable by logic alone at the wanted
    difficulty) and then checked again by a full search: exactly one answer. */
 self.window = self;
-importScripts('engine.js?v=5');
+importScripts('engine.js?v=20261231ng');
 self.onmessage = (e) => {
   const { id, n, diff, seed } = e.data;
   for (let s = seed >>> 0; ; s = (s + 7919) >>> 0) {
