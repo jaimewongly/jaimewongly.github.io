@@ -49,6 +49,7 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   marble: (c, w) => `<circle r="8" fill="${c}"/><circle cx="-2.6" cy="-2.6" r="2.4" fill="${w}"/>`,
   juice: (c, w) => `<path d="M-9 -9 H9 L7 11 Q6.5 13 4.5 13 H-4.5 Q-6.5 13 -7 11 Z" fill="${c}"/><path d="M-8 -2 H8" stroke="${w}" stroke-width="2.4"/><path d="M3 -9 L8 -17" stroke="${c}" stroke-width="2.8" stroke-linecap="round"/>`,
   orange: (c, w) => `<circle r="11" fill="${c}"/><path d="M0 -11V11M-11 0H11M-7.8 -7.8L7.8 7.8M7.8 -7.8L-7.8 7.8" stroke="${w}" stroke-width="1.7"/><circle r="3" fill="${w}"/>`,
+  burst: (c, w) => `<g stroke="${c}" stroke-width="3" stroke-linecap="round">${Array.from({ length: 8 }, (_, i) => `<path d="M0 -6V-13" transform="rotate(${i * 45})"/>`).join("")}</g><circle r="4.2" fill="${c}"/>`,
   spark: (c) => `<path d="M0 -10 Q1.6 -1.6 10 0 Q1.6 1.6 0 10 Q-1.6 1.6 -10 0 Q-1.6 -1.6 0 -10 Z" fill="${c}"/>`,
   star: (c) => `<path d="M0 -12 L3.5 -4 L12 -3.5 L5.5 2 L7.5 10.5 L0 6 L-7.5 10.5 L-5.5 2 L-12 -3.5 L-3.5 -4 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/>`,
   dot: (c) => `<circle r="3.4" fill="${c}"/>`,
@@ -232,6 +233,7 @@ const CTHEME = {
   "seating-plan": { w: "#c5ddcd", i: "#a3d2b2", m: lay("leaf", "dot") },   // card #e3d3bb
   "weigh-in": { w: "#d1e9c3", i: "#b6e29d", m: lay("beetle", "flower") },   // card #c7e0b8
   "juice-junction": { w: "#e8edbf", i: "#e0e896", m: lay("juice", "orange") },   // card #e3e8ba
+  "pyrotechnics": { w: "#d1d2eb", i: "#acb0e2", m: lay("burst", "spark") },   // card #c1c4e1
   "icing-on-top": { w: "#e8d4c4", i: "#e0bb9e", m: lay("swirl", "spark") },   // card #e2ccbb
 };
 // THEME-TABLE-END
@@ -629,6 +631,7 @@ if (C === "hive-five") {
 // tools/tile.html pages; they are recipes here now, so every cover comes from the one theme table, wall, shelf and buddy
 // code. Their boards keep the sizes and places Jaime approved (data-keep: the blueprint leaves them be).
 //   marble-run     boards/marble-run.png: Marble Machine, machine 10 part way, the marbles streaming (render_covers.py GAME_BOARDS), 372 high at x 290
+//   pyrotechnics   boards/pyrotechnics.png: the small Medium board (seed 5) half loaded, in chain order, with its gold 'will light' mortars and the big lit match (render_covers.py GAME_BOARDS), 340 high at x 300
 //   juice-junction boards/juice-junction.png: the whole board with its three barrels and taps on the left, from the game at 844x390 (render_covers.py GAME_BOARDS, a hand-laid board), an orange network (red + yellow mixed) and a blue one, 232 high at x 232
 //   stained-glass  boards/stained-glass.png: a 7x8 Hard window (seed 23) from ?demo=mid in its gold frame, 3 of 4 lanterns lit, 330 high
 //   jazz-jam       boards/jazz-jam.png: Spotlight Swing on Hard at groove 4 (JAZZ.autoplay + JAZZ.groove(4, true)), 392 high at x 318
@@ -654,7 +657,7 @@ if (C === "hive-five") {
 //   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Best in Show summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
 //   icing-on-top   boards/icing-on-top.png: from arcade/tools/covers/icing-on-top-board.html (Pudding & Co., the walnut-and-ivory patisserie, a finished Grand Berry & Vanilla Cream cake on its stand as the win shows it), 318 high at x 292
 //   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
-const NEWER = { "marble-run": [372, 290, 25], "juice-junction": [232, 232, 30], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
+const NEWER = { "marble-run": [372, 290, 25], "pyrotechnics": [340, 300, 20], "juice-junction": [232, 232, 30], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "snail-mail": [318, 287, 40, "shaped"],
   "music-box": [330, 292, 24, "shaped"],
   "rain-garden": [330, 285, 28],
@@ -774,6 +777,22 @@ if (NEWER[C]) {
       const marble = `<g transform="translate(160 189) scale(1.7)">${MR_ART.marble("sunset", 0, 9)}</g>` +
         `<path d="M145,199 C152,194 168,194 175,199 C177,209 169,216 160,216 C151,216 143,209 145,199 Z" fill="#5d4a3a" stroke="#7a4e32" stroke-width="4.5" stroke-linejoin="round"/>`;   // the whole hoof dark, like his other one (Jaime 12-31)
       castArt(bbBow(CAST.blueberry.svg).replace(/<\/svg>\s*$/, marble + "</svg>"));
+    } else if (C === "pyrotechnics") {
+      // Baba in his Dress Up closet "Vest and shorts" with the "Bow, coral" at his neck (drawn by the closet itself, visit.js), holding a
+      // party popper that has just gone off: a coral paper cone in his right paw, streamers and confetti bursting from its mouth
+      localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, baba: { outfit: "vest", neck: "ribbon-coral" } }));
+      localStorage.removeItem("cozy.favourites");
+      await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
+      const sv = COZY_VISIT.drawFriend("baba", { viewBox: "0 -40 200 290" });
+      localStorage.removeItem("cozy.wardrobe");
+      const str = (d, c) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="4.2" stroke-linecap="round"/>`, cf = (x, y, c, r = 0) => `<rect x="${x}" y="${y}" width="8.5" height="5" rx="1.5" fill="${c}" transform="rotate(${r} ${x + 3} ${y + 2})"/>`;
+      const pop = `<g transform="translate(158 198) rotate(-4) scale(1.3)" stroke-linejoin="round" stroke-linecap="round">` +
+        str("M2 -44 C-12 -62 8 -70 -6 -86", "#ffd166") + str("M8 -44 C18 -64 2 -74 14 -92", "#7fb6e8") + str("M14 -42 C30 -58 22 -70 34 -80", "#8fd3bd") +
+        cf(-14, -66, "#ff8466", -30) + cf(22, -76, "#ffd166", 40) + cf(-2, -96, "#7fb6e8", 15) + cf(28, -58, "#fffaf2", -20) + cf(-20, -82, "#8fd3bd", 60) + cf(8, -82, "#ff8466", -50) +
+        `<path d="M-3 -2 L-14 -46 Q8 -52 24 -40 Z" fill="#ff8466" stroke="#7a4e32" stroke-width="4"/>` +
+        `<path d="M-11 -34 Q5 -40 19 -30" fill="none" stroke="#ffd166" stroke-width="5"/>` +
+        `<ellipse cx="5" cy="-45" rx="19" ry="5.5" transform="rotate(-8 5 -45)" fill="#fff4dc" stroke="#7a4e32" stroke-width="3.5"/></g>`;
+      castArt(sv.replace("<svg ", '<svg style="overflow:visible" ').replace(/<\/svg>\s*$/, pop + "</svg>"));
     } else if (C === "juice-junction") {
       // one of the game's own gophers (honey fur, an orange bandana, both paws up cheering) from its art, drawn at house size
       // (0.825 px a closet unit) and turned to face the board; feet on the shelf line

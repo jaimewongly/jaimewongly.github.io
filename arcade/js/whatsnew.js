@@ -3,6 +3,9 @@
  * { t: "sentence", app: true } for something only the App Store app has, which the website never shows.
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
+  { date: "2027-01-01", items: [
+    "A new game at the Fairground: Pyrotechnics! Drop shells (Ring, Cross, Willow and Spinner) into the mortars so one match sets off the whole sky in a single chain, then watch the fireworks go up. Every puzzle is new, on Easy, Medium or Hard and a small or big sky.",
+  ] },
   { date: "2026-12-31", items: [
     "A new game at the Fairground: Juice Junction! Turn the tubes to pour red, yellow and blue juice to thirsty gophers at the juice stand. Mix two juices for orange, green or purple, dodge the sludge, and serve everyone before they get grumpy. Play it with your phone on its side.",
     "Raindrop Run is Drip Drop now, in a dripping blue grotto: sandstone ledges bend like elbow pipes, candle lanterns (instead of a sleeping bear) must stay dry, and your saved games are all still there.",
