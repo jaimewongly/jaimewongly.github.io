@@ -224,12 +224,20 @@
     const track = `linear-gradient(transparent ${ty - th / 2 - 2}px, #d9b98f ${ty - th / 2 - 2}px, #d9b98f ${ty - th / 2}px, #e8cfae ${ty - th / 2}px, #e8cfae ${ty + th / 2}px, #d9b98f ${ty + th / 2}px, #d9b98f ${ty + th / 2 + 2}px, transparent ${ty + th / 2 + 2}px)`;
     // the sky art for this screen: a low warm setting sun behind the wagon, and twinkles only in open sky (none on the
     // title card, the chips, the buttons or the wagon)
-    const VW = innerWidth, keep = [".hf", ".opts", ".tools", "#bg"].map((q) => document.querySelector(q)).filter(Boolean).map((e) => e.getBoundingClientRect());
-    const free = (x, y) => y > 6 && y < g - 70 && keep.every((r) => x < r.left - 14 || x > r.right + 14 || y < r.top - 14 || y > r.bottom + 14);
+    // clear of the title card, the buttons, the chips and the wagon's body (the sky around its bunting is open)
+    const VW = innerWidth, keep = [...document.querySelectorAll(".hf-plate, .hf-btn, .diff-row, .hs-chip, .tools, .hint-line")].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    const c0 = svg.createSVGPoint(); c0.x = -8; c0.y = -40; const c1 = svg.createSVGPoint(); c1.x = G.bw + 8; c1.y = G.H + A.BASE + A.GROUND;
+    const p0 = c0.matrixTransform(m), p1 = c1.matrixTransform(m);
+    keep.push({ left: p0.x, top: p0.y, right: p1.x, bottom: p1.y });
+    const free = (x, y, r) => y > r + 2 && y < g - 60 && x > r && x < VW - r && keep.every((q) => x < q.left - r - 6 || x > q.right + r + 6 || y < q.top - r - 6 || y > q.bottom + r + 6);
     let art = `<circle cx="${Math.round(VW / 2)}" cy="${g - 18}" r="${Math.round(Math.min(VW * 0.32, 150))}" fill="${W.lamp}" opacity=".75"/>`;
-    const spots = [[0.06, 0.05], [0.22, 0.13], [0.4, 0.03], [0.62, 0.11], [0.8, 0.04], [0.94, 0.15], [0.12, 0.3], [0.33, 0.24], [0.55, 0.28], [0.75, 0.22], [0.9, 0.34], [0.04, 0.46], [0.27, 0.42], [0.7, 0.44], [0.96, 0.55], [0.03, 0.66], [0.97, 0.75], [0.05, 0.86], [0.95, 0.92]];
-    let n = 0;
-    spots.forEach(([fx, fy], k) => { const x = Math.round(fx * VW), y = Math.round(fy * (g - 70)); if (n < 9 && free(x, y)) { n++; art += `<path transform="translate(${x} ${y}) scale(${k % 3 ? 1.5 : 1.9})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="${W.star}" stroke="#7a4e32" stroke-width=".7" stroke-linejoin="round"/>`; } });
+    // a fixed scatter of spots over the sky (the same every time), the first 8 that are clear get a twinkle
+    const put = [];
+    for (let k = 0; k < 160 && put.length < 8; k++) {
+      const x = Math.round(((k * 0.618034) % 1) * VW), y = Math.round(((k * 0.414214 + 0.13) % 1) * (g - 60)), r = k % 3 ? 9 : 11;
+      if (free(x, y, r) && put.every(([a, b]) => Math.hypot(a - x, b - y) > 46)) put.push([x, y, r]);
+    }
+    put.forEach(([x, y, r]) => { art += `<path transform="translate(${x} ${y}) scale(${f1(r / 6)})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="${W.star}" stroke="#7a4e32" stroke-width=".7" stroke-linejoin="round"/>`; });
     const sky = svgUrl(VW, Math.max(1, g), art);
     const b = document.body.style;
     b.backgroundColor = W.grass[1];
