@@ -3,7 +3,7 @@
  * drawing is centred on (0, 0). Jaime's pick from the rework mocks: light blue water on dark blue stone. Drips fall
  * from stalactites in the cave roof; sandstone ledges turn them, stone pipes carry them sideways, a crystal splits
  * them, a stone basin catches them; cave flowers sit in little stone pools and want one drip each; the candle lantern
- * and Baba, asleep for the winter, must stay dry. The underground pool along the bottom catches whatever runs off.
+ * must stay dry. The underground pool along the bottom catches whatever runs off.
  * Only the drawing changed: every name the game's code uses is the same as before. */
 window.ART = (function () {
   "use strict";
@@ -51,7 +51,7 @@ window.ART = (function () {
     else if (k === 3) { const [x, y] = [[26, 30], [-28, -28], [-30, 30]][v % 3]; s += `<path d="M${x - 6} ${y}q6 -4 12 0" fill="none" stroke="#405584" stroke-width="2.4" stroke-linecap="round"/>`; }
     return s;
   }
-  // the floor under a lantern or Baba: plain stone, no "set a piece here" outline (nothing can go there)
+  // the floor under a lantern: plain stone, no "set a piece here" outline (nothing can go there)
   const ground1 = () => tile(TILE_FIX, true, TILE_FIX_LIP);
   const tileRim = (w = 2.6) => `<rect x="${-T}" y="${-T}" width="${2 * T}" height="${2 * T}" rx="13" fill="none" stroke="${O}" stroke-width="${w}"/>`;
   // a fixed piece is bolted down: four little brass bolt heads in the tile's corners
@@ -244,54 +244,6 @@ window.ART = (function () {
     if (out) s += splash(-2, -12);
     return s;
   }
-  // Baba, the black bear (Choo-Choo Circuit's conductor, here without his cap), curled up asleep for the winter on a bed
-  // of moss (keep him dry). Round 3 (2026-12-31): drawn for his silhouette at tile size: lying on his front, head low
-  // at the front with a short snout and round ears, a shoulder hump, the back sloping to a round haunch with the back
-  // foot tucked under, a stub of a tail, and both chunky front paws out in front under his chin. A simple face.
-  // look: "" asleep | "splash" woken with a start | "awake" (the win: awake and happy)
-  function caterpillar(look = "") {
-    // (round 4: warm black-bear fur with no blue in it, a lighter muzzle, a bolder dark outline and a warm patch of
-    // light behind him, so he stands out from the blue tiles)
-    const FUR = "#4e3c37", FUR_D = "#3b2d29", FUR_L = "#6e5751", SNOUT = "#e8c79c", EAR = "#d9a58f", PAD = "#9c8076";
-    const ol = (w = 3) => `stroke="#24160f" stroke-width="${f1(w * 1.25)}" stroke-linejoin="round" stroke-linecap="round"`;
-    let s = ground1();
-    s += `<ellipse cx="2" cy="10" rx="42" ry="30" fill="#5f6588"/><ellipse cx="2" cy="12" rx="34" ry="22" fill="#8a7f86"/>`;
-    s += `<path d="M-44 36C-46 26 -32 22 -18 24C-6 20 14 20 28 22C40 21 47 28 43 36Z" fill="#9ccc7c" ${ol(2.2)}/>`;
-    s += `<path d="M-30 33l7 -3l4 4l-7 2zM30 33l7 -2l2 5l-7 1z" fill="#d79a52" ${ol(1.4)}/>`;
-    s += `<g transform="translate(3 -1)">`;
-    // the haunch and the back foot tucked under it
-    s += `<path d="M10 28C6 14 14 2 26 4C38 6 44 18 40 28Z" fill="${FUR_D}" ${ol(2.4)}/>`;
-    s += `<path d="M22 30C20 24 26 22 34 23C40 24 42 29 38 31H24Z" fill="${FUR}" ${ol(2.2)}/>`;
-    // the body: a shoulder hump behind the head, the back sloping down to the rump
-    s += `<path d="M-22 28C-26 12 -16 -8 -2 -13C8 -16 18 -12 26 -6C34 0 41 8 41 18C41 25 38 29 32 29Z" fill="${FUR}" ${ol(2.6)}/>`;
-    s += `<path d="M-10 -2C-4 -7 4 -9 12 -7" fill="none" stroke="${FUR_L}" stroke-width="4" stroke-linecap="round"/>`;
-    s += `<path d="M24 26C20 18 22 10 30 6" fill="none" stroke="${FUR_D}" stroke-width="2.6" stroke-linecap="round"/>`;
-    s += `<circle cx="42" cy="12" r="4" fill="${FUR}" ${ol(2)}/>`;
-    // the two front paws out in front, chunky, toes to the front
-    const paw = (x, y, c) => `<path d="M${x - 12} ${y + 4}C${x - 13} ${y - 3} ${x - 6} ${y - 6} ${x + 3} ${y - 5}C${x + 10} ${y - 4} ${x + 12} ${y + 1} ${x + 10} ${y + 5}Z" fill="${c}" ${ol(2.2)}/>` +
-      `<path d="M${x - 9} ${y + 4.6}v-2.6M${x - 5} ${y + 4.8}v-3M${x - 1} ${y + 4.8}v-2.6" stroke="${PAD}" stroke-width="1.6" stroke-linecap="round"/>`;
-    s += paw(-12, 27, FUR_D) + paw(-26, 29, FUR);
-    // the head at the front, low on the paws: round, with two round ears and a short snout
-    const hx = -24, hy = 8;
-    s += `<circle cx="${hx + 9}" cy="${hy - 12}" r="5.6" fill="${FUR_D}" ${ol(2.2)}/>`;
-    s += `<circle cx="${hx - 4}" cy="${hy - 13}" r="6.4" fill="${FUR}" ${ol(2.4)}/><circle cx="${hx - 4}" cy="${hy - 13}" r="3" fill="${EAR}"/>`;
-    s += `<ellipse cx="${hx}" cy="${hy}" rx="15" ry="13.5" fill="${FUR}" ${ol(2.6)}/>`;
-    s += `<path d="M${hx - 13} ${hy + 4}C${hx - 18} ${hy + 4} ${hx - 21} ${hy + 8} ${hx - 19} ${hy + 12}C${hx - 16} ${hy + 15} ${hx - 8} ${hy + 15} ${hx - 4} ${hy + 12}Z" fill="${SNOUT}" ${ol(2.2)}/>`;
-    s += `<ellipse cx="${hx - 19}" cy="${hy + 7.5}" rx="3" ry="2.4" fill="#1e1412"/>`;
-    if (look === "splash") {
-      s += `<circle cx="${hx - 4}" cy="${hy - 2}" r="3.6" fill="#fffaf2" ${ol(1.6)}/><circle cx="${hx - 4.6}" cy="${hy - 1.6}" r="1.6" fill="#1e1412"/>`;
-      s += splash(hx + 2, hy - 20);
-    } else if (look === "awake") {
-      s += `<ellipse cx="${hx - 4}" cy="${hy - 2}" rx="2.2" ry="3" fill="#1e1412"/><path d="M${hx - 14} ${hy + 13}q3 2 6 0" fill="none" stroke="#1e1412" stroke-width="1.6" stroke-linecap="round"/>`;
-      s += `<ellipse cx="${hx + 4}" cy="${hy + 4}" rx="3.2" ry="2" fill="#ffb0c0"/>`;
-    } else {
-      s += `<path d="M${hx - 8} ${hy - 2}Q${hx - 4} ${hy + 1.4} ${hx} ${hy - 2}" fill="none" stroke="#1e1412" stroke-width="2.2" stroke-linecap="round"/>`;
-      s += `<ellipse cx="${hx + 4}" cy="${hy + 4}" rx="3.2" ry="2" fill="#ffb0c0"/>`;
-    }
-    s += `</g>`;
-    if (!look) s += `<g class="zz"><path d="M-2 -40h7l-7 7h7M8 -30h5l-5 5h5" fill="none" stroke="#e6eaf6" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-    return s;
-  }
   // splash drops flying up off something that got wet
   function splash(x, y) {
     return [[-16, -14, 0.7, -30], [14, -16, 0.65, 30], [-24, 0, 0.5, -60], [22, -2, 0.5, 60]].map(([dx, dy, k, rot]) => drop(x + dx, y + dy, k, rot)).join("");
@@ -433,7 +385,7 @@ window.ART = (function () {
       return from === "N" ? `M0 -50V-28L${bx} ${SY}` : `M${ax} ${SY}H${bx}`;
     }
     if (to === "WE") return "M0 -50V-36";   // the crystal: onto its peak (the two branches are splitBranches)
-    // it stops here: in the pool, on the lantern or Baba, in the basin, or on a boulder or a piece's back
+    // it stops here: in the pool, on the lantern, in the basin, or on a boulder or a piece's back
     if (from === "N") {
       const y = to === "drink" ? -26 : to === "splash" ? -30 : to === "catch" ? -22 : type === "#" ? -8 : type === "G" ? -24 : type === "S" ? -36 : -36;
       return `M0 -50V${y}`;
@@ -485,6 +437,6 @@ window.ART = (function () {
   // the title plate's ornament: a little stalactite with a drip falling from it
   function ornament() { return `<svg viewBox="-56 -48 112 106" aria-hidden="true"><g class="orn-bob"><g transform="translate(0 4) scale(0.95)">${cloud(0, 0, "x")}</g><g class="orn-drop">${drop(0, 40, 1.15)}</g></g></svg>`; }
 
-  return { O, U, M, SKY, POND, T, WATER, WATER_D, PUDDLE, PETALS, COL, VEC, rngOf, tile, slot, tileRim, piece, trayPiece, rock, flowerBed, lantern, caterpillar, splash, drop, puddle,
+  return { O, U, M, SKY, POND, T, WATER, WATER_D, PUDDLE, PETALS, COL, VEC, rngOf, tile, slot, tileRim, piece, trayPiece, rock, flowerBed, lantern, splash, drop, puddle,
     cloud, geometry, sky, ground, pond, streamPath, splitBranches, stopSpot, SY, sparkle, sun, bloom, rainbowBands, thumb, ornament };
 })();

@@ -12,7 +12,7 @@
   const LONG = { L: "left-hand ledge", R: "right-hand ledge", G: "stone pipe", S: "crystal", B: "stone basin" };
   const ORDER = ["L", "R", "G", "S", "B"];
   // what a garden can hold, each with its one-time "new" tip the first time it shows up (2026-12-29)
-  const THINGS = ["leaf", "flower", "lantern", "rock", "caterpillar", "gutter", "screwed", "splitter", "bucket"];
+  const THINGS = ["leaf", "flower", "lantern", "rock", "gutter", "screwed", "splitter", "bucket"];
   const { U } = ART;
   const Q = new URLSearchParams(location.search);
   const DEMO = Q.get("demo");   // test pages never save
@@ -63,6 +63,12 @@
     if (!DIFF_NAME[store.diff]) store.diff = "easy";
     ["games", "next", "stats", "bestTimes"].forEach((k) => { if (!obj(store[k])) store[k] = {}; });
     store.sound = store.sound !== false;
+    // Baba the bear's lesson was removed (2026-12-31): lessons after it move up one place
+    if (!store.noBear) {
+      store.noBear = 1;
+      if (Number.isInteger(store.learn) && store.learn > 3) store.learn--;
+      [...Object.values(obj(store.next) ? store.next : {}), ...Object.values(obj(store.games) ? store.games : {}).map((g) => g && g.puzzle)].forEach((p) => { if (obj(p) && Number.isInteger(p.lesson)) { if (p.lesson === 3) delete p.lesson; else if (p.lesson > 3) p.lesson--; } });
+    }
     for (const k in store.next) if (!Rain.valid(store.next[k])) delete store.next[k];
     for (const k in store.games) {
       const g = store.games[k], p = g && g.puzzle;
@@ -87,9 +93,8 @@
   // the failed-rain line names every problem the red rings show, e.g. "The lantern got splashed and 2 flowers stayed dry."
   function whatWentWrong(p, res) {
     const n = (k, one, many) => (k === 1 ? one : `${k} ${many}`);
-    const sp = [...new Set(res.splash)], lan = sp.filter((i) => p.cells[i] !== "C").length, cat = sp.length - lan, parts = [];
+    const sp = [...new Set(res.splash)], lan = sp.length, parts = [];
     if (lan) parts.push(`${n(lan, "the lantern", "lanterns")} got splashed`);
-    if (cat) parts.push(`${n(cat, "Baba", "sleeping bears")} got splashed awake`);
     if (res.flooded.length) parts.push(`${n(res.flooded.length, "a flower", "flowers")} got two streams and flooded`);
     if (res.dry.length) parts.push(`${n(res.dry.length, "a flower", "flowers")} stayed dry`);
     if (!parts.length) return "The cave isn't quite right yet.";
@@ -100,7 +105,7 @@
   // the tip line under each lesson garden names its new thing (it stays until the first move)
   const LESSON_TIP = ["The dotted drops show where the drips fall. Put a ledge in their path to turn them to the flower.",
     "Each flower wants just one stream, and the lanterns stay dry.", "A little pond just holds the water. That's fine.",
-    "Baba is asleep for the winter. Keep him dry too.", "A stone pipe carries water sideways: a ledge can pour into it.",
+    "A stone pipe carries water sideways: a ledge can pour into it.",
     "Pieces with screws are already in place. Work round them."];
   const lessonOf = (p) => (Number.isInteger(p && p.lesson) ? p.lesson : null);
 
@@ -108,7 +113,7 @@
   let worker = null, wid = 0;
   const waiting = new Map();
   try {
-    worker = new Worker("js/worker.js?v=14");
+    worker = new Worker("js/worker.js?v=18");
     worker.onmessage = (ev) => { const w = waiting.get(ev.data.id); if (w) { waiting.delete(ev.data.id); ev.data.p ? w.ok(ev.data.p) : w.no(); } };
     worker.onerror = () => { worker = null; waiting.forEach((w) => w.no()); waiting.clear(); };
   } catch (e) { worker = null; }
@@ -196,7 +201,6 @@
       return ART.flowerBed(v, stage != null ? stage : k === 1 ? 1 : 0, k === 0 ? "dry" : k > 1 ? "flood" : "");
     }
     if (c === "X") return ART.lantern(res && res.splash.includes(i) ? "splash" : "");
-    if (c === "C") return ART.caterpillar(res && res.splash.includes(i) ? "splash" : "");
     return ART.piece(c, wet, true, res && res.catches.includes(i));
   }
   function drawCells(res = shown) {
@@ -397,7 +401,7 @@
   function explain(i) {
     const c = game.puzzle.cells[i];
     const say = { "#": "A little pond: water that lands in it just stays there.", F: "A cave flower: it wants exactly one stream of drips.",
-      X: "A candle lantern: keep the drips off it!", C: "Baba, asleep for the winter: keep the drips off him!" }[c];
+      X: "A candle lantern: keep the drips off it!" }[c];
     if (say) tip(say, 3200);
     else if (Rain.isPiece(c)) tip(`That ${NAME[c]} is screwed down: it stays where it is.`, 3200);
     const g = cellG(i);
@@ -515,9 +519,9 @@
       const tt = reduceMotion() ? 0 : (s.t + 1) * STEP + STEP * 0.6;
       timers.push(setTimeout(() => {
         const c = p.cells[s.i];
-        redrawCell(s.i, res, c === "F" || c === "X" || c === "C" ? "pop" : "");
+        redrawCell(s.i, res, c === "F" || c === "X" ? "pop" : "");
         if (c === "F") (res.drink[s.i] === 1 ? Sfx.drink(p.cells.slice(0, s.i).split("F").length - 1) : Sfx.splash());
-        else if (c === "X" || c === "C") Sfx.splash();
+        else if (c === "X") Sfx.splash();
       }, tt));
     });
     syncButtons(); updateStatus(); persist();
@@ -613,7 +617,7 @@
   /* ---------- the win show ---------- */
   // The rain stops and the clouds smile. Every flower bursts into full bloom in turn, the clouds drift apart and the
   // sun comes up in the sky, the puddles and the pond sparkle, little flowers pop up all over the garden in a wave, a
-  // rainbow arches over the sky, the caterpillars wake and the lanterns sway. 1.2 s of grace, then a tap skips to the end.
+  // rainbow arches over the sky, the lanterns sway. 1.2 s of grace, then a tap skips to the end.
   let pending = null, cardAt = 0;
   function record() {
     game.solved = true;
@@ -731,13 +735,12 @@
       });
       timers.push(setTimeout(() => g.classList.add("fade"), (end - rainbow - 0.3) * 1000));
     });
-    // 6. the caterpillars wake up happy, the lanterns sway, the flowers sway together
+    // 6. the lanterns sway, the flowers sway together
     at(wake, () => {
       for (let i = 0; i < p.w * p.h; i++) {
         const c = p.cells[i], g = cellG(i);
         if (!g) continue;
-        if (c === "C") { g.innerHTML = ART.caterpillar("awake"); g.classList.add("sway"); }
-        else if (c === "X") g.classList.add("lan-sway");
+        if (c === "X") g.classList.add("lan-sway");
         else if (c === "F") { g.style.animationDelay = `${(fl.indexOf(i) * 0.12).toFixed(2)}s`; g.classList.remove("pop"); g.classList.add("sway"); }
       }
     });
@@ -766,7 +769,7 @@
   // no stars or scores here (2026-12-30, Jaime: more fun to just play and experiment): the card only says the garden is happy
   function fillWinCard(winT, prevBest) {
     $("win-thumb").innerHTML = ART.thumb();
-    $("win-info").textContent = "Every flower got its drink, and Baba slept right through it.";
+    $("win-info").textContent = "Every flower got its drink, and every lantern stayed dry.";
     HOUSE_CLOCK.bestLine($("win-best-t"), winT, prevBest);   // the house "New best time!" line, only on a real new best
   }
   // the win card sits over the middle of the garden
@@ -803,7 +806,6 @@
     bucket: { name: "Stone basin", say: "Catches a stream you don't need, so it can't splash anything below.", pic: () => `${ART.piece("B", "wet", false, true)}${arrow("M0 -62V-30")}${head(0, -28, 90)}` },
     flower: { name: "Cave flower", say: "Wants exactly one stream. Two flood it.", pic: () => `${ART.flowerBed(1, 1)}${arrow("M0 -62V-42")}${head(0, -40, 90)}` },
     lantern: { name: "Candle lantern", say: "Keep the drips off it.", pic: () => ART.lantern() },
-    caterpillar: { name: "Baba, asleep", say: "Our black bear is sleeping the winter away. Keep the drips off him too.", pic: () => ART.caterpillar() },
     rock: { name: "Little pond", say: "Water that reaches it collects there and stops. That's fine.", pic: () => `${ART.rock(0)}${arrow("M0 -62V-12")}${head(0, -10, 90)}` },
     screwed: { name: "Bolted-down piece", say: "Already in place. It works like a normal piece, but can't be moved.", pic: () => ART.piece("R", "dry", true) },
     edge: { name: "Off the edge", say: "Water that runs off the side or into the pond is fine.", pic: () => `${ART.slot(1)}${arrow("M0 -62V40")}${head(0, 42, 90)}` },
@@ -812,7 +814,7 @@
   const thingRow = (k, extra = "") => { const t = THING[k]; return `<li class="${THING[k].wide ? "wide" : ""}"><span class="how-mark">${thingSvg(k)}</span><span><b>${t.name}</b>${extra}: ${t.say[0].toLowerCase() + t.say.slice(1)}</span></li>`; };
   function fillHowPages() {
     $("how-pieces").innerHTML = thingRow("leaf") + thingRow("gutter") + thingRow("splitter", " (Medium)") + thingRow("bucket", " (Hard)");
-    $("how-garden").innerHTML = thingRow("lantern") + thingRow("caterpillar") + thingRow("rock") + thingRow("screwed") + thingRow("edge");
+    $("how-garden").innerHTML = thingRow("lantern") + thingRow("rock") + thingRow("screwed") + thingRow("edge");
   }
   // page 1's worked example, looping: a cloud's rain would land on the lantern; a leaf pops in, turns the rain aside,
   // and it runs down to the flower, which opens. (CSS keyframes on a 6 s loop: the leaf grows in, the water draws in.)
@@ -850,7 +852,7 @@
   function thingsIn(p) {
     const have = new Set();
     for (const c of p.cells) {
-      if (c === "F") have.add("flower"); else if (c === "X") have.add("lantern"); else if (c === "C") have.add("caterpillar"); else if (c === "#") have.add("rock");
+      if (c === "F") have.add("flower"); else if (c === "X") have.add("lantern"); else if (c === "#") have.add("rock");
       else if (Rain.isPiece(c)) { have.add("screwed"); have.add(pieceThing(c)); }
     }
     Object.keys(p.tray).forEach((t) => { if (p.tray[t]) have.add(pieceThing(t)); });
@@ -1126,12 +1128,12 @@
       Rain.TYPES.forEach((t) => ["dry", "wet", "fixed"].forEach((how) => cases.push([LONG[t], how, () => ART.piece(t, how === "wet" ? "wet" : "dry", how === "fixed", how === "wet" && t === "B")])));
       [0, 1, 2].forEach((st) => cases.push(["flower", "stage " + st, () => ART.flowerBed(1, st)]));
       ["dry", "flood"].forEach((lk) => cases.push(["flower", lk, () => ART.flowerBed(2, 0, lk)]));
-      ["", "splash"].forEach((lk) => { cases.push(["lantern", lk || "still", () => ART.lantern(lk)]); cases.push(["caterpillar", lk || "asleep", () => ART.caterpillar(lk)]); });
+      ["", "splash"].forEach((lk) => { cases.push(["lantern", lk || "still", () => ART.lantern(lk)]); });
       for (const i of spots) for (const [t, how, art] of cases) {
         const g = cellG(i); if (!g) continue;
         g.innerHTML = art();
         g.classList.remove("pop"); void g.getBoundingClientRect(); g.classList.add("pop");
-        // the pop (on whatever it reached); the caterpillar's drifting "z" and other loops are held still
+        // the pop (on whatever it reached); other loops are held still
         const all = g.getAnimations({ subtree: true }), anims = all.filter((a) => a.animationName === "pop-in");
         all.filter((a) => !anims.includes(a)).forEach((a) => { a.pause(); a.currentTime = 0; });
         if (!anims.length && !reduceMotion()) { bad.push(`${t} ${how} cell ${i}: no pop`); continue; }

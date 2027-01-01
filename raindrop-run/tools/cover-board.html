@@ -13,10 +13,10 @@
   const q = new URLSearchParams(location.search), U = ART.U;
   // the first garden from ?seed= on with three flowers, a splitter in the answer and the last piece a gutter or leaf
   let p, pl, res;
-  // (Drip Drop, 2026-12-31: one with Baba asleep in it, if one turns up in the first few hundred)
+  // (Drip Drop, 2026-12-31: one with a lantern in it, if one turns up in the first few hundred)
   for (let seed = +(q.get("seed") || 3), n = 0; ; seed++, n++) {
     p = Rain.generate(q.get("size") || "small", q.get("diff") || "medium", seed);
-    if (n < 400 && !p.cells.includes("C")) continue;
+    if (n < 400 && !p.cells.includes("X")) continue;
     if ((p.cells.split("F").length - 1) !== 3 || !p.sol.some(([, t]) => t === "S")) continue;
     const last = p.sol[p.sol.length - 1];
     if (last[1] === "S") continue;
@@ -30,7 +30,7 @@
   for (let i = 0; i < p.w * p.h; i++) {
     const [x, y] = geo.at(i), c = p.cells[i], t = pl[i], wet = res.wet[i] ? "wet" : "dry";
     const art = c === "." ? (t ? ART.piece(t, wet) : ART.slot(i * 7)) : c === "#" ? ART.rock(i % 3) : c === "F" ? ART.flowerBed(p.cells.slice(0, i).split("F").length - 1, res.drink[i] === 1 ? 1 : 0)
-      : c === "X" ? ART.lantern() : c === "C" ? ART.caterpillar() : ART.piece(c, wet, true);
+      : c === "X" ? ART.lantern() : ART.piece(c, wet, true);
     s += `<g transform="translate(${x} ${y})">${art}</g>`;
   }
   // the water, all of it run in
