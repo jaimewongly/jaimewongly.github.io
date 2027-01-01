@@ -44,8 +44,10 @@ window.MR_ART = (() => {
   const COLS = { pink: ["#f08cb0", "#c9577f"], blue: ["#5b9bd5", "#2f6aa3"], sun: ["#f5c84c", "#c99516"], green: ["#6cc17a", "#3f8c4d"], plum: ["#a98ad8", "#6e4fa3"], orange: ["#f39a5b", "#c2652a"] };
   // the swirl-ribbon glass look (Jaime's pick 2026-12-31, "variant 1, swirl ribbon"): a flat fill, a pale and a deeper
   // ribbon as S-curves turned with the marble's spin, a lighter glass rim, the house outline and one cream dot, no gleam.
-  // The palette is a touch richer: blue deeper and plum lighter so the two part (and plum stands off the plum board).
-  const PAL = { pink: "#f27aa8", blue: "#3f86d6", sun: "#f8cf3a", green: "#4fb56a", plum: "#b99ced", orange: "#f0893e" };
+  // The palette is a touch richer: blue deeper so blue and purple part. Purple is a saturated violet (2026-12-31, the
+  // show wagon) so it stands off the dark plum board; its jar lid is a deeper violet.
+  const PAL = { pink: "#f27aa8", blue: "#3f86d6", sun: "#f8cf3a", green: "#4fb56a", plum: "#8a5cf0", orange: "#f0893e" };
+  COLS.plum[1] = "#5a36c2";
   Object.keys(PAL).forEach((k) => { COLS[k][0] = PAL[k]; GLASS["g-" + k][0] = PAL[k]; });
   const SWIRL = { ruby: "#d8413f" }; Object.keys(PAL).forEach((k) => { SWIRL["g-" + k] = PAL[k]; });
   const mixC = (a, b, t) => { const p = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };

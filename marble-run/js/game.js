@@ -64,6 +64,8 @@
 
   // ---------------------------------------------------------------- the machine being played
   let L = null, state = [], hist = [], mode = "load";
+  const LOOSE = 0.3;   // how long a leaving marble takes to shrink away
+  let puffs = [];
   let paths = {}, marbles = [], loose = [], jarN = {}, jarRes = {}, jarIn = {}, spawnT = 0, skinI = 0, classI = 0, lastT = 0, lastClink = 0, lastTip = 0;
   let G = null, hintGap = -1;   // the board's geometry for this machine; the gap the hint is pointing at
   let winTimers = [], showing = false, introT = 0;
@@ -254,9 +256,12 @@
       const p = m.leg || paths[m.k], [x, y] = posOn(p, m.d);
       let op = 1;
       if (!m.leg && m.d > p.spillAt) op = Math.max(0, 1 - (m.d - p.spillAt) / (p.total - p.spillAt + 1));
-      s += `<g transform="translate(${f1(x)} ${f1(y)})"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ""}>${A.marble(m.skin, m.spin, MR_BOARD)}</g>`;
+      s += `<g transform="translate(${f1(x)} ${f1(y)})${op < 1 ? ` scale(${Math.max(0.05, op).toFixed(2)})` : ""}">${A.marble(m.skin, m.spin, MR_BOARD)}</g>`;
     });
-    loose.forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})" opacity="${Math.max(0, 1 - m.t / 0.8).toFixed(2)}">${A.marble(m.skin, m.spin, MR_BOARD)}</g>`; });
+    // a marble leaving (a wrong colour tipping out, or one knocked off by a turn) keeps its own colour and shrinks
+    // away, then a tiny cream puff; it never fades dark over the board
+    loose.forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)}) scale(${Math.max(0.05, 1 - m.t / LOOSE).toFixed(2)})">${A.marble(m.skin, m.spin, MR_BOARD)}</g>`; });
+    puffs.forEach((p) => { const k = p.t / 0.22, d = 4 + k * 9; s += `<g opacity="${(1 - k).toFixed(2)}">${[-90, 30, 150].map((a) => `<circle cx="${f1(p.x + d * Math.cos(a * Math.PI / 180))}" cy="${f1(p.y + d * Math.sin(a * Math.PI / 180))}" r="${f1(2.6 - k)}" fill="${A.C.cream}" stroke="${A.O}" stroke-width="1"/>`).join("")}</g>`; });
     $("marbles").innerHTML = s;
   }
 
@@ -329,7 +334,7 @@
     state = st && st.length === L.cells.length ? st.slice() : LV.startState(L);
     board.st = state;
     hist = []; hintGap = -1;
-    marbles = []; loose = []; spawnT = 0; skinI = 0; classI = 0;
+    marbles = []; loose = []; puffs = []; spawnT = 0; skinI = 0; classI = 0;
     OTHER_SKINS = otherSkins();
     jarN = {}; jarRes = {}; jarIn = {}; jarCols().forEach((c) => { jarN[c] = 0; jarRes[c] = 0; jarIn[c] = []; });
     mode = "play";
@@ -486,7 +491,8 @@
       keep.push(m);
     });
     marbles = keep;
-    loose = loose.filter((m) => { m.t += dt; m.vy += 900 * dt; m.x += m.vx * dt; m.y += m.vy * dt; return m.t < 0.8; });
+    loose = loose.filter((m) => { m.t += dt; m.vy += 900 * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.t < LOOSE) return true; puffs.push({ x: m.x, y: m.y, t: 0 }); return false; });
+    puffs = puffs.filter((p) => (p.t += dt) < 0.22);
   }
   function tipOut(m, at) {
     const s = (Math.round(at[0]) % 2 ? 1 : -1);
@@ -572,7 +578,7 @@
     showing = false; $("skipNote").hidden = true;
     if (skipped) { SND.hush(); if (window.MR_MUSIC) MR_MUSIC.back(); }
     mode = "won";
-    marbles = []; loose = [];
+    marbles = []; loose = []; puffs = [];
     $("fx").innerHTML = "";
     drawBoard(); drawMarbles();
     showCard();
