@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Stampede cover buddy: Tumble in a snug cowboy hat with an octagon sheriff-star sign, built from the Sock Drawer friend kit.
+     Screenshot at 569x802, transparent: msedge --headless=new --default-background-color=00000000 --window-size=569,802 --allow-file-access-from-files --screenshot=boards/fr-crossroads.png tumble-stampede.html --><html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}svg{display:block}</style></head><body>
+<script src="../../../sock-drawer/js/mascots.js"></script>
+<script>
+const O="#7a4e32", SW=4.6;
+const S=(f,w=SW)=>`fill="${f}" stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+const oct=(r)=>[...Array(8)].map((_,i)=>{const a=Math.PI/8+i*Math.PI/4;return (i?"L":"M")+(Math.cos(a)*r).toFixed(1)+" "+(Math.sin(a)*r).toFixed(1)}).join(" ")+" Z";
+const star=(R,r0)=>[...Array(10)].map((_,i)=>{const a=-Math.PI/2+i*Math.PI/5,rr=i%2?r0:R;return (i?"L":"M")+(Math.cos(a)*rr).toFixed(1)+" "+(Math.sin(a)*rr).toFixed(1)}).join(" ")+" Z";
+const tips=(R)=>[...Array(5)].map((_,i)=>{const a=-Math.PI/2+i*2*Math.PI/5;return `<circle cx="${(Math.cos(a)*R).toFixed(1)}" cy="${(Math.sin(a)*R).toFixed(1)}" r="2.6" fill="#ffe08a" stroke="${O}" stroke-width="1.6"/>`}).join("");
+const WHISK=`<path d="M45,127 L23,122 M44,133 L20,133 M155,127 L177,122 M156,133 L180,133" fill="none" stroke="${O}" stroke-width="2.4" stroke-linecap="round"/>`;
+// snug cowboy hat in HEAD space (head top y=52): crown between the ears, brim hugging the head, curled up at the sides
+const HAT=`<g transform="translate(100 66) scale(.86) rotate(-3) translate(-100 -66)">
+ <path d="M72,60 C70,40 74,26 86,22 C92,20 96,27 100,27 C104,27 108,20 114,22 C126,26 130,40 128,60 Z" fill="#dcae62" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/>
+ <path d="M100,30 C99,38 99,46 100,54" fill="none" stroke="#b98a45" stroke-width="2.4" stroke-linecap="round"/>
+ <path d="M72.5,50 C90,55 110,55 127.5,50 L128,60 C110,64 90,64 72,60 Z" fill="#c4553f" stroke="${O}" stroke-width="3.2" stroke-linejoin="round"/>
+ <path d="M52,52 C56,48 64,52 72,58 C90,66 110,66 128,58 C136,52 144,48 148,52 C150,62 138,72 100,72 C62,72 50,62 52,52 Z" fill="#e8bd6e" stroke="${O}" stroke-width="3.6" stroke-linejoin="round"/>
+ <path d="M66,64 C80,69 120,69 134,64" fill="none" stroke="#c99a52" stroke-width="2.2" stroke-linecap="round"/>
+</g>`;
+const sp=MASCOTS.A.tumble;
+const spec={...sp, hat:HAT, body:""};
+const face0=spec.face; // whiskers already in face
+let svg=MASCOTS.build(spec,"idle",{mood:"idle",noItem:true,vb:"22 -5.7 180 253.7"});
+const SIGN=`<path d="M160 204 V62" stroke="${O}" stroke-width="11" stroke-linecap="round"/><path d="M160 204 V62" stroke="#d8d2ca" stroke-width="5" stroke-linecap="round"/><ellipse cx="160" cy="204" rx="11" ry="10" fill="#7e7896" stroke="${O}" stroke-width="4.4"/>
+<g transform="translate(160 38)"><path ${S("#e8505b")} d="${oct(31)}"/><path d="${oct(24.5)}" fill="none" stroke="#fffaf2" stroke-width="2.6"/>
+<g transform="translate(0 1.2)"><path ${S("#ffd34e",2.6)} d="${star(17,7.4)}"/>${tips(17)}<circle r="3.2" fill="#e8a63a" stroke="${O}" stroke-width="1.6"/></g></g>`;
+svg=svg.replace("</svg>",SIGN+"</svg>").replace("<svg ",'<svg width="569" height="802" ');
+document.body.innerHTML=svg;
+</script></body></html>

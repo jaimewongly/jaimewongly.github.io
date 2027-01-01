@@ -79,7 +79,7 @@
     }
     const s = Math.min(cw / W, ch / H);
     view = { s, ox: (cw - W * s) / 2, oy: (ch - H * s) / 2 };
-    ground = null;
+    ground = null; gates = null;
   }
 
   // ---------- the round ----------
@@ -194,8 +194,8 @@
     if (stage < L.stages.length && score >= L.stages[stage].score) {
       const g = L.stages[stage++], fresh = g.lane === 0;
       laneAge[g.road][g.lane] = 0;
-      ground = null; SND.road(); SND.buzz("light"); toast(fresh ? "A new trail is open!" : "A new lane is open!");
-      setHint(fresh ? "New trail! Keep an eye on every crossing." : "The hay bales have rolled away: a new lane is open at the same crossing.");
+      gates = null; SND.road(); SND.buzz("light"); toast(fresh ? "A new trail is open!" : "A new lane is open!");
+      setHint(fresh ? "New trail! Keep an eye on every crossing." : "The grass is cleared: a new lane is open at the same crossing.");
       hud();
     }
     spawnIn -= dt;
@@ -328,13 +328,7 @@
   }
 
   // ---------- drawing ----------
-  function isRoadAt(x, y, pad) {
-    return openRoads().some((r) => Math.abs((r.axis === "v" ? x : y) - roadPos(r)) < hw(r) + FOOTPATH + pad);
-  }
-  // The town is laid out around the roads a round starts with, and spare trees are planned around every road the
-  // layout will ever open, so nothing moves when a later road opens.
   const roadsAt = (roads, x, y, pad) => roads.some((r) => Math.abs((r.axis === "v" ? x : y) - roadPos(r)) < hw(r) + FOOTPATH + pad);
-  const isStartRoadAt = (x, y, pad) => roadsAt(L.roads.filter((r, i) => L.stages.some((g) => g.road === i && g.lane === 0 && g.score === 0)), x, y, pad);
   function drawGround() {
     const g = document.createElement("canvas");
     g.width = canvas.width; g.height = canvas.height;
@@ -342,54 +336,87 @@
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
     c.fillStyle = T.PAL.grass; c.fillRect(0, 0, g.width, g.height);
     c.translate(view.ox, view.oy); c.scale(view.s, view.s);
-    T.scenery(c, W, H, isRoadAt, isStartRoadAt, (x, y, pad) => roadsAt(L.roads, x, y, pad));
+    // the ranch is planned around every trail this layout will ever open, so nothing moves when a lane opens
+    // (the lanes not open yet are simply grass, and the trail is drawn in over it when they do)
+    T.scenery(c, W, H, (x, y, pad) => roadsAt(L.roads, x, y, pad));
     ground = g;
+    drawGates();
+  }
+  function drawGates() {
     // the ranch gates stand in a layer of their own, so the clouds drift behind them
     const g2 = document.createElement("canvas"); g2.width = canvas.width; g2.height = canvas.height;
     const c2 = g2.getContext("2d"); c2.setTransform(dpr, 0, 0, dpr, 0, 0); c2.translate(view.ox, view.oy); c2.scale(view.s, view.s);
     L.roads.forEach((r, i) => { if (r.axis === "v" && roadOpen(i)) T.gate(c2, roadPos(r), hw(r) + FOOTPATH + 10); });
     gates = g2;
   }
+  // A trail is drawn in from its start (the top or the left) over the grass when a lane opens: a short, gentle reveal.
+  const REVEAL = 1.4;
+  const ease = (t) => t * t * (3 - 2 * t);
+  const frontOf = (age, len) => ease(Math.min(1, age / REVEAL)) * (len + 40) - 20;
+  function lanesAt(i, u, len) {      // how many of road i's lanes are drawn in at u along it
+    let n = 0;
+    for (const a of laneAge[i]) { if (a < 0) break; if (a >= REVEAL || u <= frontOf(a, len)) n++; else break; }
+    return n;
+  }
+  function segments(i, len) {        // [u0, u1, n]: stretches of road i that show the same number of lanes
+    const cuts = [-20, len + 20];
+    laneAge[i].forEach((a) => { if (a >= 0 && a < REVEAL) cuts.push(Math.min(len + 20, Math.max(-20, frontOf(a, len)))); });
+    cuts.sort((p, q) => p - q);
+    const out = [];
+    for (let j = 0; j + 1 < cuts.length; j++) { const u0 = cuts[j], u1 = cuts[j + 1]; if (u1 - u0 < 0.01) continue; const n = lanesAt(i, (u0 + u1) / 2, len); if (n) out.push([u0, u1, n]); }
+    return out;
+  }
   function drawRoads(c) {
     // footpaths first, so a crossing road covers the path running across it
     L.roads.forEach((r, i) => {
       if (!roadOpen(i)) return;
-      c.globalAlpha = Math.min(1, laneAge[i][0] / 0.8);
-      const p = roadPos(r), R = hw(r) + FOOTPATH;
-      c.fillStyle = T.PAL.walk;
-      if (r.axis === "h") c.fillRect(-20, p - R, W + 40, R * 2); else c.fillRect(p - R, -20, R * 2, H + 40);
-      c.strokeStyle = "#7a4e32"; c.lineWidth = 1.6; c.globalAlpha *= 0.35; c.beginPath();
-      if (r.axis === "h") { c.moveTo(-20, p - R); c.lineTo(W + 20, p - R); c.moveTo(-20, p + R); c.lineTo(W + 20, p + R); }
-      else { c.moveTo(p - R, -20); c.lineTo(p - R, H + 20); c.moveTo(p + R, -20); c.lineTo(p + R, H + 20); }
-      c.stroke();
-      // paving joints across the footpath (glow-up 2026-12-25): soft lines every few slabs, under the road
-      c.globalAlpha = Math.min(1, laneAge[i][0] / 0.8) * 0.22; c.lineWidth = 1.4; c.beginPath();
-      const len = r.axis === "h" ? W : H;
-      for (let u = 10; u < len; u += 22) { if (r.axis === "h") { c.moveTo(u, p - R + 2); c.lineTo(u, p + R - 2); } else { c.moveTo(p - R + 2, u); c.lineTo(p + R - 2, u); } }
-      c.stroke(); c.globalAlpha = 1;
+      const hz = r.axis === "h", p = roadPos(r), len = hz ? W : H;
+      for (const [u0, u1, n] of segments(i, len)) {
+        const R = 34 * n + FOOTPATH;
+        c.fillStyle = T.PAL.walk;
+        if (hz) c.fillRect(u0, p - R, u1 - u0, R * 2); else c.fillRect(p - R, u0, R * 2, u1 - u0);
+        c.strokeStyle = "#7a4e32"; c.lineWidth = 1.6; c.globalAlpha = 0.35; c.beginPath();
+        if (hz) { c.moveTo(u0, p - R); c.lineTo(u1, p - R); c.moveTo(u0, p + R); c.lineTo(u1, p + R); }
+        else { c.moveTo(p - R, u0); c.lineTo(p - R, u1); c.moveTo(p + R, u0); c.lineTo(p + R, u1); }
+        c.stroke();
+        // paving joints across the footpath: soft lines every few slabs, under the road
+        c.globalAlpha = 0.22; c.lineWidth = 1.4; c.beginPath();
+        for (let u = Math.ceil((u0 - 10) / 22) * 22 + 10; u < u1; u += 22) { if (u < 0 || u > len) continue; if (hz) { c.moveTo(u, p - R + 2); c.lineTo(u, p + R - 2); } else { c.moveTo(p - R + 2, u); c.lineTo(p + R - 2, u); } }
+        c.stroke(); c.globalAlpha = 1;
+      }
     });
     L.roads.forEach((r, i) => {
       if (!roadOpen(i)) return;
-      c.globalAlpha = Math.min(1, laneAge[i][0] / 0.8);
-      const p = roadPos(r), R = hw(r), hz = r.axis === "h";
-      const line = (off, len) => { if (hz) { c.moveTo(-20, p + off); c.lineTo(W + 20, p + off); } else { c.moveTo(p + off, -20); c.lineTo(p + off, H + 20); } };
-      c.fillStyle = T.PAL.road;
-      if (hz) c.fillRect(-20, p - R, W + 40, R * 2); else c.fillRect(p - R, -20, R * 2, H + 40);
-      c.strokeStyle = "#7a4e32"; c.lineWidth = 2.4;
-      c.beginPath(); line(-R); line(R); c.stroke();
-      c.strokeStyle = T.PAL.centre; c.lineCap = "round";
-      c.lineWidth = 3; c.setLineDash([14, 12]); c.beginPath(); line(0); c.stroke();
-      c.strokeStyle = T.PAL.dash;
-      // lanes going the same way are split by short thin dashes; a lane not open yet stays empty
-      if (r.lanes > 1) { c.lineWidth = 2; c.setLineDash([6, 14]); c.beginPath(); line(-34); line(34); c.stroke(); }
-      c.setLineDash([]);
-      c.globalAlpha = 1;
+      const p = roadPos(r), hz = r.axis === "h", len = hz ? W : H;
+      const seg = segments(i, len);
+      for (const [u0, u1, n] of seg) {
+        const R = 34 * n;
+        c.fillStyle = T.PAL.road;
+        if (hz) c.fillRect(u0, p - R, u1 - u0, R * 2); else c.fillRect(p - R, u0, R * 2, u1 - u0);
+        const ln = (off) => { if (hz) { c.moveTo(u0, p + off); c.lineTo(u1, p + off); } else { c.moveTo(p + off, u0); c.lineTo(p + off, u1); } };
+        c.strokeStyle = "#7a4e32"; c.lineWidth = 2.4; c.setLineDash([]);
+        c.beginPath(); ln(-R); ln(R); c.stroke();
+        c.lineCap = "round"; c.strokeStyle = T.PAL.centre; c.lineWidth = 3; c.setLineDash([14, 12]); c.lineDashOffset = -((u0 % 26) + 26) % 26; c.beginPath(); ln(0); c.stroke();
+        // lanes going the same way are split by short thin dashes
+        if (n > 1) { c.strokeStyle = T.PAL.dash; c.lineWidth = 2; c.setLineDash([6, 14]); c.lineDashOffset = -((u0 % 20) + 20) % 20; c.beginPath(); for (let k = 1; k < n; k++) { ln(-34 * k); ln(34 * k); } c.stroke(); }
+        c.setLineDash([]); c.lineDashOffset = 0;
+      }
+      // the leading edge of a lane being drawn in: a band of fresh, pale trail just behind the front that settles as it passes
+      laneAge[i].forEach((a, k) => {
+        if (a < 0 || a >= REVEAL) return;
+        const f = frontOf(a, len), o0 = 34 * k, o1 = 34 * (k + 1);
+        c.save(); c.globalAlpha = 0.9 * (1 - a / REVEAL); c.fillStyle = T.PAL.roadFresh;
+        for (const sg of k === 0 ? [0] : [-1, 1]) { const a0 = k === 0 ? -34 : sg * o0, a1 = k === 0 ? 34 : sg * o1, lo = Math.min(a0, a1), w = Math.abs(a1 - a0);
+          if (hz) c.fillRect(f - 16, p + lo, 16, w); else c.fillRect(p + lo, f - 16, w, 16); }
+        c.restore();
+      });
     });
     // crossings: a clear square with zebra stripes on every side
     L.roads.forEach((v, vi) => { if (v.axis !== "v" || !roadOpen(vi)) return;
       L.roads.forEach((h, hi) => { if (h.axis !== "h" || !roadOpen(hi)) return;
-        const x = roadPos(v), y = roadPos(h), RX = hw(v), RY = hw(h);
-        c.globalAlpha = Math.min(1, Math.min(laneAge[vi][0], laneAge[hi][0]) / 0.8);
+        const x = roadPos(v), y = roadPos(h), nV = lanesAt(vi, y, H), nH = lanesAt(hi, x, W);
+        if (!nV || !nH) return;
+        const RX = 34 * nV, RY = 34 * nH;
         // one clean surface: cover both roads' edge lines where they run through the crossing
         c.fillStyle = T.PAL.road;
         c.fillRect(x - RX - 1.6, y - RY + 1.2, RX * 2 + 3.2, RY * 2 - 2.4);
@@ -397,42 +424,12 @@
         c.fillStyle = T.PAL.zebra;
         for (let k = -RX + 6; k < RX - 4; k += 10) { c.fillRect(x + k, y - RY - 12, 5, 9); c.fillRect(x + k, y + RY + 3, 5, 9); }
         for (let k = -RY + 6; k < RY - 4; k += 10) { c.fillRect(x - RX - 12, y + k, 9, 5); c.fillRect(x + RX + 3, y + k, 9, 5); }
-        c.globalAlpha = 1;
       });
-    });
-  }
-  // lanes not open yet are coned off; when one opens it glows and the cones slide away
-  function drawLaneWork(c) {
-    L.roads.forEach((r, i) => {
-      if (!roadOpen(i)) return;
-      const hz = r.axis === "h", len = hz ? W : H, mid = len / 2;
-      const across = L.roads.filter((o, j) => o.axis !== r.axis && roadOpen(j));
-      const blocked = (u) => across.some((o) => Math.abs(u - roadPos(o)) < hw(o) + 26);
-      for (let k = 1; k < r.lanes; k++) {
-        const age = laneAge[i][k];
-        if (age >= 2.6) continue;
-        for (const dir of [1, -1]) {
-          const p = laneOf(r, dir, k);
-          if (age >= 0) {
-            const fade = 1 - Math.max(0, age - 1.8) / 0.8;
-            c.save(); c.globalAlpha = 0.8 * fade * (0.7 + 0.3 * Math.sin(age * 9));
-            c.fillStyle = T.PAL.newLane;
-            if (hz) c.fillRect(-20, p - 14, W + 40, 28); else c.fillRect(p - 14, -20, 28, H + 40);
-            c.restore();
-          }
-          if (age >= 1.2) continue;
-          const slide = age < 0 ? 0 : Math.pow(age / 1.2, 2) * len * 0.6, a = age < 0 ? 1 : 1 - age / 1.2;
-          for (let u = 30; u < len; u += 64) {
-            if (blocked(u)) continue;
-            const w = u + Math.sign(u - mid || 1) * slide;
-            if (hz) T.cone(c, w, p + 6, a); else T.cone(c, p, w + 6, a);
-          }
-        }
-      }
     });
   }
   function draw(t) {
     if (!ground) drawGround();
+    if (!gates) drawGates();
     ctx.setTransform(1, 0, 0, 1, 0, 0);
     ctx.drawImage(ground, 0, 0);
     ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.ox, dpr * view.oy);
@@ -441,7 +438,6 @@
     ctx.setTransform(dpr * view.s, 0, 0, dpr * view.s, dpr * view.ox, dpr * view.oy);
     ctx.save(); ctx.beginPath(); ctx.rect(0, T.BAND, W, H - T.BAND); ctx.clip();
     drawRoads(ctx);
-    drawLaneWork(ctx);
     const order = cars.slice().sort((a, b) => foot(a)[3] - foot(b)[3]);
     for (const v of order) T.vehicle(ctx, v, t);
     for (const v of order) {
@@ -677,6 +673,7 @@
   // a test hook for checking the game by script: only with ?test in the address
   if (/[?&]test\b/.test(location.search)) window.CROSSROADS_TEST = {
     step, draw, hit, newRound, rushIt, nextCrossing, pick,
+    setScore: (n) => { score = n; }, ages: () => laneAge.map((l) => l.slice()),
     info: () => ({ state, score, stage, lanes: openLanes(), layout: S.layout, cars: cars.length, best: S.bests[S.layout], view, W, H }),
     cars: () => cars,
   };

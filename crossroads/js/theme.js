@@ -17,7 +17,7 @@ window.THEME = (() => {
     road: "#ddd0b8", roadEdge: "#c9bb9f", dash: "#fff8e6", zebra: "#fff6df",
     cheek: "#ffb0c0", bubble: "#fffaf3", stop: "#ff8f8f", wait: "#ffd45e", star: "#ffd45e",
     cars: ["bay", "palomino", "appy", "paint"], bus: "bay",
-    cone: "#e6c25a", coneBand: "#b8902f", newLane: "#ffe27a", roadDust: "#fff4da",
+    newLane: "#ffe27a", roadDust: "#fff4da", roadFresh: "#f3e9d2",
   };
   const BAND = 64;   // the strip of sky and mesas along the top of the board; the trails begin under the ranch gate
 
@@ -59,13 +59,14 @@ window.THEME = (() => {
   // ---------- the horses: drawn once per coat, from above, head to the right ----------
   // Richer coats and bold saddle blankets (teal, berry, cobalt, mustard) so each horse pops against the trail.
   const COATS = {
-    bay: { body: "#9a3f26", mane: "#2a1a14", hoof: "#2a1a14", blanket: "#1f9aa8", hair: "#140c08", marks: "#fbf3e6" },
-    palomino: { body: "#f2b632", mane: "#fff3d6", hoof: "#8b6a4a", blanket: "#c2304f", hair: "#c9a55a" },
-    appy: { body: "#f1ece2", mane: "#4a3a30", hoof: "#4a3a30", kind: "appy", blanket: "#2f63c8", hair: "#1f1510" },
-    paint: { body: "#fffaf0", mane: "#2a1d18", hoof: "#8b6a4a", kind: "paint", blanket: "#e3a21a", hair: "#140c08" },
+    bay: { body: "#b9592e", shade: "#8f3f22", mane: "#2a1a14", hoof: "#2a1a14", blanket: "#1f9aa8", hair: "#140c08", marks: "#fbf3e6" },
+    palomino: { body: "#e5b268", shade: "#c48d44", mane: "#fff3d6", hoof: "#8b6a4a", blanket: "#c2304f", hair: "#d9c08a" },
+    appy: { body: "#f1ece2", shade: "#d3cabb", mane: "#4a3a30", hoof: "#4a3a30", kind: "appy", blanket: "#2f63c8", hair: "#1f1510" },
+    paint: { body: "#fffaf0", shade: "#d9cdb8", mane: "#2a1d18", hoof: "#8b6a4a", kind: "paint", blanket: "#e3a21a", hair: "#140c08" },
   };
   const DARK = "#2a1d18", EYE = "#1a120d";
-  const BODY_D = "M-19,0 Q-19,-9 -9,-9.5 Q0,-8.2 7,-9.3 Q14,-9.4 15.5,-3 Q16.4,0 15.5,3 Q14,9.4 7,9.3 Q0,8.2 -9,9.5 Q-19,9 -19,0Z";
+  // the body from above, in two lobes: a round rump, a barrel that pinches in a little, a broad chest and shoulders
+  const BODY_D = "M-19,0 C-19,-5.2 -15.5,-8.4 -10,-8.5 C-6,-8.7 -3,-7.6 1,-7.7 C4.6,-7.8 7.4,-9.9 12,-9.6 C15.6,-9.3 17.6,-6.4 17.8,-3 Q18.3,0 17.8,3 C17.6,6.4 15.6,9.3 12,9.6 C7.4,9.9 4.6,7.8 1,7.7 C-3,7.6 -6,8.7 -10,8.5 C-15.5,8.4 -19,5.2 -19,0Z";
   const RS = 4, SPR = { ox: 46, oy: 18, w: 100, h: 36 };   // sprite: units -46..54 across, -18..18 up and down, 4 px a unit
   const MUZZLE = { bay: "#4a2f24", palomino: "#c98f5e", appy: "#a98a7a", paint: "#d9a9a0" };
 
@@ -82,42 +83,42 @@ window.THEME = (() => {
     const Ln = (d, col, sw) => { c.lineWidth = sw; c.strokeStyle = col; c.stroke(new Path2D(d)); };
     // the hoof stubs, tucked under the belly mid-gallop (front pair forward, hind pair back)
     for (const sg of [-1, 1]) {
-      c.save(); c.translate(10, sg * 10.2); c.rotate(sg * -18 * Math.PI / 180); R(-2, -2.2, 7, 4.4, 2.2, C.hoof, 1.6); c.restore();
-      c.save(); c.translate(-12, sg * 10.2); c.rotate(sg * 18 * Math.PI / 180); R(-4.6, -2.2, 7, 4.4, 2.2, C.hoof, 1.6); c.restore();
+      c.save(); c.translate(10.5, sg * 9.8); c.rotate(sg * -18 * Math.PI / 180); R(-2, -2.2, 7, 4.4, 2.2, C.hoof, 1.6); c.restore();
+      c.save(); c.translate(-12, sg * 9.4); c.rotate(sg * 18 * Math.PI / 180); R(-4.6, -2.2, 7, 4.4, 2.2, C.hoof, 1.6); c.restore();
     }
     // the tail: a long tapering plume that sweeps back and curls, with hair streaks
-    P("M-14,-2.6 Q-22,-5 -29,-2.4 Q-36,0.4 -44,4.6 Q-37,7.4 -30,5.6 Q-22,4.8 -14,3Z", C.mane, 1.9);
+    P("M-15,-2.8 Q-22,-5.2 -29,-2.6 Q-36,0.4 -45,5 Q-37,8 -30,5.8 Q-22,5 -15,3Z", C.mane, 1.9);
     Ln("M-19,-1 q-7,-.6 -13,2 M-19,1.6 q-7,.8 -14,2.6 M-28,0.2 q-5,1.4 -11,4", C.hair, .9);
-    // the neck (narrower than the body, with the mane running down it), then the head
-    P("M8,-6.4 Q18,-5.4 28,-3.6 L29,3.6 Q18,5.4 8,6.4Z", C.body, 2.1);
-    P("M52,0 Q52,-2.6 47,-3.2 Q42,-4.6 36,-5.4 Q31,-5.8 26,-4.8 L26,4.8 Q31,5.8 36,5.4 Q42,4.6 47,3.2 Q52,2.6 52,0Z", C.body, 2.1);
-    if (C.kind === "paint") P("M27,-4.4 Q32,-5.2 37,-4.6 L37,-1.2 Q32,-1.8 27,-2Z", DARK, 0);
-    E(49.4, 0, 2.7, 3.1, MUZZLE[coat] || "#5a4636", 1.2); N(50.6, -1.2, .7, EYE); N(50.6, 1.2, .7, EYE);
-    N(36.6, -2.9, 1.3, EYE); N(36.6, 2.9, 1.3, EYE);                 // the eyes: two small dark dots on top of the head
-    P("M30,-3.4 L28.2,-8.8 L34.6,-4.4Z", C.body, 1.4); P("M30,3.4 L28.2,8.8 L34.6,4.4Z", C.body, 1.4);   // small ears at the top of the head
-    P("M30.2,-4.6 L29.4,-7.2 L32.4,-4.8Z", "#e9b3a6", 0); P("M30.2,4.6 L29.4,7.2 L32.4,4.8Z", "#e9b3a6", 0);
-    P("M9,-2.6 Q14,-3.8 18,-2.2 Q22,-3.8 26,-2.4 L31,-1.8 Q33.4,0 31,1.8 L26,2.4 Q22,3.8 18,2.2 Q14,3.8 9,2.6Z", C.mane, 1.5);   // mane and forelock
-    // the body: a round rump behind, a deeper chest in front, coat marks clipped inside it
+    // the neck tapers from the shoulders to the poll; the head is long, wider at the cheeks, narrowing to the muzzle
+    P("M10,-7.8 C16,-7.2 23,-5.4 30,-4.2 L30,4.2 C23,5.4 16,7.2 10,7.8Z", C.body, 2.1);
+    P("M28,-4.2 C31,-6.2 35,-6.4 39,-5.4 C44,-4.6 48,-3.6 51,-3.1 Q53.8,-2.8 53.8,0 Q53.8,2.8 51,3.1 C48,3.6 44,4.6 39,5.4 C35,6.4 31,6.2 28,4.2Z", C.body, 2.1);
+    if (C.kind === "paint") P("M29,-4.6 Q34,-6 39,-5.2 L39,-1.6 Q34,-2.2 29,-2.4Z", DARK, 0);
+    E(50.6, 0, 3, 3.2, MUZZLE[coat] || "#5a4636", 1.2); N(51.6, -1.3, .7, EYE); N(51.6, 1.3, .7, EYE);
+    N(38, -3.4, 1.35, EYE); N(38, 3.4, 1.35, EYE);                      // the eyes: two small dark dots on top of the head
+    P("M31.2,-5 L29.4,-10 L36,-5.8Z", C.body, 1.4); P("M31.2,5 L29.4,10 L36,5.8Z", C.body, 1.4);   // small ears at the top of the head
+    P("M31.6,-6.2 L30.8,-8.8 L33.8,-6.4Z", "#e9b3a6", 0); P("M31.6,6.2 L30.8,8.8 L33.8,6.4Z", "#e9b3a6", 0);
+    P("M8,-3.2 Q13,-4.6 18,-3 Q22,-4.6 26,-3.2 L32,-2.2 Q34.8,0 32,2.2 L26,3.2 Q22,4.6 18,3 Q13,4.6 8,3.2Z", C.mane, 1.5);   // mane and forelock
+    // the body: a round rump behind, a broad chest in front, coat marks clipped inside it
     P(BODY_D, C.body, 2.1);
     if (C.kind) {
       c.save(); c.clip(new Path2D(BODY_D));
-      if (C.kind === "paint") { E(-11, -7, 8, 5.6, DARK, 0); E(-13, 7.6, 7, 4.4, DARK, 0); E(7, 6.8, 6, 4, DARK, 0); }
+      if (C.kind === "paint") { E(-11, -7, 8, 5.6, DARK, 0); E(-13, 7.6, 7, 4.4, DARK, 0); E(9, 7.6, 6, 4, DARK, 0); }
       else for (const [x, y] of [[-16, -4], [-12, 1.5], [-8, -6], [-15, 5], [-5, 4.6], [-10, 7], [-13, -.8], [-3, -2], [3, 6.2], [2, -6.4]]) N(x, y, 1.9, "#3b2a20");
       c.restore();
     }
     P(BODY_D, "none", 2.1);
-    const shade = C.kind === "paint" ? "#d9cdb8" : "rgba(60,30,15,.25)";   // a shoulder line and a hip line: a chest and a rump
-    Ln("M9,-6.6 Q12,0 9,6.6", shade, 1.2); Ln("M-11,-5.6 Q-14,0 -11,5.6", shade, 1.2);
-    R(-6.6, -6.6, 11.4, 13.2, 3, C.blanket, 1.6);                    // the saddle blanket, a bold colour, with a cream edge
-    R(-4.8, -4.8, 7.8, 9.6, 2, "none", 0.9, "#f6ead0");
-    R(-3.8, -3.8, 6.2, 7.6, 2.6, "#8b5a36", 1.3); N(-.4, 0, 1.2, "#6b4326");
+    // a shoulder line and a hip line: a chest and a rump
+    Ln("M8.6,-8.4 Q11.4,0 8.6,8.4", C.shade, 1.3); Ln("M-11.6,-7.4 Q-14.6,0 -11.6,7.4", C.shade, 1.3);
+    R(-7.2, -6.2, 12.6, 12.4, 3, C.blanket, 1.6);                        // the saddle blanket, a bold colour, with a cream edge
+    R(-5.4, -4.2, 9, 8.4, 2, "none", 0.9, "#f6ead0");
+    R(-4.2, -3.4, 6.6, 6.8, 2.6, "#8b5a36", 1.3); N(-.9, 0, 1.2, "#6b4326");
     return cv;
   }
   const SPRITES = {};
   const horseSprite = (coat) => SPRITES[coat] || (SPRITES[coat] = bakeHorse(coat));
   Object.keys(COATS).forEach(horseSprite);       // baked at load, so the first frame already has them
   // stamp a horse at (0, 0), facing right, its body centre on the origin; s = size (0.61 is a pony)
-  const FAT = 1.3;   // the body is drawn a bit wider than it is long, so it reads as a chunky horse at phone size
+  const FAT = 1.22;   // the body is drawn a bit wider than it is long, so it reads as a chunky horse at phone size
   function stampHorse(ctx, coat, s) {
     ctx.drawImage(horseSprite(coat), (-SPR.ox - 3.5) * s, -SPR.oy * s * FAT, SPR.w * s, SPR.h * s * FAT);
   }
@@ -158,16 +159,6 @@ window.THEME = (() => {
       const back = L / 2 + 8 + i * 12 + ((t * 30 + i * 9) % 8), r = 4 + i * 1.6, side = i ? 5 : -5;
       if (v.axis === "h") oval(ctx, -v.dir * back, side, r + 1.5, r, PAL.roadDust); else oval(ctx, side, -v.dir * back, r, r + 1.5, PAL.roadDust);
     }
-    ctx.restore();
-  }
-
-  // a hay bale that closes a lane that is not open yet (it rolls away when the lane opens), standing on (x, y)
-  function cone(ctx, x, y, a = 1) {
-    ctx.save(); ctx.globalAlpha *= a;
-    oval(ctx, x, y, 11, 3.4, PAL.roadEdge);
-    box(ctx, x - 9, y - 13, 18, 13, 3, PAL.cone, 1.8);
-    ctx.fillStyle = PAL.coneBand; ctx.fillRect(x - 5, y - 12, 1.8, 11); ctx.fillRect(x + 3.2, y - 12, 1.8, 11);
-    line(ctx, [[x - 8, y - 9], [x - 3, y - 7.5]], "#f5dc8e", 1.2); line(ctx, [[x + 1, y - 5], [x + 7, y - 6.4]], "#f5dc8e", 1.2);
     ctx.restore();
   }
 
@@ -263,220 +254,10 @@ window.THEME = (() => {
     ctx.restore();
   }
 
-  // ---------- the ranch around the trails ----------
-  // Everything stands on its ground point (0, 0) and rises upwards, in front view. Three flat tones a piece
-  // (light from the upper left), darker detail lines with no outline, no faces, nothing that could read as a horse.
-  const WOOD = "#b98a5a", WOOD_D = "#94673c", WOOD_L = "#d4a877", CREAM = "#fff1cf", WARM = "#ffe9a8", TEAL = "#4f9ea3", TEAL_D = "#3f858b", RED = "#c9463a";
-  const CACTUS = "#5fa06a", CACTUS_D = "#4a8a5a", CACTUS_L = "#86c48c", STONE = "#cfc6b4", STONE_D = "#b3a892", WATER = "#5f9fb5";
-  const ground = (ctx, w) => oval(ctx, 0, 0, w, w * 0.24, "#a4b574");
-  function ovalLine(ctx, x, y, rx, ry, fill, lw = 2.2) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); shape(ctx, fill, lw); }
-  function flower(ctx, x, y, col, r = 2.6) {
-    for (let p = 0; p < 5; p++) { const a = p / 5 * Math.PI * 2 - Math.PI / 2; dot(ctx, x + Math.cos(a) * r * 1.3, y + Math.sin(a) * r * 1.3, r, col); }
-    dot(ctx, x, y, r * 0.85, PAL.flowerMid);
-  }
-  const planks = (ctx, x, y, w, h, col, step = 6) => {
-    ctx.strokeStyle = col; ctx.lineWidth = 1; ctx.beginPath();
-    for (let k = y + step; k < y + h - 1; k += step) { ctx.moveTo(x + 1.5, k); ctx.lineTo(x + w - 1.5, k); }
-    ctx.stroke();
-  };
-  const rib = (ctx, pts, col, lw = 1.2) => line(ctx, pts, col, lw);
-  const TOWN_ART = {
-    // cacti in three kinds: a tall saguaro with arms, a pair of barrel cacti in flower, a prickly pear: 30 wide, 44 tall
-    tree(ctx, r) {
-      const kind = r < 0.5 ? 0 : r < 0.78 ? 1 : 2;
-      ground(ctx, kind === 0 ? 12 : 14);
-      if (kind === 0) {
-        for (const [sx, y0, yh, w] of [[-1, -16, -31, 12], [1, -24, -38, 12]]) {
-          const pts = [[sx * 4, y0], [sx * w, y0], [sx * w, yh]];
-          line(ctx, pts, O, 9.6); line(ctx, pts, CACTUS, 6.2); line(ctx, [[sx * w - 1.2, y0 - 1], [sx * w - 1.2, yh + 2]], CACTUS_L, 1.4);
-        }
-        box(ctx, -5.2, -44, 10.4, 44, 5.2, CACTUS, 2.2);
-        ctx.fillStyle = CACTUS_D; rr(ctx, 1.4, -42, 3, 40, 1.5); ctx.fill();
-        rib(ctx, [[-1.6, -41], [-1.6, -3]], CACTUS_D, 1.1); rib(ctx, [[-3.6, -39], [-3.6, -5]], CACTUS_L, 1.1);
-        flower(ctx, 0, -46, "#ffb0c0", 1.5); flower(ctx, -12, -33, "#ffb0c0", 1.3); flower(ctx, 12, -40, "#ffb0c0", 1.3);
-      } else if (kind === 1) {
-        for (const [x, s, fc] of [[-6, 1, "#ffd45e"], [9, 0.68, "#ff9fb8"]]) {
-          ctx.save(); ctx.translate(x, 0); ctx.scale(s, s);
-          ctx.beginPath(); ctx.ellipse(0, -10, 10.5, 10.5, 0, 0, Math.PI * 2); shape(ctx, CACTUS, 2.2);
-          ctx.strokeStyle = CACTUS_D; ctx.lineWidth = 1.3;
-          for (const dx of [-6, -2.2, 2.2, 6]) { ctx.beginPath(); ctx.moveTo(dx * 0.6, -19.4); ctx.quadraticCurveTo(dx * 1.6, -10, dx * 0.6, -0.8); ctx.stroke(); }
-          ctx.fillStyle = CACTUS_L; ctx.beginPath(); ctx.ellipse(-4.6, -13, 1.6, 4.4, 0.2, 0, Math.PI * 2); ctx.fill();
-          flower(ctx, 0, -21.4, fc, 2.2);
-          ctx.restore();
-        }
-      } else {
-        const pad = (x, y, rx, ry, rot) => { ctx.save(); ctx.translate(x, y); ctx.rotate(rot); ctx.beginPath(); ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2); shape(ctx, CACTUS, 2);
-          ctx.fillStyle = CACTUS_L; ctx.beginPath(); ctx.ellipse(-rx * 0.35, -ry * 0.3, rx * 0.35, ry * 0.3, 0, 0, Math.PI * 2); ctx.fill();
-          ctx.fillStyle = "#fff1cf"; for (const [dx, dy] of [[-2, 1], [2.4, -2.4], [3.4, 2.4], [-4, -3]]) ctx.fillRect(dx * rx / 6, dy * ry / 6, 1.2, 1.2); ctx.restore(); };
-        pad(0, -6.5, 9.4, 6.4, 0); pad(-8, -17, 6.2, 8.6, -0.5); pad(8, -19, 6.2, 8.6, 0.45); pad(1, -28, 5.2, 7.4, 0.1);
-        for (const [x, y] of [[-8, -26.6], [8, -28.4], [1, -35.4]]) { ctx.beginPath(); ctx.ellipse(x, y, 2.3, 3, 0, 0, Math.PI * 2); shape(ctx, "#e05a72", 1.2); }
-      }
-    },
-    // a house: the saloon (teal, with a sign), an adobe, or a wooden bunkhouse with a porch: 56 wide, 52 tall
-    cottage(ctx, r) {
-      const q = Math.floor(r * 4) % 4, style = q === 0 ? "saloon" : q === 2 ? "bunk" : "adobe";
-      ground(ctx, 29);
-      if (style === "saloon") {
-        box(ctx, -27, -30, 54, 30, 3, TEAL, 2.2);
-        ctx.strokeStyle = TEAL_D; ctx.lineWidth = 1; ctx.beginPath(); for (let x = -19; x < 26; x += 8) { ctx.moveTo(x, -28); ctx.lineTo(x, -2); } ctx.stroke();
-        box(ctx, -27, -46, 54, 18, 3, TEAL, 2.2);
-        box(ctx, -30, -50, 60, 6, 2, WOOD, 2.2);
-        poly(ctx, [[-13, -49], [-13, -55], [-7, -59], [7, -59], [13, -55], [13, -49]], 2); shape(ctx, WOOD, 2.2);
-        box(ctx, -19, -45, 38, 13, 3, CREAM, 1.8);
-        ctx.fillStyle = RED; ctx.font = "600 9.4px Fredoka, 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("SALOON", 0, -38.2);
-        for (const x of [-23, 9]) { box(ctx, x, -24, 14, 14, 2, WARM, 1.8); rib(ctx, [[x + 7, -24], [x + 7, -10]], O, 1.1); rib(ctx, [[x, -17], [x + 14, -17]], O, 1.1); }
-        box(ctx, -8, -26, 16, 26, 2, "#3a2a22", 2); box(ctx, -7, -20, 6.4, 14, 2, WOOD, 1.6); box(ctx, 0.6, -20, 6.4, 14, 2, WOOD, 1.6);
-        rib(ctx, [[-5, -18], [-3.4, -8]], WOOD_D, 1); rib(ctx, [[3.6, -18], [2, -8]], WOOD_D, 1);
-        box(ctx, -31, -31, 62, 4, 1.5, WOOD, 1.8);
-        for (const sx of [-1, 1]) box(ctx, sx * 27 - 2, -27, 4, 27, 1, WOOD_D, 1.6);
-        box(ctx, 19, -9, 9, 9, 2.5, WOOD, 1.6); rib(ctx, [[19.4, -6], [27.6, -6]], WOOD_D, 1); rib(ctx, [[19.4, -3], [27.6, -3]], WOOD_D, 1);
-      } else if (style === "adobe") {
-        box(ctx, -23, -30, 46, 30, 5, "#ecc79a", 2.2);
-        ctx.fillStyle = "#d9ab7a"; rr(ctx, 12, -28, 9, 26, 3); ctx.fill();
-        box(ctx, -12, -46, 24, 18, 4, "#ecc79a", 2.2);
-        ctx.fillStyle = "#d9ab7a"; rr(ctx, 5, -44, 6, 14, 2); ctx.fill();
-        box(ctx, -25, -33, 50, 5, 2.5, "#d9ab7a", 2); box(ctx, -14, -49, 28, 5, 2.5, "#d9ab7a", 2);
-        for (const x of [-17, -8, 1, 10, 19]) { ctx.beginPath(); ctx.arc(x, -25.5, 1.9, 0, Math.PI * 2); shape(ctx, WOOD, 1.3); }
-        poly(ctx, [[-5.5, 0], [-5.5, -14], [-2.8, -19], [2.8, -19], [5.5, -14], [5.5, 0]], 2.5); shape(ctx, TEAL, 2); dot(ctx, 2.6, -8, 1, O);
-        box(ctx, 10, -19, 8, 8, 2, "#5a4636", 1.8); box(ctx, 9, -20, 10, 2.4, 1, TEAL, 1.2);
-        rib(ctx, [[-13, -28], [-13, -22]], O, 1.2); for (const [x, y] of [[-13, -20], [-13, -15.6], [-11.4, -18]]) { ctx.beginPath(); ctx.ellipse(x, y, 1.7, 2.4, 0, 0, Math.PI * 2); shape(ctx, RED, 1.1); }
-        box(ctx, -21, -8, 7, 8, 2, "#c9774f", 1.6); ctx.beginPath(); ctx.ellipse(-17.5, -11, 3.2, 3.6, 0, 0, Math.PI * 2); shape(ctx, CACTUS, 1.5);
-      } else {
-        box(ctx, -23, -24, 46, 24, 3, "#b98a5a", 2.2);
-        planks(ctx, -23, -24, 46, 24, WOOD_D, 6);
-        poly(ctx, [[-30, -22], [0, -46], [30, -22]], 3); shape(ctx, "#8f6a55", 2.2);
-        ctx.strokeStyle = "#755444"; ctx.lineWidth = 1.2; ctx.beginPath(); for (const [k, w] of [[-29, 15], [-33, 22], [-37, 28]]) { ctx.moveTo(-w + 2, k + 12); ctx.lineTo(w - 2, k + 12); } ctx.stroke();
-        box(ctx, 12, -47, 9, 16, 1.5, STONE, 2); rib(ctx, [[12, -41], [21, -41]], STONE_D, 1.2); rib(ctx, [[16, -47], [16, -41]], STONE_D, 1.2);
-        box(ctx, -5, -16, 10, 16, 2, WOOD_D, 2); dot(ctx, 2.4, -8, 1, "#f6ead0");
-        box(ctx, -19, -18, 9, 9, 1.5, WARM, 1.8); box(ctx, 10, -18, 9, 9, 1.5, WARM, 1.8);
-        for (const x of [-19, 10]) { rib(ctx, [[x + 4.5, -18], [x + 4.5, -9]], O, 1); box(ctx, x - 3.6, -18, 3, 9, 1, TEAL, 1.3); box(ctx, x + 9.6, -18, 3, 9, 1, TEAL, 1.3); }
-        box(ctx, -26, -3, 52, 3.4, 1, WOOD, 1.6);
-      }
-    },
-    // the general store with a scalloped awning and crates: 60 wide, 46 tall
-    shop(ctx) {
-      ground(ctx, 30);
-      box(ctx, -26, -30, 52, 30, 3, "#e6c08e", 2.2); planks(ctx, -26, -30, 52, 30, "#d2a874", 6);
-      box(ctx, -29, -43, 58, 13, 3, "#7a5a46", 2.2);
-      ctx.fillStyle = "#fff1cf"; ctx.font = "600 9.4px Fredoka, 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("STORE", 0, -36.4);
-      ctx.beginPath(); ctx.moveTo(-29, -30); ctx.lineTo(29, -30); ctx.lineTo(29, -24);
-      for (let k = 0; k < 4; k++) ctx.arc(21.75 - k * 14.5, -24, 7.25, 0, Math.PI, false);
-      ctx.closePath(); shape(ctx, RED, 2.2);
-      box(ctx, -21, -20, 22, 12, 2, WARM, 1.8); rib(ctx, [[-10, -20], [-10, -8]], O, 1); box(ctx, 7, -21, 12, 21, 3, WOOD_D, 2);
-      box(ctx, -25, -9, 10, 9, 1.5, WOOD, 1.8); rib(ctx, [[-25, -4.5], [-15, -4.5]], WOOD_D, 1);
-      ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-13, -9, -8, -10); ctx.quadraticCurveTo(-3, -9, -4, 0); ctx.closePath(); shape(ctx, "#e9d6b0", 1.6);
-    },
-    // a well with a red roof (or a water trough with a hay tuft): 64 wide, 58 tall
-    pond(ctx, r) {
-      if (r > 0.5) {
-        ground(ctx, 19);
-        for (const sx of [-1, 1]) box(ctx, sx * 13 - 2, -46, 4, 32, 1, WOOD, 1.8);
-        ctx.beginPath(); ctx.moveTo(-14, -16); ctx.lineTo(-14, -2); ctx.quadraticCurveTo(0, 6, 14, -2); ctx.lineTo(14, -16); ctx.closePath(); shape(ctx, STONE, 2.2);
-        ctx.fillStyle = STONE_D; ctx.beginPath(); ctx.moveTo(6, -15); ctx.lineTo(14, -16); ctx.lineTo(14, -2); ctx.quadraticCurveTo(10, 0, 6, 0.6); ctx.closePath(); ctx.fill();
-        ctx.strokeStyle = STONE_D; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-14, -9); ctx.quadraticCurveTo(0, -4, 14, -9); ctx.moveTo(-4, -16); ctx.lineTo(-4, -6); ctx.moveTo(-9, -9); ctx.lineTo(-9, -3); ctx.moveTo(3, -9); ctx.lineTo(3, -3); ctx.stroke();
-        ovalLine(ctx, 0, -16, 14, 5, STONE, 2.2); ovalLine(ctx, 0, -16, 10.4, 3.4, WATER, 1.4);
-        line(ctx, [[0, -46], [0, -24]], "#6b4326", 1.4); box(ctx, -3.4, -26, 6.8, 6, 1.6, WOOD, 1.4);
-        poly(ctx, [[-19, -43], [0, -57], [19, -43]], 2); shape(ctx, RED, 2.2);
-        ctx.fillStyle = "#a83a30"; ctx.beginPath(); ctx.moveTo(0, -57); ctx.lineTo(19, -43); ctx.lineTo(8, -43); ctx.closePath(); ctx.fill();
-      } else {
-        ground(ctx, 25);
-        for (const sx of [-1, 1]) box(ctx, sx * 15 - 2.4, -9, 4.8, 9, 1, WOOD_D, 1.6);
-        box(ctx, -22, -24, 44, 15, 5, WOOD, 2.2); box(ctx, -19, -22, 38, 8, 3.5, WATER, 1.6);
-        rib(ctx, [[-12, -18], [-7, -19.4], [-2, -18]], "#fffaf3", 1.3); rib(ctx, [[5, -17], [9, -18], [13, -17]], "#fffaf3", 1.3);
-        box(ctx, -22, -15, 44, 8, 3, WOOD, 2.2); planks(ctx, -22, -15, 44, 8, WOOD_D, 3);
-        for (const [dx, h] of [[-3, 9], [0, 12], [3, 8], [6, 10]]) rib(ctx, [[25 + dx * 0.4, -0.5], [27 + dx, -h]], "#e6c25a", 1.6);
-      }
-    },
-    // bales and a corral fence: 62 wide, 40 tall
-    garden(ctx) {
-      const bale = (x, y, w, h) => {
-        box(ctx, x, y, w, h, 2.4, "#e6c25a", 2);
-        ctx.fillStyle = "#f2d982"; rr(ctx, x + 2, y + 2, w - 4, 3, 1); ctx.fill();
-        ctx.fillStyle = "#b8902f"; ctx.fillRect(x + w * 0.27, y + 1, 1.8, h - 2); ctx.fillRect(x + w * 0.66, y + 1, 1.8, h - 2);
-        rib(ctx, [[x + 3, y + h * 0.6], [x + w * 0.22, y + h * 0.7]], "#c9a23f", 1.1); rib(ctx, [[x + w * 0.74, y + h * 0.4], [x + w - 3, y + h * 0.5]], "#c9a23f", 1.1);
-      };
-      ground(ctx, 30);
-      bale(-31, -13, 24, 13); bale(-7, -13, 24, 13); bale(-24, -26, 24, 13);
-      for (const x of [13, 25, 37]) box(ctx, x - 2.2, -23, 4.4, 23, 1.4, WOOD, 1.8);
-      box(ctx, 12, -19, 27, 3.6, 1.4, WOOD_L, 1.8); box(ctx, 12, -9, 27, 3.6, 1.4, WOOD_L, 1.8);
-    },
-    // a hitching rail: 30 wide, 18 tall
-    bench(ctx) {
-      for (const x of [-11, 11]) box(ctx, x - 2.4, -16, 4.8, 16, 2, WOOD, 1.8);
-      box(ctx, -15, -13, 30, 4.4, 2, WOOD_L, 1.8);
-      line(ctx, [[-4, -9], [-2, -4], [1, -9]], "#c9a23f", 1.6);
-      box(ctx, 14, -6, 8, 6, 2, "#c9774f", 1.4);
-    },
-    // sagebrush: a tuft of grey-green leaves with a few yellow flowers: 22 wide, 15 tall
-    bush(ctx, r) {
-      ground(ctx, 10);
-      const blades = [[-9, -9], [-5, -13], [-1, -15], [4, -13], [8, -10], [-7, -6], [6, -6]];
-      for (const [tx, ty] of blades) {
-        ctx.beginPath(); ctx.moveTo(-2.6 + tx * 0.18, 0); ctx.quadraticCurveTo(tx * 0.9 - 2.4, ty * 0.5, tx, ty); ctx.quadraticCurveTo(tx * 0.9 + 3, ty * 0.5, 2.6 + tx * 0.18, 0); ctx.closePath();
-        shape(ctx, (tx + ty) % 2 ? "#8fae8a" : "#7b9c7a", 1.4);
-      }
-      if (r > 0.3) for (const [x, y] of [[-5, -13.5], [4, -13], [0.4, -16.4]]) dot(ctx, x, y, 1.5, "#ffd45e");
-    },
-  };
-  const TOWN_SIZE = { tree: [15, 44], cottage: [29, 60], shop: [31, 46], pond: [33, 58], garden: [33, 42], bench: [17, 18], bush: [11, 17] };
-
-  // ground details: dry-grass tufts, little desert flowers, and the ranch. isRoad is true on the open trails and their edges.
-  // The ranch is laid out around the trails a round starts with (isStartRoad), so it is the same every time the ground is drawn.
-  // When Busy town opens a new trail, whatever stands in its way makes room and everything else stays put.
-  function scenery(ctx, W, H, isRoad, isStartRoad, isAnyRoad) {
-    const clear = isStartRoad || isRoad;
-    ctx.fillStyle = PAL.grass; ctx.fillRect(0, 0, W, H);
-    let s = 7;
-    const rnd = () => { s = (s * 16807) % 2147483647; return s / 2147483647; };
-    for (let i = 0; i < (W * H) / 2600; i++) {
-      const x = rnd() * W, y = rnd() * H, f = rnd();
-      if (y < BAND + 6 || isRoad(x, y, 24)) continue;
-      if (f < 0.12) flower(ctx, x, y, PAL.flower);
-      else {
-        ctx.strokeStyle = PAL.grassDot; ctx.lineWidth = 2; ctx.lineCap = "round";
-        ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 1, y - 5); ctx.moveTo(x + 1, y); ctx.lineTo(x + 3, y - 6); ctx.stroke();
-      }
-    }
-    skyBand(ctx, W);
-    s = 23;
-    const top = BAND + 4;
-    const fits = (kind, x, y) => { const hw = TOWN_SIZE[kind][0] * K, h = TOWN_SIZE[kind][1] * K;
-      if (x - hw < 3 || x + hw > W - 3 || y - h < top || y > H - 3) return false;
-      return offRoad(kind, x, y, clear); };
-    const offRoad = (kind, x, y, road, pad = kind === "bush" ? 2 : 5) => { const hw = TOWN_SIZE[kind][0] * K, h = TOWN_SIZE[kind][1] * K;
-      for (const dx of [-hw, 0, hw]) for (const dy of [-h, -h / 2, 0]) if (road(x + dx, y + dy + 2, pad)) return false;
-      return true; };
-    const DEAL = ["cottage", "tree", "garden", "tree", "cottage", "pond", "tree", "shop", null, "cottage", "tree", "bench", "tree", "pond", "cottage", "garden", null, "tree"];
-    const lots = [], cw = 80, ch = 62, K = 1.2; let homes = 0; let n = Math.floor(rnd() * DEAL.length);
-    const free = (kind, x, y) => fits(kind, x, y) && !lots.some(([k2, x2, y2]) =>
-      Math.abs(x - x2) < (TOWN_SIZE[kind][0] + TOWN_SIZE[k2][0]) * K + 4 && Math.abs(y - y2) < Math.max(TOWN_SIZE[kind][1], TOWN_SIZE[k2][1]) * K * 0.86);
-    for (let gy = 0; gy < Math.ceil(H / ch); gy++) for (let gx = 0; gx < Math.ceil(W / cw); gx++) {
-      const x0 = (gx + 0.5) * cw + (rnd() - 0.5) * 16, y = (gy + 0.9) * ch + (rnd() - 0.5) * 14, r = rnd();
-      const kind = DEAL[(n += 5) % DEAL.length];
-      if (!kind) continue;
-      let done = false;
-      const crowded = kind !== "tree" && kind !== "cottage" && lots.some(([k2, x2, y2]) => k2 === kind && Math.hypot(x0 - x2, y - y2) < 300);
-      for (const k of crowded ? ["garden", "tree", "bush"] : [kind, "tree", "bush"]) { if (k === "bush" && r < 0.55) break;
-        for (const dx of [0, -12, 12, -24, 24, -36, 36]) if (free(k, x0 + dx, y)) { lots.push([k, x0 + dx, y, k === "cottage" ? (homes++ % 4) / 4 + 0.01 + (r > 0.5 ? 0.12 : 0) : r]); done = true; break; } if (done) break; }
-    }
-    const apart = (kind, x, y, [k2, x2, y2]) => Math.abs(x - x2) >= (TOWN_SIZE[kind][0] + TOWN_SIZE[k2][0]) * K + 4 || Math.abs(y - y2) >= Math.max(TOWN_SIZE[kind][1], TOWN_SIZE[k2][1], 24) * K * 0.86;
-    const standing = lots.filter(([kind, x, y]) => offRoad(kind, x, y, isRoad));
-    const shown = standing.slice();
-    if (isAnyRoad) {
-      s = 41;
-      const extras = [], inside = (kind, x, y) => { const hw = TOWN_SIZE[kind][0] * K, h = TOWN_SIZE[kind][1] * K; return x - hw >= 3 && x + hw <= W - 3 && y - h >= top && y <= H - 3; };
-      for (let gy = 0; gy < Math.ceil(H / 44); gy++) for (let gx = 0; gx < Math.ceil(W / 22); gx++) {
-        const x = (gx + 0.5) * 22 + (rnd() - 0.5) * 8, y = (gy + 0.95) * 44 + (rnd() - 0.5) * 12, r = rnd();
-        if (r < 0.12) continue;
-        let put = false;
-        for (const k of r > 0.4 ? ["tree", "bush"] : ["bush"]) { for (const dx of [0, -6, 6]) if (inside(k, x + dx, y) && offRoad(k, x + dx, y, isAnyRoad, 1) && extras.every((e) => apart(k, x + dx, y, e))) { extras.push([k, x + dx, y, r]); put = true; break; } if (put) break; }
-      }
-      for (const e of extras) if (standing.every((l) => apart(e[0], e[1], e[2], l))) shown.push(e);
-    }
-    shown.sort((p, q) => p[2] - q[2]);
-    for (const [kind, x, y, r] of shown) {
-      ctx.save(); ctx.translate(Math.round(x), Math.round(y)); ctx.scale(K, K); ctx.lineJoin = "round"; TOWN_ART[kind](ctx, r); ctx.restore(); }
-  }
+  // ---------- the ranch around the trails: js/ranch.js draws it, baked once into the ground picture ----------
+  const RANCH = window.RANCH({ O, PAL, BAND, oval, dot, shape, rr, poly, box, line });
+  const scenery = (ctx, W, H, isAnyRoad) => RANCH.scenery(ctx, W, H, isAnyRoad, skyBand);
+  const sceneryLots = () => RANCH.lots();
 
   // the title plate ornament and the tab icon: a little cowboy hat
   const hatSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 40"><g stroke="${O}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">` +
@@ -486,5 +267,5 @@ window.THEME = (() => {
   const ornament = () => `<span class="orn-car">${hatSvg}</span>`;
   const favicon = () => "data:image/svg+xml," + encodeURIComponent(hatSvg);
 
-  return { NAME, TAGLINE, PAL, KINDS, BAND, colourFor, dress, topOf, lengthOn, vehicle, bubble, bonk, star, scenery, gate, clouds, ornament, favicon, rr, shape, cone, stampHorse, horseSprite };
+  return { NAME, TAGLINE, PAL, KINDS, BAND, colourFor, dress, topOf, lengthOn, vehicle, bubble, bonk, star, scenery, sceneryLots, gate, clouds, ornament, favicon, rr, shape, stampHorse, horseSprite };
 })();
