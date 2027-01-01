@@ -500,10 +500,10 @@ window.ARCADE_GAMES = [
       return { stats: [won && `${won} solved`], cont: going };
     },
   },
-  // MARBLE MACHINE (was Marble Run; reworked 2026-12-31): fix the sweet factory's marble machine by tapping the gap
+  // MARBLE MACHINE (was Marble Run; reworked 2026-12-31): fix the travelling show wagon's marble machine by tapping the gap
   // parts to turn them; the player's own marbles stream through into the jars. 24 machines on 3 floors. Saves in
   // marblerun.v1 (v: 3): mm.done = { m1: 1, ... }, owned = the marbles kept from the old Marble Run levels (now gone).
-  { id: "marble-run", name: "Marble Machine", url: "/marble-run/", img: "img/marble-run.jpg", saves: ["marblerun."], blurb: "Trace the marbles through the sweet factory's machine and turn its parts so every colour rolls into its own jar. A new machine every time.", color: "#e0cae7", tags: ["puzzle"], aka: "Marble Run",
+  { id: "marble-run", name: "Marble Machine", url: "/marble-run/", img: "img/marble-run.jpg", saves: ["marblerun."], blurb: "Trace the marbles through the travelling show's machine and turn its parts so every colour rolls into its own jar. A new machine every time.", color: "#e0cae7", tags: ["puzzle"], aka: "Marble Run",
     read: (s) => { const d = s.json("marblerun.v1") || {};
       const n = d.v === 4 ? +d.fixed || 0 : d.v === 3 && d.mm && d.mm.done && typeof d.mm.done === "object" ? Object.keys(d.mm.done).length : 0;
       return { stats: [n && `${n} machine${n === 1 ? "" : "s"} fixed`], cont: false }; } },

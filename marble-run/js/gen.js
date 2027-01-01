@@ -4,7 +4,7 @@
  * A machine is a grid of parts; marbles move E, W or S only. Every edge between two cells is agreed on both sides,
  * so nothing is decoration: every way in is fed, and every way out (and every turn of a turnable part) leads into a
  * real part or down into a jar. Every marble lands in SOME jar; the puzzle is sending each colour to its own.
- *   hop    the sweet jar (out E or W)          stick  top in, down out            funnel  side in, down out ("lolly")
+ *   hop    the brass horn (out E or W)          stick  top in, down out            funnel  side in, down out ("lolly")
  *   elbow  top in, out to a side               cane   side to the other side      join    two or three ways in, down out
  *   gum    TURN: top in; out two or three of W / S / E       trough  TURN: the switch box, side in; across or down
  *   sorter top in; its colour out of the side, every other colour down

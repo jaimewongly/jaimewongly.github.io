@@ -1,7 +1,7 @@
 /* Marble Machine: the game (see README.md). Endless since 2026-12-31: no levels, a fresh machine every time.
  *
- * Fix the machine. Marbles in several colours pour out of the sweet jar nonstop; tap a turnable part (a gumball
- * machine or a switch box, in a dashed socket) to turn it. Every turn of every part leads somewhere real, so the
+ * Fix the machine. Marbles in several colours pour out of the brass horn nonstop; tap a turnable part (a red
+ * dispenser or a switch box, on a plum plate) to turn it. Every turn of every part leads somewhere real, so the
  * puzzle is tracing where each colour goes: sorter drums send their colour out of the side, and a part on the way of
  * two colours (a shared piece) moves both. A machine is done when every jar is full; the win is one long show.
  * Easy / Medium / Hard (js/gen.js, in js/worker.js; one machine is made ahead so a phone never waits).
@@ -64,6 +64,8 @@
 
   // ---------------------------------------------------------------- the machine being played
   let L = null, state = [], hist = [], mode = "load";
+  const LOOSE = 0.3;   // how long a leaving marble takes to shrink away
+  let puffs = [];
   let paths = {}, marbles = [], loose = [], jarN = {}, jarRes = {}, jarIn = {}, spawnT = 0, skinI = 0, classI = 0, lastT = 0, lastClink = 0, lastTip = 0;
   let G = null, hintGap = -1;   // the board's geometry for this machine; the gap the hint is pointing at
   let winTimers = [], showing = false, introT = 0;
@@ -74,14 +76,15 @@
     return { n, bw, H: ledgeY + 14, jarTop, ledgeY, cx: (c) => F + c * U + U / 2, cy: (r) => F + r * U + U / 2 };
   }
   // a part in its cell: the drawing and the marble's way through, in board units
-  // the candy funnel: marbles from the left, right and/or top all drop out of the bottom
+  // the funnel: marbles from the left, right and/or top all drop out of the bottom
   const pipeS = (d, fill, w) => `<path d="${d}" fill="none" stroke="${A.O}" stroke-width="${w + 4.4}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linejoin="round"/>`;
-  const caneS = (d) => `<path d="${d}" fill="none" stroke="${A.O}" stroke-width="12.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${A.C.cream}" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${A.C.red}" stroke-width="8" stroke-dasharray="5 6"/>`;
+  // the brass rails with their small ruby clamps (no candy canes)
+  const caneS = (d, x) => A.rail(d, [[x, A.PY]]);
   function joinPart(ins, inn) {
     let s = "";
     if (ins.includes("N")) s += pipeS("M0 -48V16", A.C.brass, 15);
-    if (ins.includes("W")) s += caneS("M-46 19H-15");
-    if (ins.includes("E")) s += caneS("M46 19H15");
+    if (ins.includes("W")) s += caneS("M-48 10H-15", -32);
+    if (ins.includes("E")) s += caneS("M48 10H15", 32);
     s += pipeS("M0 32V48", A.C.brass, 16) + `<path d="M-19 14H19L8 34H-8Z" fill="${A.C.wrap}" stroke="${A.O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 15H17L7 32H3Z" fill="${A.C.wrapD}"/><path d="M-19 14H19L8 34H-8Z" fill="none" stroke="${A.O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-11 21H11" stroke="${A.C.wrapD}" stroke-width="1.4"/>`;
     const route = inn === "N" ? [[0, -46], [0, 30], [0, 46]] : inn === "E" ? [[44, A.PY], [14, A.PY], [4, 18], [0, 30], [0, 46]] : [[-44, A.PY], [-14, A.PY], [-4, 18], [0, 30], [0, 46]];
     return { svg: s, route };
@@ -111,13 +114,11 @@
     const route = [[0, -46], [0, -2], [3, 7], [12, A.PY], [44, A.PY]];
     return outS === "W" ? { svg: `<g transform="scale(-1 1)">${s}</g>`, route: route.map(([x, y]) => [-x, y]) } : { svg: s, route };
   }
-  // the gumball globe holds only this machine's colours
+  // the dispenser's globe holds only this machine's colours
   function gumPart(inS, outS) {
-    const p = A.part("gum", inS, outS), cols = L ? L.classes.filter((k) => A.COLS[k]) : [];
-    if (!cols.length) return p;
-    let k = 0;
-    const svg = p.svg.replace(/(<g clip-path="url\(#gg\d+\)">)(.*?)(<\/g>)/, (m, a, mid, b) => a + mid.replace(/fill="#[0-9a-fA-F]{6}"/g, () => `fill="${A.COLS[cols[k++ % cols.length]][0]}"`) + b);
-    return { svg, route: p.route };
+    // small swirl marbles, the same look as the rolling ones
+    const cols = L ? L.classes.filter((k) => A.COLS[k]) : [];
+    return A.part("gum", inS, outS, cols.length ? { skins: cols.map((k) => "g-" + k) } : undefined);
   }
   const partSvg = (kind, inS, outS, ins) => (kind === "trough" ? switchPart(inS, outS) : kind === "lolly" ? joinPart(ins || inS, inS) : kind === "elbow" ? elbowPart(outS) : kind === "gum" ? gumPart(inS, outS) : A.part(kind, inS, outS));
   function partAt(i, out, inn) {
@@ -147,7 +148,7 @@
     let spillAt = Infinity, jar = null;
     if (fl.end.jar !== undefined) { jar = fl.end.jar; add([G.cx(jar), G.jarTop - 12]); }
     else {
-      // off the machine: the marble rolls on a little, drops and fades (it comes back round from the sweet jar)
+      // off the machine: the marble rolls on a little, drops and fades (it comes back round from the horn)
       const e = pts[pts.length - 1], o = fl.end.out;
       spillAt = lenTo(pts);
       if (o === "S") { add([e[0], e[1] + 30]); add([e[0], e[1] + 70]); }
@@ -180,8 +181,9 @@
   // ---------------------------------------------------------------- drawing
   function drawBoard() {
     const svg = $("board");
-    svg.setAttribute("viewBox", `0 0 ${G.bw} ${G.H}`);
-    let back = A.frame(G.bw, G.bw);
+    svg.setAttribute("viewBox", `-8 -94 ${G.bw + 16} ${G.H + A.BASE + A.GROUND + 104}`);   // the awning's ends spill a little past the sides
+    svg.setAttribute("preserveAspectRatio", "xMidYMax meet");   // the wagon stands down by the buttons; spare room is sky
+    let back = A.wagon(G.bw, G.H, G.ledgeY);
     // a chute from each way out of the bottom row down into its jar
     jarCols().forEach((c) => { const x = G.cx(c); back += `<path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.O}" stroke-width="20.4"/><path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.C.brass}" stroke-width="16"/>` +
       `<path d="M${x - 16} ${G.jarTop - 20}H${x + 16}L${x + 9} ${G.jarTop - 4}H${x - 9}Z" fill="${A.C.brassL}" stroke="${A.O}" stroke-width="2" stroke-linejoin="round"/>`; });
@@ -189,6 +191,9 @@
     G.jars = {}; jarCols().forEach((c) => { G.jars[c] = A.bigJar(G.cx(c), G.jarTop, L.jars[c]); });
     back += jarCols().map((c) => G.jars[c].back).join("");
     L.cells.forEach((c, i) => { if (c.gap) back += A.socket(G.cx(c.c), G.cy(c.r), U, i === hintGap && mode === "play"); });
+    // one drawing per marble look this machine streams (four turns of its swirl), for the marbles at rest in the jars
+    const looks = [...new Set(L.classes.filter((k) => k !== LV.OTHER).map((k) => GSKIN[k]).concat(L.rainbow ? OTHER_SKINS : []))];
+    back += `<defs>${looks.map((sk) => [0, 1, 2, 3].map((q) => `<g id="jm-${sk}-${q}">${A.marble(sk, q * 90, 8)}</g>`).join("")).join("")}</defs>`;
     $("bg").innerHTML = back;
     let parts = "", ui = "";
     L.cells.forEach((c, i) => {
@@ -202,33 +207,84 @@
     $("parts").innerHTML = parts;
     $("ui").innerHTML = ui;
     drawJars();
+    paintBackdrop();
   }
+  // the meadow behind the wagon: a sky, soft clouds, and the grass line at the wagon's sill wherever the board lands on
+  // the screen (so it fits every size: phones, the small phone, iPad, sideways)
+  const svgUrl = (w, h, body) => `url("data:image/svg+xml,${encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" width="${w}" height="${h}" viewBox="0 0 ${w} ${h}">${body}</svg>`)}")`;
+  function paintBackdrop() {
+    const svg = $("board"), m = svg.getScreenCTM && svg.getScreenCTM();
+    if (!m || !G) return;
+    const pt = svg.createSVGPoint(); pt.x = 0; pt.y = G.ledgeY;
+    const gy = Math.round(pt.matrixTransform(m).y), W = A.W, H = innerHeight;
+    const hills = svgUrl(1200, 90, `<path d="M0 90V52Q160 10 330 40Q480 64 640 30Q820 -4 980 36Q1100 60 1200 44V90Z" fill="${W.grass[0]}"/><path d="M0 90V70Q240 46 470 66Q700 84 900 58Q1060 40 1200 62V90Z" fill="${W.grass[1]}"/>`);
+    // far off, very quiet: soft lilac hills and the tops of a few show tents
+    const tent = (x, y, r) => `<path d="M${x - r} ${y}L${x} ${y - r * 0.9}L${x + r} ${y}Z" fill="${W.far}"/><path d="M${x} ${y - r * 0.9}V${y - r * 1.3}" stroke="${W.tent}" stroke-width="2"/><path d="M${x} ${y - r * 1.3}L${x + 8} ${y - r * 1.2}L${x} ${y - r * 1.1}Z" fill="${W.tent}"/>`;
+    const far = svgUrl(1200, 110, `<path d="M0 110V70Q140 40 300 62Q460 82 600 52Q760 24 920 58Q1060 80 1200 60V110Z" fill="${W.tent}"/>` + tent(210, 64, 26) + tent(262, 66, 18) + tent(780, 50, 30) + tent(1010, 68, 20));
+    const g = gy - 40;
+    // the worn dirt track the wheels stand on, right across the screen
+    const tp = svg.createSVGPoint(); tp.x = 0; tp.y = G.H + A.BASE + A.GROUND; const ty = Math.round(tp.matrixTransform(m).y), th = Math.max(8, Math.round(14 * m.a / 0.8));
+    const track = `linear-gradient(transparent ${ty - th / 2 - 2}px, #d9b98f ${ty - th / 2 - 2}px, #d9b98f ${ty - th / 2}px, #e8cfae ${ty - th / 2}px, #e8cfae ${ty + th / 2}px, #d9b98f ${ty + th / 2}px, #d9b98f ${ty + th / 2 + 2}px, transparent ${ty + th / 2 + 2}px)`;
+    // the sky art for this screen: a low warm setting sun behind the wagon, and twinkles only in open sky (none on the
+    // title card, the chips, the buttons or the wagon)
+    // clear of the title card, the buttons, the chips and the wagon's body (the sky around its bunting is open)
+    const VW = innerWidth, keep = [...document.querySelectorAll(".hf-plate, .hf-btn, .diff-row, .hs-chip, .tools, .hint-line")].map((e) => e.getBoundingClientRect()).filter((r) => r.width);
+    const c0 = svg.createSVGPoint(); c0.x = -8; c0.y = -40; const c1 = svg.createSVGPoint(); c1.x = G.bw + 8; c1.y = G.H + A.BASE + A.GROUND;
+    const p0 = c0.matrixTransform(m), p1 = c1.matrixTransform(m);
+    keep.push({ left: p0.x, top: p0.y, right: p1.x, bottom: p1.y });
+    const free = (x, y, r) => y > r + 2 && y < g - 60 && x > r && x < VW - r && keep.every((q) => x < q.left - r - 6 || x > q.right + r + 6 || y < q.top - r - 6 || y > q.bottom + r + 6);
+    let art = `<circle cx="${Math.round(VW / 2)}" cy="${g - 18}" r="${Math.round(Math.min(VW * 0.32, 150))}" fill="${W.lamp}" opacity=".75"/>`;
+    // a fixed scatter of spots over the sky (the same every time), the first 8 that are clear get a twinkle
+    const put = [];
+    for (let k = 0; k < 160 && put.length < 8; k++) {
+      const x = Math.round(((k * 0.618034) % 1) * VW), y = Math.round(((k * 0.414214 + 0.13) % 1) * (g - 60)), r = k % 3 ? 9 : 11;
+      if (free(x, y, r) && put.every(([a, b]) => Math.hypot(a - x, b - y) > 46)) put.push([x, y, r]);
+    }
+    put.forEach(([x, y, r]) => { art += `<path transform="translate(${x} ${y}) scale(${f1(r / 6)})" d="M0 -6L1.6 -1.6L6 0L1.6 1.6L0 6L-1.6 1.6L-6 0L-1.6 -1.6Z" fill="${W.star}" stroke="#7a4e32" stroke-width=".7" stroke-linejoin="round"/>`; });
+    const sky = svgUrl(VW, Math.max(1, g), art);
+    const b = document.body.style;
+    b.backgroundColor = W.grass[1];
+    b.backgroundImage = [track, hills, far, sky, `linear-gradient(${W.sky[0]}, ${W.sky[1]} ${Math.round(g * 0.6)}px, ${W.sky[2]} ${g - 30}px, ${W.grass[1]} ${g}px)`].join(",");
+    b.backgroundRepeat = "no-repeat, repeat-x, repeat-x, no-repeat, no-repeat";
+    b.backgroundSize = `100% 100%, 1200px 90px, 1200px 110px, ${VW}px ${Math.max(1, g)}px, 100% 100%`;
+    b.backgroundPosition = `0 0, center ${gy - 100}px, 30% ${gy - 150}px, 0 0, 0 0`;
+    const tc = document.querySelector('meta[name="theme-color"]'); if (tc) tc.content = W.sky[0];
+  }
+  addEventListener("resize", () => requestAnimationFrame(paintBackdrop));
   // a part's moving body, and its arrow on top if it has one
   const bodies = (i) => [...document.querySelectorAll(`#parts .part[data-i="${i}"] .pbody, #ui .part-top[data-i="${i}"] .pbody`)];
   function drawJars() {
+    // the marbles at rest in the jars: a light <use> each of the drawings made with the board (jarDefs), so a filling
+    // jar adds one element per marble
     let s = "";
-    jarCols().forEach((c) => { jarIn[c].forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})">${A.marble(m.skin, m.spin, 8)}</g>`; }); });
+    jarCols().forEach((c) => { jarIn[c].forEach((m) => {
+      const q = Math.round(((m.spin % 360) + 360) % 360 / 90) % 4;
+      s += `<use href="#jm-${m.skin}-${q}" x="${f1(m.x)}" y="${f1(m.y)}"/>`;
+    }); });
     $("jarMarbles").innerHTML = s;
     $("jarFront").innerHTML = jarCols().map((c) => G.jars[c].front).join("");
   }
-  // the heap in the sweet jar: every colour this machine pours
+  // the heap in the horn: every colour this machine pours
   function heapSvg() {
     const h = L.cells[0], x = G.cx(h.c), y = G.cy(h.r), mir = h.out === "W" ? -1 : 1;
     const sk = L.classes.map((k) => (k === LV.OTHER ? null : GSKIN[k])).filter(Boolean).concat(L.rainbow ? OTHER_SKINS.slice(0, 4) : []);
     return A.HEAP.map(([hx, hy], k) => `<g transform="translate(${f1(x + mir * hx * SC)} ${f1(y + hy * SC)})">${A.marble(sk[k % sk.length], k * 50, MR_HEAP)}</g>`).join("");
   }
-  // marble sizes (the swirl look, 2026-12-31): bigger on the board and in the sweet jar; the jars keep today's size
-  // and slots, so the marbles inside stay at 8
-  const MR_BOARD = 10.6, MR_HEAP = 9.4;
+  // marble sizes: back to the smaller 8 on the board and in the hopper (Jaime, 2026-12-31: the 10.6 swirl marbles
+  // looked too big); the swirl pattern stays, and the jars keep 8 too
+  const MR_BOARD = 8, MR_HEAP = 8;
   function drawMarbles() {
     let s = heapSvg();
     marbles.forEach((m) => {
       const p = m.leg || paths[m.k], [x, y] = posOn(p, m.d);
       let op = 1;
       if (!m.leg && m.d > p.spillAt) op = Math.max(0, 1 - (m.d - p.spillAt) / (p.total - p.spillAt + 1));
-      s += `<g transform="translate(${f1(x)} ${f1(y)})"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ""}>${A.marble(m.skin, m.spin, MR_BOARD)}</g>`;
+      s += `<g transform="translate(${f1(x)} ${f1(y)})${op < 1 ? ` scale(${Math.max(0.05, op).toFixed(2)})` : ""}">${A.marble(m.skin, m.spin, MR_BOARD)}</g>`;
     });
-    loose.forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})" opacity="${Math.max(0, 1 - m.t / 0.8).toFixed(2)}">${A.marble(m.skin, m.spin, MR_BOARD)}</g>`; });
+    // a marble leaving (a wrong colour tipping out, or one knocked off by a turn) keeps its own colour and shrinks
+    // away, then a tiny cream puff; it never fades dark over the board
+    loose.forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)}) scale(${Math.max(0.05, 1 - m.t / LOOSE).toFixed(2)})">${A.marble(m.skin, m.spin, MR_BOARD)}</g>`; });
+    puffs.forEach((p) => { const k = p.t / 0.22, d = 4 + k * 9; s += `<g opacity="${(1 - k).toFixed(2)}">${[-90, 30, 150].map((a) => `<circle cx="${f1(p.x + d * Math.cos(a * Math.PI / 180))}" cy="${f1(p.y + d * Math.sin(a * Math.PI / 180))}" r="${f1(2.6 - k)}" fill="${A.C.cream}" stroke="${A.O}" stroke-width="1"/>`).join("")}</g>`; });
     $("marbles").innerHTML = s;
   }
 
@@ -238,7 +294,7 @@
   // the page instead, a little slower but never stuck. One machine per difficulty is made ahead and saved.
   let reqId = 0, worker = null;
   const waiting = new Map();
-  try { worker = new Worker("js/worker.js?v=20261231endless"); } catch (e) { worker = null; }
+  try { worker = new Worker("js/worker.js?v=20261231showwagong"); } catch (e) { worker = null; }
   if (worker) {
     const w = worker;
     let ready = false, dead = false;
@@ -301,7 +357,7 @@
     state = st && st.length === L.cells.length ? st.slice() : LV.startState(L);
     board.st = state;
     hist = []; hintGap = -1;
-    marbles = []; loose = []; spawnT = 0; skinI = 0; classI = 0;
+    marbles = []; loose = []; puffs = []; spawnT = 0; skinI = 0; classI = 0;
     OTHER_SKINS = otherSkins();
     jarN = {}; jarRes = {}; jarIn = {}; jarCols().forEach((c) => { jarN[c] = 0; jarRes[c] = 0; jarIn[c] = []; });
     mode = "play";
@@ -443,7 +499,7 @@
       }
       const p = paths[m.k];
       if (m.d >= p.total) {
-        if (p.jar === null) return;   // rolled off the machine: back round to the sweet jar
+        if (p.jar === null) return;   // rolled off the machine: back round to the horn
         const c = p.jar, x = G.cx(c);
         if (p.ok && jarRes[c] < CAP) {
           const slot = A.jarSlots(x, G.jarTop)[jarRes[c]];
@@ -458,7 +514,8 @@
       keep.push(m);
     });
     marbles = keep;
-    loose = loose.filter((m) => { m.t += dt; m.vy += 900 * dt; m.x += m.vx * dt; m.y += m.vy * dt; return m.t < 0.8; });
+    loose = loose.filter((m) => { m.t += dt; m.vy += 900 * dt; m.x += m.vx * dt; m.y += m.vy * dt; if (m.t < LOOSE) return true; puffs.push({ x: m.x, y: m.y, t: 0 }); return false; });
+    puffs = puffs.filter((p) => (p.t += dt) < 0.22);
   }
   function tipOut(m, at) {
     const s = (Math.round(at[0]) % 2 ? 1 : -1);
@@ -503,7 +560,7 @@
       const lid = $("jarFront").querySelectorAll(".jar-lid")[j]; if (lid) { lid.classList.remove("pop"); void lid.getBBox(); lid.classList.add("pop"); }
       SND.star(); burst(G.cx(c), G.jarTop - 4, 8);
     }));
-    // 2. a wave runs through the machine, from the sweet jar outwards: each part bounces with a rising note
+    // 2. a wave runs through the machine, from the horn outwards: each part bounces with a rising note
     const order = L.cells.map((c, i) => i), t2 = 450 + cols.length * 380, gap = Math.min(200, 2200 / order.length);
     order.forEach((i, k) => later(t2 + k * gap, () => {
       bodies(i).forEach((g) => { g.classList.remove("swing", "bounce"); void g.getBBox(); g.classList.add("bounce"); });
@@ -544,7 +601,7 @@
     showing = false; $("skipNote").hidden = true;
     if (skipped) { SND.hush(); if (window.MR_MUSIC) MR_MUSIC.back(); }
     mode = "won";
-    marbles = []; loose = [];
+    marbles = []; loose = []; puffs = [];
     $("fx").innerHTML = "";
     drawBoard(); drawMarbles();
     showCard();
@@ -597,7 +654,6 @@
     if (!marbleOpen(m)) { SND.nope(); toast(`Finish ${m.at - doneCount()} more machine${m.at - doneCount() === 1 ? "" : "s"} for this one`); return; }
     S.marble = m.id; save(); SND.pick();
     $("jarGrid").querySelectorAll("button").forEach((x) => x.setAttribute("aria-pressed", String(x.dataset.m === m.id)));
-    $("plateOrn").innerHTML = `<svg viewBox="-11 -11 22 22">${A.marble(S.marble, 0, 10)}</svg>`;
   });
   ["jarX", "jarOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("jarBack"))));
 
@@ -607,9 +663,9 @@
   function openHelp() {
     const g = switchPart("W", "E").svg, g2 = switchPart("W", "S").svg;
     $("demo").innerHTML = `<svg viewBox="0 0 300 120"><rect width="300" height="120" rx="12" fill="${A.C.board}"/>` +
-      `<rect x="30" y="12" width="96" height="96" rx="14" fill="${A.C.socket}" stroke="${A.C.socketLine}" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(78 60)">${g}</g>` +
+      A.socket(78, 60, 102, false) + `<g transform="translate(78 60)">${g}</g>` +
       `<path d="M140 60h22" stroke="#f3d792" stroke-width="4" stroke-linecap="round"/><path d="M158 52l9 8l-9 8" fill="none" stroke="#f3d792" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
-      `<rect x="180" y="12" width="96" height="96" rx="14" fill="${A.C.socket}" stroke="#ffd27a" stroke-width="3"/><g transform="translate(228 60)">${g2}</g></svg>`;
+      A.socket(228, 60, 102, true) + `<g transform="translate(228 60)">${g2}</g></svg>`;
     openSheet("helpBack");
     const hs = $("helpBack").querySelector(".sheet"); if (hs) hs.scrollTop = 0;
   }
@@ -657,7 +713,8 @@
   addEventListener("pagehide", () => { if (board && mode === "play") board.t = clock.sec; save(); });
 
   // ---------------------------------------------------------------- start
-  $("plateOrn").innerHTML = `<svg viewBox="-11 -11 22 22">${A.marble(S.marble, 0, 10)}</svg>`;
+  $("plateOrn").innerHTML = `<svg viewBox="-12 -13 24 26">${A.pennant()}</svg>`;
+  document.querySelector("#partShadow feDropShadow").setAttribute("flood-color", A.W.shadow);
   $("jarArt").innerHTML = A.jar(["ruby", "g-blue", "g-pink", "g-green", "g-plum"]);
   const bankOf = (n) => { const d = n <= 8 ? "easy" : n <= 16 ? "medium" : "hard", b = BANK[d] || []; return b[(n - 1) % Math.max(1, b.length)]; };
   const qm = /[?&]machine=(\d+)/.exec(location.search), qd = /[?&]diff=(easy|medium|hard)/.exec(location.search);

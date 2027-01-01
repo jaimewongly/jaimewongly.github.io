@@ -175,7 +175,7 @@ window.SND = (() => {
     nope() { buzz("select"); lab(LEVEL.nope, (v) => { tri(v, { f: 300, to: 240, dur: 0.08, vol: 0.1, lp: 1200 }); v.noise({ filter: "lowpass", f: 900, dur: 0.04, vol: 0.03 }); }); },
     // a part bouncing in the win wave: its own bell note
     bell(i, at = 0) { buzz("light", at); lab(LEVEL.bell, (v) => bellV(v, 0, BELL_NOTES[i % BELL_NOTES.length]), at); },
-    // a marble lands in a sweet jar: a small glass clink
+    // a marble lands in a jar: a small glass clink
     drop() { buzz("select"); lab(LEVEL.drop, (v) => { tri(v, { f: 2300, to: 2100, dur: 0.04, vol: 0.05, lp: 5000, attack: 0.001 }); v.bell({ at: 0.005, f: LN.E6, vol: 0.025, parts: LINST.glock, wet: 0.3 }); }); },
     sparkle(at = 0) { buzz("light", at); lab(LEVEL.sparkle, (v) => [LN.A6, LN.D7, LN.Gb7].forEach((f, i) => v.bell({ at: i * 0.07, f, vol: 0.035, parts: LINST.glock, wet: 0.4 })), at); },
     // a star lands: a warm two-note glock

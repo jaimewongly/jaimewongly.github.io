@@ -4,10 +4,10 @@
  *   { n, jars: { column: colour or "rainbow" }, diff, seed, cells: [{ r, c, kind, ins, out, side, colour, gap,
  *     choices, start }], audit }
  * A cell takes marbles from the sides in `ins` (N, W, E); `out` is its way out (for a turnable part: the answer).
- *   hop     the sweet jar; way out E or W           stick  top in, down out      lolly  a funnel: side in, down out
- *   elbow   a brass elbow (top in, out to a side)    cane   a candy-cane rail (side to the other side)
+ *   hop     the brass horn; way out E or W           stick  top in, down out      lolly  a funnel: side in, down out
+ *   elbow   a brass elbow (top in, out to a side)    cane   a brass rail (side to the other side)
  *   join    a funnel with two or three ways in, down out
- *   gum     TURN: a gumball machine (top in; out two or three of W / S / E)
+ *   gum     TURN: a red dispenser (top in; out two or three of W / S / E)
  *   trough  TURN: the switch box (side in; across or down)
  *   sorter  a sorter drum: its colour goes out the side, every other colour straight down
  * A colour jar takes only its colour; the rainbow jar takes "other" (red, the glass colours no drum sorts, and the

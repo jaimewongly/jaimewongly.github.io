@@ -1,7 +1,7 @@
 /* Marble Machine: the drawings (see README.md).
  *
- * A sweet factory at night: a plum-on-plum wall, a plum board in a brass frame, cream and cherry sweets, and the
- * player's own marbles. Flat fills, one #7a4e32 outline, no gradients and no shine streaks (a marble keeps its one
+ * A travelling show wagon's marble machine: brass parts on a dark calm board in a painted wagon, in a meadow, and
+ * the player's own marbles. Flat fills, one #7a4e32 outline, no gradients and no shine streaks (a marble keeps its one
  * small highlight dot). Every machine part is drawn in a 88 x 92 box around (0, 0), the way a marble comes in from
  * the left or the top; game.js mirrors it for parts that face the other way and scales it to the board's cells.
  * Side doors sit at y = +10 (the marble's centre), top and bottom doors at x = 0.
@@ -12,7 +12,7 @@ window.MR_ART = (() => {
   const C = {
     board: "#563f68", boardLine: "#6a5080", wall: "#2f2140", wallLow: "#281b37",
     brass: "#ecc163", brassD: "#bf9440", brassL: "#f8e0a0",
-    red: "#e0566a", redD: "#bd3f53", rose: "#f4a7b3", cream: CREAM, caramel: "#f2b84b", caramelD: "#d4972d",
+    red: "#e0566a", redD: "#bd3f53", ruby: "#c9364f", rose: "#f4a7b3", cream: CREAM, caramel: "#f2b84b", caramelD: "#d4972d",
     glass: "#eef6f7", glassD: "#d6e8ea", wrap: "#f6e2c8", wrapD: "#d9b98f", socket: "#6a5078", socketLine: "#f7d2da",
   };
   const f1 = (n) => Math.round(n * 10) / 10;
@@ -37,15 +37,17 @@ window.MR_ART = (() => {
     { id: "ringed", name: "Ringed Planet", at: 21 },
     { id: "galaxy", name: "Starry Night", at: 24 },
   ];
-  // the factory's plain glass marbles: every machine streams these, mixed with the special marbles in the player's jar,
+  // the show's plain glass marbles: every machine streams these, mixed with the special marbles in the player's jar,
   // so the stream is always colourful (Jaime, 2026-12-31)
   const GLASS = { "g-blue": ["#5b9bd5", "#4680b8"], "g-green": ["#6cc17a", "#4fa25e"], "g-sun": ["#f5c84c", "#dba92e"], "g-pink": ["#f08cb0", "#d66d93"], "g-plum": ["#a98ad8", "#8a6bbc"], "g-orange": ["#f39a5b", "#d97d3e"] };
   // the sorting colours: [the marble, the darker shade its jar lid wears]
   const COLS = { pink: ["#f08cb0", "#c9577f"], blue: ["#5b9bd5", "#2f6aa3"], sun: ["#f5c84c", "#c99516"], green: ["#6cc17a", "#3f8c4d"], plum: ["#a98ad8", "#6e4fa3"], orange: ["#f39a5b", "#c2652a"] };
   // the swirl-ribbon glass look (Jaime's pick 2026-12-31, "variant 1, swirl ribbon"): a flat fill, a pale and a deeper
   // ribbon as S-curves turned with the marble's spin, a lighter glass rim, the house outline and one cream dot, no gleam.
-  // The palette is a touch richer: blue deeper and plum lighter so the two part (and plum stands off the plum board).
-  const PAL = { pink: "#f27aa8", blue: "#3f86d6", sun: "#f8cf3a", green: "#4fb56a", plum: "#b99ced", orange: "#f0893e" };
+  // The palette is a touch richer: blue deeper so blue and purple part. Purple is a saturated violet (2026-12-31, the
+  // show wagon) so it stands off the dark plum board; its jar lid is a deeper violet.
+  const PAL = { pink: "#f27aa8", blue: "#3f86d6", sun: "#f8cf3a", green: "#4fb56a", plum: "#8a5cf0", orange: "#f0893e" };
+  COLS.plum[1] = "#5a36c2";
   Object.keys(PAL).forEach((k) => { COLS[k][0] = PAL[k]; GLASS["g-" + k][0] = PAL[k]; });
   const SWIRL = { ruby: "#d8413f" }; Object.keys(PAL).forEach((k) => { SWIRL["g-" + k] = PAL[k]; });
   const mixC = (a, b, t) => { const p = (x) => [1, 3, 5].map((i) => parseInt(x.slice(i, i + 2), 16)); const x = p(a), y = p(b); return "#" + x.map((v, i) => Math.round(v + (y[i] - v) * t).toString(16).padStart(2, "0")).join(""); };
@@ -85,8 +87,10 @@ window.MR_ART = (() => {
   // ---------------------------------------------------------------- little sweets
   const wrapped = (x, y, c, cd) => P(`M${x - 8} ${y}L${x - 15} ${y - 5}V${y + 5}Z`, c, 1.8) + P(`M${x + 8} ${y}L${x + 15} ${y - 5}V${y + 5}Z`, c, 1.8) +
     `<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" fill="${c}" stroke="${O}" stroke-width="2"/><path d="M${x + 2} ${y - 5}Q${x + 7} ${y} ${x + 3} ${y + 5}" stroke="${cd}" stroke-width="2.4" fill="none"/>`;
-  // a candy-cane bar: cream with cherry bands (purposeful stripes: it is a candy cane)
-  const cane = (d, w = 8) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 4.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${CREAM}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.red}" stroke-width="${w}" stroke-dasharray="5 6" stroke-linejoin="round"/>`;
+  // a plain brass rail held by small ruby clamps (2026-12-31: replaces the candy-cane rails; no stripes)
+  const clamp = ([x, y]) => `<rect x="${f1(x - 3.5)}" y="${f1(y - 7.5)}" width="7" height="15" rx="2.5" fill="${C.ruby}" stroke="${O}" stroke-width="1.8"/>` + `<circle cx="${f1(x)}" cy="${f1(y)}" r="1.5" fill="${C.brassL}"/>`;
+  // the rail runs on the marbles' line (y = PY), so it meets the pipe ends of the parts beside it exactly
+  const rail = (d, clamps = [], w = 10) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 4.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.brass}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` + clamps.map(clamp).join("");
   const stick = (d) => `<path d="${d}" stroke="${O}" stroke-width="6.4" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${CREAM}" stroke-width="3" stroke-linecap="round" fill="none"/>`;
   const leg = (d) => `<path d="${d}" stroke="${O}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${C.brassD}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
   const collar = (x, y, vert) => (vert ? R(x - 11.5, y - 3.5, 23, 7, C.brassL, 2, 2) : R(x - 3.5, y - 11.5, 7, 23, C.brassL, 2, 2));
@@ -94,32 +98,32 @@ window.MR_ART = (() => {
   // ---------------------------------------------------------------- the machine parts
   // Each takes the way in (W or N) and out (E or S) and returns { svg, route }: route is the marble's path through it.
   const PARTS = {
-    // the big sweet jar every marble pours out of (out to the right)
+    // the brass horn every marble pours out of (out to the right): a wide bell mouth heaped with marbles, a neck and a
+    // bend into the machine (the show wagon, 2026-12-31: replaces the big sweet jar)
     hop() {
       let s = pipe("M0 -8V0Q0 10 10 10H46", C.brass, 18) + collar(30, 10) + L("M16 4V16", C.brassD, 1.5);
-      s += P("M-36 -40H36V-22Q36 -6 20 -6H-20Q-36 -6 -36 -22Z", C.glass) + `<path d="M22 -38H34V-22Q34 -10 22 -8Z" fill="${C.glassD}"/>` + P("M-36 -40H36V-22Q36 -6 20 -6H-20Q-36 -6 -36 -22Z", "none");
-      s += R(-40, -47, 80, 9, C.red, 4, 2.4) + [-28, -14, 0, 14, 28].map((x) => Ci(x, -42.5, 2, CREAM, 0)).join("");
+      s += P("M-34 -34Q-14 -28 -9 -6H9Q14 -28 34 -34Z", C.brass, 2.6) + `<path d="M18 -31Q11 -24 8 -8H4Q7 -24 14 -31Z" fill="${C.brassD}"/>` + R(-11, -10, 22, 7, C.brassL, 2, 2);
+      s += `<ellipse cx="0" cy="-34" rx="35" ry="8" fill="${C.brassL}" stroke="${O}" stroke-width="2.6"/><ellipse cx="0" cy="-34" rx="28" ry="5" fill="#8a5a2e" stroke="${O}" stroke-width="1.8"/>`;
       return { svg: s, route: [[0, -22], [0, 0], ...quad([0, 0], [0, PY], [10, PY], 4), [44, PY]] };
     },
-    // a candy-cane rail: the marble rolls along the top (left to right)
+    // a brass rail on legs: the marble rolls along the top (left to right)
     cane() {
-      let s = leg("M-26 24V40M26 24V40") + R(-33, 38, 14, 6, C.brassL, 2, 1.8) + R(19, 38, 14, 6, C.brassL, 2, 1.8);
-      s += cane("M-46 19H40Q48 19 48 11Q48 4 42 4");
+      let s = leg("M-26 15V40M26 15V40") + R(-33, 38, 14, 6, C.brassL, 2, 1.8) + R(19, 38, 14, 6, C.brassL, 2, 1.8);
+      s += rail("M-48 10H48", [[-26, 10], [26, 10]]);
       return { svg: s, route: [[-44, PY], [46, PY]] };
     },
     // a hanging swirl lollipop the marbles brush past, then a sweet-wrapper funnel down (left in, down out)
     lolly() {
       let s = stick("M0 -46V-16");
       s += Ci(0, -17, 20, C.rose, 2.4) + `<path d="M0 -17m-4 0a4 4 0 1 1 4 4a9 9 0 1 1 -9 -9a13 13 0 1 1 13 13" fill="none" stroke="${CREAM}" stroke-width="4.4" stroke-linecap="round"/>` + Ci(0, -17, 20, "none", 2.4);
-      s += cane("M-46 19H-15", 8);
+      s += rail("M-48 10H-15", [[-32, 10]]);
       s += pipe("M0 32V48", C.brass, 16) + P("M-17 16H17L7 34H-7Z", C.wrap) + `<path d="M8 17H15L6 32H2Z" fill="${C.wrapD}"/>` + P("M-17 16H17L7 34H-7Z", "none") + L("M-10 22H10", C.wrapD, 1.4);
       return { svg: s, route: [[-44, PY], [-14, PY], [-4, 18], [0, 30], [0, 46]] };
     },
-    // a glass sweet tube straight down (top in, bottom out), with brass collars and a wrapped sweet tied on
+    // a glass tube straight down (top in, bottom out), with brass collars
     stick() {
-      let s = `<rect x="-12" y="-46" width="24" height="92" fill="${C.glass}"/><rect x="5" y="-46" width="6" height="92" fill="${C.glassD}"/>` + L("M-12 -46V46M12 -46V46", O, 2.2);
+      let s = `<rect x="-12" y="-46" width="24" height="92" fill="${C.glass}"/><rect x="4" y="-46" width="8" height="92" fill="${C.glassD}"/>` + L("M-12 -46V46M12 -46V46", O, 2.2);
       s += collar(0, -36, true) + collar(0, 0, true) + collar(0, 36, true);
-      s += L("M14 -16Q22 -14 24 -6", O, 1.6) + wrapped(30, -2, C.caramel, C.caramelD);
       return { svg: s, route: [[0, -46], [0, 46]] };
     },
     // a brass elbow pipe (top in, out to the side), with a little valve wheel
@@ -130,16 +134,16 @@ window.MR_ART = (() => {
       return { svg: s, route: [[0, -46], [0, -2], ...quad([0, -2], [0, PY], [12, PY], 4), [44, PY]] };
     },
     // GAP: the gumball machine. Top in; out left, down or right. Its crank handle points where the marbles go.
-    gum(inS, outS) {
+    gum(inS, outS, skins) {
       // a proper gumball machine (glow-up 2026-12-31): a round glass globe under a brass cap with a ball finial beside
       // the inlet, coloured gumballs inside, a shapely cherry pedestal with a brass coin plate, and a chunky crank whose
       // handle points the way the marbles come out
-      const side = outS === "E";
-      let s = side ? pipe("M14 12H48", C.brass, 18) + collar(36, 10) : pipe("M0 30V48", C.brass, 18) + collar(0, 41, true);
+      const side = outS === "E", sk = Array.isArray(skins) && skins.length ? skins : ["g-pink", "g-blue", "g-sun", "g-green", "ruby", "g-plum", "g-orange", "g-sun", "g-pink", "g-green"];
+      let s = side ? pipe("M14 10H48", C.brass, 18) + collar(36, 10) : pipe("M0 30V48", C.brass, 18) + collar(0, 41, true);
       s += pipe("M0 -48V-38", C.brass, 14);
       const gid = "gg" + (++mid);
       s += `<clipPath id="${gid}"><circle cx="0" cy="-12" r="21.5"/></clipPath>` + Ci(0, -12, 23, C.glass, 2.6);
-      s += `<g clip-path="url(#${gid})">` + [[-12, 4, COLS.pink[0]], [0, 6, COLS.blue[0]], [12, 4, COLS.sun[0]], [-17, -6, COLS.green[0]], [-6, -4, C.red], [6, -5, COLS.plum[0]], [17, -7, COLS.orange[0]], [-11, -15, COLS.sun[0]], [1, -16, COLS.pink[0]], [12, -17, COLS.green[0]]].map(([x, y, c]) => Ci(x, y, 5.6, c, 1.5)).join("") + `</g>`;
+      s += `<g clip-path="url(#${gid})">` + [[-12, 4], [0, 6], [12, 4], [-17, -6], [-6, -4], [6, -5], [17, -7], [-11, -15], [1, -16], [12, -17]].map(([x, y], k) => `<g transform="translate(${x} ${y})">${marble(sk[k % sk.length], k * 47, 5.6)}</g>`).join("") + `</g>`;
       s += `<path d="M13 -28A21 21 0 0 1 20 -14" fill="none" stroke="${C.glassD}" stroke-width="3" stroke-linecap="round"/>` + Ci(0, -12, 23, "none", 2.6);
       s += P("M-15 -31Q-15 -40 0 -40Q15 -40 15 -31Z", C.brass, 2.4) + R(-17, -33, 34, 5, C.brassL, 2.5, 2) + Ci(13, -42, 3.6, C.brassL, 1.8);
       s += P("M-14 9Q-14 6 -11 6H11Q14 6 14 9L20 30Q21 34 17 34H-17Q-21 34 -20 30Z", C.red, 2.4) + `<path d="M8 8L12 8L17 31L12 31Z" fill="${C.redD}"/>`;
@@ -157,7 +161,8 @@ window.MR_ART = (() => {
       s += Ci(0, -2, 27, C.brass, 2.6) + `<path d="M-19 -21A27 27 0 0 1 19 -21" fill="none" stroke="${C.brassL}" stroke-width="3"/>`;
       [0, 60, 120, 180, 240, 300].forEach((a) => { const t = (a * Math.PI) / 180; s += Ci(f1(22 * Math.cos(t)), f1(-2 + 22 * Math.sin(t)), 1.8, C.brassD, 0); });
       s += Ci(0, -2, 16.5, col[0], 2.4) + Ci(0, -2, 9.5, CREAM, 2) + Ci(0, -2, 5, col[1], 1.6);
-      s += P("M26 -1L33 -6L33 4Z", col[1], 2);
+      // the diverter flap: a solid brass flap on a clear pivot
+      s += P("M25 -7L39 -13Q43 -12 42 -8L28 2Z", C.brass, 2.2) + L("M29 -4L39 -9", C.brassD, 1.4) + Ci(27, -3, 3, C.brassD, 1.6) + Ci(27, -3, 1.1, O, 0);
       return { svg: s, route: down ? [[0, -46], [0, -28], [-3, -12], [0, 4], [0, 46]] : [[0, -46], [0, -28], [4, -10], [14, PY], [44, PY]] };
     },
     // GAP: the caramel chute with its tipping kettle. Side in; across, or down through the gate.
@@ -180,11 +185,105 @@ window.MR_ART = (() => {
     let mir = false, i = inS, o = outS;
     if (kind === "sorter") { mir = extra.side === "W"; if (o === "W") o = "E"; }
     else if (i === "E" || (i === "N" && o === "W")) { mir = true; i = i === "E" ? "W" : i; o = o === "W" ? "E" : o; }
-    const p = PARTS[kind](i, o, extra && extra.colour);
+    const p = PARTS[kind](i, o, extra && (extra.skins || extra.colour));
     return { svg: mir ? `<g transform="scale(-1 1)">${p.svg}</g>` : p.svg, route: mir ? p.route.map(([x, y]) => [-x, y]) : p.route };
   }
-  // where the marbles heap up inside the sweet jar (for the hopper's own drawing, before mirroring)
-  const HEAP = [[-21, -14], [-5, -13], [11, -14], [25, -17], [-14, -27], [2, -27], [18, -28]];
+  // where the marbles heap up in the horn's mouth (for the hopper's own drawing, before mirroring)
+  const HEAP = [[-20, -36], [-7, -37], [6, -37], [19, -36], [-13, -45], [0, -46], [13, -45]];
+
+  // ---------------------------------------------------------------- the travelling show wagon (2026-12-31)
+  // The machine is built into the open side of a painted fairground wagon (Jaime's pick, "Cream & cherry"): an ivory
+  // painted body (no wood grain) with thin gold pinstripe panels and gold scrollwork at the corners, a cherry awning
+  // with cream and cherry scallops, a row of small warm marquee bulbs, a brass-and-glass carnival lamp at each corner
+  // (not paper), strings of little pennants, a painted name plate, and two big spoked wheels. The board inside is a dark
+  // calm plum so every marble colour stands out. The meadow at dusk around it is the page's backdrop (game.js).
+  const W = {
+    body: "#f6e6cc", bodyD: "#efd9b8", trim: "#c8424f", gold: "#e2b65c", goldD: "#c4973f", board: "#3d2b4f", boardLine: "#4d3a61",
+    socket: "#4a3760", socketLine: "#f3d2da", band: "#c8424f", scA: "#c8424f", scB: "#fff4e0", wheel: "#c8424f", hub: "#f6e6cc",
+    shadow: "#241830", lamp: "#ffe3a0", bulb: "#ffe9b0", flags: ["#c8424f", "#e2b65c", "#fff4e0"],
+    sky: ["#a996cf", "#cdb8df", "#f4cdb6"], far: "#b3a3cc", tent: "#c6b1d3", grass: ["#a2c277", "#8daf62"], tuft: "#6f974d", star: "#fff3c8",
+  };
+  C.board = W.board; C.boardLine = W.boardLine; C.socket = W.socket; C.socketLine = W.socketLine;
+  function wheel(x, y, r) {
+    let s = "";
+    for (let k = 0; k < 8; k++) { const a = (k * Math.PI) / 4 + 0.2; s += `M${f1(x)} ${f1(y)}L${f1(x + Math.cos(a) * (r - 6))} ${f1(y + Math.sin(a) * (r - 6))}`; }
+    return Ci(x, y, r, W.wheel, 3) + Ci(x, y, r - 6, W.hub, 2) + `<path d="${s}" stroke="${O}" stroke-width="4.4" stroke-linecap="round"/><path d="${s}" stroke="${W.gold}" stroke-width="1.8" stroke-linecap="round"/>` + Ci(x, y, 8, C.brass, 2.4) + Ci(x, y, 2.4, O, 0);
+  }
+  // a small carnival lamp: a brass cap and base around a round glass globe with a warm light (no paper)
+  function lamp(x, y) {
+    return L(`M${x} ${y}V${y + 7}`, O, 2.4) + P(`M${x - 6} ${y + 12}L${x - 3} ${y + 7}H${x + 3}L${x + 6} ${y + 12}Z`, C.brass, 2) +
+      Ci(x, y + 20, 8.5, W.lamp, 2.2) + Ci(x, y + 20, 3.4, "#fff6d6", 0) + R(x - 5.5, y + 27, 11, 5, C.brassD, 2, 2) + Ci(x, y + 35, 2, C.brass, 1.6);
+  }
+  // the same lamp standing on a short brass post (its base at y)
+  function standLamp(x, y) {
+    return R(x - 7, y - 4, 14, 5, C.brassD, 2, 2) + R(x - 2.5, y - 12, 5, 9, C.brass, 2, 1.8) + R(x - 6, y - 16, 12, 5, C.brassD, 2, 2) +
+      Ci(x, y - 25, 9, W.lamp, 2.2) + Ci(x, y - 25, 3.6, "#fff6d6", 0) + P(`M${x - 7} ${y - 32}L${x - 3} ${y - 37}H${x + 3}L${x + 7} ${y - 32}Z`, C.brass, 2) + Ci(x, y - 39, 2.2, C.brass, 1.6);
+  }
+  // gold scrollwork: a flat curl with a leaf, drawn for the top-left corner and mirrored (sx, sy = 1 or -1)
+  function scroll(x, y, sx, sy, k = 1) {
+    const d = "M0 0C12 0 20 7 20 16C20 23 14 27 9 24C5 22 6 15 11 15M0 0C0 12 7 20 16 20", inner = "M5 3C12 4 16 9 16 15M3 5C4 12 8 16 14 17";
+    return `<g transform="translate(${f1(x)} ${f1(y)}) scale(${sx * k} ${sy * k})"><path d="${d}" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${W.gold}" stroke-width="2.6" stroke-linecap="round"/>` +
+      `<path d="${inner}" fill="none" stroke="${O}" stroke-width="3.4" stroke-linecap="round"/><path d="${inner}" fill="none" stroke="${W.gold}" stroke-width="1.5" stroke-linecap="round"/>` + P("M1 1Q9 2 10 8Q3 8 1 1Z", W.gold, 1.6) + `</g>`;
+  }
+  // a string of little pennants from a to b, sagging
+  function flags(a, b, n, sag) {
+    const c = [(a[0] + b[0]) / 2 + sag[0], (a[1] + b[1]) / 2 + sag[1]], pt = (t) => [(1 - t) * (1 - t) * a[0] + 2 * (1 - t) * t * c[0] + t * t * b[0], (1 - t) * (1 - t) * a[1] + 2 * (1 - t) * t * c[1] + t * t * b[1]];
+    let s = L(`M${f1(a[0])} ${f1(a[1])}Q${f1(c[0])} ${f1(c[1])} ${f1(b[0])} ${f1(b[1])}`, O, 1.6);
+    for (let k = 1; k <= n; k++) {
+      const p = pt((k - 0.2) / (n + 0.6)), q = pt((k + 0.45) / (n + 0.6)), dx = q[0] - p[0], dy = q[1] - p[1], l = Math.hypot(dx, dy) || 1, nx = -dy / l, ny = dx / l, fl = ny < 0 ? -1 : 1;
+      s += P(`M${f1(p[0])} ${f1(p[1])}L${f1(q[0])} ${f1(q[1])}L${f1((p[0] + q[0]) / 2 + nx * fl * 13)} ${f1((p[1] + q[1]) / 2 + ny * fl * 13)}Z`, W.flags[k % 3], 1.6);
+    }
+    return s;
+  }
+  // grass tufts and tiny flowers in the meadow around a wheel
+  function tufts(x, y) {
+    let s = "";
+    [[-46, 1], [42, 0], [56, 2]].forEach(([dx, dy], k) => { const X = x + dx, Y = y + dy; s += P(`M${X - 10} ${Y}Q${X - 9} ${Y - 9} ${X - 7} ${Y - 14}Q${X - 4} ${Y - 7} ${X - 2} ${Y - 5}Q${X - 1} ${Y - 13} ${X + 1} ${Y - 19}Q${X + 3} ${Y - 10} ${X + 4} ${Y - 6}Q${X + 6} ${Y - 11} ${X + 9} ${Y - 14}Q${X + 9} ${Y - 7} ${X + 10} ${Y}Z`, W.tuft, 1.6); if (k % 2) s += L(`M${X + 13} ${Y}V${Y - 13}`, "#5e8a4f", 1.6) + [0, 72, 144, 216, 288].map((a) => Ci(X + 13 + 3.4 * Math.cos(a * Math.PI / 180), Y - 15 + 3.4 * Math.sin(a * Math.PI / 180), 2.6, CREAM, 1.2)).join("") + Ci(X + 13, Y - 15, 2, "#f2b84b", 1); });
+    return s;
+  }
+  // the wagon around the board (w wide); the board's dark panel runs down behind the jars to the sill
+  const BASE = 22;   // the painted panel below the sill, where the name plate sits
+  const GROUND = 52;   // from the wagon's bottom down to the ground the wheels stand on
+  function wagon(w, H, sill) {
+    let s = "";
+    // full wheels standing on the ground (the dirt track is the page's backdrop), each on a flat shadow
+    const bot = H + BASE, wr = 28, gy = bot + GROUND, wy = gy - wr;
+    [w * 0.2, w * 0.8].forEach((x) => { s += `<ellipse cx="${f1(x)}" cy="${gy}" rx="${wr + 8}" ry="5" fill="${W.tuft}"/>` + R(x - 5, bot - 8, 10, wy - bot + 8, C.brassD, 3, 2) + wheel(x, wy, wr) + tufts(x, gy); });
+    s += `<rect x="-6" y="-1" width="${w + 12}" height="${bot + 6}" rx="18" fill="${W.shadow}" opacity=".35"/>` + R(-6, -6, w + 12, bot + 6, W.body, 18, 3);
+    s += `<rect x="0" y="0" width="${w}" height="${bot - 6}" rx="13" fill="none" stroke="${W.gold}" stroke-width="1.8"/>`;
+    s += R(11, 11, w - 22, sill - 11, W.board, 12, 2.4) + `<rect x="17" y="17" width="${w - 34}" height="${sill - 23}" rx="8" fill="none" stroke="${W.boardLine}" stroke-width="1.6"/>`;
+    // the lower panel: two painted side panels with gold pinstripes, and the name plate in the middle
+    const py = sill + 6, ph = bot - sill - 14, nw = Math.min(190, w * 0.46), nx = w / 2 - nw / 2, side = nx - 30;
+    // each side panel: a painted motif of three marbles on a little brass rail
+    [20, w - 20 - side].forEach((x, q) => {
+      const cx = x + side / 2, ry = py + ph - 5;
+      s += R(x, py, side, ph, W.bodyD, 5, 1.8) + `<rect x="${f1(x + 4)}" y="${f1(py + 4)}" width="${f1(side - 8)}" height="${f1(ph - 8)}" rx="3" fill="none" stroke="${W.gold}" stroke-width="1.4"/>`;
+      s += `<path d="M${f1(cx - 30)} ${f1(ry)}H${f1(cx + 30)}" stroke="${O}" stroke-width="5" stroke-linecap="round"/><path d="M${f1(cx - 30)} ${f1(ry)}H${f1(cx + 30)}" stroke="${C.brass}" stroke-width="2.4" stroke-linecap="round"/>`;
+      (q ? ["g-sun", "g-blue", "g-pink"] : ["g-pink", "g-green", "g-plum"]).forEach((sk, i) => { s += `<g transform="translate(${f1(cx + (i - 1) * 17)} ${f1(ry - 7.5)})">${marble(sk, i * 60, 7.2)}</g>`; });
+    });
+    s += R(nx, py - 2, nw, ph + 4, W.gold, 7, 2.2) + R(nx + 4, py + 2, nw - 8, ph - 4, "#fff4e0", 5, 1.6) +
+      `<text x="${w / 2}" y="${f1(py + ph / 2 + 6.5)}" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="18" font-weight="600" fill="${W.trim}">The Marble Show</text>`;
+    s += scroll(-1, bot - 5, 1, -1, 1.25) + scroll(w + 1, bot - 5, -1, -1, 1.25) + scroll(nx - 4, py + ph / 2 - 7, -1, 1, 0.8) + scroll(nx + nw + 4, py + ph / 2 - 7, 1, 1, 0.8);
+    // the awning: a band with marquee bulbs, a row of scallops over the top of the board, a lamp at each corner and a
+    // string of pennants down each side
+    const x0 = -16, x1 = w + 16, m = Math.round((x1 - x0) / 38), sw = (x1 - x0) / m;
+    // a peaked cornice over the band with a gold trim line, a turned brass finial at the peak, a carnival lamp
+    // standing on each end, and a string of pennants from the finial down to each lamp
+    const pk = w / 2;
+    s += P(`M${x0} -30Q${x0} -46 ${x0 + 14} -47L${pk - 46} -50Q${pk} -72 ${pk + 46} -50L${x1 - 14} -47Q${x1} -46 ${x1} -30Z`, W.band, 3) +
+      L(`M${x0 + 8} -40Q${x0 + 9} -42 ${x0 + 16} -42L${pk - 44} -45Q${pk} -64 ${pk + 44} -45L${x1 - 16} -42Q${x1 - 9} -42 ${x1 - 8} -40`, W.gold, 2);
+    const fin = [pk, -76];
+    s += flags([x0 + 10, -70], fin, 6, [0, 14]) + flags([x1 - 10, -70], fin, 6, [0, 14]);
+    s += R(pk - 9, -64, 18, 6, C.brassD, 2.5, 2) + `<ellipse cx="${pk}" cy="-69" rx="6.5" ry="5" fill="${C.brass}" stroke="${O}" stroke-width="2"/>` + R(pk - 2.5, -79, 5, 8, C.brass, 2, 1.8) + Ci(pk, -84, 5.5, C.brass, 2.2);
+    s += standLamp(x0 + 10, -46) + standLamp(x1 - 10, -46);
+    s += R(x0, -38, x1 - x0, 26, W.band, 9, 3);
+    for (let k = 0; k < m; k++) s += `<path d="M${f1(x0 + k * sw)} -14a${f1(sw / 2)} ${f1(sw / 2.2)} 0 0 0 ${f1(sw)} 0Z" fill="${k % 2 ? W.scB : W.scA}" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>`;
+    // twelve warm marquee bulbs, each on a flat pale halo
+    for (let k = 0; k < 12; k++) { const bx = x0 + 16 + (k * (x1 - x0 - 32)) / 11; s += `<ellipse cx="${f1(bx)}" cy="-25" rx="9" ry="7.5" fill="#fff4e0" opacity=".55"/>` + Ci(bx, -25, 4.8, W.bulb, 1.8); }
+    return s;
+  }
+  // the red pennant on the title sign
+  const pennant = () => L("M-7 11V-10", O, 2.6) + P("M-6 -10L10 -5L-6 1Z", "#e0566a", 2.2) + Ci(-7, -11, 2.2, C.brass, 1.4);
 
   // ---------------------------------------------------------------- the board, the gap sockets, the jars
   function frame(w, h) {
@@ -193,16 +292,25 @@ window.MR_ART = (() => {
       R(11, 11, w - 22, h - 22, C.board, 13, 2.4) + `<rect x="17" y="17" width="${w - 34}" height="${h - 34}" rx="9" fill="none" stroke="${C.boardLine}" stroke-width="1.6"/>` +
       [[7, 7], [w - 7, 7], [7, h - 7], [w - 7, h - 7]].map(([x, y]) => Ci(x, y, 2.6, C.brassD, 1.2)).join("");
   }
-  // a gap: a dashed socket the part sits in (glow = the one where the marbles get stuck)
+  // a gap: the plate the turnable part sits on (glow = the one where the marbles get stuck)
   function socket(x, y, u, glow) {
     const h = u / 2 - 3;
     let s = "";
     if (glow) s += `<rect class="glow" x="${f1(x - h - 6)}" y="${f1(y - h - 6)}" width="${f1(2 * h + 12)}" height="${f1(2 * h + 12)}" rx="20" fill="none" stroke="#ffd27a" stroke-width="10" opacity=".4"/><rect class="glow" x="${f1(x - h - 4)}" y="${f1(y - h - 4)}" width="${f1(2 * h + 8)}" height="${f1(2 * h + 8)}" rx="18" fill="none" stroke="#ffd27a" stroke-width="3.4"/>`;
-    return s + `<rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="${C.socket}" stroke="${C.socketLine}" stroke-width="2.6" stroke-dasharray="8 6"/>`;
+    // a slightly lighter plum plate with a thin brass rim and a rivet in each corner (2026-12-31: replaces the dashes)
+    s += `<rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="${C.socket}" stroke="${O}" stroke-width="3.6"/><rect x="${f1(x - h)}" y="${f1(y - h)}" width="${f1(2 * h)}" height="${f1(2 * h)}" rx="15" fill="none" stroke="${C.brass}" stroke-width="1.6"/>`;
+    [[-1, -1], [1, -1], [-1, 1], [1, 1]].forEach(([a, b]) => { s += Ci(x + a * (h - 8), y + b * (h - 8), 2.4, C.brassD, 1.2); });
+    return s;
   }
   // the little turn badge on a gap's corner
   const badge = (x, y) => `<g transform="translate(${f1(x)} ${f1(y)})">${Ci(0, 0, 10, CREAM, 2.2)}<path d="M-4.8 1.7A5.2 5.2 0 1 1 1 5.2" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round"/><path d="M-7.3 -1.2L-4.8 2.7L-1.5 0" fill="none" stroke="${O}" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/></g>`;
-  // a big sweet jar the marbles fill: w wide, h tall, its top at y
+  // glass: a flat shaded side (the right, inside the outline) and, on a jar, one small pale curve at the top-left
+  // shoulder with a dot; no gleam streaks (the house rule)
+  function glassSide(body, x, top, h) {
+    const id = "gs" + (++mid);
+    return `<clipPath id="${id}"><path d="${body}"/></clipPath><rect x="${f1(x)}" y="${top}" width="40" height="${h + 4}" fill="${C.glassD}" clip-path="url(#${id})"/>`;
+  }
+  // a big jar the marbles fill: w wide, h tall, its top at y
   const JAR_W = 72, JAR_H = 74;
   // the lid wears the jar's colour, a darker shade of the marbles it wants; the rainbow jar's lid has every colour's band
   function bigJar(x, top, want) {
@@ -217,7 +325,8 @@ window.MR_ART = (() => {
       lid = R(x - 33, top - 8, 66, 15, c, 5.5, 2.4) + [-22, -11, 0, 11, 22].map((d) => Ci(x + d, top - 0.5, 2.2, CREAM, 0)).join("");
     }
     return {
-      back: `<ellipse cx="${x}" cy="${bot + 1}" rx="${w / 2 + 4}" ry="4.5" fill="#1a1126"/>` + P(body, C.glass) + `<rect x="${x + w / 2 - 14}" y="${top + 12}" width="8" height="${JAR_H - 24}" rx="4" fill="${C.glassD}"/>`,
+      back: `<ellipse cx="${x}" cy="${bot + 1}" rx="${w / 2 + 4}" ry="4.5" fill="${W.shadow}"/>` + P(body, C.glass) + glassSide(body, x + w / 2 - 17, top, JAR_H) +
+        `<path d="M${x - w / 2 + 8} ${top + 26}Q${x - w / 2 + 8} ${top + 14} ${x - w / 2 + 19} ${top + 14}" fill="none" stroke="#fff" stroke-width="3" stroke-linecap="round"/><circle cx="${x - w / 2 + 8.5}" cy="${top + 33}" r="1.7" fill="#fff"/>`,
       front: P(body, "none") + `<g class="jar-lid" style="transform-origin:${x}px ${top}px">${lid}</g>`,
     };
   }
@@ -227,13 +336,15 @@ window.MR_ART = (() => {
     for (let r = 0; r < 3; r++) for (let c = 0; c < 4; c++) out.push([x - 25.5 + c * 17 + (r % 2 ? 1.6 : -1.6), bot - 12 - r * 16.4]);
     return out;
   }
-  // the slim cream ledge the jars stand on, with a lollipop pot and two wrapped sweets at the ends
-  // the slim shelf under the jars; its little lollipop pot and wrapped sweets only sit where no jar is (free = [left, right])
+  // the brass shelf the jars stand on (no wood), and a brass pressure gauge on the wall where no jar is
+  // (free = [left, right])
   function ledge(w, y, free = [true, true]) {
-    let s = R(2, y, w - 4, 11, "#f6e2c8", 4, 2.6) + L(`M10 ${y + 4}H${w - 10}`, "#e8cfae", 1.4);
-    const lx = 22, ly = y;
-    if (free[0]) s += [[-7, C.rose], [0, C.caramel], [7, C.red]].map(([d, c], k) => stick(`M${lx + d} ${ly - 24}V${ly - 42 - k * 3}`) + Ci(lx + d, ly - 46 - k * 3, 7, c, 2)).join("") + R(lx - 12, ly - 26, 24, 26, C.glass, 5, 2.2);
-    if (free[1]) s += wrapped(w - 34, ly - 7, C.caramel, C.caramelD) + wrapped(w - 18, ly - 15, C.red, C.redD);
+    const gauge = (x) => { const gy = y - 30; let t = ""; for (let k = 0; k < 5; k++) { const a = Math.PI * (0.8 + k * 0.35); t += `M${f1(x + 9 * Math.cos(a))} ${f1(gy + 9 * Math.sin(a))}L${f1(x + 11.5 * Math.cos(a))} ${f1(gy + 11.5 * Math.sin(a))}`; }
+      return R(x - 4, gy + 12, 8, 16, C.brassD, 2, 2) + Ci(x, gy, 16, C.brass, 2.4) + Ci(x, gy, 12, CREAM, 2) + `<path d="${t}" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>` +
+        P(`M${x - 1.6} ${gy}L${f1(x + 7)} ${f1(gy - 6)}L${x + 1.6} ${gy + 1.4}Z`, C.red, 1.2) + Ci(x, gy, 2.4, C.brassD, 1.2); };
+    let s = R(11, y - 1, w - 22, 8, C.brass, 3, 2.2) + L(`M15 ${y + 4}H${w - 15}`, C.brassD, 1.6);
+    if (free[0]) s += gauge(40);
+    if (free[1]) s += gauge(w - 40);
     return s;
   }
 
@@ -250,5 +361,5 @@ window.MR_ART = (() => {
     return `<svg viewBox="-36 -42 84 84">${PARTS.sorter("N", "E", "blue").svg}</svg>`;
   }
 
-  return { O, C, COLS, PY, MARBLES, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon };
+  return { O, C, W, BASE, GROUND, COLS, PY, MARBLES, wagon, pennant, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon, rail };
 })();
