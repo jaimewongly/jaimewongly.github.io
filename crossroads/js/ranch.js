@@ -7,8 +7,8 @@ window.RANCH = (H) => {
   const { O, PAL, BAND, oval, dot, shape, rr, poly, box, line } = H;
   // Everything stands on its ground point (0, 0) and rises upwards, in front view. Three flat tones a piece
   // (light from the upper left), darker detail lines with no outline, no faces, nothing that could read as a horse.
-  const WOOD = "#b98a5a", WOOD_D = "#94673c", WOOD_L = "#d4a877", CREAM = "#fff1cf", WARM = "#ffe9a8", TEAL = "#4f9ea3", TEAL_D = "#3f858b", RED = "#c9463a";
-  const CACTUS = "#5fa06a", CACTUS_D = "#4a8a5a", CACTUS_L = "#86c48c", STONE = "#cfc6b4", STONE_D = "#b3a892", WATER = "#5f9fb5";
+  const WOOD = "#cc935a", WOOD_D = "#b37234", WOOD_L = "#e4af75", CREAM = "#fdf0d1", WARM = "#fbe9b3", TEAL = "#4cb4bb", TEAL_D = "#3a9fa8", RED = "#e14435";
+  const CACTUS = "#62b070", CACTUS_D = "#47a45e", CACTUS_L = "#87d18e", STONE = "#d6ccb6", STONE_D = "#bdb096", WATER = "#5facc7";
   const ground = (ctx, w) => oval(ctx, 0, 0, w, w * 0.2, "rgba(90,70,40,.17)");
   function ovalLine(ctx, x, y, rx, ry, fill, lw = 2.2) { ctx.beginPath(); ctx.ellipse(x, y, rx, ry, 0, 0, Math.PI * 2); shape(ctx, fill, lw); }
   function flower(ctx, x, y, col, r = 2.6) {
@@ -41,23 +41,23 @@ window.RANCH = (H) => {
         for (const sx of [-1, 1]) box(ctx, sx * 27 - 2, -27, 4, 27, 1, WOOD_D, 1.6);
         box(ctx, 19, -9, 9, 9, 2.5, WOOD, 1.6); rib(ctx, [[19.4, -6], [27.6, -6]], WOOD_D, 1); rib(ctx, [[19.4, -3], [27.6, -3]], WOOD_D, 1);
       } else if (style === "adobe") {
-        box(ctx, -23, -30, 46, 30, 5, "#ecc79a", 2.2);
-        ctx.fillStyle = "#d9ab7a"; rr(ctx, 12, -28, 9, 26, 3); ctx.fill();
-        box(ctx, -12, -46, 24, 18, 4, "#ecc79a", 2.2);
-        ctx.fillStyle = "#d9ab7a"; rr(ctx, 5, -44, 6, 14, 2); ctx.fill();
-        box(ctx, -25, -33, 50, 5, 2.5, "#d9ab7a", 2); box(ctx, -14, -49, 28, 5, 2.5, "#d9ab7a", 2);
+        box(ctx, -23, -30, 46, 30, 5, "#f9cc96", 2.2);
+        ctx.fillStyle = "#e9b277"; rr(ctx, 12, -28, 9, 26, 3); ctx.fill();
+        box(ctx, -12, -46, 24, 18, 4, "#f9cc96", 2.2);
+        ctx.fillStyle = "#e9b277"; rr(ctx, 5, -44, 6, 14, 2); ctx.fill();
+        box(ctx, -25, -33, 50, 5, 2.5, "#e9b277", 2); box(ctx, -14, -49, 28, 5, 2.5, "#e9b277", 2);
         for (const x of [-17, -8, 1, 10, 19]) { ctx.beginPath(); ctx.arc(x, -25.5, 1.9, 0, Math.PI * 2); shape(ctx, WOOD, 1.3); }
         poly(ctx, [[-5.5, 0], [-5.5, -14], [-2.8, -19], [2.8, -19], [5.5, -14], [5.5, 0]], 2.5); shape(ctx, TEAL, 2); dot(ctx, 2.6, -8, 1, O);
-        box(ctx, 10, -19, 8, 8, 2, "#5a4636", 1.8); box(ctx, 9, -20, 10, 2.4, 1, TEAL, 1.2);
+        box(ctx, 10, -19, 8, 8, 2, "#72533a", 1.8); box(ctx, 9, -20, 10, 2.4, 1, TEAL, 1.2);
         rib(ctx, [[-13, -28], [-13, -22]], O, 1.2); for (const [x, y] of [[-13, -20], [-13, -15.6], [-11.4, -18]]) { ctx.beginPath(); ctx.ellipse(x, y, 1.7, 2.4, 0, 0, Math.PI * 2); shape(ctx, RED, 1.1); }
-        box(ctx, -21, -8, 7, 8, 2, "#c9774f", 1.6); ctx.beginPath(); ctx.ellipse(-17.5, -11, 3.2, 3.6, 0, 0, Math.PI * 2); shape(ctx, CACTUS, 1.5);
+        box(ctx, -21, -8, 7, 8, 2, "#de7c4c", 1.6); ctx.beginPath(); ctx.ellipse(-17.5, -11, 3.2, 3.6, 0, 0, Math.PI * 2); shape(ctx, CACTUS, 1.5);
       } else {
-        box(ctx, -23, -24, 46, 24, 3, "#b98a5a", 2.2);
+        box(ctx, -23, -24, 46, 24, 3, "#cc935a", 2.2);
         planks(ctx, -23, -24, 46, 24, WOOD_D, 6);
-        poly(ctx, [[-30, -22], [0, -46], [30, -22]], 3); shape(ctx, "#8f6a55", 2.2);
-        ctx.strokeStyle = "#755444"; ctx.lineWidth = 1.2; ctx.beginPath(); for (const [k, w] of [[-29, 15], [-33, 22], [-37, 28]]) { ctx.moveTo(-w + 2, k + 12); ctx.lineTo(w - 2, k + 12); } ctx.stroke();
+        poly(ctx, [[-30, -22], [0, -46], [30, -22]], 3); shape(ctx, "#a67154", 2.2);
+        ctx.strokeStyle = "#8d5c45"; ctx.lineWidth = 1.2; ctx.beginPath(); for (const [k, w] of [[-29, 15], [-33, 22], [-37, 28]]) { ctx.moveTo(-w + 2, k + 12); ctx.lineTo(w - 2, k + 12); } ctx.stroke();
         box(ctx, 12, -47, 9, 16, 1.5, STONE, 2); rib(ctx, [[12, -41], [21, -41]], STONE_D, 1.2); rib(ctx, [[16, -47], [16, -41]], STONE_D, 1.2);
-        box(ctx, -5, -16, 10, 16, 2, WOOD_D, 2); dot(ctx, 2.4, -8, 1, "#f6ead0");
+        box(ctx, -5, -16, 10, 16, 2, WOOD_D, 2); dot(ctx, 2.4, -8, 1, "#fceece");
         box(ctx, -19, -18, 9, 9, 1.5, WARM, 1.8); box(ctx, 10, -18, 9, 9, 1.5, WARM, 1.8);
         for (const x of [-19, 10]) { rib(ctx, [[x + 4.5, -18], [x + 4.5, -9]], O, 1); box(ctx, x - 3.6, -18, 3, 9, 1, TEAL, 1.3); box(ctx, x + 9.6, -18, 3, 9, 1, TEAL, 1.3); }
         box(ctx, -26, -3, 52, 3.4, 1, WOOD, 1.6);
@@ -66,15 +66,15 @@ window.RANCH = (H) => {
     // the general store with a scalloped awning and crates: 60 wide, 46 tall
     shop(ctx) {
       ground(ctx, 30);
-      box(ctx, -26, -30, 52, 30, 3, "#e6c08e", 2.2); planks(ctx, -26, -30, 52, 30, "#d2a874", 6);
-      box(ctx, -29, -43, 58, 13, 3, "#7a5a46", 2.2);
-      ctx.fillStyle = "#fff1cf"; ctx.font = "600 9.4px Fredoka, 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("STORE", 0, -36.4);
+      box(ctx, -26, -30, 52, 30, 3, "#f4c78b", 2.2); planks(ctx, -26, -30, 52, 30, "#e2b072", 6);
+      box(ctx, -29, -43, 58, 13, 3, "#926346", 2.2);
+      ctx.fillStyle = "#fdf0d1"; ctx.font = "600 9.4px Fredoka, 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("STORE", 0, -36.4);
       ctx.beginPath(); ctx.moveTo(-29, -30); ctx.lineTo(29, -30); ctx.lineTo(29, -24);
       for (let k = 0; k < 4; k++) ctx.arc(21.75 - k * 14.5, -24, 7.25, 0, Math.PI, false);
       ctx.closePath(); shape(ctx, RED, 2.2);
       box(ctx, -21, -20, 22, 12, 2, WARM, 1.8); rib(ctx, [[-10, -20], [-10, -8]], O, 1); box(ctx, 7, -21, 12, 21, 3, WOOD_D, 2);
       box(ctx, -25, -9, 10, 9, 1.5, WOOD, 1.8); rib(ctx, [[-25, -4.5], [-15, -4.5]], WOOD_D, 1);
-      ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-13, -9, -8, -10); ctx.quadraticCurveTo(-3, -9, -4, 0); ctx.closePath(); shape(ctx, "#e9d6b0", 1.6);
+      ctx.beginPath(); ctx.moveTo(-12, 0); ctx.quadraticCurveTo(-13, -9, -8, -10); ctx.quadraticCurveTo(-3, -9, -4, 0); ctx.closePath(); shape(ctx, "#f3dcae", 1.6);
     },
     // a well with a red roof (or a water trough with a hay tuft): 64 wide, 58 tall
     pond(ctx, r) {
@@ -85,24 +85,24 @@ window.RANCH = (H) => {
         ctx.fillStyle = STONE_D; ctx.beginPath(); ctx.moveTo(6, -15); ctx.lineTo(14, -16); ctx.lineTo(14, -2); ctx.quadraticCurveTo(10, 0, 6, 0.6); ctx.closePath(); ctx.fill();
         ctx.strokeStyle = STONE_D; ctx.lineWidth = 1.2; ctx.beginPath(); ctx.moveTo(-14, -9); ctx.quadraticCurveTo(0, -4, 14, -9); ctx.moveTo(-4, -16); ctx.lineTo(-4, -6); ctx.moveTo(-9, -9); ctx.lineTo(-9, -3); ctx.moveTo(3, -9); ctx.lineTo(3, -3); ctx.stroke();
         ovalLine(ctx, 0, -16, 14, 5, STONE, 2.2); ovalLine(ctx, 0, -16, 10.4, 3.4, WATER, 1.4);
-        line(ctx, [[0, -46], [0, -24]], "#6b4326", 1.4); box(ctx, -3.4, -26, 6.8, 6, 1.6, WOOD, 1.4);
+        line(ctx, [[0, -46], [0, -24]], "#8c4e21", 1.4); box(ctx, -3.4, -26, 6.8, 6, 1.6, WOOD, 1.4);
         poly(ctx, [[-19, -43], [0, -57], [19, -43]], 2); shape(ctx, RED, 2.2);
-        ctx.fillStyle = "#a83a30"; ctx.beginPath(); ctx.moveTo(0, -57); ctx.lineTo(19, -43); ctx.lineTo(8, -43); ctx.closePath(); ctx.fill();
+        ctx.fillStyle = "#cd3021"; ctx.beginPath(); ctx.moveTo(0, -57); ctx.lineTo(19, -43); ctx.lineTo(8, -43); ctx.closePath(); ctx.fill();
       } else {
         ground(ctx, 25);
         for (const sx of [-1, 1]) box(ctx, sx * 15 - 2.4, -9, 4.8, 9, 1, WOOD_D, 1.6);
         box(ctx, -22, -24, 44, 15, 5, WOOD, 2.2); box(ctx, -19, -22, 38, 8, 3.5, WATER, 1.6);
-        rib(ctx, [[-12, -18], [-7, -19.4], [-2, -18]], "#fffaf3", 1.3); rib(ctx, [[5, -17], [9, -18], [13, -17]], "#fffaf3", 1.3);
+        rib(ctx, [[-12, -18], [-7, -19.4], [-2, -18]], "#fefaf4", 1.3); rib(ctx, [[5, -17], [9, -18], [13, -17]], "#fefaf4", 1.3);
         box(ctx, -22, -15, 44, 8, 3, WOOD, 2.2); planks(ctx, -22, -15, 44, 8, WOOD_D, 3);
-        for (const [dx, h] of [[-3, 9], [0, 12], [3, 8], [6, 10]]) rib(ctx, [[25 + dx * 0.4, -0.5], [27 + dx, -h]], "#e6c25a", 1.6);
+        for (const [dx, h] of [[-3, 9], [0, 12], [3, 8], [6, 10]]) rib(ctx, [[25 + dx * 0.4, -0.5], [27 + dx, -h]], "#f6ce58", 1.6);
       }
     },
   };
   // ---------- new pieces (art round 2): stable, windmill, campfire, trough sign, cart wheel, rocks, flowers and more ----------
   const TAU = Math.PI * 2;
   const SHADOWC = "rgba(90,70,40,.17)";
-  const ROCK = "#cfc0a6", ROCK_D = "#a99a80", ROCK_L = "#eadfca", IRON = "#8f98a3", IRON_L = "#c4cad2", STRAW = "#f0c860", STRAW_D = "#d9a845";
-  const MARI = "#ffc93c", MARI_D = "#f08a2a", SAGE = "#8fae8a", SAGE_D = "#6f9270", ROOF = "#8d6a57", ROOF_D = "#6f4f40", ROOF_L = "#a47f69", PLANK = "#cf9c62", PLANK_D = "#a87b46";
+  const ROCK = "#d8c6a7", ROCK_D = "#b5a384", ROCK_L = "#f0e3ca", IRON = "#95a0ad", IRON_L = "#c7ced7", STRAW = "#f7cf66", STRAW_D = "#f0b63f";
+  const MARI = "#f6c954", MARI_D = "#f49337", SAGE = "#8eb98e", SAGE_D = "#759f76", ROOF = "#a37156", ROOF_D = "#875841", ROOF_L = "#b3876c", PLANK = "#e2a55f", PLANK_D = "#c5873e";
   const shd = (c, rx, y = 0, ry = rx * 0.2) => oval(c, 0, y, rx, ry, SHADOWC);
   const tri = (c, pts, fill, lw = 2) => { c.beginPath(); pts.forEach(([x, y], i) => c[i ? "lineTo" : "moveTo"](x, y)); c.closePath(); shape(c, fill, lw); };
   const daisy = (c, x, y, r, petal = MARI, mid = MARI_D, n = 6) => { for (let p = 0; p < n; p++) { const a = p / n * TAU; ellipseAt(c, x + Math.cos(a) * r * 0.95, y + Math.sin(a) * r * 0.95, r * 0.62, r * 0.42, a, petal); } dot(c, x, y, r * 0.55, mid); };
@@ -133,19 +133,19 @@ window.RANCH = (H) => {
       c.fillStyle = CACTUS_D; rr(c, 1.6, -H + 2, 3.2, H - 4, 1.6); c.fill();
       c.fillStyle = CACTUS_L; rr(c, -4.4, -H + 4, 2.2, H - 9, 1.1); c.fill();
       rib(c, [[-0.6, -H + 3], [-0.6, -3]], CACTUS_D, 1);
-      for (let y = -H + 8; y < -4; y += 7) { dot(c, -2.2, y, 0.7, "#fff1cf"); dot(c, 3, y + 3, 0.7, "#fff1cf"); }
-      daisy(c, 0, -H - 2, 2.4, "#ffb0c0", "#ffe08a", 5); if (big) { daisy(c, -12, -33, 2, "#ffb0c0", "#ffe08a", 5); daisy(c, 12, -39, 2, "#fff6df", "#ffe08a", 5); }
+      for (let y = -H + 8; y < -4; y += 7) { dot(c, -2.2, y, 0.7, "#fdf0d1"); dot(c, 3, y + 3, 0.7, "#fdf0d1"); }
+      daisy(c, 0, -H - 2, 2.4, "#fbbac7", "#fae098", 5); if (big) { daisy(c, -12, -33, 2, "#fbbac7", "#fae098", 5); daisy(c, 12, -39, 2, "#fdf5e1", "#fae098", 5); }
     },
     barrelCactus(c, r) {
       shd(c, 16);
-      for (const [x, s, fc] of [[-6, 1, "#ffd45e"], [9, 0.68, "#ff9fb8"]]) {
+      for (const [x, s, fc] of [[-6, 1, "#f8d472"], [9, 0.68, "#fbabc0"]]) {
         c.save(); c.translate(x, 0); c.scale(s, s);
         c.beginPath(); c.ellipse(0, -10, 10.5, 10.5, 0, 0, TAU); shape(c, CACTUS, 2.2);
         c.strokeStyle = CACTUS_D; c.lineWidth = 1.3;
         for (const dx of [-6, -2.2, 2.2, 6]) { c.beginPath(); c.moveTo(dx * 0.6, -19.4); c.quadraticCurveTo(dx * 1.6, -10, dx * 0.6, -0.8); c.stroke(); }
         c.fillStyle = CACTUS_L; c.beginPath(); c.ellipse(-4.6, -13, 1.6, 4.4, 0.2, 0, TAU); c.fill();
-        for (const [px, py] of [[-5, -6], [4, -12], [-1, -15], [6, -5]]) dot(c, px, py, 0.7, "#fff1cf");
-        daisy(c, 0, -21.4, 2.6, fc, "#ffe08a", 6);
+        for (const [px, py] of [[-5, -6], [4, -12], [-1, -15], [6, -5]]) dot(c, px, py, 0.7, "#fdf0d1");
+        daisy(c, 0, -21.4, 2.6, fc, "#fae098", 6);
         c.restore();
       }
     },
@@ -154,14 +154,14 @@ window.RANCH = (H) => {
       shd(c, 17);
       const pad = (x, y, rx, ry, rot) => { c.save(); c.translate(x, y); c.rotate(rot); c.beginPath(); c.ellipse(0, 0, rx, ry, 0, 0, TAU); shape(c, CACTUS, 2);
         c.fillStyle = CACTUS_L; c.beginPath(); c.ellipse(-rx * 0.35, -ry * 0.3, rx * 0.35, ry * 0.3, 0, 0, TAU); c.fill();
-        c.fillStyle = "#fff1cf"; for (const [dx, dy] of [[-2, 1], [2.4, -2.4], [3.4, 2.4], [-4, -3]]) c.fillRect(dx * rx / 6, dy * ry / 6, 1.2, 1.2); c.restore(); };
+        c.fillStyle = "#fdf0d1"; for (const [dx, dy] of [[-2, 1], [2.4, -2.4], [3.4, 2.4], [-4, -3]]) c.fillRect(dx * rx / 6, dy * ry / 6, 1.2, 1.2); c.restore(); };
       pad(0, -6.5, 9.4, 6.4, 0); pad(-8, -16, 6.2, 8.4, -0.5); pad(8, -18, 6.2, 8.4, 0.45); pad(1, -27, 5.2, 7.2, 0.1);
-      daisy(c, -9, -24, 3, "#ffd45e", "#f08a2a", 6); daisy(c, 9, -26, 3, "#ff8f6b", "#ffd45e", 6); daisy(c, 1, -35, 2.8, "#ffd45e", "#f08a2a", 6);
-      for (const [x, y] of [[-12, -10], [13, -11]]) { c.beginPath(); c.ellipse(x, y, 2.4, 3.2, 0, 0, TAU); shape(c, "#e05a72", 1.2); }
+      daisy(c, -9, -24, 3, "#f8d472", "#f49337", 6); daisy(c, 9, -26, 3, "#f89b7d", "#f8d472", 6); daisy(c, 1, -35, 2.8, "#f8d472", "#f49337", 6);
+      for (const [x, y] of [[-12, -10], [13, -11]]) { c.beginPath(); c.ellipse(x, y, 2.4, 3.2, 0, 0, TAU); shape(c, "#f55471", 1.2); }
     },
     sage(c, r) { shd(c, 14, 0, 3); const blades = [[-9, -9], [-5, -13], [-1, -15], [4, -13], [8, -10], [-7, -6], [6, -6]];
-      for (const [tx, ty] of blades) { c.beginPath(); c.moveTo(-2.6 + tx * 0.18, 0); c.quadraticCurveTo(tx * 0.9 - 2.4, ty * 0.5, tx, ty); c.quadraticCurveTo(tx * 0.9 + 3, ty * 0.5, 2.6 + tx * 0.18, 0); c.closePath(); shape(c, (tx + ty) % 2 ? "#8fae8a" : "#7b9c7a", 1.4); }
-      if (r > 0.3) for (const [x, y] of [[-5, -13.5], [4, -13], [0.4, -16.4]]) dot(c, x, y, 1.5, "#ffd45e"); },
+      for (const [tx, ty] of blades) { c.beginPath(); c.moveTo(-2.6 + tx * 0.18, 0); c.quadraticCurveTo(tx * 0.9 - 2.4, ty * 0.5, tx, ty); c.quadraticCurveTo(tx * 0.9 + 3, ty * 0.5, 2.6 + tx * 0.18, 0); c.closePath(); shape(c, (tx + ty) % 2 ? "#8eb98e" : "#81a880", 1.4); }
+      if (r > 0.3) for (const [x, y] of [[-5, -13.5], [4, -13], [0.4, -16.4]]) dot(c, x, y, 1.5, "#f8d472"); },
     barrel(c) { shd(c, 12, 0, 2.6);
       c.beginPath(); c.moveTo(-8, -26); c.quadraticCurveTo(-12, -13, -8, 0); c.lineTo(8, 0); c.quadraticCurveTo(12, -13, 8, -26); c.closePath(); shape(c, WOOD, 2);
       c.fillStyle = WOOD_D; c.beginPath(); c.moveTo(3, -26); c.quadraticCurveTo(6, -13, 3, 0); c.lineTo(8, 0); c.quadraticCurveTo(12, -13, 8, -26); c.fill();
@@ -203,7 +203,7 @@ window.RANCH = (H) => {
       c.save(); c.translate(0, -29.5); A2.horseshoe(c, 0.78); c.restore();
       for (const sx of [-1, 1]) box(c, sx * 31 - 2.4, -28, 4.8, 28, 1, WOOD_D, 1.8);
       // a lantern on the right post
-      line(c, [[34, -21], [38, -21]], O, 1.6); box(c, 36, -20, 5, 7, 1.6, "#ffe19a", 1.4);
+      line(c, [[34, -21], [38, -21]], O, 1.6); box(c, 36, -20, 5, 7, 1.6, "#fae1a6", 1.4);
     },
     // a windmill: a braced timber tower, a wheel of cream and teal blades, a tail vane and a round water tank at its foot
     windmill(c, r) { shd(c, 22, 0, 4);
@@ -226,32 +226,59 @@ window.RANCH = (H) => {
     campfire(c, r) { shd(c, 30, 0, 5);
       oval(c, 0, -2, 27, 8.5, "rgba(255,214,120,.42)");
       // a ring of stones
-      for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + 0.3; boulder(c, Math.cos(a) * 16, Math.sin(a) * 5.6 - 1 + 3, 4.8, 4.6, k % 2 ? ROCK : "#bfae92"); }
+      for (let k = 0; k < 10; k++) { const a = k / 10 * TAU + 0.3; boulder(c, Math.cos(a) * 16, Math.sin(a) * 5.6 - 1 + 3, 4.8, 4.6, k % 2 ? ROCK : "#cab694"); }
       // two crossed logs
-      for (const [rot, x] of [[-0.35, -2], [0.38, 2]]) { c.save(); c.translate(x, -4); c.rotate(rot); box(c, -13, -3.4, 26, 6.8, 3.2, "#9b6b43", 1.8); rib(c, [[-10, -1], [9, -1]], "#7b5233", 1); ovalLine(c, 13, 0, 2, 3.4, "#d29a66", 1.2); c.restore(); }
+      for (const [rot, x] of [[-0.35, -2], [0.38, 2]]) { c.save(); c.translate(x, -4); c.rotate(rot); box(c, -13, -3.4, 26, 6.8, 3.2, "#b9743b", 1.8); rib(c, [[-10, -1], [9, -1]], "#9a5c2e", 1); ovalLine(c, 13, 0, 2, 3.4, "#e4a163", 1.2); c.restore(); }
       // flames
       const fl = (s, col, lw) => { c.save(); c.translate(0, -5); c.scale(s, s); c.beginPath(); c.moveTo(-9, 0); c.bezierCurveTo(-13, -8, -6, -13, -6, -20); c.bezierCurveTo(-2, -16, -1, -12, 0, -9); c.bezierCurveTo(1, -16, 5, -20, 4, -28); c.bezierCurveTo(11, -20, 13, -10, 9, 0); c.closePath(); shape(c, col, lw); c.restore(); };
-      fl(1, "#ef6a45", 2); fl(0.68, "#ffa33f", 0); fl(0.38, "#ffe27a", 0);
-      for (const [x, y] of [[-9, -26], [10, -30], [3, -38]]) dot(c, x, y, 1, "#ffd45e");
+      fl(1, "#f6724e", 2); fl(0.68, "#f6aa57", 0); fl(0.38, "#f9e18a", 0);
+      for (const [x, y] of [[-9, -26], [10, -30], [3, -38]]) dot(c, x, y, 1, "#f8d472");
       // log seats
       for (const [x, y, s] of [[-34, 5, 1], [34, 7, 0.92]]) { c.save(); c.translate(x, y); c.scale(s, s); shd(c, 11, 0, 2.4);
-        box(c, -8, -10, 16, 10, 3, "#a87242", 1.8); rib(c, [[-3, -8], [-3, -1]], "#7b5233", 1); ovalLine(c, 0, -10, 8, 3, "#e0b784", 1.8); c.beginPath(); c.ellipse(0, -10, 4.6, 1.6, 0, 0, TAU); c.lineWidth = 0.9; c.strokeStyle = "#a87242"; c.stroke(); c.restore(); }
+        box(c, -8, -10, 16, 10, 3, "#c87b37", 1.8); rib(c, [[-3, -8], [-3, -1]], "#9a5c2e", 1); ovalLine(c, 0, -10, 8, 3, "#efbe81", 1.8); c.beginPath(); c.ellipse(0, -10, 4.6, 1.6, 0, 0, TAU); c.lineWidth = 0.9; c.strokeStyle = "#c87b37"; c.stroke(); c.restore(); }
       // a blue enamel coffee pot on a stone
-      c.save(); c.translate(24, -1); boulder(c, 0, 1, 7, 4.6); box(c, -4.6, -12, 9.2, 9, 2.4, "#5f9fd0", 1.6); line(c, [[-4.2, -12], [4.2, -12]], "#fff1cf", 1.3); line(c, [[4.6, -10], [8, -8], [4.8, -5]], O, 1.6); box(c, -3, -14.4, 6, 2.6, 1.2, IRON_L, 1.3); c.restore();
+      c.save(); c.translate(24, -1); boulder(c, 0, 1, 7, 4.6); box(c, -4.6, -12, 9.2, 9, 2.4, "#5ca8e3", 1.6); line(c, [[-4.2, -12], [4.2, -12]], "#fdf0d1", 1.3); line(c, [[4.6, -10], [8, -8], [4.8, -5]], O, 1.6); box(c, -3, -14.4, 6, 2.6, 1.2, IRON_L, 1.3); c.restore();
     },
     // a water trough in front of a horseshoe sign on two posts
     troughSign(c) { shd(c, 30, 0, 5);
       for (const x of [-20, 20]) { box(c, x - 2.6, -42, 5.2, 42, 1.4, WOOD, 1.8); c.fillStyle = WOOD_D; c.fillRect(x + 0.4, -40, 2.2, 40); }
-      box(c, -27, -47, 54, 20, 4, CREAM, 2); box(c, -27, -47, 54, 5, 3, WOOD_L, 1.4); rib(c, [[-23, -35], [-12, -35]], "#d2a874", 1.2); rib(c, [[12, -35], [23, -35]], "#d2a874", 1.2);
+      box(c, -27, -47, 54, 20, 4, CREAM, 2); box(c, -27, -47, 54, 5, 3, WOOD_L, 1.4); rib(c, [[-23, -35], [-12, -35]], "#e2b072", 1.2); rib(c, [[12, -35], [23, -35]], "#e2b072", 1.2);
       c.save(); c.translate(0, -36); A2.horseshoe(c, 1.25); c.restore();
       for (const x of [-22, 22]) { dot(c, x, -44, 1, IRON); dot(c, x, -30, 1, IRON); }
       for (const sx of [-1, 1]) box(c, sx * 15 - 2.4, -8, 4.8, 8, 1, WOOD_D, 1.6);
       box(c, -22, -20, 44, 14, 5, WOOD, 2.2); box(c, -19, -18.6, 38, 7, 3.5, WATER, 1.6);
-      rib(c, [[-12, -15], [-7, -16.4], [-2, -15]], "#fffaf3", 1.3); rib(c, [[5, -14], [9, -15], [13, -14]], "#fffaf3", 1.3);
+      rib(c, [[-12, -15], [-7, -16.4], [-2, -15]], "#fefaf4", 1.3); rib(c, [[5, -14], [9, -15], [13, -14]], "#fefaf4", 1.3);
       box(c, -22, -12, 44, 7, 3, WOOD, 2.2); planks(c, -22, -12, 44, 7, WOOD_D, 3); },
-    sign(c) { shd(c, 10, 0, 2); box(c, -2.4, -28, 4.8, 28, 1.4, WOOD, 1.8); box(c, -14, -38, 28, 14, 3, CREAM, 2); rib(c, [[-10, -34], [10, -34]], "#d2a874", 1.1); rib(c, [[-10, -29], [6, -29]], "#d2a874", 1.1); },
+    sign(c) { shd(c, 10, 0, 2); box(c, -2.4, -28, 4.8, 28, 1.4, WOOD, 1.8); box(c, -14, -38, 28, 14, 3, CREAM, 2); rib(c, [[-10, -34], [10, -34]], "#e2b072", 1.1); rib(c, [[-10, -29], [6, -29]], "#e2b072", 1.1); },
+    // art round 3: small pieces that give the narrow blocks of the Busy ranch some life
+    // a low round shrub (bushy, no trunk) with a few buds
+    scrub(c, r) { shd(c, 15, 0, 3);
+      for (const [x, y, rx, ry, col] of [[-7, -5, 8, 6.4, SAGE], [7, -5.4, 8.4, 6.6, SAGE], [0, -10, 9, 7.4, "#79cc7c"]]) { c.beginPath(); c.ellipse(x, y, rx, ry, 0, 0, TAU); shape(c, col, 2); }
+      c.fillStyle = "#9fe6a0"; c.beginPath(); c.ellipse(-2.6, -13, 3.6, 2, -0.3, 0, TAU); c.fill();
+      for (const [x, y] of [[-8, -6], [4, -8], [9, -4], [-1, -13]]) dot(c, x, y, r > 0.5 ? 1.7 : 1.2, r > 0.5 ? "#fbabc0" : "#f9e18a"); },
+    // wildflowers: thin stems with little pink, lilac, white and yellow blooms, nothing outlined
+    wild(c, r) { shd(c, 13, 0, 2.6);
+      const cols = ["#fbabc0", "#cca6fa", "#fdf5e1", "#f8d472", "#fbabc0", "#cca6fa"];
+      [[-9, 12], [-4, 16], [1, 13], [6, 17], [10, 11], [-1, 9]].forEach(([x, h], i) => { line(c, [[x * 0.7, 0], [x, -h]], "#6caa66", 1.3); daisy(c, x, -h, 2.5, cols[i], i % 2 ? "#f9e18a" : "#f49337", 5); });
+      for (const x of [-7, 3, 8]) { c.beginPath(); c.moveTo(x - 2, 0); c.quadraticCurveTo(x - 3, -5, x - 5, -8); c.quadraticCurveTo(x, -4, x + 2, 0); c.closePath(); shape(c, "#79cc7c", 1.1); } },
+    // a low grassy mound with a lighter top and a darker side, a few tufts on it
+    mound(c, r) { shd(c, 22, 0, 3.6);
+      c.beginPath(); c.moveTo(-21, 0); c.bezierCurveTo(-20, -12, -9, -17, 2, -17); c.bezierCurveTo(14, -17, 21, -9, 22, 0); c.closePath(); shape(c, "#a1de7d", 2);
+      c.fillStyle = "#80c567"; c.beginPath(); c.moveTo(6, -16.6); c.bezierCurveTo(16, -15, 21, -8, 22, 0); c.lineTo(9, 0); c.bezierCurveTo(11, -6, 10, -12, 6, -16.6); c.closePath(); c.fill();
+      c.fillStyle = "#c0ef98"; c.beginPath(); c.ellipse(-8, -12, 6, 2.6, -0.35, 0, TAU); c.fill();
+      for (const [x, y] of [[-12, -4], [-3, -8], [-6, -3]]) { line(c, [[x - 1.6, y], [x - 2.4, y - 5]], "#53b153", 1.4); line(c, [[x + 1, y], [x + 1.6, y - 6]], "#53b153", 1.4); }
+      if (r > 0.4) for (const [x, y, col] of [[-1, -5, "#fbabc0"], [3, -9, "#fdf5e1"], [-14, -7, "#f8d472"]]) daisy(c, x, y, 2, col, "#f49337", 5); },
+    // a few rails of fence, three posts
+    fence(c) { shd(c, 20, 0, 2.6);
+      box(c, -19, -15, 38, 3.4, 1.4, WOOD_L, 1.6); box(c, -19, -9, 38, 3.4, 1.4, WOOD_L, 1.6);
+      for (const x of [-17, 0, 17]) { box(c, x - 2.3, -19, 4.6, 19, 1.2, WOOD, 1.8); c.fillStyle = WOOD_D; c.fillRect(x + 0.2, -17, 1.8, 17); } },
+    // a cut stump with rings
+    stump(c) { shd(c, 11, 0, 2.4);
+      c.beginPath(); c.moveTo(-8, -13); c.quadraticCurveTo(-10, -4, -11, 0); c.lineTo(11, 0); c.quadraticCurveTo(10, -4, 8, -13); c.closePath(); shape(c, WOOD, 2);
+      c.fillStyle = WOOD_D; c.beginPath(); c.moveTo(3, -13); c.quadraticCurveTo(5, -5, 6, 0); c.lineTo(11, 0); c.quadraticCurveTo(10, -4, 8, -13); c.fill();
+      ovalLine(c, 0, -13, 8, 3, "#f6cb8a", 1.8); c.beginPath(); c.ellipse(0, -13, 4.6, 1.6, 0, 0, TAU); c.lineWidth = 0.9; c.strokeStyle = WOOD; c.stroke(); dot(c, 0, -13, 0.8, WOOD); },
     chili(c) { line(c, [[0, 0], [0, 10]], O, 1.2); for (const [x, y] of [[0, 2], [-1.6, 6], [1.6, 9]]) { c.beginPath(); c.ellipse(x, y, 1.9, 3.2, 0, 0, TAU); shape(c, RED, 1.1); } },
-    pot(c, col = "#c9774f") { shd(c, 9, 0, 2); c.beginPath(); c.moveTo(-6, -11); c.lineTo(6, -11); c.lineTo(4.6, 0); c.lineTo(-4.6, 0); c.closePath(); shape(c, col, 1.6); box(c, -7, -14, 14, 4, 1.6, col, 1.6); rib(c, [[-5, -8], [5, -8]], "#a85d3a", 1); },
+    pot(c, col = "#de7c4c") { shd(c, 9, 0, 2); c.beginPath(); c.moveTo(-6, -11); c.lineTo(6, -11); c.lineTo(4.6, 0); c.lineTo(-4.6, 0); c.closePath(); shape(c, col, 1.6); box(c, -7, -14, 14, 4, 1.6, col, 1.6); rib(c, [[-5, -8], [5, -8]], "#ca5f2e", 1); },
   };
   // the groups: each is a little vignette standing on its ground point. hw = half width, h = height (for the fit test)
   const put = (c, f, x, y, r, s = 1) => { c.save(); c.translate(x, y); if (s !== 1) c.scale(s, s); f(c, r); c.restore(); };
@@ -271,6 +298,11 @@ window.RANCH = (H) => {
     rocks: { big: { hw: 34, h: 26, draw(c, r) { put(c, A2.rocks, 0, 0, r, 1.2); put(c, A2.marigold, 22, 5, r, 0.8); put(c, A2.sage, -26, 3, r, 0.8); } }, small: { hw: 22, h: 20, draw(c, r) { put(c, A2.rocks, 0, 0, r); } } },
     marigolds: { big: { hw: 24, h: 22, draw(c, r) { put(c, A2.marigold, -12, 0, r); put(c, A2.marigold, 10, 4, r, 1.1); } }, small: { hw: 12, h: 20, draw(c, r) { put(c, A2.marigold, 0, 0, r); } } },
     sage: { big: { hw: 18, h: 18, draw(c, r) { put(c, A2.sage, -8, 0, r); put(c, A2.sage, 8, 3, r, 0.8); } }, small: { hw: 12, h: 18, draw(c, r) { put(c, A2.sage, 0, 0, r); } } },
+    mound: { big: { hw: 26, h: 20, draw(c, r) { put(c, A2.mound, -6, 0, r); put(c, A2.wild, 22, 5, r, 0.7); } }, small: { hw: 24, h: 19, draw(c, r) { put(c, A2.mound, 0, 0, r); } } },
+    scrub: { big: { hw: 22, h: 20, draw(c, r) { put(c, A2.scrub, -8, 0, r); put(c, A2.wild, 14, 5, r, 0.8); } }, small: { hw: 15, h: 18, draw(c, r) { put(c, A2.scrub, 0, 0, r); } } },
+    wild: { big: { hw: 24, h: 20, draw(c, r) { put(c, A2.wild, -9, 0, r); put(c, A2.wild, 10, 3, r, 0.85); put(c, A2.rocks, 22, 5, r, 0.35); } }, small: { hw: 14, h: 18, draw(c, r) { put(c, A2.wild, 0, 0, r); } } },
+    fence: { big: { hw: 34, h: 22, draw(c, r) { put(c, A2.fence, -18, 0, r); put(c, A2.fence, 18, 3, r); put(c, A2.wild, 40, 6, r, 0.7); } }, small: { hw: 22, h: 20, draw(c, r) { put(c, A2.fence, 0, 0, r); } } },
+    stump: { big: { hw: 24, h: 18, draw(c, r) { put(c, A2.stump, -8, 0, r); put(c, A2.sage, 12, 4, r, 0.8); } }, small: { hw: 12, h: 16, draw(c, r) { put(c, A2.stump, 0, 0, r); } } },
     bench: { big: { hw: 32, h: 28, draw(c, r) { put(c, A2.bench, 0, 0, r); put(c, A2.pot, -26, 4, r, 0.8); put(c, A2.barrel, 28, 3, r, 0.8); } }, small: { hw: 22, h: 22, draw(c, r) { put(c, A2.bench, 0, 0, r); } } },
   };
   // a "mini" of every group (60%), for the narrow blocks of the Busy ranch layout
@@ -279,7 +311,7 @@ window.RANCH = (H) => {
   // ---------- the ground: tonal zones, then the vignettes ----------
   const K = 1.12;   // everything stands a little larger than drawn, so it reads on a phone
   const ZONES = [
-    { kind: "prairie", col: "#cdcd8e" }, { kind: "sand", col: "#e3c48f" }, { kind: "sage", col: "#a3bf8e" }, { kind: "lush", col: "#bfd58f" }, { kind: "prairie", col: "#d3c88a" }, { kind: "sand", col: "#dfb985" },
+    { kind: "prairie", col: "#dada8e" }, { kind: "sand", col: "#f1cc8c" }, { kind: "sage", col: "#a1cb90" }, { kind: "lush", col: "#bbe28e" }, { kind: "prairie", col: "#e0d389" }, { kind: "sand", col: "#eec082" },
   ];
   function blob(ctx, cx, cy, rx, ry, rnd, col) {
     const n = 9, pts = [];
@@ -305,10 +337,10 @@ window.RANCH = (H) => {
       for (let i = 0; i < n; i++) {
         const a = rnd() * TAU, d = Math.sqrt(rnd()) * 0.78, x = cx + Math.cos(a) * rx * d, y = cy + Math.sin(a) * ry * d;
         if (y < BAND + 8 || isAnyRoad(x, y, 2)) continue;
-        if (z.kind === "sand") { if (rnd() < 0.5) oval(ctx, x, y, 2.2 + rnd() * 1.6, 1.3, ROCK_D); else line(ctx, [[x - 6, y], [x - 2, y - 2.4], [x + 2, y], [x + 6, y - 2.4]], "#efd6a6", 1.4); }
-        else if (z.kind === "prairie") { ctx.strokeStyle = "#b4a865"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 4, y - 7); ctx.moveTo(x, y); ctx.lineTo(x, y - 9); ctx.moveTo(x + 3, y); ctx.lineTo(x + 4.4, y - 6); ctx.stroke(); }
-        else if (z.kind === "sage") { oval(ctx, x, y, 4.4, 2.6, "#8fae8a"); oval(ctx, x - 1.2, y - 1.4, 2.4, 1.3, "#a9c6a2"); }
-        else if (rnd() < 0.5) daisy(ctx, x, y, 2.2, rnd() < 0.5 ? "#fff6df" : "#ffc93c", "#f08a2a", 5); else { ctx.strokeStyle = "#95b268"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 1, y - 5); ctx.moveTo(x + 1, y); ctx.lineTo(x + 3, y - 6); ctx.stroke(); }
+        if (z.kind === "sand") { if (rnd() < 0.5) oval(ctx, x, y, 2.2 + rnd() * 1.6, 1.3, ROCK_D); else line(ctx, [[x - 6, y], [x - 2, y - 2.4], [x + 2, y], [x + 6, y - 2.4]], "#fadca3", 1.4); }
+        else if (z.kind === "prairie") { ctx.strokeStyle = "#c5b666"; ctx.lineWidth = 1.6; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 4, y - 7); ctx.moveTo(x, y); ctx.lineTo(x, y - 9); ctx.moveTo(x + 3, y); ctx.lineTo(x + 4.4, y - 6); ctx.stroke(); }
+        else if (z.kind === "sage") { oval(ctx, x, y, 4.4, 2.6, "#8eb98e"); oval(ctx, x - 1.2, y - 1.4, 2.4, 1.3, "#a6cfa4"); }
+        else if (rnd() < 0.5) daisy(ctx, x, y, 2.2, rnd() < 0.5 ? "#fdf5e1" : "#f6c954", "#f49337", 5); else { ctx.strokeStyle = "#93c269"; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 3, y); ctx.lineTo(x - 1, y - 5); ctx.moveTo(x + 1, y); ctx.lineTo(x + 3, y - 6); ctx.stroke(); }
       }
     }
     for (let i = 0; i < (W * H) / 3600; i++) {
@@ -349,9 +381,41 @@ window.RANCH = (H) => {
         const sz = pass ? (t % 2 ? "mini" : "small") : "big", g = GROUPS[kind][sz]; if (fitsAt(g, x, y)) { place(kind, x, y, r, sz); break; }
       }
     }
+    // art round 3 (Busy ranch): a third, finer pass of little things in every gap the first two left (the narrow blocks), each
+    // kept clear of the roads and of what is already there. It uses its own dice, so the ranch above does not move.
+    {
+      let s3 = 91; const r3 = () => { s3 = (s3 * 16807) % 2147483647; return s3 / 2147483647; };
+      const TINY = ["mound", "wild", "scrub", "mound", "sage", "marigolds", "stump", "rocks", "fence", "barrelC", "wild", "scrub"];
+      const A3 = [];
+      for (let y = top + 22; y < H; y += 22) for (let x = 18; x < W; x += 24) A3.push([x + (r3() - 0.5) * 14, y + (r3() - 0.5) * 12, r3()]);
+      for (let i = A3.length - 1; i > 0; i--) { const j = Math.floor(r3() * (i + 1)); [A3[i], A3[j]] = [A3[j], A3[i]]; }
+      const tinyCap = { stump: 4, fence: 5, barrelC: 4 };
+      for (const [x, y, r] of A3) {
+        for (let t = 0; t < 3; t++) {
+          const kind = TINY[(Math.floor(r * 997) + t * 3) % TINY.length];
+          if ((tinyCap[kind] || 99) <= (counts[kind] || 0) || near(kind, x, y, 46)) continue;
+          const g = GROUPS[kind][t % 2 ? "mini" : "small"]; if (fitsAt(g, x, y)) { place(kind, x, y, r, t % 2 ? "mini" : "small"); break; }
+        }
+      }
+    }
     lastLots = lots;
     lots.sort((p, q) => p.y - q.y);
     for (const l of lots) { ctx.save(); ctx.translate(Math.round(l.x), Math.round(l.y)); ctx.scale(K, K); ctx.lineJoin = "round"; ctx.lineCap = "round"; l.g.draw(ctx, l.r); ctx.restore(); }
+    // art round 3: the trails that are not open yet are still meadow, so they get low ground detail of their own (tufts, little
+    // flowers, pebbles). The trail is drawn in over it (roads and footpaths are painted on top) when the lane opens; the detail
+    // stays a few pixels inside the future trail so nothing is left sticking out beside it.
+    {
+      let s4 = 417; const r4 = () => { s4 = (s4 * 16807) % 2147483647; return s4 / 2147483647; };
+      const n = Math.round(W * H / 520);
+      for (let i = 0; i < n; i++) {
+        const x = 6 + r4() * (W - 12), y = top + 6 + r4() * (H - top - 12), f = r4();
+        if (!isAnyRoad(x, y, -9)) continue;
+        if (f < 0.42) { ctx.strokeStyle = PAL.grassDot; ctx.lineWidth = 2; ctx.lineCap = "round"; ctx.beginPath(); ctx.moveTo(x - 4, y); ctx.lineTo(x - 5.4, y - 6); ctx.moveTo(x - 1, y); ctx.lineTo(x - 0.4, y - 8.4); ctx.moveTo(x + 2, y); ctx.lineTo(x + 4.4, y - 6.2); ctx.stroke(); }
+        else if (f < 0.66) daisy(ctx, x, y, 2.3, ["#fdf5e1", "#f6c954", "#fbabc0", "#cca6fa"][Math.floor(r4() * 4)], "#f49337", 5);
+        else if (f < 0.82) { oval(ctx, x, y, 3.4 + r4() * 2, 2, ROCK_D); oval(ctx, x - 0.8, y - 0.9, 1.8, 0.9, ROCK_L); }
+        else { oval(ctx, x, y, 5, 2.6, SAGE); oval(ctx, x - 1.2, y - 1.3, 2.6, 1.3, "#a6cfa4"); }
+      }
+    }
   }
   return { scenery, lots: () => lastLots.map((l) => [l.kind, Math.round(l.x), Math.round(l.y)]) };
 };

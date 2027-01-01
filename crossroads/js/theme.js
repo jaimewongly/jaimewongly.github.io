@@ -13,7 +13,7 @@ window.THEME = (() => {
   const O = "#7a4e32";
   const PAL = {
     // dry-grass ranch ground, a lighter, cooler packed-dirt trail (so golden and white coats stand out), a pale boardwalk edge
-    grass: "#b9c888", grassDot: "#a4b574", flower: "#f0a05e", flowerMid: "#ffe08a", walk: "#efdcae", centre: "#fff0c4",
+    grass: "#b8d588", grassDot: "#a4c476", flower: "#f7a765", flowerMid: "#fae098", walk: "#f9e2ab", centre: "#fcf0cb",
     road: "#ddd0b8", roadEdge: "#c9bb9f", dash: "#fff8e6", zebra: "#fff6df",
     cheek: "#ffb0c0", bubble: "#fffaf3", stop: "#ff8f8f", wait: "#ffd45e", star: "#ffd45e",
     cars: ["bay", "palomino", "appy", "paint"], bus: "bay",
@@ -60,7 +60,7 @@ window.THEME = (() => {
   // Richer coats and bold saddle blankets (teal, berry, cobalt, mustard) so each horse pops against the trail.
   const COATS = {
     bay: { body: "#b9592e", shade: "#8f3f22", mane: "#2a1a14", hoof: "#2a1a14", blanket: "#1f9aa8", hair: "#140c08", marks: "#fbf3e6" },
-    palomino: { body: "#e5b268", shade: "#c48d44", mane: "#fff3d6", hoof: "#8b6a4a", blanket: "#c2304f", hair: "#d9c08a" },
+    palomino: { body: "#dca048", shade: "#b87a32", mane: "#fff3d6", hoof: "#8b6a4a", blanket: "#c2304f", hair: "#d9c08a" },
     appy: { body: "#f1ece2", shade: "#d3cabb", mane: "#4a3a30", hoof: "#4a3a30", kind: "appy", blanket: "#2f63c8", hair: "#1f1510" },
     paint: { body: "#fffaf0", shade: "#d9cdb8", mane: "#2a1d18", hoof: "#8b6a4a", kind: "paint", blanket: "#e3a21a", hair: "#140c08" },
   };
@@ -202,28 +202,28 @@ window.THEME = (() => {
 
   // ---------- the sky, the mesas and the ranch gate along the top of the board ----------
   function skyBand(ctx, W) {
-    ctx.fillStyle = "#cfe6e8"; ctx.fillRect(0, 0, W, BAND);
-    ctx.fillStyle = "#e3f0e8"; ctx.fillRect(0, BAND - 20, W, 20);
-    ctx.beginPath(); ctx.arc(W * 0.8, BAND - 8, 15, 0, Math.PI * 2); shape(ctx, "#ffd76e", 2);
+    ctx.fillStyle = "#b2dcf0"; ctx.fillRect(0, 0, W, BAND);
+    ctx.fillStyle = "#d8eef2"; ctx.fillRect(0, BAND - 20, W, 20);
+    ctx.beginPath(); ctx.arc(W * 0.8, BAND - 8, 15, 0, Math.PI * 2); shape(ctx, "#f8d780", 2);
     ctx.beginPath(); ctx.moveTo(0, BAND); ctx.lineTo(0, BAND - 14); ctx.lineTo(W * 0.14, BAND - 20); ctx.lineTo(W * 0.3, BAND - 12); ctx.lineTo(W * 0.52, BAND - 22);
-    ctx.lineTo(W * 0.74, BAND - 13); ctx.lineTo(W * 0.92, BAND - 19); ctx.lineTo(W, BAND - 11); ctx.lineTo(W, BAND); ctx.closePath(); ctx.fillStyle = "#ebc9aa"; ctx.fill();
+    ctx.lineTo(W * 0.74, BAND - 13); ctx.lineTo(W * 0.92, BAND - 19); ctx.lineTo(W, BAND - 11); ctx.lineTo(W, BAND); ctx.closePath(); ctx.fillStyle = "#f6cda8"; ctx.fill();
     const mesa = (x0, w, h) => {
       const top = BAND - h;
       ctx.beginPath(); ctx.moveTo(x0, BAND); ctx.lineTo(x0 + w * 0.06, top + 10); ctx.lineTo(x0 + w * 0.14, top + 3); ctx.lineTo(x0 + w * 0.2, top); ctx.lineTo(x0 + w * 0.8, top);
       ctx.lineTo(x0 + w * 0.88, top + 6); ctx.lineTo(x0 + w * 0.95, top + 12); ctx.lineTo(x0 + w, BAND); ctx.closePath();
-      ctx.save(); shape(ctx, "#d98b63", 2.2); ctx.clip();
-      ctx.fillStyle = "#c4744f"; ctx.fillRect(x0 + w * 0.66, top, w, h);
-      ctx.strokeStyle = "#b5653f"; ctx.lineWidth = 1.5;
+      ctx.save(); shape(ctx, "#ec8f5f", 2.2); ctx.clip();
+      ctx.fillStyle = "#d9794c"; ctx.fillRect(x0 + w * 0.66, top, w, h);
+      ctx.strokeStyle = "#d16937"; ctx.lineWidth = 1.5;
       for (const f of [0.36, 0.62, 0.84]) { ctx.beginPath(); ctx.moveTo(x0, top + h * f); ctx.lineTo(x0 + w, top + h * f); ctx.stroke(); }
       ctx.restore();
     };
     mesa(W * 0.01, W * 0.3, 40); mesa(W * 0.62, W * 0.34, 46); mesa(W * 0.38, W * 0.13, 22);
-    ctx.fillStyle = "#e9d7ac"; ctx.fillRect(0, BAND - 3, W, 3);
+    ctx.fillStyle = "#f3deaa"; ctx.fillRect(0, BAND - 3, W, 3);
     ctx.strokeStyle = O; ctx.lineWidth = 2.4; ctx.beginPath(); ctx.moveTo(0, BAND); ctx.lineTo(W, BAND); ctx.stroke();
   }
   // the ranch gate over the top of an up-and-down trail: cx = the trail's centre, half = how far the posts stand out
   function gate(ctx, cx, half) {
-    const yb = BAND + 4, wood = "#b98a5a", woodD = "#94673c", woodL = "#d4a877";
+    const yb = BAND + 4, wood = "#cc935a", woodD = "#b37234", woodL = "#e4af75";
     for (const sx of [-1, 1]) {
       const px = cx + sx * half;
       box(ctx, px - 5, yb - 52, 10, 56, 2, wood, 2.2);
@@ -236,8 +236,8 @@ window.THEME = (() => {
     ctx.strokeStyle = "rgba(122,78,50,.35)"; ctx.lineWidth = 1;
     for (let k = -half; k < half; k += 22) { ctx.beginPath(); ctx.moveTo(cx + k, yb - 55); ctx.lineTo(cx + k + 9, yb - 55); ctx.stroke(); }
     line(ctx, [[cx - 17, yb - 47], [cx - 17, yb - 41]], O, 1.6); line(ctx, [[cx + 17, yb - 47], [cx + 17, yb - 41]], O, 1.6);
-    box(ctx, cx - 25, yb - 41, 50, 19, 4, "#fff1cf", 2);
-    ctx.fillStyle = "#c9463a"; ctx.font = "600 13px Fredoka, 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("RANCH", cx, yb - 31);
+    box(ctx, cx - 25, yb - 41, 50, 19, 4, "#fdf0d1", 2);
+    ctx.fillStyle = "#e14435"; ctx.font = "600 13px Fredoka, 'Trebuchet MS', sans-serif"; ctx.textAlign = "center"; ctx.textBaseline = "middle"; ctx.fillText("RANCH", cx, yb - 31);
   }
   // a few clouds drifting across the sky strip (called every frame, before the trails; a handful of paths)
   const CLOUDS = [[0.1, 9, 7, 1], [0.5, 14, 5.6, 0.8], [0.85, 21, 6.4, 0.9]];
@@ -249,7 +249,7 @@ window.THEME = (() => {
       ctx.moveTo(x - 20 * k, y + 8 * k); ctx.arc(x - 14 * k, y + 2 * k, 6.4 * k, Math.PI * 0.8, Math.PI * 1.55);
       ctx.arc(x - 2 * k, y - 3 * k, 9 * k, Math.PI * 1.1, Math.PI * 1.85); ctx.arc(x + 12 * k, y + 1 * k, 7 * k, Math.PI * 1.3, Math.PI * 0.35);
       ctx.lineTo(x - 20 * k, y + 8 * k); ctx.closePath();
-      shape(ctx, "#fffaf3", 1.8);
+      shape(ctx, "#fefaf4", 1.8);
     }
     ctx.restore();
   }
@@ -261,9 +261,9 @@ window.THEME = (() => {
 
   // the title plate ornament and the tab icon: a little cowboy hat
   const hatSvg = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 44 40"><g stroke="${O}" stroke-width="2.2" stroke-linejoin="round" stroke-linecap="round">` +
-    `<path d="M10 26 Q9 12 16 9 Q22 13 28 9 Q35 12 34 26Z" fill="#d9574a"/><path d="M10.6 22.4 Q22 25.6 33.4 22.4 L33.8 26 Q22 29 10.2 26Z" fill="#fff1cf" stroke-width="1.6"/>` +
-    `<path d="M3 27 Q2 22 8 24 Q22 31 36 24 Q42 22 41 27 Q41 33 22 33 Q3 33 3 27Z" fill="#e9b65e"/></g>` +
-    `<path d="M16 12.5 Q17 16 16.4 19" fill="none" stroke="#b8432f" stroke-width="1.5" stroke-linecap="round"/></svg>`;
+    `<path d="M10 26 Q9 12 16 9 Q22 13 28 9 Q35 12 34 26Z" fill="#f05444"/><path d="M10.6 22.4 Q22 25.6 33.4 22.4 L33.8 26 Q22 29 10.2 26Z" fill="#fdf0d1" stroke-width="1.6"/>` +
+    `<path d="M3 27 Q2 22 8 24 Q22 31 36 24 Q42 22 41 27 Q41 33 22 33 Q3 33 3 27Z" fill="#f7bf5f"/></g>` +
+    `<path d="M16 12.5 Q17 16 16.4 19" fill="none" stroke="#e0391d" stroke-width="1.5" stroke-linecap="round"/></svg>`;
   const ornament = () => `<span class="orn-car">${hatSvg}</span>`;
   const favicon = () => "data:image/svg+xml," + encodeURIComponent(hatSvg);
 
