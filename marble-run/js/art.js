@@ -12,7 +12,7 @@ window.MR_ART = (() => {
   const C = {
     board: "#563f68", boardLine: "#6a5080", wall: "#2f2140", wallLow: "#281b37",
     brass: "#ecc163", brassD: "#bf9440", brassL: "#f8e0a0",
-    red: "#e0566a", redD: "#bd3f53", rose: "#f4a7b3", cream: CREAM, caramel: "#f2b84b", caramelD: "#d4972d",
+    red: "#e0566a", redD: "#bd3f53", ruby: "#c9364f", rose: "#f4a7b3", cream: CREAM, caramel: "#f2b84b", caramelD: "#d4972d",
     glass: "#eef6f7", glassD: "#d6e8ea", wrap: "#f6e2c8", wrapD: "#d9b98f", socket: "#6a5078", socketLine: "#f7d2da",
   };
   const f1 = (n) => Math.round(n * 10) / 10;
@@ -85,8 +85,9 @@ window.MR_ART = (() => {
   // ---------------------------------------------------------------- little sweets
   const wrapped = (x, y, c, cd) => P(`M${x - 8} ${y}L${x - 15} ${y - 5}V${y + 5}Z`, c, 1.8) + P(`M${x + 8} ${y}L${x + 15} ${y - 5}V${y + 5}Z`, c, 1.8) +
     `<ellipse cx="${x}" cy="${y}" rx="9" ry="6.5" fill="${c}" stroke="${O}" stroke-width="2"/><path d="M${x + 2} ${y - 5}Q${x + 7} ${y} ${x + 3} ${y + 5}" stroke="${cd}" stroke-width="2.4" fill="none"/>`;
-  // a candy-cane bar: cream with cherry bands (purposeful stripes: it is a candy cane)
-  const cane = (d, w = 8) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 4.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${CREAM}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.red}" stroke-width="${w}" stroke-dasharray="5 6" stroke-linejoin="round"/>`;
+  // a plain brass rail held by small ruby clamps (2026-12-31: replaces the candy-cane rails; no stripes)
+  const clamp = ([x, y]) => `<rect x="${f1(x - 3.5)}" y="${f1(y - 7.5)}" width="7" height="15" rx="2.5" fill="${C.ruby}" stroke="${O}" stroke-width="1.8"/>` + `<circle cx="${f1(x)}" cy="${f1(y)}" r="1.5" fill="${C.brassL}"/>`;
+  const rail = (d, clamps = [], w = 8) => `<path d="${d}" fill="none" stroke="${O}" stroke-width="${w + 4.4}" stroke-linecap="round" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${C.brass}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` + clamps.map(clamp).join("");
   const stick = (d) => `<path d="${d}" stroke="${O}" stroke-width="6.4" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${CREAM}" stroke-width="3" stroke-linecap="round" fill="none"/>`;
   const leg = (d) => `<path d="${d}" stroke="${O}" stroke-width="6" stroke-linecap="round" fill="none"/><path d="${d}" stroke="${C.brassD}" stroke-width="2.6" stroke-linecap="round" fill="none"/>`;
   const collar = (x, y, vert) => (vert ? R(x - 11.5, y - 3.5, 23, 7, C.brassL, 2, 2) : R(x - 3.5, y - 11.5, 7, 23, C.brassL, 2, 2));
@@ -101,17 +102,17 @@ window.MR_ART = (() => {
       s += R(-40, -47, 80, 9, C.red, 4, 2.4) + [-28, -14, 0, 14, 28].map((x) => Ci(x, -42.5, 2, CREAM, 0)).join("");
       return { svg: s, route: [[0, -22], [0, 0], ...quad([0, 0], [0, PY], [10, PY], 4), [44, PY]] };
     },
-    // a candy-cane rail: the marble rolls along the top (left to right)
+    // a brass rail on legs: the marble rolls along the top (left to right)
     cane() {
       let s = leg("M-26 24V40M26 24V40") + R(-33, 38, 14, 6, C.brassL, 2, 1.8) + R(19, 38, 14, 6, C.brassL, 2, 1.8);
-      s += cane("M-46 19H40Q48 19 48 11Q48 4 42 4");
+      s += rail("M-46 19H40Q48 19 48 11Q48 4 42 4", [[-26, 19], [26, 19]]);
       return { svg: s, route: [[-44, PY], [46, PY]] };
     },
     // a hanging swirl lollipop the marbles brush past, then a sweet-wrapper funnel down (left in, down out)
     lolly() {
       let s = stick("M0 -46V-16");
       s += Ci(0, -17, 20, C.rose, 2.4) + `<path d="M0 -17m-4 0a4 4 0 1 1 4 4a9 9 0 1 1 -9 -9a13 13 0 1 1 13 13" fill="none" stroke="${CREAM}" stroke-width="4.4" stroke-linecap="round"/>` + Ci(0, -17, 20, "none", 2.4);
-      s += cane("M-46 19H-15", 8);
+      s += rail("M-46 19H-15", [[-32, 19]]);
       s += pipe("M0 32V48", C.brass, 16) + P("M-17 16H17L7 34H-7Z", C.wrap) + `<path d="M8 17H15L6 32H2Z" fill="${C.wrapD}"/>` + P("M-17 16H17L7 34H-7Z", "none") + L("M-10 22H10", C.wrapD, 1.4);
       return { svg: s, route: [[-44, PY], [-14, PY], [-4, 18], [0, 30], [0, 46]] };
     },
@@ -250,5 +251,5 @@ window.MR_ART = (() => {
     return `<svg viewBox="-36 -42 84 84">${PARTS.sorter("N", "E", "blue").svg}</svg>`;
   }
 
-  return { O, C, COLS, PY, MARBLES, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon };
+  return { O, C, COLS, PY, MARBLES, GLASS: Object.keys(GLASS), marble, jar, part, PARTS, HEAP, frame, socket, badge, bigJar, jarSlots, JAR_W, JAR_H, ledge, wrapped, star, sparkle, floorIcon, rail };
 })();

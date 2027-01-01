@@ -76,12 +76,13 @@
   // a part in its cell: the drawing and the marble's way through, in board units
   // the candy funnel: marbles from the left, right and/or top all drop out of the bottom
   const pipeS = (d, fill, w) => `<path d="${d}" fill="none" stroke="${A.O}" stroke-width="${w + 4.4}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linejoin="round"/>`;
-  const caneS = (d) => `<path d="${d}" fill="none" stroke="${A.O}" stroke-width="12.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${A.C.cream}" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${A.C.red}" stroke-width="8" stroke-dasharray="5 6"/>`;
+  // the brass rails with their small ruby clamps (no candy canes)
+  const caneS = (d, x) => A.rail(d, [[x, 19]]);
   function joinPart(ins, inn) {
     let s = "";
     if (ins.includes("N")) s += pipeS("M0 -48V16", A.C.brass, 15);
-    if (ins.includes("W")) s += caneS("M-46 19H-15");
-    if (ins.includes("E")) s += caneS("M46 19H15");
+    if (ins.includes("W")) s += caneS("M-46 19H-15", -32);
+    if (ins.includes("E")) s += caneS("M46 19H15", 32);
     s += pipeS("M0 32V48", A.C.brass, 16) + `<path d="M-19 14H19L8 34H-8Z" fill="${A.C.wrap}" stroke="${A.O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 15H17L7 32H3Z" fill="${A.C.wrapD}"/><path d="M-19 14H19L8 34H-8Z" fill="none" stroke="${A.O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-11 21H11" stroke="${A.C.wrapD}" stroke-width="1.4"/>`;
     const route = inn === "N" ? [[0, -46], [0, 30], [0, 46]] : inn === "E" ? [[44, A.PY], [14, A.PY], [4, 18], [0, 30], [0, 46]] : [[-44, A.PY], [-14, A.PY], [-4, 18], [0, 30], [0, 46]];
     return { svg: s, route };
