@@ -245,3 +245,12 @@ button { cursor: pointer; }
    snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
 .top .hs-strip { justify-content: center; gap: 4px 8px; }
 .top .hs-strip .hs-clock { margin-left: 0; }
+
+/* dragging a can (tap still works) */
+#board { touch-action: none; }
+#cans-left { pointer-events: auto; position: relative; touch-action: none; cursor: grab; user-select: none; -webkit-user-select: none; }
+.drag-ghost { position: fixed; left: 0; top: 0; z-index: 60; pointer-events: none; filter: drop-shadow(0 6px 5px rgba(0,0,0,.28)); will-change: transform; }
+body.dragging { cursor: grabbing; user-select: none; -webkit-user-select: none; }
+#board .drop rect { fill: rgba(255,250,243,.35); stroke: #3f8fcf; stroke-width: 3.5; }
+#board .drop-path { fill: none; stroke: #3f8fcf; stroke-width: 4; stroke-dasharray: 2 8; stroke-linecap: round; opacity: .8; }
+#cans-left::after { content: ""; position: absolute; inset: -8px -6px; }
