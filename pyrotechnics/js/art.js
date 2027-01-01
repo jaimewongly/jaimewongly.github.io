@@ -105,7 +105,7 @@ window.ART = (() => {
   function shrub(x, base) {   // a scalloped mound of five overlapping bumps (big middle, smaller each side), flat foot only at the ground
     const id = "shb" + (shrubN++), C = [[3, -4, 4.5], [8.5, -8, 6], [15, -11, 8.5], [22, -8, 6.5], [27.5, -4, 4.5]];
     const cs = (f) => C.map(([cx, cy, r]) => `<circle cx="${cx}" cy="${cy}" r="${r}" ${f}/>`).join("");
-    return `<g transform="translate(${x} ${base})"><clipPath id="${id}"><rect x="-4" y="-24" width="40" height="24"/></clipPath><g clip-path="url(#${id})">${cs('fill="#7a4e32" stroke="#7a4e32" stroke-width="4"')}${cs(`fill="${GREEND}"`)}<path d="M9.5 -12 A6 6 0 0 1 14.5 -17" fill="none" stroke="#6fae88" stroke-width="2" stroke-linecap="round"/></g><path d="M-1.5 0 H32" stroke="#7a4e32" stroke-width="2"/></g>`;
+    return `<g transform="translate(${x} ${base})"><clipPath id="${id}"><rect x="-4" y="-24" width="40" height="24"/></clipPath><g clip-path="url(#${id})">${cs('fill="#7a4e32" stroke="#7a4e32" stroke-width="4"')}${cs(`fill="${GREEND}"`)}</g><path d="M-1.5 0 H32" stroke="#7a4e32" stroke-width="2"/></g>`;
   }
   function townSvg() {   // the five real town buildings, recoloured, in the mock's 390x844 frame (transparent behind)
     let s = "";
