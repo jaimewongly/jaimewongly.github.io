@@ -484,9 +484,9 @@
   function layerTease() {
     const ps = B.fossilsLeft(board);
     const last = ps.find(lastPiece);
-    if (last) { const c = F.BY[F.PIECE[last].set]; findCard(c.id, c.name, "Last piece is in this layer!", true); SND.tease(0.1); return; }
+    if (last) { const c = F.BY[F.PIECE[last].set]; findCard(c.id, c.name, J ? "Last piece is in the cliff!" : "Last piece is in this layer!", true); SND.tease(0.1); return; }
     const first = ps.find((p) => F.PIECE[p] && !found[p] && F.BY[F.PIECE[p].set].pieces.every((q) => !found[q.id]));
-    if (first) { const c = F.BY[F.PIECE[first].set]; findCard(c.id, "A new creature", "is buried in this layer", false); }
+    if (first) { const c = F.BY[F.PIECE[first].set]; findCard(c.id, "A new creature", J ? "is buried in the cliff" : "is buried in this layer", false); }
   }
 
   let winQueue = [];
