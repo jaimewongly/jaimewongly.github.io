@@ -19,12 +19,34 @@
     s = isObj(s) ? s : {};
     return { diff: ["easy", "medium", "hard"].includes(s.diff) ? s.diff : "medium", bg: ["amber", "bone"].includes(s.bg) ? s.bg : "eras",
       sound: s.sound !== false, shake: s.shake !== false, best: isObj(s.best) ? s.best : {}, cur: isObj(s.cur) ? s.cur : {}, tips: Array.isArray(s.tips) ? s.tips : [],
-      taps: typeof s.taps === "number" ? s.taps : 0, helped: !!s.helped, freed: typeof s.freed === "number" ? s.freed : 0 };
+      taps: typeof s.taps === "number" ? s.taps : 0, helped: !!s.helped, freed: typeof s.freed === "number" ? s.freed : 0, j: isObj(s.j) ? s.j : {} };
   }
   let st = load();
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* full or private: play on */ } };
   let found = F.readFound();
   function saveFound() { try { localStorage.setItem(F.KEY, JSON.stringify({ found })); } catch (e) { /* ignore */ } }
+
+  // ---------- the test version (?juice=1, or "Try the new feel" in Settings; Jaime 2026-12-31) ----------
+  // An endless dig with a snappier feel: a fresh row of rock rises from below every few taps and the dig ends when the
+  // rock reaches the top; the era changes with depth; bolder rocks; a steeper points curve; a glow and points preview
+  // on the group you press; a Clean cliff jackpot. Its digs and bests live in st.j (cur, best, deep), so today's game
+  // and its saves are never touched. ?juice=1 turns it on, ?juice=0 off (both remembered); fossils found count in both.
+  st.j = Object.assign({ on: false, cur: {}, best: {}, deep: 0 }, st.j);
+  ["cur", "best"].forEach((k) => { if (!isObj(st.j[k])) st.j[k] = {}; });
+  if (typeof st.j.deep !== "number") st.j.deep = 0;
+  try { const q = new URLSearchParams(location.search).get("juice"); if (q === "1" || q === "0") { st.j.on = q === "1"; save(); } } catch (e) { /* no query */ }
+  const J = !!st.j.on;
+  if (J) { B.opts.curve = "big"; S.setJuice(true); document.body.classList.add("juice"); }
+  // animation beats (ms): the test version's are about half, and a tap while rock is still settling is kept and played
+  const T = J ? { crumble: 120, fall: 170, add: 180, chain: 110, rise: 190 } : { crumble: 230, fall: 330, add: 360, chain: 200, rise: 0 };
+  // the endless dig's tuning (a robot sim of 300 digs per difficulty, half biggest-group, half any-group taps: a dig
+  // lasts about 110 to 120 taps on Easy and Medium, about 100 on Hard, 3 or 4 minutes): a row rises every RISE taps,
+  // by rows risen so far in this dig (1.5 = two rows every three taps); with no move left a row rises at once. A fossil
+  // drops in after FOS_EVERY taps with none on the cliff; each new row holds a special SP_ROW of the time; an era is
+  // ZONE_M metres (rows) deep; a dig starts with START_ROWS rows of rock.
+  const ZONE_M = 12, FOS_EVERY = 5, SP_ROW = 0.3, START_ROWS = 5, CLEAN_BONUS = 2000;
+  const RISE = { easy: [[10, 3], [40, 2], [1e9, 1.5]], medium: [[15, 3], [1e9, 2]], hard: [[6, 3], [45, 2], [1e9, 1.5]] };
+  const riseEvery = () => { for (const [upto, n] of RISE[st.diff] || RISE.medium) if (dig.rows < upto) return n; return 2; };
 
   // ---------- eras: layer n of the dig -> its era ----------
   const PER = F.ERAS.reduce((n, e) => n + e.layers, 0);
@@ -34,6 +56,10 @@
     return { era: F.ERAS[0], i: 0, of: 1, n: 1, next: F.ERAS[1], cliff: 1 };
   }
 
+  // the test version's zones: era i starts i * ZONE_M metres down; zoneLayer(i) is its first layer number (so eraAt works)
+  const zoneLayer = (i) => F.ERAS.slice(0, i).reduce((n, e) => n + e.layers, 0);
+  const zoneAt = (d) => Math.max(0, Math.min(F.ERAS.length - 1, Math.floor(d / ZONE_M)));
+
   // the place behind the page: the era's own (the default, "eras"), or a fixed Amber or Bone wall from Settings
   const sceneId = () => (st.bg === "eras" ? eraAt(dig ? dig.layer : 0).era.id : st.bg);
   // the board's rocks, the cliff's hollow and the page colour follow the era
@@ -41,6 +67,12 @@
 
   // ---------- the dig in progress ----------
   let board = null, dig = null, busy = false, cursor = null, run = 0;
+  // the test version: settling (a tap's falls are playing; a new tap is kept in queued and the falls hurry to the end)
+  let settling = false, queued = null, hurryFn = null, hurrying = false;
+  const canTap = () => !busy || (J && settling);
+  function hwait(ms) { if (hurrying) return Promise.resolve(); return new Promise((ok) => { const done = () => { clearTimeout(t); if (hurryFn === done) hurryFn = null; ok(); }; const t = setTimeout(done, reduced() ? Math.min(ms, 40) : ms); hurryFn = done; }); }
+  function hurry() { hurrying = true; if (hurryFn) hurryFn(); }
+  const bwait = (ms) => (J ? hwait(ms) : wait(ms));
   const KINDS = { easy: 4, medium: 5, hard: 5 };
   function newLayer(layer, carry) {
     const ea = eraAt(layer);
@@ -51,9 +83,25 @@
     dig.layer = layer; dig.board = board; run = 0; showRun();
     persist();
   }
-  function startDig() { dig = { score: 0, layer: 0, board: null }; newLayer(0, []); }
-  function persist() { st.cur[st.diff] = { score: dig.score, layer: dig.layer, board: dig.board }; save(); }
+  function startDig() { if (J) { startRun(); return; } dig = { score: 0, layer: 0, board: null }; newLayer(0, []); }
+  function persist() { if (J) { st.j.cur[st.diff] = dig; save(); return; } st.cur[st.diff] = { score: dig.score, layer: dig.layer, board: dig.board }; save(); }
+  // the test version: a fresh endless dig, starting at era zone (default: the deepest reached)
+  function startRun(zone) {
+    const z = Math.max(0, Math.min(st.j.deep, zone != null ? zone : st.j.deep));
+    dig = { score: 0, layer: zoneLayer(z), board: null, depth: z * ZONE_M, rows: 0, acc: 0, sinceF: 0, finds: 0, zone: z, armed: true, tall: false };
+    board = B.make({ cols: COLS, rows: ROWS, kinds: KINDS[st.diff], diff: st.diff, fossils: [], layer: dig.layer });
+    for (let r = 0; r < ROWS - START_ROWS; r++) for (let c = 0; c < COLS; c++) board.g[r][c] = null;
+    const piece = F.pick(found, eraAt(dig.layer).era.id, Math.random, []); if (piece) B.drop(board, piece);
+    dig.board = board; run = 0; showRun(); persist();
+  }
   function restoreDig() {
+    if (J) {
+      const c = st.j.cur[st.diff];
+      if (c && c.board && Array.isArray(c.board.g) && c.board.g.length === ROWS && typeof c.depth === "number") {
+        try { dig = Object.assign({}, c, { board: B.restore(c.board) }); board = dig.board; run = 0; showRun(); return; } catch (e) { /* damaged: a fresh dig */ }
+      }
+      startRun(); return;
+    }
     const c = st.cur[st.diff];
     if (c && c.board && Array.isArray(c.board.g) && c.board.g.length === ROWS) {
       try { dig = { score: +c.score || 0, layer: +c.layer || 0, board: B.restore(c.board) }; board = dig.board; run = 0; showRun(); return; } catch (e) { /* damaged: a fresh dig */ }
@@ -102,7 +150,10 @@
     nearMarks();
   }
   function redrawCell(id) { const w = where(id), el = els.get(id); if (w && el) el.innerHTML = S.block(w[2]); }
-  function renderAll() { useEra(); boardEl.innerHTML = ""; els.clear(); placeAll(false); boardEl.appendChild(cursorEl); updateEra(); updateTray(); }
+  function renderAll() { useEra(); boardEl.innerHTML = ""; els.clear(); if (J) boardEl.appendChild(bedEl); placeAll(false); boardEl.appendChild(cursorEl); updateEra(); updateTray();
+    if (J) $("cliff").classList.toggle("tall", B.height(board) >= ROWS - 1); }
+  // the test version's bedrock line: dig the cliff down below it for the Clean cliff jackpot
+  const bedEl = document.createElement("i"); bedEl.className = "bedrock";
   // a new layer comes up into the cliff from below as you dig down, the bottom rows first
   function riseIn() {
     if (reduced()) return;
@@ -127,8 +178,15 @@
     const ea = eraAt(L != null ? L : dig.layer);
     $("eraName").textContent = ea.era.name;
     $("eraAgo").textContent = ea.era.ago;
-    $("eraLayer").textContent = `Layer ${ea.n} of ${ea.of}` + (ea.next ? ` · next: ${ea.next.name}` : " · the bottom of the cliff");
+    if (J) { const nx = F.ERAS[ea.i + 1]; $("eraLayer").textContent = `${dig.depth} m deep` + (nx ? ` · ${nx.name} at ${(ea.i + 1) * ZONE_M} m` : " · the deepest rock"); rowChip(); }
+    else $("eraLayer").textContent = `Layer ${ea.n} of ${ea.of}` + (ea.next ? ` · next: ${ea.next.name}` : " · the bottom of the cliff");
     if (!scoreAnim) $("score").textContent = dig.score.toLocaleString();
+  }
+  // the test version: the chip under the cliff counting down to the next row
+  function rowChip() {
+    const el = $("rowChip"); if (!el || !J || !dig) return;
+    const n = Math.max(1, Math.ceil((1 - dig.acc) * riseEvery() - 1e-6));
+    el.hidden = false; $("rowN").textContent = n === 1 ? "next tap" : `in ${n} taps`;
   }
 
   // ---------- the fossil book ----------
@@ -223,20 +281,45 @@
   }
   function lightGroup(rc) {
     els.forEach((el) => el.classList.remove("hot"));
+    if (J) groupPreview(null);
     if (!rc) return [];
     const g = B.groupAt(board, rc[0], rc[1]);
     g.forEach(([r, c]) => { const x = board.g[r][c], el = x && els.get(x.id); if (el) el.classList.add("hot"); });
     if (board.g[rc[0]][rc[1]] && board.g[rc[0]][rc[1]].sp === "thunder") for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const x = board.g[rc[0] + dr] && board.g[rc[0] + dr][rc[1] + dc]; if (x && x.sp !== "fossil") { const el = els.get(x.id); if (el) el.classList.add("hot"); } }
+    if (J) groupPreview(rc, g);
     return g;
   }
+  // the test version: a glowing outline round the whole group you press (or hover), and a small preview of its points
+  let outEl = null, prevEl = null;
+  function groupPreview(rc, g) {
+    if (outEl) { outEl.remove(); outEl = null; } if (prevEl) { prevEl.remove(); prevEl = null; }
+    if (!rc) return;
+    const x0 = board.g[rc[0]][rc[1]]; if (!x0) return;
+    let cells = g;
+    if (x0.sp === "thunder") { cells = [[rc[0], rc[1]]]; for (let dr = -1; dr <= 1; dr++) for (let dc = -1; dc <= 1; dc++) { const r = rc[0] + dr, c = rc[1] + dc, y = (dr || dc) && board.g[r] && board.g[r][c]; if (y && y.sp !== "fossil") cells.push([r, c]); } }
+    if (!cells.length) return;
+    const has = new Set(cells.map(([r, c]) => r * 64 + c)); let d = "";
+    cells.forEach(([r, c]) => { const X = c * cell, Y = r * cell, E = cell;
+      if (!has.has((r - 1) * 64 + c)) d += `M${X} ${Y}h${E}`; if (!has.has((r + 1) * 64 + c)) d += `M${X} ${Y + E}h${E}`;
+      if (c === 0 || !has.has(r * 64 + c - 1)) d += `M${X} ${Y}v${E}`; if (c === COLS - 1 || !has.has(r * 64 + c + 1)) d += `M${X + E} ${Y}v${E}`; });
+    const W = COLS * cell, H = ROWS * cell, wrap = document.createElement("div");
+    wrap.innerHTML = `<svg class="gout" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}"><path d="${d}" fill="none" stroke="#7a4e32" stroke-width="7" stroke-linecap="round"/><path d="${d}" fill="none" stroke="#fff1c8" stroke-width="3.4" stroke-linecap="round"/></svg>`;
+    outEl = wrap.firstChild; fx.appendChild(outEl);
+    const gold = cells.some(([r, c]) => board.g[r][c] && board.g[r][c].sp === "gold"), n = cells.length, pts = B.points(n) * (gold ? 3 : 1);
+    const top = Math.min(...cells.map(([r]) => r)), tc = cells.filter(([r]) => r === top).map(([, c]) => c), mc = tc.reduce((a, b) => a + b, 0) / tc.length;
+    prevEl = document.createElement("div"); prevEl.className = "gprev" + (top === 0 ? " in" : "");
+    prevEl.innerHTML = `${n} blocks · <b>${pts.toLocaleString()}</b>`;
+    prevEl.style.left = Math.max(62, Math.min(W - 46, cx(mc))) + "px"; prevEl.style.top = (8 + top * cell - 3) + "px";
+    fx.appendChild(prevEl);
+  }
   boardEl.addEventListener("pointerdown", (e) => {
-    if (busy || !e.isPrimary) return;
+    if (!canTap() || !e.isPrimary) return;
     const rc = cellAt(e); if (!rc) return;
     down = { rc, id: e.pointerId }; clearHint();
     lightGroup(rc);
   });
   boardEl.addEventListener("pointermove", (e) => {
-    if (busy) return;
+    if (!canTap()) return;
     if (down && e.pointerId === down.id) { const rc = cellAt(e); if (!rc || rc[0] !== down.rc[0] || rc[1] !== down.rc[1]) { down = null; lightGroup(null); } return; }
     if (e.pointerType === "mouse") lightGroup(cellAt(e));
   });
@@ -250,7 +333,7 @@
     play(rc[0], rc[1]);
   });
   boardEl.addEventListener("keydown", (e) => {
-    if (busy) return;
+    if (!canTap()) return;
     const mv = { ArrowUp: [-1, 0], ArrowDown: [1, 0], ArrowLeft: [0, -1], ArrowRight: [0, 1] }[e.key];
     if (mv) { e.preventDefault(); cursor = cursor || [ROWS - 1, 0]; cursor = [Math.max(0, Math.min(ROWS - 1, cursor[0] + mv[0])), Math.max(0, Math.min(COLS - 1, cursor[1] + mv[1]))]; showCursor(); lightGroup(cursor); }
     else if ((e.key === "Enter" || e.key === " ") && cursor) { e.preventDefault(); play(cursor[0], cursor[1]); }
@@ -278,7 +361,7 @@
     const p = document.createElement("div"); p.className = "pts" + (gold ? " gold" : "") + (best ? " best" : "");
     p.innerHTML = (best ? `<i class="star">${GLINT}</i>` : "") + "+" + n.toLocaleString() + (runN ? ` <small>· run x${runN}</small>` : "");
     p.style.left = cx(c) + "px"; p.style.top = cy(r) + "px"; fx.appendChild(p);
-    const s1 = n >= 500 ? 1.25 : n >= 150 ? 1.1 : 1;
+    const s1 = J ? (n >= 3000 ? 1.5 : n >= 1000 ? 1.3 : n >= 300 ? 1.12 : 1) : n >= 500 ? 1.25 : n >= 150 ? 1.1 : 1;
     p.animate([{ transform: "translate(-50%,-50%) scale(.6)", opacity: 0 }, { transform: `translate(-50%,-120%) scale(${s1})`, opacity: 1, offset: 0.2 }, { transform: `translate(-50%,-190%) scale(${s1})`, opacity: 1, offset: 0.78 }, { transform: `translate(-50%,-200%) scale(${s1 * 1.12})`, opacity: 1, offset: 0.86 }, { transform: `translate(-50%,-200%) scale(0)`, opacity: 1 }], { duration: reduced() ? 300 : 900, easing: "ease-out" }).onfinish = () => p.remove();
   }
   // a freed fossil flies from the bottom of the cliff up to the book button, which gives a little pop
@@ -401,20 +484,21 @@
   function layerTease() {
     const ps = B.fossilsLeft(board);
     const last = ps.find(lastPiece);
-    if (last) { const c = F.BY[F.PIECE[last].set]; findCard(c.id, c.name, "Last piece is in this layer!", true); SND.tease(0.1); return; }
+    if (last) { const c = F.BY[F.PIECE[last].set]; findCard(c.id, c.name, J ? "Last piece is in the cliff!" : "Last piece is in this layer!", true); SND.tease(0.1); return; }
     const first = ps.find((p) => F.PIECE[p] && !found[p] && F.BY[F.PIECE[p].set].pieces.every((q) => !found[q.id]));
-    if (first) { const c = F.BY[F.PIECE[first].set]; findCard(c.id, "A new creature", "is buried in this layer", false); }
+    if (first) { const c = F.BY[F.PIECE[first].set]; findCard(c.id, "A new creature", J ? "is buried in the cliff" : "is buried in this layer", false); }
   }
 
   let winQueue = [];
   async function play(r, c) {
-    if (busy) return;
+    if (busy) { if (J && settling) { queued = [r, c]; hurry(); } return; }
     const x = board.g[r][c]; if (!x) return;
     lightGroup(null);
     const top = bestGroup(), topN = top ? top.g.length : 0;
     const res = B.tap(board, r, c);
     if (!res) { const el = els.get(x.id); if (el) { el.classList.remove("wiggle"); void el.offsetWidth; el.classList.add("wiggle"); } SND.nope(); return; }
     busy = true; dropTip(); clearHint();
+    if (J) { settling = true; hurrying = false; queued = null; }
     st.taps++;
     // the dig run
     const w0 = res.steps[0].cells.length, bigTap = w0 >= RUN_AT || res.chain > 1;
@@ -436,14 +520,16 @@
     pointsPop(r, c, res.points + runBonus, res.specials.includes("gold"), best, runBonus ? run : 0);
     if (best) burst(r, c, 6, cell * 1.4);
     const crystalKinds = res.specials.includes("crystal") ? new Set(res.steps[0].cells.map((q) => q.k).filter((k) => k >= 0)).size : 0;
-    if (RUN_WORDS[run]) word(RUN_WORDS[run], run >= 7); else if (crystalKinds >= 2) word("Crystal crumble!", crystalKinds >= 3); else if (w0 >= 12 && res.chain === 1) word("Huge haul!", true);
+    if (RUN_WORDS[run]) word(RUN_WORDS[run], run >= 7); else if (crystalKinds >= 2) word("Crystal crumble!", crystalKinds >= 3); else if (J && w0 >= 16) word("Colossal!", true); else if (w0 >= (J ? 10 : 12) && res.chain === 1) word("Huge haul!", true);
+    // the test version: a bigger flourish for the biggest groups
+    if (J && B.isRock(x) && w0 >= 10) { ring(r, c, "big"); burst(r, c, w0 >= 16 ? 14 : 10, cell * (w0 >= 16 ? 2.4 : 1.8)); if (w0 >= 16) shake(5); }
     if (crystalKinds >= 2) { const cr = res.steps[0].cells.find((q) => q.sp === "crystal"); if (cr) { ring(cr.r, cr.c, "crystal"); burst(cr.r, cr.c, 6, cell * 1.6); } }
     if (w0 >= 10 || x.sp === "thunder") shake(w0 >= 14 ? 4 : 3);
     for (const step of res.steps) {
       if (step.kind === "crumble") {
         if (step.wave > 0) {
           // the next wave of a chain reaction: a beat, a ring from each special that went off, a rumble a step higher
-          await wait(200);
+          await bwait(T.chain);
           // one ring per wave, from the middle of the specials that went off
           if (step.from && step.from.length) { const fr = step.from, mr = fr.reduce((n, q) => n + q.r, 0) / fr.length, mc = fr.reduce((n, q) => n + q.c, 0) / fr.length; ring(mr, mc, fr.some((q) => q.sp === "thunder") ? "thunder" : "fault"); }
           SND.chain(step.wave); SND.crumble(step.cells.length, Math.min(12, lift + step.wave * 2));
@@ -453,24 +539,34 @@
         }
         crumbs(step.cells, step.wave > 0 || w0 >= 10);
         step.cells.forEach((q) => { const el = els.get(q.id); if (el) { el.classList.add("gone"); el.style.transform = pos(q.r, q.c) + " scale(.3)"; } });
-        await wait(230);
+        await bwait(T.crumble);
         step.cells.forEach((q) => { const el = els.get(q.id); if (el) { el.remove(); els.delete(q.id); } });
       } else if (step.kind === "tick") { step.ids.forEach(redrawCell); }
       else if (step.kind === "set") { step.cells.forEach((q) => redrawCell(q.id)); SND.setStone(); }
       else if (step.kind === "fall" || step.kind === "shift") {
         step.moves.forEach((m) => { const el = els.get(m.id); if (el) { el.classList.add("drop"); el.style.transform = pos(m.r, m.c); } });
-        await wait(330);
+        await bwait(T.fall);
         step.moves.forEach((m) => { const el = els.get(m.id); if (el) el.classList.remove("drop"); });
       } else if (step.kind === "free") {
         if (res.freed.length >= 2 && step === res.steps.find((s) => s.kind === "free")) { word(res.freed.length === 2 ? "Double find!" : "Triple find!", true); shake(3); }
         await Promise.all(step.cells.map((q, i) => wait(i * 260).then(() => freePiece(q))));
       } else if (step.kind === "add") {
         step.cells.forEach((q) => { const el = makeEl(q.cell); el.style.transition = "none"; el.style.transform = pos(-2, q.c); void el.offsetWidth; el.style.transition = ""; el.classList.add("drop"); el.style.transform = pos(q.r, q.c); });
-        await wait(360);
+        await bwait(T.add);
       }
     }
     placeAll(true);
     updateEra(); persist();
+    if (J) {
+      settling = false; hurrying = false;
+      if (winQueue.length) { busy = false; await showWin(winQueue.shift()); busy = true; queued = null; }
+      await afterTap();
+      if (dig.over) return;
+      busy = false;
+      const q = queued; queued = null;
+      if (q) play(q[0], q[1]);
+      return;
+    }
     busy = false;
     if (winQueue.length) { const id = winQueue.shift(); await showWin(id); }
     if (!B.hasMove(board)) { await endLayer(); return; }
@@ -489,6 +585,7 @@
       else if (s.of - s.got === 1) { findCard(p.set, s.c.name, "1 piece left!", true); SND.tease(0.25); }
       else findCard(p.set, s.c.name, `${s.got} of ${s.of} pieces`, false);
     } else { dig.score += 250; findCard(p.set, "A spare piece", "+250 for the museum", false); }   // everything found already
+    if (J) dig.finds = (dig.finds || 0) + 1;
     st.freed++; save();
     updateTray();
     const bk = $("bookBtn"); bk.classList.remove("fresh"); void bk.offsetWidth; bk.classList.add("fresh");
@@ -503,7 +600,7 @@
   // the dig down to a new era: the whole place scrolls up past a band of the rock between and the next era's place
   // rises from below (the cliff stays put, like a lift going down). After the Permian it runs the other way, a quick
   // ride back up through every era to a fresh cliff at the top.
-  async function travel(toId, up) {
+  async function travel(toId, up, L) {
     const W = window.innerWidth, H = window.innerHeight, sc = $("scene"), from = sceneKey.split(",")[0];
     if (reduced() || st.bg !== "eras") { drawScene(st.bg === "eras" ? toId : null); return; }
     rolling = true;
@@ -517,7 +614,7 @@
     SND.descend && SND.descend(up);
     // the cliff fades while the places go by; halfway down, the sign and the cliff's hollow turn to the new era
     $("cliff").classList.add("riding");
-    const half = setTimeout(() => { updateEra(dig.layer + 1); useEra(dig.layer + 1); }, up ? 650 : 520);
+    const half = setTimeout(() => { updateEra(L != null ? L : dig.layer + 1); useEra(L != null ? L : dig.layer + 1); }, up ? 650 : 520);
     skipNow = () => { a.finish(); };
     await a.finished.catch(() => {});
     clearTimeout(half); skipNow = null;
@@ -551,6 +648,110 @@
     busy = false;
     maybeTip(); showHint(); layerTease();
   }
+
+  // ---------- the test version's endless dig ----------
+  // after each tap: the Clean cliff jackpot, a fossil dropping in now and then, and the rising rows
+  async function afterTap() {
+    settling = true;
+    const h = B.height(board);
+    if (h <= 2 && dig.armed) { dig.armed = false; settling = false; await cleanCliff(); settling = true; }
+    else if (h > 4) dig.armed = true;
+    dig.sinceF = (dig.sinceF || 0) + 1;
+    if (dig.sinceF >= FOS_EVERY && !B.fossilsLeft(board).length) {
+      const piece = F.pick(found, eraAt(dig.layer).era.id, Math.random, []), d = piece && B.drop(board, piece);
+      if (d) { dig.sinceF = 0; dropIn(d); layerTease(); await hwait(T.add); }
+    }
+    dig.acc += 1 / riseEvery();
+    let go = dig.acc >= 1 - 1e-6; if (go) dig.acc = Math.max(0, dig.acc - 1);
+    for (let i = 0; i < 12 && (go || !B.hasMove(board)); i++) { go = false; if (!(await riseRow())) { settling = false; return; } }
+    settling = false; hurrying = false;
+    placeAll(true); updateEra(); persist();
+    $("cliff").classList.toggle("tall", B.height(board) >= ROWS - 1);
+  }
+  function dropIn(d) {
+    const el = makeEl(d.cell); el.style.transition = "none"; el.style.transform = pos(-2, d.c); void el.offsetWidth; el.style.transition = "";
+    el.classList.add("drop"); el.style.transform = pos(d.r, d.c); setTimeout(() => el.classList.remove("drop"), 400);
+  }
+  // a fresh row of rock rises at the bottom and pushes the cliff up; false: the cliff caved in
+  async function riseRow() {
+    const res = B.rise(board, Math.random, { special: SP_ROW });
+    if (res.over) { await caveIn(); return false; }
+    dig.rows++; dig.depth++;
+    res.moves.forEach((m) => { const el = els.get(m.id); if (el) { el.classList.add("lift"); el.style.transform = pos(m.r, m.c); } });
+    res.add.forEach((q) => { const el = makeEl(q.cell); el.style.transition = "none"; el.style.transform = pos(ROWS, q.c); void el.offsetWidth; el.style.transition = ""; el.classList.add("lift"); el.style.transform = pos(q.r, q.c); });
+    SND.drop && SND.drop();
+    await hwait(T.rise);
+    els.forEach((el) => el.classList.remove("lift"));
+    const tall = B.height(board) >= ROWS - 1; $("cliff").classList.toggle("tall", tall);
+    if (tall && !dig.tall) word("Near the top!");
+    dig.tall = tall;
+    const zi = zoneAt(dig.depth);
+    if (zi > eraAt(dig.layer).i) await newStratum(zi);
+    updateEra();
+    return true;
+  }
+  // deep enough for the next era: the place scrolls by to the new one and the rocks turn to its own
+  async function newStratum(zi) {
+    settling = false;
+    const e = F.ERAS[zi], fresh = zi > st.j.deep;
+    dig.layer = zoneLayer(zi); if (fresh) st.j.deep = zi; persist();
+    $("lcTitle").textContent = `Down to the ${e.name}`; $("lcLine").textContent = e.ago;
+    $("lcBonus").textContent = fresh ? "A new place to start a dig" : "";
+    $("layerCard").hidden = false; $("layerCard").classList.remove("perfect"); SND.layer();
+    skipAt = performance.now();
+    if (st.bg === "eras") { await swait(500); await travel(e.id, false, dig.layer); } else { useEra(); drawScene(); await swait(1300); }
+    skipNow = null; $("layerCard").hidden = true;
+    renderAll();
+    settling = true;
+  }
+  // the Clean cliff jackpot: the whole cliff dug down to the bedrock line. One build: glints run round the rim, the
+  // card pops and the bonus counts up, a hold, then on (a tap skips)
+  async function cleanCliff() {
+    const cl = $("cliff"), lc = $("layerCard"), was = dig.score;
+    skipAt = performance.now();
+    cl.classList.add("clean"); SND.perfect(0.1);
+    if (!reduced()) { const b = cl.getBoundingClientRect(), P = 16, len = 2 * (b.width + b.height);
+      for (let i = 0; i < P; i++) setTimeout(() => { let d = (i / P) * len, x, y;
+        if (d < b.width) { x = b.left + d; y = b.top; } else if ((d -= b.width) < b.height) { x = b.right; y = b.top + d; } else if ((d -= b.height) < b.width) { x = b.right - d; y = b.bottom; } else { x = b.left; y = b.bottom - (d - b.width); }
+        glint(x, y, 26, 800, document.body); }, i * 40); }
+    await swait(700);
+    $("lcTitle").textContent = "Clean cliff!"; $("lcLine").textContent = "Down to the bedrock line"; $("lcBonus").textContent = "Jackpot +0";
+    lc.hidden = false; lc.classList.add("perfect"); SND.layer();
+    dig.score += CLEAN_BONUS; countScore(was, dig.score); persist();
+    const t0 = performance.now(), ms = reduced() ? 1 : 900;
+    const step = (t) => { if (lc.hidden) return; const q = Math.min(1, (t - t0) / ms); $("lcBonus").textContent = `Jackpot +${Math.round(CLEAN_BONUS * (1 - Math.pow(1 - q, 3))).toLocaleString()}`; if (q < 1) requestAnimationFrame(step); };
+    requestAnimationFrame(step);
+    if (!reduced()) { const r = lc.getBoundingClientRect(); for (let i = 0; i < 10; i++) setTimeout(() => glint(r.left + Math.random() * r.width, r.top + Math.random() * r.height, 26, 900, document.body), 200 + i * 90); }
+    await swait(2000);
+    skipNow = null; lc.hidden = true; lc.classList.remove("perfect"); cl.classList.remove("clean");
+  }
+  // the rock reached the top: the cliff caves in, and a calm card with the dig's depth, finds and score
+  async function caveIn() {
+    busy = true; settling = false; queued = null; dig.over = true;
+    const best = st.j.best[st.diff] || 0, isBest = dig.score > best; if (isBest) st.j.best[st.diff] = dig.score;
+    st.j.cur[st.diff] = null; save();
+    shake(5); SND.crumble(18, 0); $("rowChip").hidden = true; $("run").hidden = true;
+    const all = [...els.values()]; all.forEach((el, i) => setTimeout(() => el.classList.add("gone"), reduced() ? 0 : i * 10));
+    await wait(reduced() ? 40 : 800);
+    const e = eraAt(dig.layer).era, n = dig.finds || 0;
+    $("endDepth").textContent = `You dug down ${dig.depth} m, into the ${e.name}.`;
+    $("endFinds").textContent = n ? `${n} fossil piece${n === 1 ? "" : "s"} found` : "No fossils freed this time";
+    $("endScore").textContent = `Score ${dig.score.toLocaleString()}` + (isBest && best ? " · a new best!" : best ? ` · best ${best.toLocaleString()}` : "");
+    paintZones(st.j.deep);
+    $("end").hidden = false;
+    $("againBtn").focus();
+  }
+  let zonePick = 0;
+  function paintZones(sel) {
+    zonePick = sel;
+    const zs = F.ERAS.slice(0, st.j.deep + 1);
+    $("zoneWrap").hidden = zs.length < 2; $("zoneNote").hidden = zs.length >= 2;
+    $("zones").innerHTML = zs.map((e, i) => `<button class="zone" type="button" role="radio" data-z="${i}" aria-checked="${i === sel}">${esc(e.name)}</button>`).join("");
+  }
+  $("zones").addEventListener("click", (e) => { const b = e.target.closest("[data-z]"); if (b) { paintZones(+b.dataset.z); SND.pick(); } });
+  $("againBtn").addEventListener("click", () => {
+    $("end").hidden = true; startRun(zonePick); drawScene(); renderAll(); fit(); riseIn(); busy = false; setTimeout(layerTease, 500);
+  });
 
   // ---------- the win: a finished skeleton ----------
   let cardAt = 0, winSet = null;
@@ -603,7 +804,14 @@
   $("helpBtn").addEventListener("click", openHelp);
   $("help").addEventListener("click", () => $("help").close());
   $("info").addEventListener("click", () => $("info").close());
-  $("setBtn").addEventListener("click", () => { $("optSound").checked = st.sound; $("optShake").checked = st.shake; paintMarks(); $("settings").showModal(); });
+  $("setBtn").addEventListener("click", () => { $("optSound").checked = st.sound; $("optShake").checked = st.shake; paintMarks(); $("juiceBtn").setAttribute("aria-checked", String(J)); $("settings").showModal(); });
+  // the test version's switch: remembered, and the page reloads into the other feel (each keeps its own dig)
+  $("juiceBtn").addEventListener("click", () => {
+    if (busy && !settling) return;
+    if (dig && !dig.over) persist(); st.j.on = !J; save();
+    try { const u = new URL(location.href); u.searchParams.set("juice", st.j.on ? "1" : "0"); location.replace(u.href); } catch (e) { location.reload(); }
+  });
+  if (J) $("juiceNote").hidden = false;
   // colour-blind marks: the one arcade-wide switch (cozy.colour-marks), off by default
   function paintMarks() { $("marksBtn").setAttribute("aria-checked", String(S.marks())); }
   $("marksBtn").addEventListener("click", () => { S.setMarks(!S.marks()); paintMarks(); if (!busy) renderAll(); SND.pick(); });
@@ -636,12 +844,17 @@
   // ---------- test hooks (the smoke robot; also work on the live site) ----------
   window.__strata = {
     demoWin(id) { const pick = id || (F.live()[0] || {}).id; if ($("help").open) $("help").close(); return showWin(pick).then(() => 1), 1; },
-    state: () => ({ diff: st.diff, layer: dig.layer, score: dig.score, left: B.left(board), moves: B.hasMove(board), fossils: B.fossilsLeft(board), found: Object.keys(found).length }),
+    state: () => ({ diff: st.diff, layer: dig.layer, score: dig.score, left: B.left(board), moves: B.hasMove(board), fossils: B.fossilsLeft(board), found: Object.keys(found).length, juice: J, depth: dig.depth, rows: dig.rows, height: B.height(board) }),
+    // the test version: show a group's glow and preview, the Clean cliff moment, the cave-in card (for reviews)
+    preview(r, c) { if (r == null) { lightGroup(null); return 0; } lightGroup([r, c]); return B.groupAt(board, r, c).length; },
+    clean() { if (!J || busy) return 0; busy = true; return cleanCliff().then(() => { busy = false; return 1; }); },
+    cave() { if (!J || busy) return 0; return caveIn().then(() => 1); },
     tap: (r, c) => play(r, c),
     async taps(n) { for (let i = 0; i < n; i++) { while (busy) await wait(50); const g = bestGroup(); if (!g) break; await play(g.r, g.c); } while (busy) await wait(50); return 1; },
     bg(id) { st.bg = id === "cave" ? "eras" : id; save(); paintSeg(); drawScene(); return 1; },
     // jump the dig to the first layer of an era (an era id, or a layer number), for reviews and tests
-    era(id) { let L = typeof id === "number" ? id : 0; if (typeof id === "string") { for (const e of F.ERAS) { if (e.id === id) break; L += e.layers; } } dig.layer = L - 1; newLayer(L, []); renderAll(); fit(); drawScene(); clearHint(); return eraAt(L).era.id; },
+    era(id) { if (J) { const i = typeof id === "number" ? id : Math.max(0, F.ERAS.findIndex((e) => e.id === id)); st.j.deep = Math.max(st.j.deep, i); startRun(i); renderAll(); fit(); drawScene(); return F.ERAS[i].id; }
+      let L = typeof id === "number" ? id : 0; if (typeof id === "string") { for (const e of F.ERAS) { if (e.id === id) break; L += e.layers; } } dig.layer = L - 1; newLayer(L, []); renderAll(); fit(); drawScene(); clearHint(); return eraAt(L).era.id; },
     marks(on) { S.setMarks(on); paintMarks(); renderAll(); return 1; },
     skipping: () => !!skipNow,
     group: (r, c) => B.groupAt(board, r, c).length,

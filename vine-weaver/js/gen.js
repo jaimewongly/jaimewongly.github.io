@@ -151,9 +151,9 @@
   //   a peg with only just enough open slats left uses them all;
   // - a knot turns: it uses one slat across and one up-down, so when one of a pair is out the other is in;
   // - a slat that would close a ring, or join pot to bud before every peg is on, is out;
-  // - `peek` (Hard): a short look ahead: if using (or not using) a slat breaks a peg right beside it within two
-  //   quick rounds, it is the other way.
-  // A trellis is only handed out when this finishes it, so there is always a sure next slat (and one answer).
+  // - `peek`: a short look ahead (if using a slat breaks a peg beside it within two rounds, it is the other way).
+  //   NOT used by the maker any more (2026-12-31, Jaime: no "what if" at all); kept only for checks.
+  // A trellis is only handed out when the rules alone finish it, so there is always a sure next slat (and one answer).
   function logic(P, peek = false) {
     const { C, R, start, end } = P, n = C * R, G = grid(C, R);
     const knot = new Uint8Array(n); (P.knots || []).forEach((k) => { knot[k] = 1; });
@@ -240,8 +240,9 @@
       const G = grid(C, R);
       for (let a = 0; a < n; a++) for (const b of G[a]) if (a < b && !used.has(a * n + b)) gaps.push([a, b]);
       const P = { C, R, start, end, knots, gaps };
-      // logic only (no guessing): Easy by the peg and knot rules alone, Medium and Hard may use the short look ahead
-      const fair = (Q) => logicSolves(Q, diff !== "easy");
+      // logic only (no guessing, no "what if"): every size is finished by the peg, knot and ring rules alone; Hard is
+      // harder by its bigger trellis and fewer knots left
+      const fair = (Q) => logicSolves(Q, false);
       if (!fair(P)) continue;
       // take gaps away first (a full trellis looks best), then knots
       for (const g of shuffle(gaps.slice(), rand)) {
