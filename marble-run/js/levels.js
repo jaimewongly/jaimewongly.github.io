@@ -1,94 +1,60 @@
-/* Marble Machine: the 24 machines (see README.md), colour sorting (2026-12-31).
+/* Marble Machine: following the marbles through a machine (endless, 2026-12-31; see README.md).
  *
- * Each machine is a tree of parts on an n x n board, grown from the sweet jar (the hopper) in the top row, written by
- * tools/machines.py --make and checked by tools/machines.py (every machine has exactly one working setting and does
- * not work at the start). A cell is [row, col, kind, way in, way out, extra]:
- *   hop     the sweet jar; way out E or W
- *   cane    a candy-cane rail (side to the other side)      lolly  a lollipop and wrapper funnel (side to down)
- *   stick   a glass sweet tube (top to down)                 elbow  a brass elbow (top to a side)
- *   gum     GAP: a gumball machine (top in; extra.choices of W / S / E; way out = the answer; extra.start = the start)
- *   trough  GAP: a caramel chute (side in; across or down)
- *   sorter  a sorter drum: marbles of its colour (extra) go out the side (way out), every other colour straight down
- * jars: { column: colour or "rainbow" }: a jar under that column's way out of the bottom row. A colour jar takes only
- * its colour (a wrong one tips back out); the rainbow jar takes any colour, the special marbles from the jar included.
- * The machine works (the win) when every jar has filled up.
+ * The machines are made by js/gen.js (in js/worker.js, one made ahead). A machine is
+ *   { n, jars: { column: colour or "rainbow" }, diff, seed, cells: [{ r, c, kind, ins, out, side, colour, gap,
+ *     choices, start }], audit }
+ * A cell takes marbles from the sides in `ins` (N, W, E); `out` is its way out (for a turnable part: the answer).
+ *   hop     the sweet jar; way out E or W           stick  top in, down out      lolly  a funnel: side in, down out
+ *   elbow   a brass elbow (top in, out to a side)    cane   a candy-cane rail (side to the other side)
+ *   join    a funnel with two or three ways in, down out
+ *   gum     TURN: a gumball machine (top in; out two or three of W / S / E)
+ *   trough  TURN: the switch box (side in; across or down)
+ *   sorter  a sorter drum: its colour goes out the side, every other colour straight down
+ * A colour jar takes only its colour; the rainbow jar takes "other" (red, the glass colours no drum sorts, and the
+ * special marbles from the player's jar). The machine works when every colour reaches its own jar.
  */
 window.MR_LEVELS = (() => {
   "use strict";
-  const FLOORS = [
-    { id: 1, name: "The Gumball Floor", need: 0 },
-    { id: 2, name: "The Caramel Floor", need: 6 },
-    { id: 3, name: "The Big Machines", need: 6 },
-  ];
-  // MACHINES-BEGIN (written by tools/machines.py --make; check with tools/machines.py)
-  const MACHINES = [
-    {"n": 3, "jars": {"2": "orange"}, "cells": [[0, 0, "hop", null, "E"], [0, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [0, 2, "lolly", "W", "S"], [1, 1, "elbow", "N", "E"], [1, 2, "stick", "N", "S"], [2, 2, "stick", "N", "S"]], "floor": 1},
-    {"n": 3, "jars": {"1": "pink", "2": "sun"}, "cells": [[0, 0, "hop", null, "E"], [0, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [0, 2, "lolly", "W", "S"], [1, 1, "elbow", "N", "E"], [1, 2, "stick", "N", "S"], [2, 2, "sorter", "N", "W", "pink"], [2, 1, "lolly", "E", "S"]], "floor": 1},
-    {"n": 3, "jars": {"0": "sun", "2": "rainbow"}, "cells": [[0, 1, "hop", null, "E"], [0, 2, "lolly", "W", "S"], [1, 2, "sorter", "N", "W", "sun"], [1, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [2, 2, "gum", "N", "S", {"choices": ["W", "S"], "start": "W"}], [1, 0, "lolly", "E", "S"], [2, 1, "elbow", "N", "W"], [2, 0, "stick", "N", "S"]], "floor": 1},
-    {"n": 3, "jars": {"0": "blue", "2": "pink"}, "cells": [[0, 1, "hop", null, "E"], [0, 2, "lolly", "W", "S"], [1, 2, "sorter", "N", "W", "blue"], [1, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [2, 2, "gum", "N", "S", {"choices": ["W", "S"], "start": "W"}], [1, 0, "lolly", "E", "S"], [2, 1, "elbow", "N", "W"], [2, 0, "stick", "N", "S"]], "floor": 1},
-    {"n": 4, "jars": {"0": "rainbow", "2": "pink", "3": "blue"}, "cells": [[0, 3, "hop", null, "W"], [0, 2, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [0, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [1, 2, "elbow", "N", "W"], [0, 0, "lolly", "E", "S"], [1, 1, "elbow", "N", "W"], [1, 0, "stick", "N", "S"], [2, 0, "sorter", "N", "E", "blue"], [2, 1, "cane", "W", "E"], [3, 0, "sorter", "N", "E", "pink"], [2, 2, "cane", "W", "E"], [3, 1, "cane", "W", "E"], [2, 3, "lolly", "W", "S"], [3, 2, "lolly", "W", "S"], [3, 3, "stick", "N", "S"]], "floor": 1},
-    {"n": 4, "jars": {"0": "blue", "3": "plum"}, "cells": [[0, 2, "hop", null, "W"], [0, 1, "cane", "E", "W"], [0, 0, "lolly", "E", "S"], [1, 0, "sorter", "N", "E", "plum"], [1, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [1, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 1, "elbow", "N", "E"], [3, 0, "stick", "N", "S"], [1, 3, "lolly", "W", "S"], [2, 2, "stick", "N", "S"], [2, 3, "stick", "N", "S"], [3, 2, "elbow", "N", "E"], [3, 3, "stick", "N", "S"]], "floor": 1},
-    {"n": 4, "jars": {"0": "rainbow", "1": "orange", "3": "green"}, "cells": [[0, 1, "hop", null, "W"], [0, 0, "lolly", "E", "S"], [1, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [2, 0, "sorter", "N", "E", "green"], [1, 1, "lolly", "W", "S"], [2, 1, "cane", "W", "E"], [3, 0, "sorter", "N", "E", "orange"], [2, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 1, "trough", "W", "S", {"choices": ["E", "S"], "start": "E"}], [2, 3, "lolly", "W", "S"], [3, 2, "elbow", "N", "E"], [3, 3, "stick", "N", "S"]], "floor": 1},
-    {"n": 4, "jars": {"0": "sun", "3": "plum"}, "cells": [[0, 0, "hop", null, "E"], [0, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [0, 2, "lolly", "W", "S"], [1, 1, "elbow", "N", "E"], [1, 2, "sorter", "N", "E", "plum"], [1, 3, "lolly", "W", "S"], [2, 2, "gum", "N", "W", {"choices": ["W", "S", "E"], "start": "S"}], [2, 3, "stick", "N", "S"], [2, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [3, 2, "elbow", "N", "W"], [3, 3, "stick", "N", "S"], [2, 0, "lolly", "E", "S"], [3, 1, "elbow", "N", "W"], [3, 0, "stick", "N", "S"]], "floor": 1},
-    {"n": 4, "jars": {"0": "blue", "3": "orange"}, "cells": [[0, 2, "hop", null, "E"], [0, 3, "lolly", "W", "S"], [1, 3, "sorter", "N", "W", "blue"], [1, 2, "cane", "E", "W"], [2, 3, "gum", "N", "S", {"choices": ["W", "S"], "start": "W"}], [1, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [2, 2, "cane", "E", "W"], [3, 3, "gum", "N", "S", {"choices": ["W", "S"], "start": "W"}], [1, 0, "lolly", "E", "S"], [2, 1, "stick", "N", "S"], [3, 2, "cane", "E", "W"], [2, 0, "stick", "N", "S"], [3, 1, "elbow", "N", "W"], [3, 0, "stick", "N", "S"]], "floor": 2},
-    {"n": 4, "jars": {"0": "rainbow", "1": "orange", "3": "blue"}, "cells": [[0, 3, "hop", null, "W"], [0, 2, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [0, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [1, 2, "elbow", "N", "W"], [0, 0, "lolly", "E", "S"], [1, 1, "elbow", "N", "W"], [1, 0, "stick", "N", "S"], [2, 0, "sorter", "N", "E", "blue"], [2, 1, "cane", "W", "E"], [3, 0, "sorter", "N", "E", "orange"], [2, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 1, "lolly", "W", "S"], [2, 3, "lolly", "W", "S"], [3, 2, "elbow", "N", "E"], [3, 3, "stick", "N", "S"]], "floor": 2},
-    {"n": 4, "jars": {"0": "pink", "3": "orange"}, "cells": [[0, 3, "hop", null, "W"], [0, 2, "cane", "E", "W"], [0, 1, "cane", "E", "W"], [0, 0, "lolly", "E", "S"], [1, 0, "sorter", "N", "E", "orange"], [1, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [1, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 1, "elbow", "N", "E"], [3, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [1, 3, "lolly", "W", "S"], [2, 2, "sorter", "N", "E", "pink"], [3, 1, "cane", "W", "E"], [2, 3, "stick", "N", "S"], [3, 2, "elbow", "N", "E"], [3, 3, "stick", "N", "S"]], "floor": 2},
-    {"n": 4, "jars": {"0": "orange", "1": "green", "3": "pink"}, "cells": [[0, 1, "hop", null, "W"], [0, 0, "lolly", "E", "S"], [1, 0, "sorter", "N", "E", "pink"], [1, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [1, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 1, "elbow", "N", "E"], [3, 0, "sorter", "N", "E", "green"], [1, 3, "lolly", "W", "S"], [2, 2, "elbow", "N", "E"], [3, 1, "trough", "W", "S", {"choices": ["E", "S"], "start": "E"}], [2, 3, "stick", "N", "S"], [3, 2, "cane", "W", "E"], [3, 3, "stick", "N", "S"]], "floor": 2},
-    {"n": 4, "jars": {"0": "rainbow", "1": "sun", "3": "pink"}, "cells": [[0, 1, "hop", null, "W"], [0, 0, "lolly", "E", "S"], [1, 0, "sorter", "N", "E", "pink"], [1, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [1, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 1, "elbow", "N", "E"], [3, 0, "sorter", "N", "E", "sun"], [1, 3, "lolly", "W", "S"], [2, 2, "elbow", "N", "E"], [3, 1, "trough", "W", "S", {"choices": ["E", "S"], "start": "E"}], [2, 3, "stick", "N", "S"], [3, 2, "cane", "W", "E"], [3, 3, "stick", "N", "S"]], "floor": 2},
-    {"n": 4, "jars": {"0": "rainbow", "1": "blue", "3": "pink"}, "cells": [[0, 3, "hop", null, "W"], [0, 2, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [0, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [1, 2, "elbow", "N", "W"], [0, 0, "lolly", "E", "S"], [1, 1, "elbow", "N", "W"], [1, 0, "stick", "N", "S"], [2, 0, "sorter", "N", "E", "pink"], [2, 1, "cane", "W", "E"], [3, 0, "sorter", "N", "E", "blue"], [2, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 1, "trough", "W", "S", {"choices": ["E", "S"], "start": "E"}], [2, 3, "lolly", "W", "S"], [3, 2, "elbow", "N", "E"], [3, 3, "stick", "N", "S"]], "floor": 2},
-    {"n": 4, "jars": {"0": "sun", "2": "pink", "3": "green"}, "cells": [[0, 2, "hop", null, "E"], [0, 3, "lolly", "W", "S"], [1, 3, "sorter", "N", "W", "sun"], [1, 2, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [2, 3, "gum", "N", "S", {"choices": ["W", "S"], "start": "W"}], [1, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [2, 2, "elbow", "N", "W"], [3, 3, "sorter", "N", "W", "pink"], [1, 0, "lolly", "E", "S"], [2, 1, "elbow", "N", "W"], [3, 2, "trough", "E", "S", {"choices": ["W", "S"], "start": "W"}], [2, 0, "stick", "N", "S"], [3, 1, "cane", "E", "W"], [3, 0, "stick", "N", "S"]], "floor": 2},
-    {"n": 5, "jars": {"0": "rainbow", "3": "blue", "4": "green"}, "cells": [[0, 1, "hop", null, "W"], [0, 0, "lolly", "E", "S"], [1, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [2, 0, "sorter", "N", "E", "green"], [1, 1, "lolly", "W", "S"], [2, 1, "cane", "W", "E"], [3, 0, "sorter", "N", "E", "blue"], [2, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 1, "trough", "W", "S", {"choices": ["E", "S"], "start": "E"}], [4, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [2, 3, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 2, "elbow", "N", "E"], [4, 1, "elbow", "N", "E"], [2, 4, "lolly", "W", "S"], [3, 3, "elbow", "N", "E"], [4, 2, "cane", "W", "E"], [3, 4, "stick", "N", "S"], [4, 3, "lolly", "W", "S"], [4, 4, "stick", "N", "S"]], "floor": 2},
-    {"n": 5, "jars": {"0": "blue", "1": "pink", "4": "sun"}, "cells": [[0, 2, "hop", null, "E"], [0, 3, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [0, 4, "lolly", "W", "S"], [1, 3, "elbow", "N", "E"], [1, 4, "stick", "N", "S"], [2, 4, "sorter", "N", "W", "blue"], [2, 3, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [3, 4, "gum", "N", "S", {"choices": ["W", "S"], "start": "W"}], [2, 2, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [3, 3, "elbow", "N", "W"], [4, 4, "sorter", "N", "W", "pink"], [2, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [3, 2, "elbow", "N", "W"], [4, 3, "cane", "E", "W"], [2, 0, "lolly", "E", "S"], [3, 1, "elbow", "N", "W"], [4, 2, "cane", "E", "W"], [3, 0, "stick", "N", "S"], [4, 1, "lolly", "E", "S"], [4, 0, "stick", "N", "S"]], "floor": 3},
-    {"n": 5, "jars": {"0": "rainbow", "1": "sun", "2": "plum"}, "cells": [[0, 2, "hop", null, "W"], [0, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [0, 0, "lolly", "E", "S"], [1, 1, "elbow", "N", "W"], [1, 0, "stick", "N", "S"], [2, 0, "sorter", "N", "E", "plum"], [2, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [2, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 1, "elbow", "N", "E"], [4, 0, "sorter", "N", "E", "sun"], [2, 3, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 2, "elbow", "N", "E"], [4, 1, "lolly", "W", "S"], [2, 4, "lolly", "W", "S"], [3, 3, "elbow", "N", "E"], [3, 4, "stick", "N", "S"], [4, 4, "elbow", "N", "W"], [4, 3, "cane", "E", "W"], [4, 2, "lolly", "E", "S"]], "floor": 3},
-    {"n": 5, "jars": {"0": "orange", "2": "rainbow", "4": "blue"}, "cells": [[0, 4, "hop", null, "W"], [0, 3, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [0, 2, "lolly", "E", "S"], [1, 3, "elbow", "N", "W"], [1, 2, "sorter", "N", "W", "orange"], [1, 1, "cane", "E", "W"], [2, 2, "stick", "N", "S"], [1, 0, "lolly", "E", "S"], [3, 2, "sorter", "N", "E", "blue"], [2, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [3, 3, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [4, 2, "gum", "N", "S", {"choices": ["W", "S", "E"], "start": "E"}], [3, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [2, 1, "lolly", "W", "S"], [3, 4, "lolly", "W", "S"], [4, 3, "elbow", "N", "E"], [4, 1, "cane", "E", "W"], [4, 0, "stick", "N", "S"], [3, 1, "cane", "W", "E"], [4, 4, "stick", "N", "S"]], "floor": 3},
-    {"n": 5, "jars": {"0": "orange", "2": "sun", "4": "green"}, "cells": [[0, 1, "hop", null, "W"], [0, 0, "lolly", "E", "S"], [1, 0, "sorter", "N", "E", "green"], [1, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [1, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 1, "elbow", "N", "E"], [3, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [1, 3, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [2, 2, "elbow", "N", "E"], [4, 0, "sorter", "N", "E", "sun"], [3, 1, "lolly", "W", "S"], [1, 4, "lolly", "W", "S"], [2, 3, "elbow", "N", "E"], [4, 1, "cane", "W", "E"], [2, 4, "stick", "N", "S"], [4, 2, "lolly", "W", "S"], [3, 4, "elbow", "N", "W"], [3, 3, "lolly", "E", "S"], [4, 3, "elbow", "N", "E"], [4, 4, "lolly", "W", "S"]], "floor": 3},
-    {"n": 5, "jars": {"0": "rainbow", "2": "pink", "4": "plum"}, "cells": [[0, 1, "hop", null, "W"], [0, 0, "lolly", "E", "S"], [1, 0, "sorter", "N", "E", "plum"], [1, 1, "cane", "W", "E"], [2, 0, "sorter", "N", "E", "pink"], [1, 2, "cane", "W", "E"], [2, 1, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [1, 3, "cane", "W", "E"], [2, 2, "trough", "W", "S", {"choices": ["E", "S"], "start": "E"}], [3, 1, "stick", "N", "S"], [4, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [1, 4, "lolly", "W", "S"], [2, 3, "cane", "W", "E"], [3, 2, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [4, 1, "elbow", "N", "E"], [2, 4, "stick", "N", "S"], [4, 2, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [3, 3, "lolly", "W", "S"], [3, 4, "stick", "N", "S"], [4, 3, "cane", "W", "E"], [4, 4, "stick", "N", "S"]], "floor": 3},
-    {"n": 5, "jars": {"0": "rainbow", "1": "sun", "4": "green"}, "cells": [[0, 2, "hop", null, "W"], [0, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [0, 0, "lolly", "E", "S"], [1, 1, "elbow", "N", "W"], [1, 0, "stick", "N", "S"], [2, 0, "sorter", "N", "E", "green"], [2, 1, "cane", "W", "E"], [3, 0, "sorter", "N", "E", "sun"], [2, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 1, "trough", "W", "S", {"choices": ["E", "S"], "start": "E"}], [4, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [2, 3, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 2, "elbow", "N", "E"], [4, 1, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [2, 4, "lolly", "W", "S"], [3, 3, "elbow", "N", "E"], [4, 2, "cane", "W", "E"], [3, 4, "stick", "N", "S"], [4, 3, "cane", "W", "E"], [4, 4, "stick", "N", "S"]], "floor": 3},
-    {"n": 5, "jars": {"0": "sun", "1": "green", "3": "plum"}, "cells": [[0, 3, "hop", null, "W"], [0, 2, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [0, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [1, 2, "elbow", "N", "W"], [0, 0, "lolly", "E", "S"], [1, 1, "elbow", "N", "W"], [1, 0, "stick", "N", "S"], [2, 0, "sorter", "N", "E", "plum"], [2, 1, "cane", "W", "E"], [3, 0, "sorter", "N", "E", "green"], [2, 2, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 1, "trough", "W", "S", {"choices": ["E", "S"], "start": "E"}], [4, 0, "gum", "N", "S", {"choices": ["S", "E"], "start": "E"}], [2, 3, "trough", "W", "E", {"choices": ["E", "S"], "start": "S"}], [3, 2, "elbow", "N", "E"], [4, 1, "stick", "N", "S"], [2, 4, "lolly", "W", "S"], [3, 3, "elbow", "N", "E"], [3, 4, "stick", "N", "S"], [4, 4, "elbow", "N", "W"], [4, 3, "lolly", "E", "S"]], "floor": 3},
-    {"n": 5, "jars": {"0": "blue", "1": "pink", "4": "rainbow"}, "cells": [[0, 3, "hop", null, "E"], [0, 4, "lolly", "W", "S"], [1, 4, "sorter", "N", "W", "blue"], [1, 3, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [2, 4, "gum", "N", "S", {"choices": ["W", "S"], "start": "W"}], [1, 2, "cane", "E", "W"], [2, 3, "elbow", "N", "W"], [3, 4, "sorter", "N", "W", "pink"], [1, 1, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [2, 2, "cane", "E", "W"], [3, 3, "trough", "E", "W", {"choices": ["W", "S"], "start": "S"}], [4, 4, "gum", "N", "S", {"choices": ["W", "S"], "start": "W"}], [1, 0, "lolly", "E", "S"], [2, 1, "elbow", "N", "W"], [3, 2, "trough", "E", "S", {"choices": ["W", "S"], "start": "W"}], [4, 3, "elbow", "N", "W"], [2, 0, "stick", "N", "S"], [3, 1, "cane", "E", "W"], [4, 2, "elbow", "N", "W"], [3, 0, "stick", "N", "S"], [4, 1, "lolly", "E", "S"], [4, 0, "stick", "N", "S"]], "floor": 3}
-  ];
-  // MACHINES-END
   const STEP = { E: [0, 1], W: [0, -1], S: [1, 0] };
   const BACK = { E: "W", W: "E", S: "N" };
-  const OTHER = "other";   // every colour no sorter catches (extra glass colours, the special marbles)
-  const LEVELS = MACHINES.map((x, k) => ({
-    id: "m" + (k + 1), num: k + 1, floor: x.floor, n: x.n, jars: x.jars,
-    cells: x.cells.map(([r, c, kind, inn, out, ex]) => {
-      const cell = { r, c, kind, in: inn, out };
-      if (kind === "sorter") { cell.side = out; cell.colour = ex; }
-      else if (ex) { cell.gap = true; cell.choices = ex.choices; cell.start = ex.start; }
-      return cell;
-    }),
-  }));
-  LEVELS.forEach((l) => {
-    const cols = [...new Set(Object.values(l.jars).filter((v) => v !== "rainbow"))].sort();
-    l.rainbow = Object.values(l.jars).includes("rainbow");
-    l.classes = cols.concat(l.rainbow ? [OTHER] : []);
-  });
+  const OTHER = "other";
+  // a made machine as the game's level: cells with `in` (the first way in, for the drawings)
+  function fromMachine(x) {
+    const L = {
+      n: x.n, jars: {}, diff: x.diff, seed: x.seed, audit: x.audit,
+      cells: x.cells.map((c) => {
+        const cell = { r: c.r, c: c.c, kind: c.kind, ins: c.ins || "", in: c.ins ? c.ins[0] : null, out: c.out };
+        if (c.kind === "sorter") { cell.side = c.side; cell.colour = c.colour; cell.out = "S"; }
+        if (c.gap) { cell.gap = true; cell.choices = c.choices; cell.start = c.start; }
+        return cell;
+      }),
+    };
+    Object.keys(x.jars).forEach((k) => { L.jars[+k] = x.jars[k]; });
+    L.rainbow = Object.values(L.jars).includes("rainbow");
+    L.classes = Object.values(L.jars).map((v) => (v === "rainbow" ? OTHER : v)).sort();
+    return L;
+  }
   const startState = (L) => L.cells.map((x) => (x.gap ? x.start : x.out));
   const solvedState = (L) => L.cells.map((x) => x.out);
-  // follow one colour through the machine: { steps: [{ i, out }], end: { jar: col } or { spill: true, i, out } }
+  // follow one colour: { steps: [{ i, out, inn }], end: { jar: col } or { spill: true, i, out } }
   function flow(L, state, colour) {
     const at = {}; L.cells.forEach((x, i) => { at[x.r + "," + x.c] = i; });
     const steps = [], seen = {};
-    let i = 0;
+    let i = 0, inn = null;
     for (;;) {
       const cell = L.cells[i];
       const out = cell.kind === "sorter" ? (colour === cell.colour ? cell.side : "S") : state[i];
-      steps.push({ i, out }); seen[i] = 1;
+      steps.push({ i, out, inn }); seen[i] = 1;
       const [dr, dc] = STEP[out], r = cell.r + dr, c = cell.c + dc;
       if (out === "S" && r === L.n) return { steps, end: L.jars[cell.c] !== undefined ? { jar: cell.c } : { spill: true, i, out } };
       const j = at[r + "," + c];
-      if (j === undefined || seen[j] || L.cells[j].in !== BACK[out]) return { steps, end: { spill: true, i, out } };
-      i = j;
+      if (j === undefined || seen[j] || L.cells[j].ins.indexOf(BACK[out]) < 0) return { steps, end: { spill: true, i, out } };
+      i = j; inn = BACK[out];
     }
   }
-  const takes = (want, colour) => want === "rainbow" || want === colour;
-  // the machine works when every jar gets at least one colour it takes
+  const takes = (want, colour) => (want === "rainbow" ? colour === OTHER : want === colour);
   function works(L, state) {
-    const got = {};
-    L.classes.forEach((k) => { const e = flow(L, state, k).end; if (e.jar !== undefined && takes(L.jars[e.jar], k)) got[e.jar] = 1; });
-    return Object.keys(L.jars).every((c) => got[c]);
+    return L.classes.every((k) => { const e = flow(L, state, k).end; return e.jar !== undefined && takes(L.jars[e.jar], k); });
   }
-  return { FLOORS, LEVELS, OTHER, flow, works, takes, startState, solvedState };
+  return { OTHER, fromMachine, flow, works, takes, startState, solvedState };
 })();

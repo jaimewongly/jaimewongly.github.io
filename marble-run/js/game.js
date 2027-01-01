@@ -1,59 +1,69 @@
-/* Marble Machine: the game (see README.md).
+/* Marble Machine: the game (see README.md). Endless since 2026-12-31: no levels, a fresh machine every time.
  *
- * Fix the machine. Each machine is already built, with a few gaps: tap a gap to turn its part. Marbles from your
- * collection pour out of the sweet jar nonstop; the moment the path joins up they run all the way through and fill
- * the jars. Misses just roll out of the machine and come back round from the sweet jar. No Go button, no timer, no
- * stars: a machine is done when every jar is full, and the win is one long show (tap to skip after 1.2 s).
+ * Fix the machine. Marbles in several colours pour out of the sweet jar nonstop; tap a turnable part (a gumball
+ * machine or a switch box, in a dashed socket) to turn it. Every turn of every part leads somewhere real, so the
+ * puzzle is tracing where each colour goes: sorter drums send their colour out of the side, and a part on the way of
+ * two colours (a shared piece) moves both. A machine is done when every jar is full; the win is one long show.
+ * Easy / Medium / Hard (js/gen.js, in js/worker.js; one machine is made ahead so a phone never waits).
  *
- * Saves in localStorage "marblerun.v1" (the key the old Marble Run used): { v: 3, sound, marble, owned: [marble ids],
- *   mm: { done: { m1: 1 } }, last, seenHelp }. An old Marble Run save keeps every marble it had earned (owned) and its
- *   sound setting; its old level progress and builds are dropped (those levels are gone). "marblerun.music" is the music.
+ * Saves in localStorage "marblerun.v1": { v: 4, sound, marble, owned: [marble ids], fixed: machines fixed (the old
+ *   done count carries over), diff, boards: { easy: { m, st, t } }, ahead: { easy: machine }, bank: { easy: k },
+ *   bestTimes: { easy: s }, seenHelp }. "marblerun.music" is the music.
  */
 (function () {
   "use strict";
   const SAVE = "marblerun.v1";
-  const A = MR_ART, LV = MR_LEVELS, LEVELS = LV.LEVELS, FLOORS = LV.FLOORS;
+  const A = MR_ART, LV = MR_LEVELS, GEN = window.MR_GEN, BANK = window.MR_BANK || {};
+  const DIFFS = ["easy", "medium", "hard"], DIFF_NAME = { easy: "Easy", medium: "Medium", hard: "Hard" };
   const $ = (id) => document.getElementById(id);
   const NS = "http://www.w3.org/2000/svg";
   const calm = () => window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches;
   const f1 = (n) => Math.round(n * 10) / 10;
   const U = 100, F = 18, SC = U / 92;   // a cell is 100 units; the frame is 18; parts are drawn 92 high
   const CAP = 12, SPEED = 190, EVERY = 0.25;   // marbles a jar holds, how fast they roll, how often one pours
+  const obj = (x) => x && typeof x === "object" && !Array.isArray(x);
 
   // ---------------------------------------------------------------- saving
   function load() {
     let s = null;
     try { s = JSON.parse(localStorage.getItem(SAVE)); } catch (e) { /* unreadable: start fresh */ }
-    if (!s || typeof s !== "object" || Array.isArray(s)) s = {};
-    if (s.v !== 3) {
-      // an old Marble Run save: keep the marbles it earned (one every 3 levels) and its settings, drop the old levels
-      const old = s.done && typeof s.done === "object" && !Array.isArray(s.done) ? Object.keys(s.done).length : 0;
-      s = { v: 3, sound: s.sound, marble: s.marble, owned: A.MARBLES.filter((m) => m.at <= old).map((m) => m.id), seenHelp: false };
+    if (!obj(s)) s = {};
+    if (s.v !== 4) {
+      // an older save: keep the marbles, the settings and the count of machines fixed; drop any machine in progress
+      let fixed = 0;
+      if (s.v === 3) fixed = obj(s.mm) && obj(s.mm.done) ? Object.keys(s.mm.done).length : 0;
+      else fixed = obj(s.done) ? Object.keys(s.done).length : 0;   // the first Marble Run (levels, then builds)
+      const owned = Array.isArray(s.owned) ? s.owned : A.MARBLES.filter((m) => m.at <= fixed).map((m) => m.id);
+      s = { v: 4, sound: s.sound, marble: s.marble, owned, fixed, seenHelp: !!s.seenHelp };
     }
     if (!Array.isArray(s.owned)) s.owned = [];
     s.owned = s.owned.filter((id) => A.MARBLES.some((m) => m.id === id));
-    if (!s.mm || typeof s.mm !== "object" || Array.isArray(s.mm)) s.mm = {};
-    if (!s.mm.done || typeof s.mm.done !== "object" || Array.isArray(s.mm.done)) s.mm.done = {};
-    Object.keys(s.mm.done).forEach((k) => { if (!LEVELS.some((l) => l.id === k)) delete s.mm.done[k]; });
+    s.fixed = Math.max(0, Math.floor(+s.fixed || 0));
+    if (!DIFFS.includes(s.diff)) s.diff = "easy";
+    ["boards", "ahead", "bank", "bestTimes"].forEach((k) => { if (!obj(s[k])) s[k] = {}; });
+    DIFFS.forEach((d) => {
+      const b = s.boards[d];
+      if (b && !(obj(b) && okMachine(b.m) && Array.isArray(b.st) && b.st.length === b.m.cells.length)) delete s.boards[d];
+      if (s.ahead[d] && !okMachine(s.ahead[d])) delete s.ahead[d];
+    });
     if (typeof s.sound !== "boolean") s.sound = true;
     if (!A.MARBLES.some((m) => m.id === s.marble)) s.marble = "ruby";
     return s;
   }
+  function okMachine(m) { return obj(m) && Array.isArray(m.cells) && m.cells.length > 1 && obj(m.jars) && m.n >= 3 && m.n <= 6; }
   const S = load();
   function save() { try { localStorage.setItem(SAVE, JSON.stringify(S)); } catch (e) { /* private mode */ } }
   save();
-  const doneCount = () => Object.keys(S.mm.done).length;
+  const doneCount = () => S.fixed;
   const marbleOpen = (m) => m.at === 0 || S.owned.includes(m.id) || doneCount() >= m.at;
   const openSkins = () => A.MARBLES.filter(marbleOpen).map((m) => m.id);
   if (!marbleOpen(A.MARBLES.find((m) => m.id === S.marble))) S.marble = "ruby";
-  const flDone = (f) => LEVELS.filter((l) => l.floor === f && S.mm.done[l.id]).length;
-  const flOpen = (f) => { const x = FLOORS.find((y) => y.id === f); return !x.need || flDone(f - 1) >= x.need; };
 
   SND.set(S.sound);
   if (window.HOUSE_KIT) HOUSE_KIT.tapSound(() => SND.tap());
 
   // ---------------------------------------------------------------- the machine being played
-  let L = null, lvI = 0, state = [], hist = [], mode = "menu";
+  let L = null, state = [], hist = [], mode = "load";
   let paths = {}, marbles = [], loose = [], jarN = {}, jarRes = {}, jarIn = {}, spawnT = 0, skinI = 0, classI = 0, lastT = 0, lastClink = 0, lastTip = 0;
   let G = null, hintGap = -1;   // the board's geometry for this machine; the gap the hint is pointing at
   let winTimers = [], showing = false, introT = 0;
@@ -64,9 +74,53 @@
     return { n, bw, H: ledgeY + 14, jarTop, ledgeY, cx: (c) => F + c * U + U / 2, cy: (r) => F + r * U + U / 2 };
   }
   // a part in its cell: the drawing and the marble's way through, in board units
-  function partAt(i, out) {
+  // the candy funnel: marbles from the left, right and/or top all drop out of the bottom
+  const pipeS = (d, fill, w) => `<path d="${d}" fill="none" stroke="${A.O}" stroke-width="${w + 4.4}" stroke-linejoin="round"/><path d="${d}" fill="none" stroke="${fill}" stroke-width="${w}" stroke-linejoin="round"/>`;
+  const caneS = (d) => `<path d="${d}" fill="none" stroke="${A.O}" stroke-width="12.4" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${A.C.cream}" stroke-width="8" stroke-linecap="round"/><path d="${d}" fill="none" stroke="${A.C.red}" stroke-width="8" stroke-dasharray="5 6"/>`;
+  function joinPart(ins, inn) {
+    let s = "";
+    if (ins.includes("N")) s += pipeS("M0 -48V16", A.C.brass, 15);
+    if (ins.includes("W")) s += caneS("M-46 19H-15");
+    if (ins.includes("E")) s += caneS("M46 19H15");
+    s += pipeS("M0 32V48", A.C.brass, 16) + `<path d="M-19 14H19L8 34H-8Z" fill="${A.C.wrap}" stroke="${A.O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M9 15H17L7 32H3Z" fill="${A.C.wrapD}"/><path d="M-19 14H19L8 34H-8Z" fill="none" stroke="${A.O}" stroke-width="2.2" stroke-linejoin="round"/><path d="M-11 21H11" stroke="${A.C.wrapD}" stroke-width="1.4"/>`;
+    const route = inn === "N" ? [[0, -46], [0, 30], [0, 46]] : inn === "E" ? [[44, A.PY], [14, A.PY], [4, 18], [0, 30], [0, 46]] : [[-44, A.PY], [-14, A.PY], [-4, 18], [0, 30], [0, 46]];
+    return { svg: s, route };
+  }
+  // the switch box (redraw 2026-12-31, replaces the caramel chute's kettle): a pipe comes in from one side, a brass
+  // box with a cream dial whose red arrow points the way out (straight across, or down); the unused side is capped
+  function switchPart(inS, outS) {
+    const mir = inS === "E", down = outS === "S", O = A.O, C = A.C;
+    let s = pipeS("M-48 10H-16", C.brass, 16);
+    if (down) s += pipeS("M0 26V48", C.brass, 16); else s += pipeS("M16 10H48", C.brass, 16);
+    s += `<rect x="-19" y="-9" width="38" height="38" rx="9" fill="${C.brass}" stroke="${O}" stroke-width="2.4"/>`;
+    if (down) s += `<rect x="17" y="3" width="5" height="14" rx="2" fill="${C.brassD}" stroke="${O}" stroke-width="1.8"/>`;
+    else s += `<rect x="-7" y="27" width="14" height="5" rx="2" fill="${C.brassD}" stroke="${O}" stroke-width="1.8"/>`;
+    s += `<circle cx="0" cy="10" r="13" fill="${C.cream}" stroke="${O}" stroke-width="2.2"/>`;
+    const arrow = `<path d="M-7 -3.2H2V-8L10 0L2 8V3.2H-7Z" fill="${C.red}" stroke="${O}" stroke-width="1.8" stroke-linejoin="round"/>`;
+    s += `<g class="crank" transform="translate(0 10) rotate(${down ? 90 : 0})">${arrow}</g>`;
+    const route = down ? [[-44, A.PY], [-4, A.PY], [0, 14], [0, 46]] : [[-44, A.PY], [44, A.PY]];
+    return mir ? { svg: `<g transform="scale(-1 1)">${s}</g>`, route: route.map(([x, y]) => [-x, y]) } : { svg: s, route };
+  }
+  // the brass elbow without its red valve wheel (Jaime: the floating pink circles served no purpose)
+  function elbowPart(outS) {
+    const O = A.O, C = A.C;
+    const col = (x, y, v) => (v ? `<rect x="${x - 11.5}" y="${y - 3.5}" width="23" height="7" rx="2" fill="${C.brassL}" stroke="${O}" stroke-width="2"/>` : `<rect x="${x - 3.5}" y="${y - 11.5}" width="7" height="23" rx="2" fill="${C.brassL}" stroke="${O}" stroke-width="2"/>`);
+    const s = pipeS("M0 -48V-2Q0 10 12 10H48", C.brass, 19) + `<path d="M-5 -46V-4Q-5 4 2 6" fill="none" stroke="${C.brassD}" stroke-width="3" stroke-linecap="round"/>` + col(0, -34, true) + col(32, 10, false);
+    const route = [[0, -46], [0, -2], [3, 7], [12, A.PY], [44, A.PY]];
+    return outS === "W" ? { svg: `<g transform="scale(-1 1)">${s}</g>`, route: route.map(([x, y]) => [-x, y]) } : { svg: s, route };
+  }
+  // the gumball globe holds only this machine's colours
+  function gumPart(inS, outS) {
+    const p = A.part("gum", inS, outS), cols = L ? L.classes.filter((k) => A.COLS[k]) : [];
+    if (!cols.length) return p;
+    let k = 0;
+    const svg = p.svg.replace(/(<g clip-path="url\(#gg\d+\)">)(.*?)(<\/g>)/, (m, a, mid, b) => a + mid.replace(/fill="#[0-9a-fA-F]{6}"/g, () => `fill="${A.COLS[cols[k++ % cols.length]][0]}"`) + b);
+    return { svg, route: p.route };
+  }
+  const partSvg = (kind, inS, outS, ins) => (kind === "trough" ? switchPart(inS, outS) : kind === "lolly" ? joinPart(ins || inS, inS) : kind === "elbow" ? elbowPart(outS) : kind === "gum" ? gumPart(inS, outS) : A.part(kind, inS, outS));
+  function partAt(i, out, inn) {
     const cell = L.cells[i];
-    const p = cell.kind === "hop" ? A.part("hop", out === "W" ? "E" : "W", out)
+    const p = cell.kind === "join" ? joinPart(cell.ins, inn || cell.ins[0]) : cell.kind === "trough" ? switchPart(cell.in, out) : cell.kind === "lolly" ? joinPart(cell.ins, cell.in) : cell.kind === "elbow" ? elbowPart(out) : cell.kind === "gum" ? gumPart(cell.in, out) : cell.kind === "hop" ? A.part("hop", out === "W" ? "E" : "W", out)
       : cell.kind === "sorter" ? A.part("sorter", "N", out, { side: cell.side, colour: cell.colour }) : A.part(cell.kind, cell.in, out);
     const x = G.cx(cell.c), y = G.cy(cell.r);
     return { svg: p.svg, x, y, route: p.route.map(([px, py]) => [x + px * SC, y + py * SC]) };
@@ -87,7 +141,7 @@
   function buildPath(k) {
     const fl = LV.flow(L, state, k), pts = [], start = {};
     const add = (q) => { const l = pts[pts.length - 1]; if (!l || Math.hypot(l[0] - q[0], l[1] - q[1]) > 0.01) pts.push(q); };
-    fl.steps.forEach((st) => { const r = partAt(st.i, st.out).route; start[st.i] = pts.length ? lenTo(pts) : 0; r.forEach(add); });
+    fl.steps.forEach((st) => { const r = partAt(st.i, st.out, st.inn).route; start[st.i] = pts.length ? lenTo(pts) : 0; r.forEach(add); });
     let spillAt = Infinity, jar = null;
     if (fl.end.jar !== undefined) { jar = fl.end.jar; add([G.cx(jar), G.jarTop - 12]); }
     else {
@@ -168,35 +222,137 @@
     $("marbles").innerHTML = s;
   }
 
+
+  // ---------------------------------------------------------------- making machines
+  // Workers run on the web and in the iPhone app. If one can't start (or never says "ready"), machines are made on
+  // the page instead, a little slower but never stuck. One machine per difficulty is made ahead and saved.
+  let reqId = 0, worker = null;
+  const waiting = new Map();
+  try { worker = new Worker("js/worker.js?v=20261231endless"); } catch (e) { worker = null; }
+  if (worker) {
+    const w = worker;
+    let ready = false, dead = false;
+    const die = () => {
+      if (dead) return;
+      dead = true; clearTimeout(t);
+      try { w.terminate(); } catch (e) { /* gone */ }
+      worker = null;
+      const jobs = [...waiting.values()]; waiting.clear(); jobs.forEach((f) => f());
+    };
+    const t = setTimeout(() => { if (!ready) die(); }, 10000);
+    w.addEventListener("message", (e) => { if (e.data && e.data.ready) { ready = true; clearTimeout(t); } });
+    w.addEventListener("error", die);
+  }
+  function makeMachine(diff, seed) {
+    return new Promise((resolve) => {
+      const local = () => setTimeout(() => resolve(GEN.make(diff, seed)), 30);
+      if (!worker) return local();
+      const id = ++reqId, w = worker;
+      const onMsg = (e) => {
+        if (e.data.id !== id) return;
+        w.removeEventListener("message", onMsg); waiting.delete(id);
+        resolve(e.data.machine);
+      };
+      waiting.set(id, () => { w.removeEventListener("message", onMsg); local(); });
+      w.addEventListener("message", onMsg);
+      w.postMessage({ id, diff, seed });
+    });
+  }
+  const newSeed = () => (Math.random() * 2 ** 32) >>> 0;
+  const aheadBusy = {};
+  function makeAhead(diff) {
+    if (S.ahead[diff] || aheadBusy[diff]) return;
+    aheadBusy[diff] = true;
+    makeMachine(diff, newSeed()).then((m) => { aheadBusy[diff] = false; if (m) { S.ahead[diff] = m; save(); } });
+  }
+  // the next machine for a difficulty: the one made ahead, or (only while none is ready) one from the little bank
+  // made before release, or a fresh one made now; never the machine just played
+  async function nextMachine(diff) {
+    const cur = S.boards[diff] && S.boards[diff].m;
+    let m = S.ahead[diff];
+    if (m && cur && m.seed === cur.seed) m = null;
+    delete S.ahead[diff];
+    if (!m) {
+      const bank = BANK[diff] || [];
+      if (bank.length) { const k = (S.bank[diff] || 0) % bank.length; S.bank[diff] = k + 1; m = bank[k]; }
+    }
+    if (!m) m = await makeMachine(diff, newSeed());
+    save();
+    return m;
+  }
+
   // ---------------------------------------------------------------- opening a machine
-  function openLevel(i) {
+  let board = null;   // the saved board being played: { m, st, t }
+  function openMachine(m, st, t) {
     endShow(true); clearTimeout(introT);
-    lvI = i; L = LEVELS[i]; G = geom(L);
-    S.last = L.id; save();
-    state = LV.startState(L); hist = []; hintGap = -1;
+    board = { m, st: null, t: t || 0 };
+    S.boards[m.diff || S.diff] = board;
+    L = LV.fromMachine(m); G = geom(L);
+    state = st && st.length === L.cells.length ? st.slice() : LV.startState(L);
+    board.st = state;
+    hist = []; hintGap = -1;
     marbles = []; loose = []; spawnT = 0; skinI = 0; classI = 0;
     OTHER_SKINS = otherSkins();
     jarN = {}; jarRes = {}; jarIn = {}; jarCols().forEach((c) => { jarN[c] = 0; jarRes[c] = 0; jarIn[c] = []; });
     mode = "play";
     buildPaths();
-    $("menu").hidden = true; $("play").hidden = false; $("arcadeBtn").hidden = true; $("backBtn").hidden = false;
+    $("loading").hidden = true;
     $("done").hidden = true; $("admireBack").hidden = true; $("tools").hidden = false;
-    const fl = FLOORS.find((f) => f.id === L.floor);
-    $("plateTag").textContent = innerWidth < 360 ? `Machine ${L.num}` : `${fl.name.replace(/^The /, "")} · Machine ${L.num}`;
     drawBoard(); drawMarbles();
     tip();
+    save();
+    clock.reset(board.t); clock.best = S.bestTimes[L.diff] || null; clock.start(board.t);
     if (window.MR_MUSIC) MR_MUSIC.room("clock");
-    introT = setTimeout(() => { if (!$("play").hidden && !S.seenHelp) { S.seenHelp = true; save(); openHelp(); } }, 250);
+    introT = setTimeout(() => { if (!S.seenHelp) { S.seenHelp = true; save(); openHelp(); } }, 250);
+    makeAhead(S.diff);
   }
+  let loadingFor = 0;
+  // open a difficulty: its board as it was left, or a fresh machine
+  async function openDiff(diff, fresh) {
+    S.diff = diff; save(); syncPickers();
+    const b = S.boards[diff];
+    if (b && !fresh) { openMachine(b.m, b.st, b.t); return; }
+    const tok = ++loadingFor;
+    clock.stop();
+    mode = "load"; $("loading").hidden = false; $("done").hidden = true; $("admireBack").hidden = true;
+    const m = await nextMachine(diff);
+    if (tok !== loadingFor || S.diff !== diff) return;
+    if (!m) { $("loading").textContent = "Couldn't build a machine. Tap New to try again."; return; }
+    openMachine(m, null, 0);
+  }
+  function restart() { if (!L) return; openMachine(board.m, null, clock.sec); }
   // tips for the first three machines only
-  const TIPS = ["Turn the part so the marbles reach the jar.", "A sorter drum sends its colour out the side.", "The rainbow jar takes every colour."];
-  function tip(t) { $("hintLine").textContent = t !== undefined ? t : TIPS[lvI] || ""; }
+  const TIPS = ["Turn the parts so each colour rolls into its own jar.", "A sorter drum sends its colour out of the side.", "Some parts carry two colours: get one home, then fix the other further down."];
+  function tip(t) { $("hintLine").textContent = t !== undefined ? t : TIPS[S.fixed] || ""; }
+
+  // ---------------------------------------------------------------- the pickers, New and the status strip
+  function syncPickers() {
+    document.querySelectorAll("#diffTabs button").forEach((b) => b.setAttribute("aria-checked", String(b.dataset.diff === S.diff)));
+    if (window.HOUSE_STATUS) HOUSE_STATUS.chip($("fixedChip"), [["Fixed", S.fixed]]);
+  }
+  $("diffTabs").addEventListener("click", (e) => {
+    const b = e.target.closest("button[data-diff]");
+    if (!b || showing) return;
+    if (b.dataset.diff === S.diff && mode !== "load") return;
+    SND.pick();
+    openDiff(b.dataset.diff, false);
+  });
+  // New asks first only when the machine has turns made on it
+  $("newBtn").addEventListener("click", () => {
+    if (showing) return;
+    if (mode === "play" && hist.length) { openSheet("newBack"); return; }
+    openDiff(S.diff, true);
+  });
+  $("newYes").addEventListener("click", () => { closeSheet($("newBack")); openDiff(S.diff, true); });
+  $("newNo").addEventListener("click", () => closeSheet($("newBack")));
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (s) => { if (board && mode === "play") { board.t = s; if (s % 5 === 0) save(); } } });
 
   // ---------------------------------------------------------------- turning a gap
   function turnTo(i, to, record) {
     const was = state[i], old = paths;
     if (record) hist.push([i, was]);
     state[i] = to;
+    if (board) { board.st = state; save(); }
     buildPaths();
     // marbles already past this part fall out and fade; the ones before it roll on as they were
     marbles = marbles.filter((m) => {
@@ -213,7 +369,7 @@
     if (g && !calm()) { g.classList.remove("swing"); void g.getBBox(); g.classList.add("swing"); }
     SND.turn(1);
     hideHintBubble();
-    if (lvI === 0 && allOk()) tip("That's it! Watch the marbles fill the jar.");
+    if (S.fixed === 0 && allOk()) tip("That's it! Watch the marbles fill the jar.");
   }
   function tapGap(i) {
     if (mode !== "play") return;
@@ -230,7 +386,7 @@
     if (!h) { SND.nope(); toast("Nothing to undo yet"); return; }
     turnTo(h[0], h[1], false);
   });
-  $("restartBtn").addEventListener("click", () => { if (mode === "play" || mode === "won") openLevel(lvI); });
+  $("restartBtn").addEventListener("click", () => { if (mode === "play" || mode === "won") restart(); });
   // a hint: the part to turn glows, with a bubble showing the way it should face (the glow is only ever the hint's)
   let hintT = 0;
   function hideHintBubble() { clearTimeout(hintT); $("hintFx").innerHTML = ""; if (hintGap >= 0 && mode === "play") { hintGap = -1; drawBoard(); } }
@@ -241,7 +397,7 @@
     hideHintBubble();
     hintGap = i; drawBoard();
     const c = L.cells[i], x = G.cx(c.c), y = G.cy(c.r) - U / 2 - 8;
-    const p = A.part(c.kind, c.in, c.out);
+    const p = partSvg(c.kind, c.in, c.out, c.ins);
     const bx = Math.max(56, Math.min(G.bw - 56, x)), by = c.r === 0 ? G.cy(c.r) + U / 2 + 50 : y - 40;   // above the gap, or below it on the top row
     $("hintFx").innerHTML = `<g class="hint-bubble" transform="translate(${f1(bx)} ${f1(by)})"><rect x="-52" y="-46" width="104" height="92" rx="16" fill="${A.C.cream}" stroke="${A.O}" stroke-width="2.6"/>` +
       `<rect x="-36" y="-40" width="72" height="66" rx="10" fill="${A.C.socket}"/><g transform="translate(0 -7) scale(.68)">${p.svg}</g>` +
@@ -317,11 +473,15 @@
   let showT0 = 0, winRes = null;
   const pastGrace = () => performance.now() - showT0 >= GRACE;
   function won() {
-    const before = doneCount(), was = !!S.mm.done[L.id];
-    S.mm.done[L.id] = 1;
+    const before = doneCount();
+    S.fixed++;
     const openBefore = A.MARBLES.filter((m) => m.at === 0 || S.owned.includes(m.id) || before >= m.at).map((m) => m.id);
-    save();
-    winRes = { newMarble: was ? null : A.MARBLES.find((m) => !openBefore.includes(m.id) && marbleOpen(m)) || null };
+    const secs = clock.stop(), prev = S.bestTimes[L.diff] || null;
+    if (prev == null || secs < prev) S.bestTimes[L.diff] = secs;
+    delete S.boards[L.diff];   // done: the next visit to this difficulty gets a fresh machine
+    save(); syncPickers();
+    winRes = { newMarble: A.MARBLES.find((m) => !openBefore.includes(m.id) && marbleOpen(m)) || null, secs, prev };
+    clock.best = S.bestTimes[L.diff];
     mode = "show"; showing = true; hideHintBubble(); tip("");
     drawBoard();
     showT0 = performance.now();
@@ -386,25 +546,18 @@
     if (!quiet) SND.hush();
     $("skipNote").hidden = true; $("fx").innerHTML = ""; $("jarMarbles").classList.remove("hop");
   }
-  const nextIndex = () => {
-    for (let j = lvI + 1; j < LEVELS.length; j++) if (flOpen(LEVELS[j].floor) && !S.mm.done[LEVELS[j].id]) return j;
-    for (let j = 0; j < LEVELS.length; j++) if (flOpen(LEVELS[j].floor) && !S.mm.done[LEVELS[j].id]) return j;
-    return lvI + 1 < LEVELS.length && flOpen(LEVELS[lvI + 1].floor) ? lvI + 1 : -1;
-  };
   let cardAt = 0;
   function showCard() {
     $("tools").hidden = true; $("done").hidden = false; $("admireBack").hidden = true;
-    $("doneTitle").textContent = `Machine ${L.num}: done!`;
-    $("doneLine").textContent = "Every jar is full.";
+    $("doneTitle").textContent = "The machine works!";
+    $("doneLine").textContent = `Every jar is full. Machines fixed: ${S.fixed}.`;
     const r = winRes || {}, nw = $("doneNew");
     nw.hidden = !r.newMarble;
     nw.innerHTML = r.newMarble ? `<svg viewBox="-12 -12 24 24">${A.marble(r.newMarble.id, 0, 10)}</svg><span>A new marble for your jar: ${r.newMarble.name}! It pours through every machine now.</span>` : "";
     if (r.newMarble) SND.unlock(0.2);
+    if (r.secs != null) HOUSE_CLOCK.bestLine($("doneBest"), r.secs, r.prev);
     cardAt = performance.now();
-    const nx = nextIndex();
-    $("nextBtn").hidden = nx < 0;
-    $("levelsBtn").classList.toggle("btn-main", nx < 0);
-    setTimeout(() => (nx >= 0 ? $("nextBtn") : $("levelsBtn")).focus({ preventScroll: true }), 50);
+    setTimeout(() => $("nextBtn").focus({ preventScroll: true }), 50);
   }
   function admire() { $("done").hidden = true; $("admireBack").hidden = false; }
   $("done").addEventListener("click", (e) => { if (performance.now() - cardAt < 380) { e.stopPropagation(); e.preventDefault(); } }, true);
@@ -413,49 +566,9 @@
   $("play").addEventListener("pointerdown", (e) => { if (showing) { e.stopPropagation(); e.preventDefault(); } }, true);
   // a tap around the win card closes it to admire the machine, like the close button
   $("play").addEventListener("click", (e) => { if (mode === "won" && !$("done").hidden && !$("done").contains(e.target) && performance.now() - cardAt > 380) admire(); });
-  $("nextBtn").addEventListener("click", () => { const nx = nextIndex(); if (nx >= 0) openLevel(nx); });
-  $("againBtn").addEventListener("click", () => openLevel(lvI));
-  $("levelsBtn").addEventListener("click", openMenu);
+  $("nextBtn").addEventListener("click", () => openDiff(S.diff, true));
   $("doneX").addEventListener("click", admire);
   $("admireBack").addEventListener("click", () => { $("admireBack").hidden = true; $("done").hidden = false; });
-
-  // ---------------------------------------------------------------- the machines menu
-  const tick = `<svg viewBox="-8 -8 16 16"><circle r="6.5" fill="#8fdc9a" stroke="#7a4e32" stroke-width="1.6"/><path d="M-3 0l2 2.4l4 -4.4" fill="none" stroke="#7a4e32" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>`;
-  const PADLOCK = `<svg viewBox="-13 -16 26 30"><path d="M-7 -2V-7a7 7 0 0 1 14 0V-2" fill="none" stroke="#7a4e32" stroke-width="3.4"/><path d="M-7 -2V-7a7 7 0 0 1 14 0V-2" fill="none" stroke="#c9b59c" stroke-width="1.4"/><rect x="-11" y="-3" width="22" height="16" rx="4" fill="#e2b65c" stroke="#7a4e32" stroke-width="2.2"/><circle cy="4" r="2.4" fill="#7a4e32"/></svg>`;
-  function nextToPlay() {
-    const open = LEVELS.map((l, i) => i).filter((i) => flOpen(LEVELS[i].floor));
-    const first = open.find((i) => !S.mm.done[LEVELS[i].id]);
-    return first !== undefined ? first : Math.max(0, LEVELS.findIndex((l) => l.id === S.last));
-  }
-  function openMenu() {
-    const wasShow = showing || mode === "won";
-    endShow(); clearTimeout(introT); mode = "menu"; L = null;
-    if (wasShow && window.MR_MUSIC) MR_MUSIC.back();
-    $("play").hidden = true; $("menu").hidden = false; $("arcadeBtn").hidden = false; $("backBtn").hidden = true;
-    $("plateTag").textContent = "a sweet-factory marble puzzle";
-    if (window.MR_MUSIC) MR_MUSIC.room("clock");
-    const nx = nextToPlay();
-    $("chapters").innerHTML = FLOORS.map((f) => {
-      const ls = LEVELS.filter((l) => l.floor === f.id), open = flOpen(f.id), d = flDone(f.id), prev = FLOORS.find((x) => x.id === f.id - 1);
-      return `<section class="chapter${open ? "" : " locked"}"><div class="ch-head"><div class="ch-art">${A.floorIcon(f.id)}</div><div><h2>${f.name}</h2><p>${d} of ${ls.length} done</p></div></div>` +
-        `<div class="lv-grid">${ls.map((l) => {
-          const i = LEVELS.indexOf(l), dn = S.mm.done[l.id];
-          return `<button class="lv${dn ? " lv-done" : ""}${i === nx && open && !dn ? " next" : ""}" data-i="${i}"${open ? "" : " disabled"} aria-label="Machine ${l.num}${open ? "" : ", locked"}${dn ? ", done" : ""}"><b>${l.num}</b><span class="lv-marks">${dn ? tick : ""}</span></button>`;
-        }).join("")}</div>` +
-        (open ? "" : `<div class="ch-lock">${PADLOCK}<span>Finish ${f.need} machines on ${prev.name.replace(/^The /, "the ")} to open this floor. ${flDone(prev.id)} of ${f.need} so far.</span></div>`) + `</section>`;
-    }).join("");
-    $("goOnBtn").textContent = doneCount() ? `Play machine ${LEVELS[nx].num}` : "Play";
-    $("goOnBtn").dataset.i = nx;
-    drawJarButton();
-  }
-  function drawJarButton() {
-    const open = A.MARBLES.filter(marbleOpen);
-    $("jarArt").innerHTML = A.jar(open.map((m) => m.id));
-    $("jarCount").textContent = `${open.length} of ${A.MARBLES.length} marbles`;
-  }
-  $("chapters").addEventListener("click", (e) => { const b = e.target.closest(".lv"); if (b && !b.disabled) openLevel(+b.dataset.i); });
-  $("goOnBtn").addEventListener("click", () => openLevel(+$("goOnBtn").dataset.i || 0));
-  $("backBtn").addEventListener("click", openMenu);
 
   // ---------------------------------------------------------------- the marble jar
   function openJar() {
@@ -465,6 +578,7 @@
         `<svg viewBox="-12 -12 24 24">${open ? A.marble(m.id, 0, 10) : `<g opacity=".28">${A.marble(m.id, 0, 10)}</g><text y="4.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" fill="#7a4e32">?</text>`}</svg>` +
         `${open ? m.name : "?"}${open ? "" : `<small>after ${m.at} machines</small>`}</button>`;
     }).join("");
+    $("jarLead").textContent = `${A.MARBLES.filter(marbleOpen).length} of ${A.MARBLES.length} marbles. Every marble in your jar pours through the machines (the rainbow jar catches them). A new one joins every three machines you fix.`;
     $("jarHero").innerHTML = `<svg viewBox="-30 -30 60 60">${A.jar(openSkins())}</svg>`;
     openSheet("jarBack");
   }
@@ -483,7 +597,7 @@
   function openSheet(id) { $(id).hidden = false; const b = $(id).querySelector(".btn-main"); if (b) b.focus({ preventScroll: true }); }
   function closeSheet(el) { el.hidden = true; }
   function openHelp() {
-    const g = A.part("gum", "N", "W").svg, g2 = A.part("gum", "N", "S").svg;
+    const g = switchPart("W", "E").svg, g2 = switchPart("W", "S").svg;
     $("demo").innerHTML = `<svg viewBox="0 0 300 120"><rect width="300" height="120" rx="12" fill="${A.C.board}"/>` +
       `<rect x="30" y="12" width="96" height="96" rx="14" fill="${A.C.socket}" stroke="${A.C.socketLine}" stroke-width="2" stroke-dasharray="7 5"/><g transform="translate(78 60)">${g}</g>` +
       `<path d="M140 60h22" stroke="#f3d792" stroke-width="4" stroke-linecap="round"/><path d="M158 52l9 8l-9 8" fill="none" stroke="#f3d792" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>` +
@@ -495,6 +609,7 @@
   // How to play closes on a tap anywhere, on the card or around it (the house rule)
   $("helpBack").addEventListener("click", () => closeSheet($("helpBack")));
   $("setBtn").addEventListener("click", () => { drawSettings(); openSheet("setBack"); });
+  HOUSE_CLOCK.mountSwitch($("setHelp").parentNode, $("setHelp"));   // "Show the clock", one switch for the whole arcade
   ["setX", "setOk"].forEach((id) => $(id).addEventListener("click", () => closeSheet($("setBack"))));
   document.querySelectorAll(".sheet-back").forEach((b) => b.addEventListener("click", (e) => { if (e.target === b) closeSheet(b); }));
   $("setHelp").addEventListener("click", () => { closeSheet($("setBack")); openHelp(); });
@@ -519,27 +634,33 @@
     clearTimeout(toastT); toastT = setTimeout(() => t.classList.remove("show"), 1800);
   }
 
+
   // ---------------------------------------------------------------- keys
   document.addEventListener("keydown", (e) => {
     const open = [...document.querySelectorAll(".sheet-back")].find((s) => !s.hidden);
     if (open) { if (e.key === "Escape") closeSheet(open); return; }
-    if ($("play").hidden || e.ctrlKey || e.metaKey || e.altKey) return;
+    if (e.ctrlKey || e.metaKey || e.altKey) return;
     if (showing) { if (e.key === " " || e.key === "Enter" || e.key === "Escape") { e.preventDefault(); if (pastGrace()) finishShow(true); } return; }
     if (mode !== "play") return;
     if (e.key === "u" || e.key === "U") $("undoBtn").click();
     else if (e.key === "h" || e.key === "H") $("hintBtn").click();
     else if (/^[1-9]$/.test(e.key)) { const gaps = L.cells.map((c, i) => (c.gap ? i : -1)).filter((i) => i >= 0), i = gaps[+e.key - 1]; if (i !== undefined) tapGap(i); }
   });
+  addEventListener("pagehide", () => { if (board && mode === "play") board.t = clock.sec; save(); });
 
   // ---------------------------------------------------------------- start
   $("plateOrn").innerHTML = `<svg viewBox="-11 -11 22 22">${A.marble(S.marble, 0, 10)}</svg>`;
-  const q = /[?&]machine=(\d+)/.exec(location.search);
-  if (q && LEVELS[+q[1] - 1]) openLevel(+q[1] - 1); else openMenu();
+  $("jarArt").innerHTML = A.jar(["ruby", "g-blue", "g-pink", "g-green", "g-plum"]);
+  const bankOf = (n) => { const d = n <= 8 ? "easy" : n <= 16 ? "medium" : "hard", b = BANK[d] || []; return b[(n - 1) % Math.max(1, b.length)]; };
+  const qm = /[?&]machine=(\d+)/.exec(location.search), qd = /[?&]diff=(easy|medium|hard)/.exec(location.search);
+  syncPickers();
+  if (qm && bankOf(+qm[1])) { S.diff = bankOf(+qm[1]).diff; syncPickers(); openMachine(bankOf(+qm[1])); }
+  else openDiff(qd ? qd[1] : S.diff, false);
 
   // for the pictures: jars part full of the right colours, and the stream already on its way
   function fillJars(n) {
     jarCols().forEach((c) => {
-      const want = L.jars[c], ks = want === "rainbow" ? [LV.OTHER] : L.classes.filter((k) => LV.takes(want, k));
+      const want = L.jars[c], ks = L.classes.filter((k) => LV.takes(want, k));
       jarN[c] = n; jarRes[c] = n;
       jarIn[c] = A.jarSlots(G.cx(c), G.jarTop).slice(0, n).map(([sx, sy], q) => ({ x: sx, y: sy, skin: skinFor(ks[q % ks.length]), spin: q * 40 }));
     });
@@ -548,44 +669,48 @@
     marbles = [];
     for (let t = 0; t < 7; t += EVERY) { const k = L.classes[classI++ % L.classes.length], d = SPEED * (7 - t); if (d < paths[k].total - 2) marbles.push({ d, k, skin: skinFor(k), spin: d }); }
   }
-  // handles for the smoke robot, the pictures and the checks
+  // handles for the smoke robot, the pictures and the checks. n picks a machine from the bank made before release:
+  // 1-8 Easy, 9-16 Medium, 17-24 Hard.
   window.MARBLE = {
     state: () => JSON.parse(JSON.stringify(S)),
     // a machine fixed and nearly full: the last marbles land and the whole win show plays
     demoWin(n = 9) {
       S.seenHelp = true; save();
-      openLevel(n - 1);
-      state = LV.solvedState(L); buildPaths();
+      const m = bankOf(n); S.diff = m.diff; syncPickers();
+      openMachine(m);
+      state = LV.solvedState(L); board.st = state; buildPaths();
       fillJars(CAP - 2); seed();
       drawBoard(); drawMarbles();
     },
-    // a machine part way: some gaps fixed, the jars part full, the stream running
+    // a machine part way: some turns fixed, the jars part full, the stream running
     demoMid(n = 9, fixed = 1, fill = 0) {
       S.seenHelp = true; save();
-      openLevel(n - 1);
-      const gaps = L.cells.map((c, i) => (c.gap ? i : -1)).filter((i) => i >= 0);
+      const m = bankOf(n); S.diff = m.diff; syncPickers();
+      openMachine(m);
+      const gaps = L.cells.map((c, i) => (c.gap ? i : -1)).filter((i) => i >= 0 && state[i] !== L.cells[i].out);
       gaps.slice(0, fixed).forEach((i) => { state[i] = L.cells[i].out; });
       buildPaths(); fillJars(fill); seed();
       drawBoard(); drawMarbles();
     },
-    // pretend machines are done (pictures of the menu and the jar)
-    fakeDone(n) { LEVELS.slice(0, n).forEach((l) => { S.mm.done[l.id] = 1; }); save(); openMenu(); },
-    // every machine must work with its answer, with no other setting of its gaps, and not at the start (strict throws)
+    // pretend machines are fixed (pictures of the jar)
+    fakeDone(n) { S.fixed = n; save(); syncPickers(); },
+    // every bank machine (and the one open) has one answer, doesn't work at the start, is solved by reasoning and
+    // has no dead ends (strict throws)
     checkLevels(strict) {
-      const fails = [];
-      LEVELS.forEach((l) => {
-        const gaps = l.cells.map((c, i) => (c.gap ? i : -1)).filter((i) => i >= 0);
-        let n = 0;
-        const rec = (k, st) => { if (k === gaps.length) { n += LV.works(l, st); return; } l.cells[gaps[k]].choices.forEach((o) => { const s2 = st.slice(); s2[gaps[k]] = o; rec(k + 1, s2); }); };
-        rec(0, LV.solvedState(l));
-        if (!LV.works(l, LV.solvedState(l))) fails.push(l.id + " (its answer doesn't work)");
-        if (n !== 1) fails.push(l.id + ` (${n} settings work, not 1)`);
-        if (LV.works(l, LV.startState(l))) fails.push(l.id + " (already works at the start)");
+      const all = [].concat(...DIFFS.map((d) => BANK[d] || [])).concat(board ? [board.m] : []), fails = [];
+      all.forEach((m, k) => {
+        const c = GEN.check(m), l = LV.fromMachine(m);
+        if (!c.one || !LV.works(l, LV.solvedState(l))) fails.push(`#${k + 1} ${m.diff} (not exactly one answer)`);
+        if (c.startWorks || LV.works(l, LV.startState(l))) fails.push(`#${k + 1} ${m.diff} (works at the start)`);
+        if (!c.reasoned) fails.push(`#${k + 1} ${m.diff} (needs guessing)`);
+        if (c.dead) fails.push(`#${k + 1} ${m.diff} (a dead end)`);
       });
-      const res = { pass: LEVELS.length - new Set(fails.map((f) => f.split(" ")[0])).size, total: LEVELS.length, fails };
+      const res = { pass: all.length - new Set(fails.map((f) => f.split(" ")[0])).size, total: all.length, fails };
       if (strict && fails.length) throw new Error("Marble Machine machines not right: " + fails.join(", "));
       return res;
     },
-    openMenu, openJar, openLevel: (n) => openLevel(n - 1), mode: () => mode, won: () => mode === "won" || mode === "show",
+    gen: (diff, seed) => GEN.make(diff, seed),
+    openDiff: (d) => openDiff(d, false), newMachine: () => openDiff(S.diff, true),
+    openMenu() {}, openJar, openLevel: (n) => openMachine(bankOf(n)), mode: () => mode, won: () => mode === "won" || mode === "show",
   };
 })();
