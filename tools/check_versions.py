@@ -7,7 +7,10 @@
 For a game with changed files (committed or not, tools/ docs/ and *.md don't count):
 FAIL  sw.js CACHE didn't move;
       a changed script or stylesheet is still loaded with its old ?v= in some page;
-      a changed ../house/ file is still loaded with its old ?v= by this game.
+      a changed ../house/ file is still loaded with its old ?v= by this game;
+      a web worker URL in the game's JS (new Worker(...) in a script, importScripts(...) in a worker) points at a
+      changed file but kept its old ?v= (phones would keep running the old worker).
+WARN  a worker URL without any ?v=; an importScripts ?v= that differs from the page's ?v= for the same file.
 For every game:
 FAIL  a game file loaded with a tag in index.html (or another page in SHELL) is missing from sw.js SHELL
       (WARN for a borrowed ../house/ or ../dress-up/ file: the ?v= prefetch in most sw.js files keeps those too).
@@ -17,7 +20,7 @@ See docs/playbooks/cache-and-versions.md; `python tools/bump.py <folder>` does t
 """
 import os, posixpath, re, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
-from drift_lib import REPO, game_folders, git, local_tags, read, report  # noqa: E402
+from drift_lib import REPO, game_files, game_folders, git, local_tags, read, report  # noqa: E402
 
 ARCADE_GAMES_PAGES = ["index.html", "town.html", "museum.html", "move.html", "order.html"]
 
@@ -41,6 +44,103 @@ def shell_list(sw):
 def cache_name(sw):
     m = re.search(r"\bconst CACHE\s*=\s*([^;\n]+)", sw)
     return m.group(1).strip() if m else None
+
+
+STR = re.compile(r"""(["'])([^"'\n]*)\1""")
+
+
+def _url_ref(url, start, end, value_span=None):
+    """A worker URL literal (its text is at [start, end) of the file). value_span: where its ?v= value lives
+    when that is elsewhere (a `const VER = '...'` joined on with +)."""
+    path, _, q = url.partition("?")
+    if value_span:
+        return path, value_span
+    m = re.search(r"(?:^|&)v=([^&#]*)", q)
+    if m:
+        off = start + len(path) + 1 + m.start(1)
+        return path, (off, off + len(m.group(1)))
+    return path, None
+
+
+def worker_refs(text, rel, folder):
+    """Every web worker URL in one JS file: new Worker(...)/new SharedWorker(...) (relative to the page, i.e. the
+    folder root) and importScripts(...) (relative to the worker file itself). rel: the file's path inside folder.
+    Each: dict(kind, url, target (repo path), v (None if no ?v=), span (the ?v= value's place, or None),
+    at (where to add ?v= when there is none))."""
+    out = []
+    here = posixpath.dirname(rel)
+
+    def add(kind, lit_m, value_span=None, v=None):
+        url = lit_m.group(2)
+        if re.match(r"(?:https?:|blob:|data:|//)", url) or not url.split("?")[0].endswith(".js"):
+            return
+        s0 = lit_m.start(2)
+        path, span = _url_ref(url, s0, lit_m.end(2), value_span)
+        basedir = "" if kind == "worker" else here
+        target = posixpath.normpath(posixpath.join(folder, basedir, path))
+        if span:
+            v = text[span[0]:span[1]]
+        out.append(dict(kind=kind, url=path, target=target, v=v if span else None, span=span,
+                        at=lit_m.end(2), sep="&" if "?" in url else "?"))
+
+    for m in re.finditer(r"\bnew\s+(?:Shared)?Worker\s*\(\s*", text):
+        rest = text[m.end():]
+        lit = STR.match(rest)
+        if lit:
+            lit_m = STR.match(text, m.end())
+            after = text[lit_m.end():]
+            joined = re.match(r"\s*\+\s*([A-Za-z_$][\w$]*)", after)
+            if lit.group(2).endswith("v=") and joined:   # 'js/worker.js?v=' + VER
+                d = re.search(r"\b(?:const|let|var)\s+" + re.escape(joined.group(1)) + r"\s*=\s*([\"'])([^\"'\n]*)\1", text)
+                if d:
+                    add("worker", lit_m, (d.start(2), d.end(2)))
+                continue
+            add("worker", lit_m)
+            continue
+        name = re.match(r"([A-Za-z_$][\w$]*)\s*[,)]", rest)
+        if name:   # new Worker(WORKER_URL): the string it was given
+            d = re.search(r"\b" + re.escape(name.group(1)) + r"\s*=\s*(?=[\"'])", text)
+            if d:
+                lit_m = STR.match(text, d.end())
+                if lit_m:
+                    add("worker", lit_m)
+    for m in re.finditer(r"\bimportScripts\s*\(", text):
+        i = m.end()
+        while True:
+            lit_m = STR.match(text, i + len(text[i:]) - len(text[i:].lstrip()))
+            if not lit_m:
+                break
+            add("import", lit_m)
+            tail = re.match(r"\s*,\s*", text[lit_m.end():])
+            if not tail:
+                break
+            i = lit_m.end() + tail.end()
+    return out
+
+
+def worker_files(folder):
+    """(path inside folder, full path) of every served JS file in a folder."""
+    root = os.path.join(REPO, folder)
+    return [(os.path.relpath(f, root).replace(os.sep, "/"), f) for f in game_files(folder, exts=(".js",))]
+
+
+def check_workers(folder, base, changed, page_tags):
+    """Fails and warns for the worker URLs in one folder's JS. page_tags: repo path -> set of page ?v= values."""
+    fails, warns = [], []
+    for rel, full in worker_files(folder):
+        text = read(full)
+        if "Worker" not in text and "importScripts" not in text:
+            continue
+        old = {r["target"]: r["v"] for r in worker_refs(at(base, f"{folder}/{rel}"), rel, folder)}
+        for r in worker_refs(text, rel, folder):
+            where = f"{rel}:{r['url']}"
+            if r["v"] is None:
+                warns.append(f"worker URL has no ?v=: {where}")
+            elif r["target"] in changed and old.get(r["target"]) == r["v"]:
+                fails.append(f"worker URL changed but same ?v=: {where}")
+            if r["kind"] == "import" and r["v"] and page_tags.get(r["target"]) and r["v"] not in page_tags[r["target"]]:
+                warns.append(f"{where}?v={r['v']} but the page loads it with ?v=" + "/".join(sorted(page_tags[r["target"]])))
+    return fails, warns
 
 
 def tag_map(html):
@@ -85,7 +185,15 @@ def check(folder, base, changed):
                 stale.append(f"{pg}:{path}")
     if stale:
         fails.append("changed but same ?v=: " + ", ".join(stale[:5]) + (" ..." if len(stale) > 5 else ""))
-    return fails, warns, bool(served or stale)
+    page_tags = {}
+    for pg in pages:
+        for path, v in local_tags(read(os.path.join(REPO, folder, pg))):
+            if v:
+                page_tags.setdefault(posixpath.normpath(posixpath.join(folder, path)), set()).add(v)
+    wf, ww = check_workers(folder, base, changed, page_tags)
+    fails += wf
+    warns += ww
+    return fails, warns, bool(served or stale or wf)
 
 
 def check_arcade(base, changed):
@@ -122,6 +230,10 @@ def run(only=None, base=None, quiet=False):
         rows.append((f, fails, warns))
     if not only or "arcade" in only:
         rows.append(("arcade", *check_arcade(base, changed)))
+    if not only or "house" in only:
+        hf, hw = check_workers("house", base, changed, {})
+        if hf or hw or any("house/" + f in changed for f, _ in worker_files("house")):
+            rows.append(("house", hf, hw))
     if not quiet:
         print(f"(compared with {base[:10]}; {touched} game(s) with changed files)")
     return report("check_versions", rows, quiet)

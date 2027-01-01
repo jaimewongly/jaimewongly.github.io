@@ -14,6 +14,11 @@ What it does, for files changed since the base (committed or not; tools/, docs/ 
    - one shared counter on every own tag (racer `trNNN`): every own tag moves to the next number together;
    - a counter per file (`sotN`, `pbN`): the changed file's tag moves to the folder's highest number + 1;
    - otherwise today's date plus a word (`20261229fix`), with a letter added if that tag is already taken.
+   Web workers too: a worker URL in the folder's JS (new Worker("js/worker.js?v=..") in a script, or a
+   `const VER = '..'` / `const WORKER_URL = ".."` it is built from; importScripts("engine.js?v=..") in a
+   worker) gets a new ?v= (or one added) when the file it points at changed, and then the JS file holding
+   it counts as changed too (so a worker whose engine moved also gets a new URL, and the page's script tag
+   for game.js moves). An importScripts tag takes the same new ?v= as the page's tag for that file.
 3. SHELL: lists (never edits) files loaded by a tag that are missing from sw.js SHELL. Add those by hand.
 
 Files are rewritten byte for byte apart from the changed text (line endings kept). Teeny Golf has its own
@@ -23,7 +28,7 @@ Afterwards: `python tools/check_versions.py <folder>` should pass.
 import argparse, datetime, os, posixpath, re, subprocess, sys
 sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from drift_lib import REPO, game_folders, git, local_tags, read  # noqa: E402
-from check_versions import at, cache_name, changed_files, shell_list  # noqa: E402
+from check_versions import at, cache_name, changed_files, shell_list, worker_files, worker_refs  # noqa: E402
 
 COUNTER = re.compile(r"^([a-z]+)(\d+)$|^()(\d{1,5})$")   # tg72, tr149, sot3, or a plain 4; not a date
 
@@ -72,10 +77,65 @@ def date_tag(word, taken):
     return t + "z2"
 
 
+def new_tag(old, word, taken):
+    """The next tag in an old tag's style: counter + 1 (past every taken one), or today's date + word."""
+    c = counter(old or "")
+    if c:
+        hi = max([n for x in map(counter, taken) if x and x[0] == c[0] for n in [x[1]]] + [c[1]])
+        t = f"{c[0]}{hi + 1}"
+    else:
+        t = date_tag(word, taken)
+    taken.add(t)
+    return t
+
+
+def bump_workers(folder, base, changed, word, dry, out, taken, prefer=None):
+    """New ?v= on every worker URL in the folder's JS whose target changed but whose tag didn't move (see the
+    docstring). Adds each rewritten JS file to `changed` (repeats until nothing more moves: engine -> worker ->
+    game.js). prefer: repo path -> tag to use for that target. Returns {repo path of the target: new tag}."""
+    prefer = dict(prefer or {})
+    files = [(rel, full) for rel, full in worker_files(folder)]
+    texts = {rel: read(full) for rel, full in files}
+    files = [(rel, full) for rel, full in files if "Worker" in texts[rel] or "importScripts" in texts[rel]]
+    olds = {rel: {r["target"]: r["v"] for r in worker_refs(at(base, f"{folder}/{rel}"), rel, folder)} for rel, _ in files}
+    for rel, _ in files:
+        taken |= {r["v"] for r in worker_refs(texts[rel], rel, folder) if r["v"]}
+        taken |= {v for v in olds[rel].values() if v}
+    got, edited = {}, set()
+    for _ in range(10):
+        moved = False
+        for rel, full in files:
+            t = texts[rel]
+            edits = {}
+            for r in worker_refs(t, rel, folder):
+                if r["target"] not in changed or (r["v"] is not None and olds[rel].get(r["target"]) != r["v"]):
+                    continue
+                tag = got.get(r["target"]) or prefer.get(r["target"]) or new_tag(r["v"], word, taken)
+                got[r["target"]] = tag
+                if r["span"]:
+                    edits[r["span"]] = tag
+                else:
+                    edits[(r["at"], r["at"])] = f"{r['sep']}v={tag}"
+                out.append(f"{folder}/{rel}: worker URL {r['url']}?v={tag}")
+            for (a, z), new in sorted(edits.items(), reverse=True):
+                t = t[:a] + new + t[z:]
+            if t != texts[rel]:
+                texts[rel] = t
+                write(full, t, dry)
+                edited.add(rel)
+                # its refs now carry new tags; keep them from being moved again on the next round
+                olds[rel] = {r["target"]: None for r in worker_refs(t, rel, folder)}
+                if f"{folder}/{rel}" not in changed:
+                    changed.add(f"{folder}/{rel}")
+                    moved = True
+        if not moved:
+            break
+    return got
+
+
 def bump_game(folder, base, changed, word, dry, out):
     root = os.path.join(REPO, folder)
     mine = sorted(f[len(folder) + 1:] for f in changed if f.startswith(folder + "/"))
-    served = [f for f in mine if not f.startswith(("tools/", "docs/")) and not f.endswith(".md")]
     pages = root_pages(folder)
     texts = {p: read(os.path.join(root, p)) for p in pages}
     olds = {p: {q: v for q, v in local_tags(at(base, f"{folder}/{p}"))} for p in pages}
@@ -86,6 +146,19 @@ def bump_game(folder, base, changed, word, dry, out):
     taken |= used_tags(folder, pages)
     counters = [counter(v) for v in taken]
     shared = len(taken) == 1 and counters and counters[0]
+    # 0. worker URLs in the folder's JS (they can make game.js / worker.js changed files for the pages below).
+    # An importScripts tag shares the new tag the page's tag for that file will get: pick those first.
+    prefer = {}
+    for p in pages:
+        for q, v in local_tags(texts[p]):
+            tgt = posixpath.normpath(posixpath.join(folder, q))
+            if tgt in changed and v is not None and olds[p].get(q) == v and tgt not in prefer:
+                prefer[tgt] = house_tags.get(q) or (None if shared else new_tag(v, word, taken))
+    for q, new in house_tags.items():
+        prefer.setdefault(posixpath.normpath(posixpath.join(folder, q)), new)
+    wtags = bump_workers(folder, base, changed, word, dry, out, taken, {k: v for k, v in prefer.items() if v})
+    mine = sorted(f[len(folder) + 1:] for f in changed if f.startswith(folder + "/"))
+    served = [f for f in mine if not f.startswith(("tools/", "docs/")) and not f.endswith(".md")]
     # 1. which tags must move: a changed own file, or (house mode) a changed ../house/ file, whose tag hasn't moved
     house = {"../" + f for f in changed if f.startswith("house/")}
     todo = set()
@@ -105,7 +178,10 @@ def bump_game(folder, base, changed, word, dry, out):
             if q.startswith("../"):
                 continue   # house tags are set in house mode below
             c = counter(own_tags.get(q, ""))
-            if c:
+            pick = wtags.get(posixpath.normpath(posixpath.join(folder, q))) or prefer.get(posixpath.normpath(posixpath.join(folder, q)))
+            if pick:
+                newtag[q] = pick
+            elif c:
                 hi = max(n for x in counters if x and x[0] == c[0] for n in [x[1]])
                 newtag[q] = f"{c[0]}{hi + 1}"
             else:
@@ -177,6 +253,13 @@ def main():
         for pg in [os.path.join(dp, f) for dp, _, fns in os.walk(REPO) if ".git" not in dp for f in fns if f.endswith(".html")]:
             taken |= {v for q, v in local_tags(read(pg)) if q.startswith("../house/") and v}
         for f in files:
+            house_tags["../" + f] = date_tag(a.word, taken); taken.add(house_tags["../" + f])
+        # house workers (wordgrid-worker.js): their importScripts move first, then the games' worker URLs do
+        htags = bump_workers("house", base, changed, a.word, a.dry_run, out, set(taken),
+                             {"house/" + k[len("../house/"):]: v for k, v in house_tags.items()})
+        for tgt, v in htags.items():
+            house_tags.setdefault("../" + tgt, v)
+        for f in sorted(f for f in changed if f.startswith("house/") and f.endswith(".js") and "../" + f not in house_tags):
             house_tags["../" + f] = date_tag(a.word, taken); taken.add(house_tags["../" + f])
         for g in game_folders() + ["arcade"]:
             bump_game(g, base, changed, a.word, a.dry_run, out)
