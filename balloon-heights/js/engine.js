@@ -5,8 +5,9 @@
 //   givens  n*n heights already in the sky (0 = empty)
 //   hs      n*(n-1) arrows between (r,c) and (r,c+1), index r*(n-1)+c:  1 = left is higher, -1 = right is higher, 0 = none
 //   vs      (n-1)*n arrows between (r,c) and (r+1,c), index r*n+c:      1 = top is higher, -1 = bottom is higher, 0 = none
-//   level   the hardest kind of thinking needed: 1 singles and arrows, 2 pairs and triples, 3 "what if" (a short trial)
-// Every puzzle made here is solved start to finish by the logic below, so a Hint always has a next step.
+//   level   the hardest kind of thinking needed: 1 singles and arrows, 2 pairs and triples
+// Every puzzle made here is solved start to finish by those rules alone (never "what if": 2026-12-31), so a Hint
+// always has a sure next step. Hard is harder by fewer clues and more pair/triple steps, not by trial and error.
 self.Heights = (() => {
   "use strict";
 
@@ -153,9 +154,9 @@ self.Heights = (() => {
     }
   }
 
-  // ---------- level 3: a quick look ahead: try a height, and if the squares right round it break within PEEK
-  // quick rounds of crossing off and arrows, it can't go there. (2026-12-31, no guessing: this used to run every
-  // level-1 and 2 step to the end of the board, which is trial and error; now it is a short, local check.)
+  // ---------- old level 3: a quick look ahead (try a height; if it breaks within PEEK rounds it can't go there).
+  // New puzzles never need it (2026-12-31: no "what if" at any level). Only the Hint still uses it, as a last
+  // resort on a sky saved from before then.
   const PEEK = 2;
   function trial(D, C) {
     const order = [];
@@ -227,15 +228,18 @@ self.Heights = (() => {
     return g;
   }
 
-  const TARGET = { easy: 1, medium: 2, hard: 3 };
-  // Easy keeps a few spare clues so it flows; Medium and Hard keep only what's needed.
-  const SPARE = { easy: 0.22, medium: 0.04, hard: 0 };
+  const TARGET = { easy: 1, medium: 2, hard: 2 };
+  // Easy keeps a few spare clues so it flows; Medium keeps a couple; Hard keeps only what's needed.
+  const SPARE = { easy: 0.22, medium: 0.1, hard: 0 };
+  // Hard makes a few skies and keeps the one with the most pair/triple thinking and the fewest clues
+  const HARD_TRIES = 6;
 
   // Make a puzzle. Same n, diff and seed: same puzzle.
   function generate(n, diff, seed) {
     const want = TARGET[diff] || 1;
-    let best = null, bestGap = 99;
-    for (let attempt = 0; attempt < 14; attempt++) {
+    let best = null, bestGap = 99, bestScore = -1e9;
+    const tries = diff === "hard" ? (n <= 5 ? 14 : HARD_TRIES) : 14;
+    for (let attempt = 0; attempt < tries; attempt++) {
       const r = rng((seed + Math.imul(attempt, 0x9E3779B1)) >>> 0);
       const sol = randomGrid(n, r);
       const hs = [], vs = [];
@@ -245,16 +249,20 @@ self.Heights = (() => {
       // take clues away one at a time (heights first, then arrows) while the logic can still finish it
       const items = [...shuffle([...Array(n * n)].map((_, i) => ["g", i]), r),
         ...shuffle([...hs.map((_, i) => ["h", i]), ...vs.map((_, i) => ["v", i])], r)];
-      // Hard does a quick pass with pairs first, then tries the rest with "what if" thinking.
-      const passes = want === 3 ? [2, 3] : [want];
-      for (const lim of passes) for (const [t, i] of items) {
+      for (const [t, i] of items) {
         const arr = t === "g" ? p.givens : t === "h" ? p.hs : p.vs, was = arr[i];
         if (!was || r() < SPARE[diff]) continue;
         arr[i] = 0;
-        if (!logic(p, lim).solved) arr[i] = was;
+        if (!logic(p, want).solved) arr[i] = was;
       }
-      const res = logic(p, 3);
+      const res = logic(p, 2);
       const gap = Math.abs(res.level - want);
+      if (diff === "hard") {
+        const clues = p.givens.filter(x => x).length + p.hs.filter(x => x).length + p.vs.filter(x => x).length;
+        const score = (gap ? -1000 : 0) + res.steps[2] * 10 - clues;
+        if (score > bestScore) { bestScore = score; best = Object.assign(p, { level: res.level, rating: res.steps }); }
+        continue;
+      }
       if (gap < bestGap) { bestGap = gap; best = Object.assign(p, { level: res.level, rating: res.steps }); }
       if (!gap) break;
     }
@@ -285,7 +293,7 @@ self.Heights = (() => {
         D[h.i] = 1 << h.v; continue;
       }
       if (subsets(D, C)) { level = Math.max(level, 2); continue; }
-      if (trial(D, C)) { level = 3; continue; }
+      if (trial(D, C)) { level = 3; continue; }   // only reached on a sky saved before 2026-12-31
       return null;
     }
     return null;
