@@ -39,7 +39,12 @@ forgotten. `check_covers.py` proves it.
    `tools/smoke/smoke.py` whenever the arcade is tested, and alone with `smoke.py --covers`).
    `python arcade/tools/covers/check_covers.py --sheet sheet.png` makes the labelled contact sheet of every
    cover on the shelf, straight from `games.js`, so no game can be left off a review.
-7. Bump the `?v=` of `js/games.js` in the arcade pages (index, move, town, museum) so players get the new colours.
+7. **Stamp.** `board-stamps.json` records a hash of each game's look files (`<game>/css/*.css` and the art/draw/theme/skin
+   js) from when its board picture was made. `render_covers.py --boards <id>` stamps automatically; otherwise run
+   `check_covers.py --stamp <id>` (or `all`). If a game's look files later change (a glow-up), `check_covers.py` prints
+   `WARN stale cover? <id>` (a warning, not a failure). **Refreshing a cover = recapture the board + render + `--stamp <id>`**
+   (and `make_og.py --install <id>`). Logic-only edits (game.js, app.js) never trip it.
+8. Bump the `?v=` of `js/games.js` in the arcade pages (index, move, town, museum) so players get the new colours.
 
 ## Files
 

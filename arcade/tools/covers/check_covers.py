@@ -9,10 +9,12 @@ ones, which are listed but not required) and fails loudly if a shown game lacks 
   - its share picture (the file its index.html names in og:image; variants share their game's).
 
   python arcade/tools/covers/check_covers.py                 the check (no browser needed; exit 1 on a problem)
+  python arcade/tools/covers/check_covers.py --stamp ID|all  record that ID's board picture matches its game's current
+                                                             look (css + art js); until then a changed look WARNs
   python arcade/tools/covers/check_covers.py --sheet OUT.png a labelled contact sheet of every shown cover, in
                                                              shelf order, straight from games.js (needs Pillow)
 """
-import os, re, sys
+import glob, hashlib, json, os, re, sys
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", "..", ".."))
@@ -63,6 +65,57 @@ def og_path(g):
     return os.path.join(REPO, folder, *u.split("/"))   # a page-relative picture (Sparkle Swap)
 
 
+STAMPS = os.path.join(HERE, "board-stamps.json")
+
+
+def look_files(g):
+    """A game's LOOK files (css + art/draw/theme/skin js), as repo-relative paths; logic/haptic js never counts."""
+    if not g["url"]: return []
+    folder = g["url"].strip("/").split("/")[0]
+    d = os.path.join(REPO, folder)
+    fs = glob.glob(os.path.join(d, "css", "*.css"))
+    fs += [f for f in glob.glob(os.path.join(d, "js", "*.js"))
+           if re.search(r"art|draw|theme|skin", os.path.basename(f), re.I)]
+    return sorted(os.path.relpath(f, REPO).replace("\\", "/") for f in fs)
+
+
+def look_hashes(g):
+    """{file: hash} of a game's look files (line endings ignored)."""
+    out = {}
+    for f in look_files(g):
+        b = open(os.path.join(REPO, f), "rb").read().replace(b"\r\n", b"\n")
+        out[f] = hashlib.sha1(b).hexdigest()[:12]
+    return out
+
+
+def load_stamps():
+    try: return json.load(open(STAMPS, encoding="utf-8"))
+    except Exception: return {}
+
+
+def stamp(ids):
+    gs = {g["id"]: g for g in games() if not g["of"]}
+    st = load_stamps()
+    for x in (list(gs) if ids == ["all"] else ids):
+        if x not in gs: print(f"stamp: unknown game id {x}"); return 1
+        st[x] = look_hashes(gs[x])
+    open(STAMPS, "w", encoding="utf-8", newline="\n").write(json.dumps(st, indent=1, sort_keys=True) + "\n")
+    print("stamped: " + ", ".join(ids))
+    return 0
+
+
+def stale():
+    """Shown games whose look files changed since their board picture was stamped (or were never stamped)."""
+    st, out = load_stamps(), []
+    for g in games():
+        if g["hidden"] or g["of"]: continue
+        now = look_hashes(g)
+        if g["id"] not in st: out.append((g["id"], None)); continue
+        was = st[g["id"]]
+        out.append((g["id"], sorted(f for f in set(now) | set(was) if now.get(f) != was.get(f)))) if now != was else None
+    return out
+
+
 def check():
     html = open(os.path.join(HERE, "covers.html"), encoding="utf-8").read()
     t = re.search(r"// THEME-TABLE-BEGIN[^\n]*\n([\s\S]*?)// THEME-TABLE-END", html)
@@ -82,11 +135,15 @@ def check():
             if not p: miss.append("an og:image in its index.html")
             elif not os.path.exists(p): miss.append(os.path.relpath(p, REPO).replace("\\", "/"))
         if miss: problems.append(f'  {g["id"]} ({g["name"]}): missing ' + ", ".join(miss))
+    for id, fs in stale():
+        print(f"WARN stale cover? {id}: look files changed since its board picture ({', '.join(fs) if fs else 'no stamp yet'}); "
+              f"recapture the board + re-render, then run check_covers.py --stamp {id}")
     print(f"covers: {shown} shown games and variants checked; hidden (not required): {', '.join(hid) or 'none'}")
     if problems:
         print("COVER CHECK FAILED:\n" + "\n".join(problems))
         return 1
-    print("cover check passed")
+    n = len(stale())
+    print("cover check passed" + (f" ({n} cover(s) may be stale, see WARN above)" if n else ""))
     return 0
 
 
@@ -108,6 +165,8 @@ def sheet(out, cols=8, S=220):
 
 
 if __name__ == "__main__":
+    if "--stamp" in sys.argv:
+        sys.exit(stamp(sys.argv[sys.argv.index("--stamp") + 1:] or ["all"]))
     if "--sheet" in sys.argv:
         sheet(sys.argv[sys.argv.index("--sheet") + 1])
     sys.exit(check())
