@@ -54,46 +54,53 @@
 
   // ---------------------------------------------------------------- the machine being played
   let L = null, lvI = 0, state = [], hist = [], mode = "menu";
-  let path = null, marbles = [], loose = [], jarN = [], jarRes = [], jarIn = [], spawnT = 0, skinI = 0, lastT = 0, lastClink = 0;
-  let G = null;   // the board's geometry for this machine
+  let paths = {}, marbles = [], loose = [], jarN = {}, jarRes = {}, jarIn = {}, spawnT = 0, skinI = 0, classI = 0, lastT = 0, lastClink = 0, lastTip = 0;
+  let G = null, hintGap = -1;   // the board's geometry for this machine; the gap the hint is pointing at
   let winTimers = [], showing = false, introT = 0;
+  const jarCols = () => Object.keys(L.jars).map(Number);
 
   function geom(l) {
-    const n = l.n, bw = n * U + 2 * F, railY = bw + 26, jarTop = railY + 24, ledgeY = jarTop + A.JAR_H;
-    const last = l.cells[l.cells.length - 1];
-    const jx = Array.from({ length: l.jars }, (_, i) => f1(bw / 2 + (i - (l.jars - 1) / 2) * 94));
-    return { n, bw, H: ledgeY + 14, railY, jarTop, ledgeY, jx, exitX: F + last.c * U + U / 2, cx: (c) => F + c * U + U / 2, cy: (r) => F + r * U + U / 2 };
+    const n = l.n, bw = n * U + 2 * F, jarTop = bw + 44, ledgeY = jarTop + A.JAR_H;
+    return { n, bw, H: ledgeY + 14, jarTop, ledgeY, cx: (c) => F + c * U + U / 2, cy: (r) => F + r * U + U / 2 };
   }
   // a part in its cell: the drawing and the marble's way through, in board units
   function partAt(i, out) {
     const cell = L.cells[i];
-    const p = cell.kind === "hop" ? A.part("hop", out === "W" ? "E" : "W", out) : A.part(cell.kind, cell.in, out);
+    const p = cell.kind === "hop" ? A.part("hop", out === "W" ? "E" : "W", out)
+      : cell.kind === "sorter" ? A.part("sorter", "N", out, { side: cell.side, colour: cell.colour }) : A.part(cell.kind, cell.in, out);
     const x = G.cx(cell.c), y = G.cy(cell.r);
     return { svg: p.svg, x, y, route: p.route.map(([px, py]) => [x + px * SC, y + py * SC]) };
   }
+  // which marbles are which colour: a sorting colour streams its glass marble; "other" (in a machine with a rainbow
+  // jar) streams red, the glass colours this machine doesn't sort, and every special marble from the player's jar
+  const GSKIN = { pink: "g-pink", blue: "g-blue", sun: "g-sun", green: "g-green", plum: "g-plum", orange: "g-orange" };
+  function otherSkins() {
+    const sorted = L.classes.filter((k) => k !== LV.OTHER), g = ["ruby"].concat(Object.keys(GSKIN).filter((k) => !sorted.includes(k)).map((k) => GSKIN[k]));
+    const sp = openSkins().filter((s) => s !== "ruby"), out = [];
+    for (let i = 0; i < Math.max(g.length, sp.length); i++) { if (g[i]) out.push(g[i]); if (sp[i]) out.push(sp[i]); }
+    return out;
+  }
+  let OTHER_SKINS = [];
+  const skinFor = (k) => (k === LV.OTHER ? OTHER_SKINS[skinI++ % OTHER_SKINS.length] : GSKIN[k]);
 
-  // ---------------------------------------------------------------- the marbles' path
-  function buildPath() {
-    const fl = LV.flow(L, state), pts = [], start = {};
+  // ---------------------------------------------------------------- the marbles' paths, one per colour
+  function buildPath(k) {
+    const fl = LV.flow(L, state, k), pts = [], start = {};
     const add = (q) => { const l = pts[pts.length - 1]; if (!l || Math.hypot(l[0] - q[0], l[1] - q[1]) > 0.01) pts.push(q); };
-    fl.steps.forEach((st) => {
-      const r = partAt(st.i, st.out).route;
-      start[st.i] = pts.length ? lenTo(pts) : 0;
-      r.forEach(add);
-    });
-    let spillAt = Infinity;
-    if (fl.done) add([G.exitX, G.railY - 9]);
+    fl.steps.forEach((st) => { const r = partAt(st.i, st.out).route; start[st.i] = pts.length ? lenTo(pts) : 0; r.forEach(add); });
+    let spillAt = Infinity, jar = null;
+    if (fl.end.jar !== undefined) { jar = fl.end.jar; add([G.cx(jar), G.jarTop - 12]); }
     else {
-      // out of the machine: the marble rolls on a little, drops and fades (it comes back round from the sweet jar)
-      const e = pts[pts.length - 1], o = fl.spill.out;
+      // off the machine: the marble rolls on a little, drops and fades (it comes back round from the sweet jar)
+      const e = pts[pts.length - 1], o = fl.end.out;
       spillAt = lenTo(pts);
       if (o === "S") { add([e[0], e[1] + 30]); add([e[0], e[1] + 70]); }
       else { const s = o === "E" ? 1 : -1; add([e[0] + s * 14, e[1] + 3]); add([e[0] + s * 30, e[1] + 24]); add([e[0] + s * 38, e[1] + 66]); }
     }
-    const cum = [0];
-    for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]));
-    return { pts, cum, total: cum[cum.length - 1], start, done: fl.done, spillAt, steps: fl.steps };
+    const p = mkPath(pts);
+    return Object.assign(p, { start, spillAt, jar, steps: fl.steps, ok: jar !== null && LV.takes(L.jars[jar], k) });
   }
+  function buildPaths() { paths = {}; L.classes.forEach((k) => { paths[k] = buildPath(k); }); }
   function lenTo(pts) { let s = 0; for (let k = 1; k < pts.length; k++) s += Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1]); return s; }
   function posOn(p, d) {
     if (d <= 0) return p.pts[0];
@@ -102,28 +109,30 @@
     return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t];
   }
   const mkPath = (pts) => { const cum = [0]; for (let k = 1; k < pts.length; k++) cum.push(cum[k - 1] + Math.hypot(pts[k][0] - pts[k - 1][0], pts[k][1] - pts[k - 1][1])); return { pts, cum, total: cum[cum.length - 1] }; };
-  // the gap where the marbles get stuck: the last gap they pass through before rolling out
-  function stuckGap() {
-    if (!path || path.done) return -1;
-    for (let k = path.steps.length - 1; k >= 0; k--) if (L.cells[path.steps[k].i].gap) return path.steps[k].i;
-    return -1;
+  const allOk = () => L.classes.every((k) => paths[k].ok) || LV.works(L, state);
+  // the hint: the first gap set differently from the answer along the way of a colour that doesn't reach its jar
+  function hintTarget() {
+    for (const k of L.classes) {
+      if (paths[k].ok) continue;
+      const st = paths[k].steps.find((s) => L.cells[s.i].gap && state[s.i] !== L.cells[s.i].out);
+      if (st) return st.i;
+    }
+    const i = L.cells.findIndex((c, q) => c.gap && state[q] !== c.out);
+    return i;
   }
 
   // ---------------------------------------------------------------- drawing
   function drawBoard() {
     const svg = $("board");
     svg.setAttribute("viewBox", `0 0 ${G.bw} ${G.H}`);
-    const stuck = mode === "play" ? stuckGap() : -1;
     let back = A.frame(G.bw, G.bw);
-    // the chute out of the machine and the rail along the jars
-    const xs = G.jx.concat(G.exitX), x0 = Math.min(...xs) - 30, x1 = Math.max(...xs) + 30;
-    back += `<path d="M${G.exitX} ${G.bw - 20}V${G.railY - 2}" fill="none" stroke="${A.O}" stroke-width="20.4"/><path d="M${G.exitX} ${G.bw - 20}V${G.railY - 2}" fill="none" stroke="${A.C.brass}" stroke-width="16"/>`;
-    back += G.jx.map((x) => `<path d="M${x - 16} ${G.railY}H${x + 16}L${x + 8} ${G.jarTop - 2}H${x - 8}Z" fill="${A.C.glass}" stroke="${A.O}" stroke-width="2" stroke-linejoin="round"/>`).join("");
-    back += `<path d="M${x0} ${G.railY}H${x1}" stroke="${A.O}" stroke-width="9.4" stroke-linecap="round"/><path d="M${x0} ${G.railY}H${x1}" stroke="${A.C.brass}" stroke-width="5" stroke-linecap="round"/>`;
-    back += A.ledge(G.bw, G.ledgeY);
-    G.jars = G.jx.map((x, j) => A.bigJar(x, G.jarTop, mode !== "play" && jarN[j] >= CAP));
-    back += G.jars.map((j) => j.back).join("");
-    L.cells.forEach((c, i) => { if (c.gap) back += A.socket(G.cx(c.c), G.cy(c.r), U, i === stuck); });
+    // a chute from each way out of the bottom row down into its jar
+    jarCols().forEach((c) => { const x = G.cx(c); back += `<path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.O}" stroke-width="20.4"/><path d="M${x} ${G.bw - 20}V${G.jarTop - 6}" fill="none" stroke="${A.C.brass}" stroke-width="16"/>` +
+      `<path d="M${x - 16} ${G.jarTop - 20}H${x + 16}L${x + 9} ${G.jarTop - 4}H${x - 9}Z" fill="${A.C.brassL}" stroke="${A.O}" stroke-width="2" stroke-linejoin="round"/>`; });
+    back += A.ledge(G.bw, G.ledgeY, [!(0 in L.jars), !((L.n - 1) in L.jars)]);
+    G.jars = {}; jarCols().forEach((c) => { G.jars[c] = A.bigJar(G.cx(c), G.jarTop, L.jars[c]); });
+    back += jarCols().map((c) => G.jars[c].back).join("");
+    L.cells.forEach((c, i) => { if (c.gap) back += A.socket(G.cx(c.c), G.cy(c.r), U, i === hintGap && mode === "play"); });
     $("bg").innerHTML = back;
     let parts = "", ui = "";
     L.cells.forEach((c, i) => {
@@ -137,24 +146,25 @@
   }
   function drawJars() {
     let s = "";
-    G.jx.forEach((x, j) => { jarIn[j].forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})">${A.marble(m.skin, m.spin, 8)}</g>`; }); });
+    jarCols().forEach((c) => { jarIn[c].forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})">${A.marble(m.skin, m.spin, 8)}</g>`; }); });
     $("jarMarbles").innerHTML = s;
-    $("jarFront").innerHTML = G.jars.map((j) => j.front).join("");
+    $("jarFront").innerHTML = jarCols().map((c) => G.jars[c].front).join("");
   }
-  // the heap in the sweet jar, from the marbles in the collection
+  // the heap in the sweet jar: every colour this machine pours
   function heapSvg() {
-    const h = L.cells[0], x = G.cx(h.c), y = G.cy(h.r), mir = h.out === "W" ? -1 : 1, sk = openSkins();
+    const h = L.cells[0], x = G.cx(h.c), y = G.cy(h.r), mir = h.out === "W" ? -1 : 1;
+    const sk = L.classes.map((k) => (k === LV.OTHER ? null : GSKIN[k])).filter(Boolean).concat(L.rainbow ? OTHER_SKINS.slice(0, 4) : []);
     return A.HEAP.map(([hx, hy], k) => `<g transform="translate(${f1(x + mir * hx * SC)} ${f1(y + hy * SC)})">${A.marble(sk[k % sk.length], k * 50, 8)}</g>`).join("");
   }
   function drawMarbles() {
     let s = heapSvg();
     marbles.forEach((m) => {
-      const [x, y] = m.leg ? posOn(m.leg, m.d) : posOn(path, m.d);
+      const p = m.leg || paths[m.k], [x, y] = posOn(p, m.d);
       let op = 1;
-      if (!m.leg && m.d > path.spillAt) op = Math.max(0, 1 - (m.d - path.spillAt) / (path.total - path.spillAt + 1));
+      if (!m.leg && m.d > p.spillAt) op = Math.max(0, 1 - (m.d - p.spillAt) / (p.total - p.spillAt + 1));
       s += `<g transform="translate(${f1(x)} ${f1(y)})"${op < 1 ? ` opacity="${op.toFixed(2)}"` : ""}>${A.marble(m.skin, m.spin, 8)}</g>`;
     });
-    loose.forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})" opacity="${Math.max(0, 1 - m.t / 0.7).toFixed(2)}">${A.marble(m.skin, m.spin, 8)}</g>`; });
+    loose.forEach((m) => { s += `<g transform="translate(${f1(m.x)} ${f1(m.y)})" opacity="${Math.max(0, 1 - m.t / 0.8).toFixed(2)}">${A.marble(m.skin, m.spin, 8)}</g>`; });
     $("marbles").innerHTML = s;
   }
 
@@ -163,11 +173,12 @@
     endShow(true); clearTimeout(introT);
     lvI = i; L = LEVELS[i]; G = geom(L);
     S.last = L.id; save();
-    state = LV.startState(L); hist = [];
-    marbles = []; loose = []; spawnT = 0;
-    jarN = G.jx.map(() => 0); jarRes = G.jx.map(() => 0); jarIn = G.jx.map(() => []);
+    state = LV.startState(L); hist = []; hintGap = -1;
+    marbles = []; loose = []; spawnT = 0; skinI = 0; classI = 0;
+    OTHER_SKINS = otherSkins();
+    jarN = {}; jarRes = {}; jarIn = {}; jarCols().forEach((c) => { jarN[c] = 0; jarRes[c] = 0; jarIn[c] = []; });
     mode = "play";
-    path = buildPath();
+    buildPaths();
     $("menu").hidden = true; $("play").hidden = false; $("arcadeBtn").hidden = true; $("backBtn").hidden = false;
     $("done").hidden = true; $("admireBack").hidden = true; $("tools").hidden = false;
     const fl = FLOORS.find((f) => f.id === L.floor);
@@ -178,29 +189,31 @@
     introT = setTimeout(() => { if (!$("play").hidden && !S.seenHelp) { S.seenHelp = true; save(); openHelp(); } }, 250);
   }
   // tips for the first three machines only
-  const TIPS = ["Tap the glowing part to turn it.", "Misses roll away and come back round.", "Fill every jar to finish the machine."];
+  const TIPS = ["Turn the part so the marbles reach the jar.", "A sorter drum sends its colour out the side.", "The rainbow jar takes every colour."];
   function tip(t) { $("hintLine").textContent = t !== undefined ? t : TIPS[lvI] || ""; }
 
   // ---------------------------------------------------------------- turning a gap
   function turnTo(i, to, record) {
-    const was = state[i], old = path;
+    const was = state[i], old = paths;
     if (record) hist.push([i, was]);
     state[i] = to;
-    path = buildPath();
+    buildPaths();
     // marbles already past this part fall out and fade; the ones before it roll on as they were
-    const cut = old.start[i] !== undefined ? old.start[i] : Infinity;
     marbles = marbles.filter((m) => {
-      if (m.leg || m.d < cut) return true;
-      const [x, y] = posOn(old, m.d);
+      if (m.leg) return true;
+      const p = old[m.k], cut = p.start[i] !== undefined ? p.start[i] : Infinity;
+      if (m.d < cut) return true;
+      const [x, y] = posOn(p, m.d);
       loose.push({ x, y, vx: (Math.random() - 0.5) * 60, vy: -40, t: 0, skin: m.skin, spin: m.spin });
       return false;
     });
+    hintGap = -1;
     drawBoard();
     const g = $("parts").querySelector(`.part[data-i="${i}"] .pbody`);
     if (g && !calm()) { g.classList.remove("swing"); void g.getBBox(); g.classList.add("swing"); }
     SND.turn(1);
     hideHintBubble();
-    if (lvI === 0 && path.done) tip("That's it! Watch the marbles fill the jar.");
+    if (lvI === 0 && allOk()) tip("That's it! Watch the marbles fill the jar.");
   }
   function tapGap(i) {
     if (mode !== "play") return;
@@ -218,13 +231,15 @@
     turnTo(h[0], h[1], false);
   });
   $("restartBtn").addEventListener("click", () => { if (mode === "play" || mode === "won") openLevel(lvI); });
-  // a hint: a bubble over the stuck gap showing the way it should face
+  // a hint: the part to turn glows, with a bubble showing the way it should face (the glow is only ever the hint's)
   let hintT = 0;
-  function hideHintBubble() { clearTimeout(hintT); $("hintFx").innerHTML = ""; }
+  function hideHintBubble() { clearTimeout(hintT); $("hintFx").innerHTML = ""; if (hintGap >= 0 && mode === "play") { hintGap = -1; drawBoard(); } }
   $("hintBtn").addEventListener("click", () => {
     if (mode !== "play") return;
-    const i = stuckGap();
-    if (i < 0) { toast(path.done ? "It works! Watch the jars fill up." : "Tap a glowing part to turn it"); return; }
+    const i = hintTarget();
+    if (i < 0) { toast("It works! Watch the jars fill up."); return; }
+    hideHintBubble();
+    hintGap = i; drawBoard();
     const c = L.cells[i], x = G.cx(c.c), y = G.cy(c.r) - U / 2 - 8;
     const p = A.part(c.kind, c.in, c.out);
     const bx = Math.max(56, Math.min(G.bw - 56, x)), by = c.r === 0 ? G.cy(c.r) + U / 2 + 50 : y - 40;   // above the gap, or below it on the top row
@@ -232,7 +247,7 @@
       `<rect x="-36" y="-40" width="72" height="66" rx="10" fill="${A.C.socket}"/><g transform="translate(0 -7) scale(.68)">${p.svg}</g>` +
       `<text y="40" text-anchor="middle" font-family="Fredoka, sans-serif" font-size="13" font-weight="600" fill="#5a4636">Turn it like this</text></g>`;
     SND.pick();
-    hintT = setTimeout(hideHintBubble, 3200);
+    hintT = setTimeout(hideHintBubble, 3600);
   });
 
   // ---------------------------------------------------------------- the stream (every frame)
@@ -246,36 +261,45 @@
     requestAnimationFrame(frame);
   }
   function step(dt) {
-    const room = jarRes.reduce((a, b) => a + b, 0) < CAP * G.jx.length;
     if (mode === "play") {
       spawnT -= dt;
-      if (spawnT <= 0 && marbles.length < 80 && (!path.done || room)) {
+      if (spawnT <= 0 && marbles.length < 90) {
         spawnT = EVERY;
-        const sk = openSkins();
-        marbles.push({ d: 0, skin: sk[skinI++ % sk.length], spin: 0 });
+        const k = L.classes[classI++ % L.classes.length];
+        marbles.push({ d: 0, k, skin: skinFor(k), spin: 0 });
       }
     }
     const keep = [];
     marbles.forEach((m) => {
       m.d += SPEED * dt; m.spin = (m.spin + SPEED * dt * 6) % 360;
       if (m.leg) {
-        if (m.d >= m.leg.total) { landIn(m); return; }
+        if (m.d >= m.leg.total) { if (m.tip) tipOut(m, m.leg.pts[m.leg.pts.length - 1]); else landIn(m); return; }
         keep.push(m); return;
       }
-      if (m.d >= path.total) {
-        if (!path.done) return;   // rolled out of the machine: back round to the sweet jar
-        const j = jarRes.findIndex((n) => n < CAP);
-        if (j < 0) return;
-        const slot = A.jarSlots(G.jx[j], G.jarTop)[jarRes[j]];
-        jarRes[j]++;
-        m.jar = j; m.slot = slot;
-        m.leg = mkPath([[G.exitX, G.railY - 9], [G.jx[j], G.railY - 9], [G.jx[j], G.jarTop + 6], slot]);
+      const p = paths[m.k];
+      if (m.d >= p.total) {
+        if (p.jar === null) return;   // rolled off the machine: back round to the sweet jar
+        const c = p.jar, x = G.cx(c);
+        if (p.ok && jarRes[c] < CAP) {
+          const slot = A.jarSlots(x, G.jarTop)[jarRes[c]];
+          jarRes[c]++;
+          m.jar = c; m.slot = slot; m.leg = mkPath([[x, G.jarTop - 12], [x, G.jarTop + 6], slot]);
+        } else {
+          // the wrong colour (or a full jar): it bounces on the lid and tips back out
+          m.tip = true; m.leg = mkPath([[x, G.jarTop - 12], [x, G.jarTop - 14]]);
+        }
         m.d = 0;
       }
       keep.push(m);
     });
     marbles = keep;
-    loose = loose.filter((m) => { m.t += dt; m.vy += 900 * dt; m.x += m.vx * dt; m.y += m.vy * dt; return m.t < 0.7; });
+    loose = loose.filter((m) => { m.t += dt; m.vy += 900 * dt; m.x += m.vx * dt; m.y += m.vy * dt; return m.t < 0.8; });
+  }
+  function tipOut(m, at) {
+    const s = (Math.round(at[0]) % 2 ? 1 : -1);
+    loose.push({ x: at[0], y: at[1], vx: s * (70 + Math.random() * 40), vy: -230, t: 0, skin: m.skin, spin: m.spin });
+    const t = performance.now();
+    if (t - lastTip > 700 && mode === "play") { lastTip = t; SND.nope(); }
   }
   function landIn(m) {
     jarN[m.jar]++;
@@ -283,7 +307,7 @@
     drawJars();
     const t = performance.now();
     if (t - lastClink > 110) { lastClink = t; SND.drop(); }
-    if (mode === "play" && jarN.every((n) => n >= CAP)) won();
+    if (mode === "play" && jarCols().every((c) => jarN[c] >= CAP)) won();
   }
   requestAnimationFrame(frame);
 
@@ -299,18 +323,19 @@
     save();
     winRes = { newMarble: was ? null : A.MARBLES.find((m) => !openBefore.includes(m.id) && marbleOpen(m)) || null };
     mode = "show"; showing = true; hideHintBubble(); tip("");
-    drawBoard();   // the glow goes off
+    drawBoard();
     showT0 = performance.now();
     later(GRACE, () => { if (showing) $("skipNote").hidden = false; });
     if (window.MR_MUSIC) MR_MUSIC.win();
     if (calm()) { later(700, () => finishShow(false)); return; }
-    // 1. a cherry lid pops onto each jar
-    G.jx.forEach((x, j) => later(250 + j * 380, () => {
-      const lid = $("jarFront").querySelectorAll(".jar-lid")[j]; if (lid) lid.classList.add("on", "pop");
-      SND.star(); burst(x, G.jarTop - 4, 8);
+    const cols = jarCols();
+    // 1. each jar's lid hops and settles, one after another
+    cols.forEach((c, j) => later(250 + j * 380, () => {
+      const lid = $("jarFront").querySelectorAll(".jar-lid")[j]; if (lid) { lid.classList.remove("pop"); void lid.getBBox(); lid.classList.add("pop"); }
+      SND.star(); burst(G.cx(c), G.jarTop - 4, 8);
     }));
-    // 2. a wave runs through the machine, from the sweet jar to the jars: each part bounces with a rising note
-    const order = path.steps.map((s) => s.i), t2 = 450 + G.jx.length * 380, gap = Math.min(240, 2000 / order.length);
+    // 2. a wave runs through the machine, from the sweet jar outwards: each part bounces with a rising note
+    const order = L.cells.map((c, i) => i), t2 = 450 + cols.length * 380, gap = Math.min(200, 2200 / order.length);
     order.forEach((i, k) => later(t2 + k * gap, () => {
       const g = $("parts").querySelector(`.part[data-i="${i}"] .pbody`);
       if (g) { g.classList.remove("swing", "bounce"); void g.getBBox(); g.classList.add("bounce"); }
@@ -318,8 +343,8 @@
     }));
     const t3 = t2 + order.length * gap + 250;
     // 3. the banner drops in and every jar sends up confetti
-    later(t3, () => { banner(); G.jx.forEach((x) => burst(x, G.jarTop + 20, 16)); SND.sparkle(); SND.winTune(6, 0.2); });
-    // 4. the finale: the lollipops spin, the jars hop, one big burst from the middle of the machine
+    later(t3, () => { banner(); cols.forEach((c) => burst(G.cx(c), G.jarTop + 20, 16)); SND.sparkle(); SND.winTune(6, 0.2); });
+    // 4. the finale: the parts sway, the jars hop, one big burst from the middle of the machine
     later(t3 + 1300, () => {
       $("parts").querySelectorAll(".pbody").forEach((g) => g.classList.add("glad"));
       $("jarMarbles").classList.add("hop");
@@ -511,6 +536,18 @@
   const q = /[?&]machine=(\d+)/.exec(location.search);
   if (q && LEVELS[+q[1] - 1]) openLevel(+q[1] - 1); else openMenu();
 
+  // for the pictures: jars part full of the right colours, and the stream already on its way
+  function fillJars(n) {
+    jarCols().forEach((c) => {
+      const want = L.jars[c], ks = want === "rainbow" ? [LV.OTHER] : L.classes.filter((k) => LV.takes(want, k));
+      jarN[c] = n; jarRes[c] = n;
+      jarIn[c] = A.jarSlots(G.cx(c), G.jarTop).slice(0, n).map(([sx, sy], q) => ({ x: sx, y: sy, skin: skinFor(ks[q % ks.length]), spin: q * 40 }));
+    });
+  }
+  function seed() {
+    marbles = [];
+    for (let t = 0; t < 7; t += EVERY) { const k = L.classes[classI++ % L.classes.length], d = SPEED * (7 - t); if (d < paths[k].total - 2) marbles.push({ d, k, skin: skinFor(k), spin: d }); }
+  }
   // handles for the smoke robot, the pictures and the checks
   window.MARBLE = {
     state: () => JSON.parse(JSON.stringify(S)),
@@ -518,33 +555,32 @@
     demoWin(n = 9) {
       S.seenHelp = true; save();
       openLevel(n - 1);
-      state = LV.solvedState(L); path = buildPath();
-      jarN = G.jx.map(() => CAP - 2); jarRes = jarN.slice();
-      jarIn = G.jx.map((x, j) => A.jarSlots(x, G.jarTop).slice(0, CAP - 2).map(([sx, sy], k) => ({ x: sx, y: sy, skin: openSkins()[(k + j) % openSkins().length], spin: k * 40 })));
-      marbles = []; for (let d = path.total - 10; d > 0; d -= SPEED * EVERY) marbles.push({ d, skin: openSkins()[marbles.length % openSkins().length], spin: d });
+      state = LV.solvedState(L); buildPaths();
+      fillJars(CAP - 2); seed();
       drawBoard(); drawMarbles();
     },
-    // a machine part way: some gaps fixed, the stream running and getting stuck at the next gap
+    // a machine part way: some gaps fixed, the jars part full, the stream running
     demoMid(n = 9, fixed = 1, fill = 0) {
       S.seenHelp = true; save();
       openLevel(n - 1);
       const gaps = L.cells.map((c, i) => (c.gap ? i : -1)).filter((i) => i >= 0);
       gaps.slice(0, fixed).forEach((i) => { state[i] = L.cells[i].out; });
-      path = buildPath();
-      jarN = G.jx.map(() => fill); jarRes = jarN.slice();
-      jarIn = G.jx.map((x, j) => A.jarSlots(x, G.jarTop).slice(0, fill).map(([sx, sy], k) => ({ x: sx, y: sy, skin: openSkins()[(k + j) % openSkins().length], spin: k * 40 })));
-      marbles = []; for (let d = path.total - 4; d > 0; d -= SPEED * EVERY) marbles.push({ d, skin: openSkins()[marbles.length % openSkins().length], spin: d });
+      buildPaths(); fillJars(fill); seed();
       drawBoard(); drawMarbles();
     },
     // pretend machines are done (pictures of the menu and the jar)
     fakeDone(n) { LEVELS.slice(0, n).forEach((l) => { S.mm.done[l.id] = 1; }); save(); openMenu(); },
-    // every machine must reach the jars once its gaps are fixed, and not before (strict throws on a fault)
+    // every machine must work with its answer, with no other setting of its gaps, and not at the start (strict throws)
     checkLevels(strict) {
       const fails = [];
       LEVELS.forEach((l) => {
-        if (!LV.flow(l, LV.solvedState(l)).done) fails.push(l.id + " (fixed, doesn't reach the jars)");
-        if (LV.flow(l, LV.startState(l)).done) fails.push(l.id + " (already works at the start)");
-        if (!l.cells.some((c) => c.gap)) fails.push(l.id + " (no gaps)");
+        const gaps = l.cells.map((c, i) => (c.gap ? i : -1)).filter((i) => i >= 0);
+        let n = 0;
+        const rec = (k, st) => { if (k === gaps.length) { n += LV.works(l, st); return; } l.cells[gaps[k]].choices.forEach((o) => { const s2 = st.slice(); s2[gaps[k]] = o; rec(k + 1, s2); }); };
+        rec(0, LV.solvedState(l));
+        if (!LV.works(l, LV.solvedState(l))) fails.push(l.id + " (its answer doesn't work)");
+        if (n !== 1) fails.push(l.id + ` (${n} settings work, not 1)`);
+        if (LV.works(l, LV.startState(l))) fails.push(l.id + " (already works at the start)");
       });
       const res = { pass: LEVELS.length - new Set(fails.map((f) => f.split(" ")[0])).size, total: LEVELS.length, fails };
       if (strict && fails.length) throw new Error("Marble Machine machines not right: " + fails.join(", "));

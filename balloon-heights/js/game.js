@@ -52,7 +52,7 @@
   let worker = null, jobId = 0, useWorker = true;
   let waiting = {};
   function newWorker() {
-    try { worker = new Worker("js/worker.js?v=20261231ng"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; useWorker = false; }; }
+    try { worker = new Worker("js/worker.js?v=20261231nowhatif"); worker.onmessage = e => { const f = waiting[e.data.id]; delete waiting[e.data.id]; if (f) f(e.data.puz); }; worker.onerror = () => { worker = null; useWorker = false; }; }
     catch { worker = null; useWorker = false; }
   }
   newWorker();

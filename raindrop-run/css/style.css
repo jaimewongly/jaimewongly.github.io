@@ -291,3 +291,8 @@ button { cursor: pointer; }
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
 }
+
+/* the status strip (2026-12-31 stripc): the pills sit together in the middle with an even gap, instead of
+   snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
+.top .hs-strip { justify-content: center; gap: 4px 8px; }
+.top .hs-strip .hs-clock { margin-left: 0; }

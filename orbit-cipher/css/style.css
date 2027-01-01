@@ -305,3 +305,8 @@ button { cursor: pointer; }
 /* the win card's star chart line: a little constellation and its name */
 .win-sky { display: flex; align-items: center; gap: 10px; justify-content: center; margin: 6px 0 2px; font-weight: 600; color: #5a3a22; font-size: 0.95rem; text-align: left; }
 .win-sky svg { width: 96px; height: 66px; flex: none; border: 2px solid #7a4e32; border-radius: 10px; overflow: hidden; background: #0f1331; }
+
+/* the status strip (2026-12-31 stripc): the pills sit together in the middle with an even gap, instead of
+   snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
+.top .hs-strip { justify-content: center; gap: 4px 8px; }
+.top .hs-strip .hs-clock { margin-left: 0; }
