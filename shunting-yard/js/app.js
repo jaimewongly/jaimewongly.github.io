@@ -83,13 +83,15 @@
   const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: (sec) => { if (game && !game.solved) { game.t = sec; if (sec % 5 === 0) persist(); } } });
   const stateOf = (g) => g.moves.reduce((s, m) => Yard.apply(s, m), g.puzzle.start);
 
+  // the cars of this size and difficulty's latest yard, so the next one can bring in the colours that sat out
+  const lastCars = (k) => { const g = game && game.key === k ? game : store.games[k]; return g && g.puzzle ? g.puzzle.cars : null; };
   // the next puzzle for this size and difficulty is made ahead and kept in the save, so New puzzle is instant
   function makeAhead() {
     const k = keyOf();
     if (DEMO || store.next[k]) return;
     setTimeout(() => {
       if (store.next[k] || keyOf() !== k) return;
-      try { store.next[k] = Yard.generate(store.size, store.diff, (Math.random() * 2 ** 32) >>> 0); saveStore(); } catch (e) { /* made when needed instead */ }
+      try { store.next[k] = Yard.generate(store.size, store.diff, (Math.random() * 2 ** 32) >>> 0, lastCars(k)); saveStore(); } catch (e) { /* made when needed instead */ }
     }, 600);
   }
   function freshGame(p) { return { key: keyOf(), puzzle: p, moves: [], hints: 0, solved: false, t: 0 }; }
@@ -98,7 +100,7 @@
     stopAll(); clock.reset(0);
     let p = seed == null ? store.next[k] : null;
     delete store.next[k];
-    if (!p || !Yard.valid(p)) p = Yard.generate(store.size, store.diff, seed != null ? seed >>> 0 : (Math.random() * 2 ** 32) >>> 0);
+    if (!p || !Yard.valid(p)) p = Yard.generate(store.size, store.diff, seed != null ? seed >>> 0 : (Math.random() * 2 ** 32) >>> 0, seed != null ? null : lastCars(k));
     startGame(freshGame(p));
   }
   function startGame(g) {

@@ -121,13 +121,20 @@
     out.sort();
     return (pools[id] = out);
   }
-  function generate(size, diff, seed) {
+  // last: the cars of the yard played just before (if any). The colours that sat out of it all ride in this one, so no
+  // colour misses two yards in a row (Jaime, 2027-01-02)
+  function generate(size, diff, seed, last) {
     const id = `${diff}-${size}`, L = LAYOUTS[id], r = rng(seed), list = pool(id);
     if (!list.length) throw new Error("no puzzles for " + id);
     const st = unkey(list[Math.floor(r() * list.length)]);
     // which colours ride where: a random few of the six, in a random order
     const cols = CARS.map((c, i) => i);
     for (let i = cols.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [cols[i], cols[k]] = [cols[k], cols[i]]; }
+    if (Array.isArray(last) && last.length === L.cars && L.cars < cols.length) {
+      cols.sort((a, b) => last.includes(a) - last.includes(b));   // the ones that sat out come first (a steady sort, so still shuffled)
+      cols.length = L.cars;
+      for (let i = cols.length - 1; i > 0; i--) { const k = Math.floor(r() * (i + 1)); [cols[i], cols[k]] = [cols[k], cols[i]]; }
+    }
     return { lay: id, cars: cols.slice(0, L.cars), start: st, best: table(id).get(key(st)), seed: seed >>> 0 };
   }
 
