@@ -4,7 +4,7 @@
     "boards: save = '<localStorage key>#<path/inside>' (several: the better one counts); unit: s seconds, ms milliseconds, n a plain number. pick: what the game's save says while that board is being played. Neither uses any words from the screen, so a wording change can't move a score.",
     "keys: the same best's name in the shared record cozy.bests.v1. It is made of button words, so it is for reference only; nothing is ever sent from it.",
     "solved: where each game keeps its count of solved puzzles, for cozy.arcade.solved (several: the larger one counts; * every entry; size: how many entries). Keep a retired game's line.",
-    "badges: percent = count / of."
+    "badges: percent = count / of. badgeIdeas: an either/or for Jaime, not to be created. tribute: the nickname is only in the name; the picture and words show the game, never a portrait."
   ],
   "sets": [
     {"id": "arcade", "name": "The Whole Arcade"},
@@ -435,7 +435,7 @@
   ],
   "badges": [
     {"id": "cozy.badge.beetles-25", "name": "Beetle Spotter", "before": "Find 25 different beetles in Beetle Match.", "after": "25 beetles, each one a little jewel.", "points": 20, "art": "arcade/img/beetle-match.jpg", "of": 25, "count": [{"at": "beetlematch.v1#found", "size": true}]},
-    {"id": "cozy.badge.beetles-100", "name": "Han’s Beetle Club", "before": "Find all 100 beetles in Beetle Match.", "after": "All 100 beetles are home on the tree.", "points": 65, "art": "arcade/img/beetle-match.jpg", "of": 100, "count": [{"at": "beetlematch.v1#found", "size": true}], "tribute": "Han", "nameOptions": ["Han’s Beetle Club", "Han’s Beetle Tree", "Han’s Hundred Beetles"]},
+    {"id": "cozy.badge.beetles-100", "name": "The Hundred Beetles", "before": "Find all 100 beetles in Beetle Match.", "after": "All 100 beetles are home on the tree.", "points": 65, "art": "arcade/img/beetle-match.jpg", "of": 100, "count": [{"at": "beetlematch.v1#found", "size": true}]},
     {"id": "cozy.badge.sea-20", "name": "Lantern Diver", "before": "Meet 20 deep-sea friends in Trench Lights.", "after": "20 friends came up to say hello.", "points": 20, "art": "arcade/img/trench-lights.jpg", "of": 20, "count": [{"at": "trench-lights.found#found", "size": true}]},
     {"id": "cozy.badge.sea-89", "name": "Friend of the Deep", "before": "Meet all 89 deep-sea friends in Trench Lights.", "after": "Everyone down there knows your name.", "points": 65, "art": "arcade/img/trench-lights.jpg", "of": 89, "count": [{"at": "trench-lights.found#found", "size": true}]},
     {"id": "cozy.badge.aquarium-100", "name": "The Whole Aquarium", "before": "Find all 100 sea friends: 89 in Trench Lights, 11 in Two by Two.", "after": "Every tank is full. All 100 of them!", "points": 45, "art": "arcade/img/trench-lights.jpg", "of": 100, "count": [{"sum": [{"at": "trench-lights.found#found", "size": true, "cap": 89}, {"at": "fins-frosting-v1#settings/found/fish", "cap": 11}]}]},
@@ -456,8 +456,12 @@
     {"id": "cozy.badge.pictures-25", "name": "Picture Wall", "before": "Finish 25 pictures in Pixel Pals.", "after": "25 pictures, hung straight (mostly).", "points": 25, "art": "arcade/img/picross.jpg", "of": 25, "count": [{"at": "pixelpals.solved#", "size": true}]},
     {"id": "cozy.badge.hamsters-100", "name": "Carley’s Hamster Crew", "before": "Solve 100 Hamster Tubes puzzles.", "after": "100 tunnels, and every hamster made it home.", "points": 40, "art": "arcade/img/hamster-tubes.jpg", "of": 100, "count": [{"at": "hamstertubes:v1#wins"}], "tribute": "Carley", "nameOptions": ["Carley’s Hamster Crew", "Carley’s Hamster Parade", "Carley’s Tunnel Team"]},
     {"id": "cozy.badge.trains-50", "name": "Baba’s Train Crew", "before": "Solve 50 train puzzles in Choo-Choo Circuit and Rail Yard.", "after": "50 trains, all on the right track.", "points": 40, "art": "arcade/img/shunting-yard.jpg", "of": 50, "count": [{"sum": [{"at": "slitherlink:v1#wins"}, {"at": "shunting-yard-v1#stats/*/solved"}]}], "tribute": "Baba", "nameOptions": ["Baba’s Train Crew", "Baba’s Right-Hand Engineer", "Baba’s Express"]},
+    {"id": "cozy.badge.words-50", "name": "Han’s Word Club", "before": "Finish 50 word puzzles: Hive Five, the crosswords and Four’s Company.", "after": "50 word puzzles, every letter in its place.", "points": 40, "art": "arcade/img/hive-five.jpg", "of": 50, "count": [{"sum": [{"at": "hivefive.v1#found/*"}, {"at": "teacup-cryptics-progress-v1#*/done"}, {"at": "plain-crossword-progress-v1#*/done"}, {"at": "fours-company-progress-v1#*/result", "eq": "won"}]}], "tribute": "Han", "nameOptions": ["Han’s Word Club", "Han’s Word Hive", "Han’s Crossword Corner"]},
     {"id": "cozy.badge.solved-100", "name": "A Hundred Puzzles", "before": "Solve 100 puzzles, any games you like.", "after": "One hundred solved. Put the kettle on.", "points": 25, "art": "arcade/img/og-arcade.jpg", "of": 100, "count": [{"total": true}]},
     {"id": "cozy.badge.solved-1000", "name": "A Thousand Puzzles", "before": "Solve 1,000 puzzles, any games you like.", "after": "One thousand solved. Goodness.", "points": 50, "art": "arcade/img/og-arcade.jpg", "of": 1000, "count": [{"total": true}]}
+  ],
+  "badgeIdeas": [
+    {"id": "cozy.badge.hive-50", "name": "Han’s Word Hive", "before": "Find 50 words in Hive Five.", "after": "50 words found, and the hive is humming.", "points": 40, "art": "arcade/img/hive-five.jpg", "of": 50, "count": [{"at": "hivefive.v1#found/*"}], "tribute": "Han", "nameOptions": ["Han’s Word Hive", "Han’s Honey Words", "Han’s Busy Bees"]}
   ],
   "solved": {
     "balloon-heights": [{"at": "balloonheights:v1#wins"}],
