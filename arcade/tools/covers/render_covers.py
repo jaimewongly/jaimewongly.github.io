@@ -121,10 +121,20 @@ GAME_BOARDS = {
 # "", a script returning [x, y, w, h], optional save script); the rect is made square round its centre (so a tall board
 # takes in the game's own surroundings at its sides) and written to boards/sq-<id>.png. Run: render_covers.py --sq-boards <id>
 # then square/make_squares.py <id>. The covers and share pictures never use these.
+SQVIEW = {i: (600, 844) for i in ("hive-five", "stained-glass", "hamster-tubes", "marble-run", "clover-journal", "pyrotechnics", "raindrop-run", "vine-weaver")}   # a square view's phone size when it isn't 390 x 844 (a wider page lets a tall board show its own surroundings)
+def R(sel, pad=0):
+    return "(() => { const r = document.querySelector('%s').getBoundingClientRect(); return [r.x - %d, r.y - %d, r.width + %d, r.height + %d]; })()" % (sel, pad, pad, 2 * pad, 2 * pad)
 SQ_BOARDS = {
     "sunny-slice": ("sunny-slice-pizzeria/?shot=kitchen", "", "[250, 68, 320, 320]"),
     "juice-junction": ("juice-junction/?nohelp", GAME_BOARDS["juice-junction"][1] + ";document.querySelector('header.hf').style.visibility='hidden'", "[454, 0, 390, 390]"),
+    "hive-five": ("hive-five/", "(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __hive.demoMid(); return true; })()", "(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x + r.width / 2 - 186, r.y + 20, 372, r.height - 20]; })()"),
+    "stained-glass": ("stained-glass/?demo=mid&seed=23&diff=hard&size=large", "1", R('#board-wrap')),
 }
+
+for _i in ("hamster-tubes", "marble-run", "clover-journal", "pyrotechnics"): SQ_BOARDS[_i] = GAME_BOARDS[_i]
+SQ_BOARDS["hamster-tubes"] = SQ_BOARDS["hamster-tubes"][:2] + (R('#board', 40),)   # the cover's own mid-game set-up; the square is taken round the board's centre on a wider page
+SQ_BOARDS["raindrop-run"] = ("raindrop-run/?demo=mid&seed=1&size=small&diff=medium&nohelp", "(() => { document.querySelectorAll('.modal, dialog').forEach(d => { d.hidden = true; if (d.open) d.close(); }); __rain.letItRain(); return true; })()", R('#board-wrap'))
+SQ_BOARDS["vine-weaver"] = ("vine-weaver/", "(() => { const h = document.getElementById('help'); if (h && h.open) h.close(); const s = __vine.state(); __vine.play(s.sol.slice(0, Math.round(s.sol.length * 0.66))); document.querySelectorAll('.say, #legend').forEach(e => { e.style.visibility = 'hidden'; }); return true; })()", R('#boardWrap'))
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -194,7 +204,7 @@ def main():
         if sqb:   # the SQUARE card views (boards/sq-<id>.png, used by square/make_squares.py instead of the board)
             for id, (page, setup, rect, *pre) in SQ_BOARDS.items():
                 if ids and id not in ids: continue
-                vw, vh = LANDSCAPE.get(id, (390, 844))
+                vw, vh = SQVIEW.get(id) or LANDSCAPE.get(id, (390, 844))
                 b.cmd("Emulation.setDeviceMetricsOverride", width=vw, height=vh, deviceScaleFactor=3, mobile=True)
                 b.take_events(); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}")
                 time.sleep(4)
