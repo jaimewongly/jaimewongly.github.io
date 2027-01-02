@@ -259,7 +259,79 @@ def peach_B():   # five small shells in a crescent cupping one big blush rose
     s = "".join(shell(*polar(33, a), a + math.pi, 14, 7.4) for a in [1.2 + i * .52 for i in range(6)])
     return s + rose(0, -2, 2.2, PEACH_ROSE) + gold(20, -18, 2.0)
 
-OPTIONS = {"strawberry": (straw_A, straw_B), "blueberry": (blue_A, blue_B), "raspberry": (rasp_A, rasp_B),
+# ============================================================ tarts 8 and 9 (2027-01-02): lemon and cherry
+def primrose(x, y, k, col, eye, rot=0):
+    """a primrose from above: five broad heart-notched petals, a deeper throat, a small green-gold eye"""
+    dk, lt = mix(col, "#a04000", .3), mix(col, "#ffffff", .35)
+    s = f'<g transform="translate({f1(x)} {f1(y)}) rotate({rot}) scale({k})"><circle cx="2" cy="3" r="12.5" fill="{SHC}" opacity=".22"/>'
+    d = "M0 0C-5.6 -2.4 -8.4 -8.6 -5.6 -11.8C-3.8 -13.6 -1.4 -12.6 0 -10.4C1.4 -12.6 3.8 -13.6 5.6 -11.8C8.4 -8.6 5.6 -2.4 0 0Z"
+    for i in range(5):
+        s += (f'<g transform="rotate({i * 72})"><path d="{d}" fill="{col}" {ow(1.1)}/>'
+              f'<path d="M-4.6 -10.4C-3.6 -11.8 -2 -11.6 -1 -10.2M1 -10.2C2 -11.6 3.6 -11.8 4.6 -10.4" fill="none" stroke="{lt}" stroke-width="1.3" stroke-linecap="round"/>'
+              f'<path d="M0 -2L0 -7.6" stroke="{dk}" stroke-width=".8" stroke-linecap="round" opacity=".7"/></g>')
+    s += f'<circle r="4" fill="{dk}" opacity=".75"/><circle r="2" fill="{eye}" {ow(.8)}/>'
+    return s + "</g>"
+def blossom(x, y, k, col, rot=0, line=None):
+    """a cherry blossom from above: five notched petals, deeper at the heart, a ring of stamens"""
+    lo = line or O
+    dk, lt = mix(col, "#300010", .35), mix(col, "#ffffff", .3)
+    s = f'<g transform="translate({f1(x)} {f1(y)}) rotate({rot}) scale({k})"><circle cx="2" cy="3" r="12.5" fill="{SHC}" opacity=".22"/>'
+    d = "M0 0C-4.8 -2 -7.4 -7.4 -5.2 -11.2C-4 -12.8 -2 -12.8 -1 -11.6L0 -9.8L1 -11.6C2 -12.8 4 -12.8 5.2 -11.2C7.4 -7.4 4.8 -2 0 0Z"
+    for i in range(5):
+        s += (f'<g transform="rotate({i * 72})"><path d="{d}" fill="{col}" stroke="{lo}" stroke-width="1.05" stroke-linejoin="round"/>'
+              f'<path d="M0 0C-2.6 -1.4 -3.6 -4.4 -2.4 -6C-1 -5.4 1 -5.4 2.4 -6C3.6 -4.4 2.6 -1.4 0 0Z" fill="{dk}" opacity=".6"/>'
+              f'<path d="M-4.6 -9.6C-3.6 -11.4 -2.2 -11.6 -1.4 -10.6M1.4 -10.6C2.2 -11.6 3.6 -11.4 4.6 -9.6" fill="none" stroke="{lt}" stroke-width="1.2" stroke-linecap="round"/></g>')
+    for i in range(10):
+        a = math.radians(i * 36 + 18)
+        s += f'<path d="M0 0L{f1(4.6*math.cos(a))} {f1(4.6*math.sin(a))}" stroke="{mix(col, "#fff0f4", .5)}" stroke-width=".7"/><circle cx="{f1(4.8*math.cos(a))}" cy="{f1(4.8*math.sin(a))}" r=".9" fill="#ffd23a"/>'
+    return s + f'<circle r="1.6" fill="#ffe27a" stroke="{lo}" stroke-width=".7"/></g>'
+def dahlia(x, y, k, col, rot=0, line=None):
+    """a pompom dahlia from above: rings of cupped pointed petals closing to a tight centre"""
+    lo = line or O
+    s = f'<g transform="translate({f1(x)} {f1(y)}) rotate({rot}) scale({k})"><circle cx="2" cy="3" r="15" fill="{SHC}" opacity=".24"/>'
+    for R, n, L, W, t in ((7.5, 14, 7.2, 3.0, 0), (4.6, 11, 5.6, 2.6, .22), (2.0, 7, 4.2, 2.1, .45)):
+        c = mix(col, "#ffffff", t * .5)
+        for i in range(n):
+            a = i * 360 / n + R * 7
+            s += (f'<g transform="rotate({f1(a)}) translate(0 {-R})"><path d="M{-W} 0C{-W} {-L*.7} {-W*.3} {-L} 0 {-L}C{W*.3} {-L} {W} {-L*.7} {W} 0C{W*.5} {L*.18} {-W*.5} {L*.18} {-W} 0Z" fill="{c}" stroke="{lo}" stroke-width=".9" stroke-linejoin="round"/>'
+                  f'<path d="M0 -.6L0 {f1(-L*.75)}" stroke="{mix(col, "#200008", .4)}" stroke-width="{f1(W*.55)}" stroke-linecap="round" opacity=".45"/></g>')
+    return s + f'<circle r="2.2" fill="{mix(col, "#200008", .3)}" stroke="{lo}" stroke-width=".8"/></g>'
+def kiss(x, y, r, rot=0.0, toast=True):
+    """a piped meringue kiss from above: star-tip ridges twisting to a peak, the ridge tips torched golden"""
+    s = rosette(x, y, r, 7, 1.5, rot).replace(CREAM_D, "#e6c68e")   # warm, light ridges: a meringue, never grey
+    if toast:
+        m = 7
+        for i in range(m):
+            t0 = rot + (i + .5) * 2 * math.pi / m + 1.5 * .42
+            px, py = polar(r * .62, t0)
+            s += f'<ellipse cx="{f1(x+px)}" cy="{f1(y+py)}" rx="{f1(r*.18)}" ry="{f1(r*.1)}" transform="rotate({f1(math.degrees(t0)+90)} {f1(x+px)} {f1(y+py)})" fill="#f0b45a" opacity=".55"/>'
+        s += f'<circle cx="{f1(x)}" cy="{f1(y)}" r="{f1(r*.14)}" fill="#eaa04a" opacity=".5"/>'
+    return s
+LEMON_VIOLA = ("#d85e00", "#f59200")     # deep golden-orange viola: lemon's family, warmer and bolder than the fruit
+LEMON_PRIM = ("#f29a00", "#7a9a20")      # a deep golden primrose (mango keeps the orange calendula)
+CHERRY_BLOSSOM = "#d4246a"               # deep-pink cherry blossom (not the raspberry wine rose)
+CHERRY_DAHLIA = "#d01c52"                # burgundy-magenta pompom dahlia
+CH_LINE = "#4a0620"                      # wine outline for the dark-red flowers (the raspberry-rose lesson)
+def lemon_A():   # a ring of torched meringue kisses round a big golden viola, gold
+    s = f'<circle cx="4" cy="6" r="44" fill="{SHC}" opacity=".16"/>'
+    s += "".join(kiss(*polar(33, i * 2 * math.pi / 8 + .2), 13.5, i * .9) for i in range(8))
+    s += rosette(0, 0, 20, 9, 1.3, peak=False)
+    return s + pansy(0, 0, 2.0, LEMON_VIOLA, 8) + gold(16, -14, 2.0)
+def lemon_B():   # a cream shell crown with a posy of three deep golden primroses, gold
+    s = shell_crown(46)
+    s += primrose(-9, -7, 1.35, *LEMON_PRIM, 10) + primrose(12, -4, 1.2, *LEMON_PRIM, 40) + primrose(1, 13, 1.25, *LEMON_PRIM, -20)
+    return s + gold(18, -17, 1.9)
+def cherry_A():  # a quenelle pinwheel round a posy of deep-pink cherry blossoms, gold
+    s = f'<circle cx="4" cy="6" r="44" fill="{SHC}" opacity=".16"/>'
+    s += "".join(quenelle(*polar(30, i * 2 * math.pi / 7), i * 2 * math.pi / 7 + math.pi / 2 + .42, 17, 8) for i in range(7))
+    s += blossom(-7, -5, 1.45, CHERRY_BLOSSOM, 10, CH_LINE) + blossom(9, 7, 1.25, CHERRY_BLOSSOM, 40, CH_LINE)
+    return s + gold(16, -14, 2.0)
+def cherry_B():  # a tiered rosette crown with one big burgundy dahlia, gold
+    s = tier_rosette(50)
+    return s + dahlia(0, 0, 1.65, CHERRY_DAHLIA, 0, CH_LINE) + gold(-17, -15, 2.0)
+
+OPTIONS = {"lemon": (lemon_A, lemon_B), "cherry": (cherry_A, cherry_B),
+           "strawberry": (straw_A, straw_B), "blueberry": (blue_A, blue_B), "raspberry": (rasp_A, rasp_B),
            "kiwi": (kiwi_A, kiwi_B), "blackberry": (bk_A, bk_B), "mango": (mango_A, mango_B), "peach": (peach_A, peach_B)}
 NAMES = {
     "strawberry": ("rosette crown, red rose, petals, gold", "shell crown, red rose, petals, gold"),
@@ -269,10 +341,14 @@ NAMES = {
     "blackberry": ("shell crown, purple pansies, gold", "rosette crown, one big pansy, gold"),
     "mango": ("cream flower, one orange calendula", "cream flower, one marigold, gold"),
     "peach": ("small rosette, coral + dark pink roses, gold", "shell crescent, one blush rose, gold"),
+    "lemon": ("half-wheel rose, torched meringue kisses, golden viola, gold", "wheel rings, shell crown, golden primroses, gold"),
+    "cherry": ("rings of halves + whole, quenelles, deep-pink blossoms, gold", "heaped halves, rosette crown, burgundy dahlia, gold"),
 }
 K = 1.12   # whole-centre scale at phone size
 NEST = 1.3   # gold sits against the flower's rim, nestled, not on top or floating off
-PICK = {"strawberry": 0, "blueberry": 0, "raspberry": 0, "kiwi": 0, "blackberry": 1, "mango": 0, "peach": 0}   # Jaime's final picks (round 3)
+PICK = {"strawberry": 0, "blueberry": 0, "raspberry": 0, "kiwi": 0, "blackberry": 1, "mango": 0, "peach": 0,   # Jaime's final picks (round 3)
+        "lemon": 0, "cherry": 1}   # picked by the independent Picky review (2027-01-02)
+import lemoncherry as LC
 def tartCentre(kind, option=None):
     """the top-down centrepiece for finale_pure(kind), in board units; option 0 = A, 1 = B, default Jaime's pick.
     Its gold leaf comes last as <g transform="translate(x y) scale(k)"><use href="#gold_b"/></g> relative to the centre,
@@ -311,6 +387,12 @@ def corner_tops(kind):
         elif kind == "peach":
             x, y = GX + 36 + qx * (WB - 72), GY + 36 + qy * (WB - 72)
             art = f'<circle cx="{x + 1.5}" cy="{y + 2.5}" r="23" fill="#3a1208" opacity=".2"/><circle cx="{x}" cy="{y}" r="23" fill="#f5a35c"/>' + peach_rose(random.Random(j), x, y, 24, .6, 5, 9, 15)
+        elif kind == "lemon":   # a little rose of candied half-wheels, like the mango's corners
+            x, y = GX + 36 + qx * (WB - 72), GY + 36 + qy * (WB - 72)
+            art = f'<circle cx="{x + 1.5}" cy="{y + 2.5}" r="22" fill="#3a1208" opacity=".2"/><circle cx="{x}" cy="{y}" r="22" fill="{LC.RIND}" stroke="{O}" stroke-width="1.2"/>' + LC.lemon_rose(x, y, 22, .72, random.Random(j), r0=3, dr=7.2, gap=16)
+        elif kind == "cherry":  # a star-tip rosette topped with one whole cherry on its stem
+            x, y = GX + 38 + qx * (WB - 76), GY + 38 + qy * (WB - 76)
+            art = rosette(x, y, 15, 9, 1.25, qx * .8 + qy * .4) + LC.use(LC.CHS[j % 2], "CH_SIL", x + 1, y - 1, j * 70 + 200, 1.05)
         else:
             x, y = GX + 38 + qx * (WB - 76), GY + 38 + qy * (WB - 76)
             art = rosette(x, y, 15, 9, 1.25, qx * .8 + qy * .4)
@@ -321,6 +403,10 @@ def _corners(kind, rng):
 def finale_pure(kind, corners=True):
     """round-9 finale: custard (build vanilla specks) + medallion, every ring the tart's own fruit, no plain cream dots; no centre"""
     rng = random.Random("f7" + kind)
+    if kind in LC.KINDS:
+        s = custard_vanilla() + LC.finale_body(kind, rng, uid)
+        if corners: s += _corners(kind, rng)
+        return s
     b, d_, hi = G.GLAZE[kind]
     if kind == "blackberry": b, hi = "#8e3a6c", "#d8a0c4"
     if kind == "raspberry": b, hi = "#ee9aae", "#ffdce4"

@@ -81,7 +81,8 @@ def gold9():
     g = re.sub(r'<path d="M-5 2\.4[^>]*/>|<path d="M1\.6 -\.8[^>]*/>|<path d="M-2 4\.4[^>]*/>', "", g)
     return g.replace('r=".9" fill="#ffffff" opacity=".95"', 'r=".45" fill="#ffffff" opacity=".8"').replace('r="1.8" fill="#fffbe0" opacity=".45"', 'r="1.1" fill="#fffbe0" opacity=".35"')
 def all_defs():
-    return G.defs()[:-7] + S8.extra_defs() + f'<g id="kkh6">{S8.kiwi8(6)}</g>' + f'<g id="gold_b">{gold9()}</g>' + "</defs>"
+    import lemoncherry as LC   # tarts 8 and 9 (2027-01-02)
+    return G.defs()[:-7] + S8.extra_defs() + f'<g id="kkh6">{S8.kiwi8(6)}</g>' + f'<g id="gold_b">{gold9()}</g>' + LC.defs() + "</defs>"
 FONT = '<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">'
 
 FRUITS = ["strawberry", "blueberry", "raspberry", "kiwi", "blackberry", "mango", "peach"]

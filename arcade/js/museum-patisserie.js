@@ -13,10 +13,10 @@
  * board, no vitrine). ?cakes=show shows it anyway, for test pictures.
  *
  * Tartlet's tarts (2027-01-02) stand on three shelves of their own at the TOP of the same vitrine (Tartlet is Pudding's
- * shop too), above the cakes: seven tarts, drawn with Tartlet's own baked art (parcel-post/js/tart-art.js, loaded here
+ * shop too), above the cakes: nine tarts (lemon and cherry joined 2027-01-02), drawn with Tartlet's own baked art (parcel-post/js/tart-art.js, loaded here
  * when the café opens). A tart is found once Tartlet has finished a puzzle whose finale was that tart: the save is
  * parcel-post.v1, tarts = [fruit names] plus the first min(wins, 7) fruits of the finale rotation (see parcel-post/js/menu.js).
- * Cards 0-17 are the cakes, 18-24 the tarts.
+ * Cards 0-17 are the cakes, 18-26 the tarts.
  *
  * MUSEUM_PAT: on(), got() (a Set of flavour ids), vitrine() (its drawing, in the tall café's units: museum-art.js
  * CAFE_T), fill(scene, h) (draws the cakes into #muPatWall once loaded, and lays the cake buttons over them),
@@ -47,7 +47,7 @@
     ["pear","tart",[{k:"petalring",r:77.97,r0:42,n:11,w:10.92,rot:0,c:2},{k:"dots",r:53.52,n:16,d0:4.2,d1:7.14,rot:303.68,c:3},{k:"disc",r:21.34,n:10,c:1},{k:"vine",r:48.54,a0:20,a1:160,n:6,c:0},{k:"border",r:65.29,n:18,c:4}],[3,0,1,2]]
   ];
   const IDS = DATA.map((d) => d[0]);
-  const TIDS = ["strawberry", "blueberry", "raspberry", "kiwi", "blackberry", "mango", "peach"], TNAME = { strawberry: "Strawberry", blueberry: "Blueberry", raspberry: "Raspberry", kiwi: "Kiwi", blackberry: "Blackberry", mango: "Mango", peach: "Peach" }, NC = DATA.length, TOTAL = 9;
+  const TIDS = ["strawberry", "blueberry", "raspberry", "kiwi", "blackberry", "mango", "peach", "lemon", "cherry"], TNAME = { strawberry: "Strawberry", blueberry: "Blueberry", raspberry: "Raspberry", kiwi: "Kiwi", blackberry: "Blackberry", mango: "Mango", peach: "Peach", lemon: "Lemon", cherry: "Cherry" }, NC = DATA.length, TOTAL = 9;
   const IV = { base: "#f2e7d1", panel: "#f0e4cc", rail: "#f8efdd", shade: "#dccdae", bead: "#e0d0b2" };
   const WAL = { base: "#7e5236", panel: "#8a5c3c", rail: "#9c6c48", shade: "#62402a", grain: "#69432b" };
   const BRASS = "#c49a48", BRASSD = "#a47c34", BRASSL = "#e2c27a", MARBLE = "#f7f1e6", VEIN = "#ddd2c1";
@@ -65,13 +65,13 @@
     } catch (e) { /* no save: nothing yet */ }
     return s;
   }
-  // Tartlet's tarts made: its own list, plus the first min(wins, 7) of the rotation (the finale fruit goes round the seven)
+  // Tartlet's tarts made: its own list, plus the first min(wins, 7) of the rotation (older saves: it went round the first seven)
   function gotTarts() {
     const s = new Set();
     try {
       const v = JSON.parse(localStorage.getItem(TKEY) || "null");
       if (v && Array.isArray(v.tarts)) v.tarts.forEach((k) => { if (TIDS.includes(k)) s.add(k); });
-      if (v && v.wins > 0) TIDS.slice(0, Math.min(TIDS.length, Math.floor(v.wins))).forEach((k) => s.add(k));
+      if (v && v.wins > 0) TIDS.slice(0, Math.min(7, Math.floor(v.wins))).forEach((k) => s.add(k));
     } catch (e) { /* no save: no tarts yet */ }
     return s;
   }
@@ -91,8 +91,8 @@
     loading = (window.ICING_THEME ? Promise.resolve() : add("../icing-on-top/js/theme.js" + V))
       .then(() => (window.ICING ? null : add("../icing-on-top/js/cake.js" + V)))
       .then(() => { const keep = window.ART; return add("../icing-on-top/js/art.js" + V).then(() => { IA = window.ART; window.ART = keep; if (keep === undefined) delete window.ART; }); })
-      .then(() => (window.TART ? null : add("../parcel-post/js/tart-art.js?v=20270101centres").catch(() => {})))
-      .then(() => (window.TARTMENU ? null : add("../parcel-post/js/menu.js?v=20270102menu").catch(() => {})))
+      .then(() => (window.TART ? null : add("../parcel-post/js/tart-art.js?v=20270101lemon").catch(() => {})))
+      .then(() => (window.TARTMENU ? null : add("../parcel-post/js/menu.js?v=20270101lemonc").catch(() => {})))
       .then(() => { if (window.TART) window.TART.mountDefs(); })
       .then(() => { if (!window.TART) return null; const T = window.TART;   // the tart layers as vector text, inlined (an <image> of a small bitmap would blur when zoomed)
         return Promise.all([T.shell(5)].concat(TIDS.filter((k) => T.FRUITS.includes(k)).map((k) => T.base(k))).map((u) => fetch(u).then((r) => r.text()).then((t) => { TS[u] = t.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/<defs>[\s\S]*?<\/defs>/, ""); }).catch(() => {}))); })
@@ -254,7 +254,7 @@
     if (IA) DATA.forEach((d, i) => { const [c, r] = at[i], x = GX0 + c * CW, y = GY0 + r * RH;
       try { cakes += place(i, x + 8, y + 10, CW - 16, RH - 23, have.has(d[0])); } catch (e) { /* one cake that will not draw leaves its place empty */ } });
     if (IA && window.TART) Array.from({ length: TOTAL }, (_, j) => { const [c, r] = tat[j], x = GX0 + c * CW, y = GY0 + r * RH;
-      try { cakes += placeTart(j, x + 8, y + 10, CW - 16, RH - 23, j < TIDS.length && have.has("t:" + TIDS[j])); } catch (e) { /* one tart that will not draw leaves its place empty */ } });
+      try { cakes += placeTart(j, x + 11, y + 10, CW - 22, RH - 23, j < TIDS.length && have.has("t:" + TIDS[j])); } catch (e) { /* one tart that will not draw leaves its place empty */ } });
     s += `<g id="muPatCakes">${cakes}</g>`;
     // glass glints, the two walnut door frames with brass beads, the ornate handles
     for (let c = 0; c < 3; c++) [0, 3, 6].forEach((r) => { const x = GX0 + c * CW, y = GY0 + r * RH; s += `<path d="M${f1(x + 12)},${y + 30} L${f1(x + 30)},${y + 12} M${f1(x + 13)},${y + 42} L${f1(x + 22)},${y + 33}" stroke="#fbf6ec" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; });
