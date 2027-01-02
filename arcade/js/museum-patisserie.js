@@ -13,10 +13,10 @@
  * board, no vitrine). ?cakes=show shows it anyway, for test pictures.
  *
  * Tartlet's tarts (2027-01-02) stand on three shelves of their own at the TOP of the same vitrine (Tartlet is Pudding's
- * shop too), above the cakes: seven tarts, drawn with Tartlet's own baked art (parcel-post/js/tart-art.js, loaded here
+ * shop too), above the cakes: nine tarts (lemon and cherry joined 2027-01-02), drawn with Tartlet's own baked art (parcel-post/js/tart-art.js, loaded here
  * when the café opens). A tart is found once Tartlet has finished a puzzle whose finale was that tart: the save is
  * parcel-post.v1, tarts = [fruit names] plus the first min(wins, 7) fruits of the finale rotation (see parcel-post/js/menu.js).
- * Cards 0-17 are the cakes, 18-24 the tarts.
+ * Cards 0-17 are the cakes, 18-26 the tarts.
  *
  * MUSEUM_PAT: on(), got() (a Set of flavour ids), vitrine() (its drawing, in the tall café's units: museum-art.js
  * CAFE_T), fill(scene, h) (draws the cakes into #muPatWall once loaded, and lays the cake buttons over them),
@@ -65,7 +65,7 @@
     } catch (e) { /* no save: nothing yet */ }
     return s;
   }
-  // Tartlet's tarts made: its own list, plus the first min(wins, 7) of the rotation (the finale fruit goes round the seven)
+  // Tartlet's tarts made: its own list, plus the first min(wins, 7) of the rotation (older saves: it went round the first seven)
   function gotTarts() {
     const s = new Set();
     try {
@@ -90,8 +90,8 @@
     loading = (window.ICING_THEME ? Promise.resolve() : add("../icing-on-top/js/theme.js" + V))
       .then(() => (window.ICING ? null : add("../icing-on-top/js/cake.js" + V)))
       .then(() => { const keep = window.ART; return add("../icing-on-top/js/art.js" + V).then(() => { IA = window.ART; window.ART = keep; if (keep === undefined) delete window.ART; }); })
-      .then(() => (window.TART ? null : add("../parcel-post/js/tart-art.js?v=20270101centres").catch(() => {})))
-      .then(() => (window.TARTMENU ? null : add("../parcel-post/js/menu.js?v=20270102menu").catch(() => {})))
+      .then(() => (window.TART ? null : add("../parcel-post/js/tart-art.js?v=20270101lemon").catch(() => {})))
+      .then(() => (window.TARTMENU ? null : add("../parcel-post/js/menu.js?v=20270101lemonb").catch(() => {})))
       .then(() => { if (window.TART) window.TART.mountDefs(); })
       .catch(() => { IA = null; });
     return loading;

@@ -1,4 +1,4 @@
-/* Tartlet's menu: the seven finale tarts, drawn with the game's own baked art (js/tart-art.js), in the shared menu
+/* Tartlet's menu: the nine finale tarts, drawn with the game's own baked art (js/tart-art.js), in the shared menu
    pattern (menu.html + ?from=museum, like Pudding & Co.'s icing-on-top/menu.html). A tart counts as found once a
    puzzle has been won whose finale was that tart. The save is the game's own (parcel-post.v1): tarts = [fruit names]
    (kept by the game from 2027-01-02), plus the first min(wins, 7) fruits of the rotation (the finale fruit goes round
