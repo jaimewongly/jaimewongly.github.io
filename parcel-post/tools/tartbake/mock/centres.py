@@ -113,9 +113,11 @@ def shell_crown(R=46, n=14, inner=True):
 def mix(a, b, t):
     pa, pb = [int(a[i:i+2], 16) for i in (1, 3, 5)], [int(b[i:i+2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(pa[i] + (pb[i] - pa[i]) * t):02x}" for i in range(3))
-def rose(x, y, k, base, rot=0):
-    """a garden rose from above: three rings of cupped two-tone petals with rolled lighter rims, a furled bud"""
+def rose(x, y, k, base, rot=0, soft=False):
+    """a garden rose from above: three rings of cupped two-tone petals with rolled lighter rims, a furled bud.
+    soft: the rims are a gentle tonal lighten of the petal (the wine rose: a strong pale rim read as a mistake)"""
     dk, lt, rim = mix(base, "#300010", .35), mix(base, "#ffffff", .3), mix(base, "#ffffff", .55)
+    if soft: lt, rim = mix(base, "#ffffff", .12), mix(base, "#ff6a9a", .3)
     s = f'<g transform="translate({f1(x)} {f1(y)}) rotate({rot}) scale({k})"><circle cx="2" cy="3" r="15.5" fill="{SHC}" opacity=".24"/>'
     for ri, (R, n, a0, w, col) in enumerate(((9.6, 6, 0, 7.4, base), (6.0, 5, 30, 5.8, mix(base, "#ffffff", .1)), (3.0, 4, 10, 4.2, mix(base, "#ffffff", .2)))):
         for i in range(n):
@@ -191,7 +193,7 @@ RASP_ROSE = RASP_REDS["wine"]
 PURPLES = {  # blackberry pansies
     "cooler": ("#3a2a8a", "#5a4cb0"), "warmer": ("#6a1a6e", "#8e3a90"), "lighter": ("#8458c8", "#a47ee0"),
     "redder": ("#6e1048", "#922a68"), "bluer": ("#2a2a9a", "#4848c0")}
-BK_PANSY = PURPLES["warmer"]
+BK_PANSY = PURPLES["redder"]   # Jaime 2027-01-02: the redder purple
 STRAW_ROSE = "#c81a34"
 PEACH_ROSE = "#d8505a"   # deep coral
 PEACH_ROSE_DK = "#b82a5e"   # the darker pink rose beside it       # blush coral-peach
@@ -220,7 +222,7 @@ def blue_B():    # a spiral of shells (a big piped swirl) with a viola posy
     return s
 def rasp_A():    # six spooned quenelles laid round a wine rose like a pinwheel (tangential, so they read as cream, not petals), gold
     s = "".join(quenelle(*polar(31, i * 2 * math.pi / 6), i * 2 * math.pi / 6 + math.pi / 2 + .42, 19, 9) for i in range(6))
-    s += rose(0, 0, 1.6, RASP_ROSE)
+    s += rose(0, 0, 1.6, RASP_ROSE, soft=True)
     return s + gold(16, -15, 2.1)
 def rasp_B():    # a big single star-tip rosette crowned with a wine rose and two loose petals
     s = rosette(0, 0, 46, 11, 1.35, peak=False)
