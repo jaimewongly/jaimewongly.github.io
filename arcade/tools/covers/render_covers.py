@@ -129,6 +129,41 @@ SQ_BOARDS = {
     "juice-junction": ("juice-junction/?nohelp", GAME_BOARDS["juice-junction"][1] + ";document.querySelector('header.hf').style.visibility='hidden'", "[454, 0, 390, 390]"),
     "hive-five": ("hive-five/", "(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __hive.demoMid(); return true; })()", "(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x + r.width / 2 - 186, r.y + 20, 372, r.height - 20]; })()"),
     "stained-glass": ("stained-glass/?demo=mid&seed=23&diff=hard&size=large", "1", R('#board-wrap')),
+    # Best in Show (weigh-in): both scales on the page, most beetles weighed in, two left to find
+    "weigh-in": ("weigh-in/?nohelp=1", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const hc = document.getElementById('how-close'); if (hc) hc.click(); const hm = document.getElementById('how-modal'); if (hm) hm.hidden = true; await w(400); let q = 3; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; document.getElementById('new-btn').click(); await w(900);
+      const W = __weigh, p = W.game.puzzle, ord = p.order.slice(0, p.order.length - 1); for (const i of ord) { W.pick(i); await w(60); W.setVal(p.w[i]); await w(60); }
+      W.pick(p.order[p.order.length - 1]); await w(900); return true; })()""",
+     """(() => { const r = document.getElementById('shelf').getBoundingClientRect(); return [r.x, r.y - 10, r.width, r.width]; })()"""),
+    # Merry Rounds (carousel): the rainbow with its sky and bunting, a few hint swipes in (not scrambled, not done)
+    "carousel": ("carousel/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const m = document.getElementById('help'); if (m) m.hidden = true;
+      document.querySelector('#diffs [data-diff="hard"]').click(); await w(500); document.getElementById('new-btn').click(); await w(1200);
+      for (let i = 0; i < 4; i++) { const mv = __merry.hintMove(); if (!mv) break; __merry.request(mv[0], mv[1]); await w(1100); } document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x - 14, r.y, r.width + 28, r.height]; })()"""),
+    # Lantern Festival: the festival street's lantern wall, a 7x7 Easy yard with a few lanterns hung (hints), lit squares glowing
+    "lantern-festival": ("lantern-festival/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const h = document.getElementById('how'); if (h) { h.hidden = true; h.style.display = 'none'; }
+      let q = 5; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      for (let i = 0; i < 6; i++) { document.getElementById('hintBtn').click(); await w(1300); } await w(800); const t = document.getElementById('tip'); if (t) t.hidden = true; return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x - 6, r.y - 6, r.width + 12, r.height + 12]; })()"""),
+    # Choo-Choo Circuit: a 5x5 Easy loop, track half laid (hints), the whole board on its wooden frame
+    "slitherlink": ("slitherlink/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const h = document.getElementById('help'); if (h) h.hidden = true;
+      for (let i = 0; i < 13; i++) { document.getElementById('hint-btn').click(); await w(500); } await w(800); document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x - 8, r.y - 8, r.width + 16, r.height + 16]; })()"""),
+    # Four's Company: Puzzle #1, the "___ Cat" group found (its coloured row on top), two words of the next picked
+    "fours-company": ("fours-company/#1", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); let q = 9; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; const hc = document.getElementById('helpClose'); if (hc) hc.click(); await w(400);
+      const tap = async (ws) => { for (const x of ws) { const t = document.querySelector('.tile[data-word="' + x + '"]'); if (t) t.click(); await w(250); } };
+      await tap(['ALLEY', 'TOM', 'COOL', 'FAT']); document.getElementById('submitBtn').click(); await w(2200);
+      await tap(['FIRE BREATHING', 'CLOWN']); await w(600); document.getElementById('toast').hidden = true; return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x, r.y - 6, r.width, r.width]; })()""",
+     """localStorage.setItem('fours-company-seen-help', '1')"""),
+    # Trench Lights: the mid-dive moment (Easy, seed 7, the demo the board capture uses): the lantern-jelly field across the top,
+    # the coelacanth drifting to the right of the square (the friend stands left), the aim dots rising
+    "trench-lights": ("trench-lights/?nohelp&demo=mid", """(() => { const f = __tl.S.fishBg; if (f) { f.x = 272; f.y = 535; f.s = 0.8; } return true; })()""",
+     """[0, 214, 390, 390]"""),
+    # Teeny Golf: Space hole 6 (the L-shaped course past the crater to the rocket), one stroke in, the ball out in the open room
+    # heading for the rocket's hole; the square takes the top room and its corner (the rest of the course runs off below)
+    "teeny-golf": ("teeny-golf/?nohelp", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      __tg.startWorld('space'); await w(900); document.querySelectorAll('dialog[open]').forEach(d => d.close()); __tg.loadHole(5, { x: 150, y: 118, strokes: 1 }); await w(1200); return true; })()""",
+     """(() => { const r = document.getElementById('cv').getBoundingClientRect(); return [r.x, r.y, r.width, r.width]; })()"""),
 }
 
 for _i in ("hamster-tubes", "marble-run", "clover-journal", "pyrotechnics"): SQ_BOARDS[_i] = GAME_BOARDS[_i]

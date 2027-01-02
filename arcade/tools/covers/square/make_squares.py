@@ -37,12 +37,16 @@ LEFT_GAP = 0.025         # the friend's leftmost pixel this far from the left ed
 #   align: "right" | "center" | "left" (where a board narrower than the square sits; tall boards default right, so the
 #          friend stands in the free band)   valign: "top" | "center" | "bottom"
 #   frcrop: [y0, y1] fraction rows of the friend grab to keep (e.g. Lofty: the basket, not the whole balloon)
+#   frscale: multiply the friend's scale (for a drawing bigger than a body, e.g. Lofty's pig in its basket)
+#   frfade: fraction of the (cropped) friend's height to fade out at its top (soft cut for ropes/strings)
 #   nofriend: True (no buddy on the card)
 SQ = {
     "racer": {"crop": [0.0, 0.0, 0.7143, 1.0]},
     "jazz-jam": {"crop": [0.0, 0.0, 1.0, 0.502]},
     "billiards": {"crop": [0.0, 0.21, 1.0, 0.7636]},
     "bonk-a-clown": {"crop": [0.0, 0.0, 1.0, 0.6285]},
+    # Lofty: Snowball in the wicker basket only (the balloon would sit on the board at the house body size); the ropes fade out
+    "balloon-heights": {"frcrop": [0.46, 1.0], "frfade": 0.14, "frscale": 0.62},
 }
 
 
@@ -81,10 +85,15 @@ def friend_layer(id, t):
     a = fr.getchannel("A"); bb = a.getbbox()
     if not bb: return None, {"friend": None}
     fr = fr.crop(bb); a = fr.getchannel("A")
+    if t.get("frfade"):
+        f = max(1, round(t["frfade"] * fr.size[1])); ramp = Image.new("L", fr.size, 255)
+        for y in range(f): ramp.paste(round(255 * y / f), (0, y, fr.size[0], y + 1))
+        from PIL import ImageChops
+        fr.putalpha(ImageChops.multiply(a, ramp)); a = fr.getchannel("A")
     # the feet: the lowest row with a solid run (the ground shadow is soft, alpha well under 200)
     solid = a.point(lambda v: 255 if v > 200 else 0)
     feet = solid.getbbox()[3] if solid.getbbox() else fr.size[1]
-    k = BODY * N / HOUSE_BODY
+    k = BODY * N / HOUSE_BODY * t.get("frscale", 1)
     fw, fh = round(fr.size[0] * k), round(fr.size[1] * k)
     fr = fr.resize((fw, fh), Image.LANCZOS)
     if t.get("flip"): fr = fr.transpose(Image.FLIP_LEFT_RIGHT)
