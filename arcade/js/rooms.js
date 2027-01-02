@@ -44,7 +44,7 @@
  *   later     (optional) art loaded AFTER the room is up, then the room is drawn again: ["cast"] (friends' photos).
  *             Draw a stand-in until then (api.cast() gives "" before it has loaded).
  *   needs     (optional) what the room draws with, loaded only for rooms that ask (keeps each room light):
- *             "plush" (Stuffy Sort plushies, 185 KB), "beetles" / "fish" / "cupcakes" (museum-data.js, plus beetles.json),
+ *             "plush" (the plushies, house/js/plushies.js, 185 KB), "beetles" / "fish" / "cupcakes" (museum-data.js, plus beetles.json),
  *             "pixelpals" (Pixel Pals pictures), "ffart" (Two by Two's cupcake and sea-friend drawings,
  *             window.FF_STICKERS from double-bubble/js/stickers.js). The page draws once they are in.
  *             Collectible shelves are OPTIONAL (Jaime, 2026-12-26): show finds only where they fit naturally; a room
@@ -53,7 +53,8 @@
  * The api handed to draw() and tile():
  *   api.pick(slotId)         the chosen option object (the saved pick, or the slot's first option)
  *   api.uid(prefix)          an id unique on the page (for patterns, clip paths)
- *   api.plush(castId, bow)   a Stuffy Sort plushie (cast id) as an SVG string, its own viewBox (-34 -50 268 306): wrap it in
+ *   R.plushOptions(lead)     (on window.COZY_ROOMS, not api) every plushie as picker options (see the comment at plushOptions): use it for ANY plushie spot
+ *   api.plush(castId, bow)   a plushie (cast id) as an SVG string, its own viewBox (-34 -50 268 306): wrap it in
  *                            <svg x y width height>. No bow colour = no bow tie (a plain plushie, no accessories).
  *   api.cast(castId)         a friend's own Dress-Up Closet art (needs/later "cast"), viewBox 0 -40 200 290; "" until loaded
  *   api.wall(opt, x, y, w, h) / api.floor(opt, x, y, w, h)   draw the picked wall / floor (kinds: see "walls and floors")
@@ -123,8 +124,20 @@
   };
 
   // ---------- drawing helpers ----------
-  // a Stuffy Sort plushie, ids made unique for this copy (window.PLUSH, from house/js/plushies.js)
-  // bow: a colour for Stuffy Sort's bow tie, or nothing for a plain plushie with no accessories (Jaime: "probably with
+  // EVERY plushie in window.PLUSH (house/js/plushies.js), as picker options [{ id, name }], so a new friend's plushie shows up
+  // in every room's plushie spot with no edit here. `lead` (ids or {id} objects) goes first and sets the default
+  // (the first option); everyone else follows in plushies.js order. Use it as a getter on the slot, because the plushies
+  // load after the room file does:   { id: "stuffy", options: ..., get options() { return R.plushOptions(["lion"]); } }
+  // Until they have loaded it is just the lead list.
+  const PLUSH_NAMES = { snowball: "Pudding", snowpig: "Snowball", gator: "Pickle" };   // how a cast id is said aloud
+  function plushOptions(lead) {
+    const ids = (lead || []).map((o) => (typeof o === "string" ? o : o.id));
+    const all = window.PLUSH ? Object.keys(window.PLUSH) : [];
+    const order = ids.filter((id) => !all.length || all.indexOf(id) >= 0).concat(all.filter((id) => ids.indexOf(id) < 0));
+    return order.map((id) => ({ id, name: PLUSH_NAMES[id] || id.charAt(0).toUpperCase() + id.slice(1) }));
+  }
+  // a plushie, ids made unique for this copy (window.PLUSH, from house/js/plushies.js)
+  // bow: a colour for the bow tie, or nothing for a plain plushie with no accessories (Jaime: "probably with
   // no accessories", the stuffy on the bed)
   function plush(id, bow) {
     const src = window.PLUSH && window.PLUSH[id];
@@ -494,7 +507,7 @@
   const refined = { P: RP, ivy, fern, hangingBasket, lightShaft, dimCorner, contactShadow, rug };
 
   window.COZY_ROOMS = {
-    KEY, INK, C, S, ICON, uid, found, plush, cast, shelf, spot, wall, floor, wallSlot, floorSlot, WALLS, FLOORS, sound, refined,
+    KEY, INK, C, S, ICON, uid, found, plush, plushOptions, cast, shelf, spot, wall, floor, wallSlot, floorSlot, WALLS, FLOORS, sound, refined,
     add(room) {
       if (!room || typeof room.id !== "string" || typeof room.draw !== "function") throw new Error("rooms: a room needs an id and a draw()");
       room.slots = Array.isArray(room.slots) ? room.slots : [];

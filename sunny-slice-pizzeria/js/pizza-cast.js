@@ -33,12 +33,12 @@ const PIZZA_CAST = (() => {
     });
   }
   const good = () => { const C = window.COZY_VISIT; return !!(C && C.drawFriend && typeof C.drawFriend('lion') === 'string'); };
-  // On the arcade's website the closet lives next door, so its newest drawings are used; anywhere
-  // else (and offline, or if that fails) this game's own copy is.
+  // The closet lives next door (../dress-up/js/visit.js) on the website AND in the iPhone app's bundle, so every
+  // host loads the SAME shared file first (like Cookie Box and Sweet Sleuth): a new friend shows up here with no
+  // copy to refresh. Only if that can't be had at all (offline before it was ever kept) do the stand-ins below appear.
   api.ready = (async () => {
     try {
-      if (/\.github\.io$/.test(location.hostname)) await script('../dress-up/js/visit.js', 4000);
-      if (!good()) { window.COZY_VISIT = undefined; await script('js/visit.js?v=4cfaa180', 8000); }
+      await script('../dress-up/js/visit.js', 8000);
       if (good()) {
         V = window.COZY_VISIT;
         stage = document.createElement('div');

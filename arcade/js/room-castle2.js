@@ -1769,7 +1769,7 @@
       { id: "kind", label: "Dragon", options: KINDS, tile: kindTile, pickTitle: "Which dragon sleeps here?" },
       { id: "colour", label: "Colour", options: COLOURS, tile: colourTile, pickTitle: "Pick your dragon's colour" },
       { id: "blanket", label: "Blanket", options: BLANKETS, tile: blanketTile, pickTitle: "Tuck it in with a blanket?" },
-      { id: "plush", label: "Buddy", options: PLUSHIES, tile: plushTile, pickTitle: "Who keeps the dragon company?" },
+      { id: "plush", label: "Buddy", get options() { return R.plushOptions(PLUSHIES); }, tile: plushTile, pickTitle: "Who keeps the dragon company?" },
       { id: "hoard", label: "Hoard", options: HOARDS, tile: hoardTile, pickTitle: "What's in the hoard?" },
       { id: "pile", label: "Pile", options: PILES, tile: pileTile, pickTitle: "How big is the hoard?" },
       { id: "treasure", label: "Treasure", options: TREASURES, tile: treasureTile, pickTitle: "Pick the special treasure" },

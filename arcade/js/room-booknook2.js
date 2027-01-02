@@ -1066,7 +1066,7 @@
     ],
     slots: [
       { id: "chair", label: "Armchair", options: FABRICS, tile: fabricTile, pickTitle: "Pick the armchair's fabric" },
-      { id: "plush", label: "Buddy", options: PLUSHIES, tile: plushTile, pickTitle: "Who reads with you?" },
+      { id: "plush", label: "Buddy", get options() { return R.plushOptions(PLUSHIES); }, tile: plushTile, pickTitle: "Who reads with you?" },
       { id: "lamp", label: "Lamp", options: LAMPS, tile: lampTile, pickTitle: "Pick a reading lamp" },
       { id: "cup", label: "Cup", options: CUPS, tile: cupTile, pickTitle: "What's in your cup?" },
       { id: "view", label: "Window", options: VIEWS, tile: viewTile, pickTitle: "What's out the window?" },

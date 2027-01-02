@@ -3,7 +3,7 @@
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "sunny-slice-pizzeria-v";
 const CACHE = PREFIX + "87";
-const SHELL = [ "./", "../house/css/house-base.css", "images/screenshot-desktop.jpg", "index.html", "js/core.js", "js/data.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/main.js", "js/pizza-art.js", "js/pizza-cast.js", "js/rush.js", "js/shop.js", "js/title.js", "js/visit.js" ];
+const SHELL = [ "./", "../house/css/house-base.css", "images/screenshot-desktop.jpg", "index.html", "js/core.js", "js/data.js", "../house/js/house-icons.js", "../house/js/house-kit.js", "js/main.js", "js/pizza-art.js", "js/pizza-cast.js", "js/rush.js", "js/shop.js", "js/title.js", "../dress-up/js/visit.js" ];
 const OUTSIDE = ["https://cdn.jsdelivr.net/npm/phaser@3.80.1/dist/phaser.min.js", "https://fonts.googleapis.com/css2?family=Fredoka:wght@400;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };
@@ -47,7 +47,7 @@ self.addEventListener("fetch", (e) => {
     }))));
     return;
   }
-  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE)) return;
+  if (!url.startsWith(self.registration.scope) && !url.startsWith(HOUSE) && url !== new URL("../dress-up/js/visit.js", self.registration.scope).href) return;
   // the game's own files: newest from the network, the kept copy when offline
   e.respondWith(fetch(req).then((res) => {
     if (res.ok) { const copy = res.clone(); caches.open(CACHE).then((c) => c.put(key(url), copy)); }

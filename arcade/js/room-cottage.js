@@ -6,7 +6,7 @@
  * friends' photos in their REAL character art. All customising, no collectible shelf.
  *
  * The cottage's games, each with a nod in the room:
- *   Stuffy Sort     the plushie on the bed (its own plushie drawings, no bow tie)
+ *   plushies        the plushie on the bed (its own plushie drawings, no bow tie)
  *   Sock Drawer     the nightstand drawer with a sock hanging out (a slot)
  *   Yarn Paws       the yarn basket on the floor (the first pick of the corner slot)
  *   Hamster Tubes   its own hamster house and hamsters on the shelf (a slot), and a play tube up the wall
@@ -58,7 +58,7 @@
     { id: "dots", name: "Big Dots", kind: "dots", base: "#a9d4f5", a: "#fffdf8", fold: "#eef7ff" },
     { id: "berries", name: "Strawberries", kind: "berries", base: "#fff6ea", fold: "#ffe3e7" },
   ];
-  // the plushie on the bed: the Stuffy Sort plushies (cast ids), Lion first: Jaime's own plush Lion, 10+ years loved
+  // the plushie on the bed: the plushies (every one, from house/js/plushies.js; these come first), Lion first: Jaime's own plush Lion, 10+ years loved
   const STUFFIES = [
     { id: "lion", name: "Lion" }, { id: "baba", name: "Baba" }, { id: "jingles", name: "Jingles" },
     { id: "cheese", name: "Cheese" }, { id: "skunky", name: "Skunky" }, { id: "snowpig", name: "Snowball" },
@@ -459,7 +459,7 @@
     needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261227eye1", "js/room-hamster.js?v=20261226ham2"], later: ["cast"],
     slots: [
       { id: "sheets", label: "Sheets", options: SHEETS, tile: sheetTile },
-      { id: "stuffy", label: "Stuffy", options: STUFFIES, tile: plushTile, pickTitle: "Who sleeps on your bed?" },
+      { id: "stuffy", label: "Stuffy", get options() { return R.plushOptions(STUFFIES); }, tile: plushTile, pickTitle: "Who sleeps on your bed?" },
       { id: "hat", label: "Hat", options: HATS, tile: hatTile, pickTitle: "Which hat hangs on the bed?" },
       { id: "wall", label: "Wallpaper", options: WALLS, tile: (o, api) => swatch(o, api, 1.1) },
       { id: "curtains", label: "Curtains", options: CURTAINS, tile: swatch },
