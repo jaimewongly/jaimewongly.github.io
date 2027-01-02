@@ -1,7 +1,7 @@
 """check_collect.py: can every museum collectible actually be given, and shown? Read only.
 
     python tools/check_collect.py            every collection
-    python tools/check_collect.py plants     just these collections (plants, beetles, twobytwo, deep, strata, hoodoo)
+    python tools/check_collect.py plants     just these collections (plants, beetles, twobytwo, deep, strata)
     python tools/check_collect.py --list     also print every unobtainable item, not just the count
 
 One line per collection (PASS / WARN / FAIL plus the reasons), then a count. For each collection it checks:
@@ -122,7 +122,7 @@ def ids_dups(ids):
 # ---------------------------------------------------------------- the collections
 PLANT_GAMES = ["garden-strands", "hanagrams", "vine-weaver", "sliding-vines", "word-square"]
 REWARD_MODULES = ["house/js/plant-reward.js", "house/js/find-card.js", "trench-lights/js/collect.js", "trench-lights/js/creatures.js",
-                  "strata/js/creatures.js", "hoodoo-digs/js/finds.js", "arcade/js/museum-data.js"]
+                  "strata/js/creatures.js", "arcade/js/museum-data.js"]
 # each giver: the collection(s) and the scripts its own index.html must load (and its sw.js SHELL keep)
 GIVERS = {
     **{g: (["plants"], ["../house/js/plant-reward.js", "../house/js/find-card.js"]) for g in PLANT_GAMES},
@@ -130,7 +130,6 @@ GIVERS = {
     "double-bubble": (["twobytwo"], ["../house/js/find-card.js", "js/stickers.js", "js/game.js"]),
     "trench-lights": (["deep"], ["js/creatures.js", "js/collect.js"]),
     "strata": (["strata"], ["js/creatures.js", "js/bones.js"]),
-    "hoodoo-digs": (["hoodoo"], ["js/finds.js", "js/art.js"]),
 }
 # every save the museum reads (arcade/js/museum-data.js)
 COLLECTION_KEYS = ["plants.found", "beetlematch.v1", "fins-frosting-v1", "trench-lights.found", "strata.found", "hoodoodigs.v1"]
@@ -140,8 +139,7 @@ MUSEUM_READS = {
     "beetles": ["js/museum-bugzoo.js"],
     "twobytwo": ["../double-bubble/js/stickers.js", "js/museum-fish.js"],
     "deep": ["../trench-lights/js/creatures.js", "js/museum-aqua.js"],
-    "strata": ["../strata/js/creatures.js", "../strata/js/bones.js"],
-    "hoodoo": ["../hoodoo-digs/js/finds.js", "../hoodoo-digs/js/art.js"],
+    "strata": ["../strata/js/creatures.js", "../strata/js/bones.js", "../strata/js/bones-dinos.js", "../strata/js/dino-art.js", "../strata/js/dino-finds.js"],
 }
 
 
@@ -300,6 +298,8 @@ def strata():
     for f in sorted(os.listdir(rp("strata", "js"))):
         if re.fullmatch(r"bones(-\d+)?\.js", f):
             drawn += re.findall(r'\bA\.add\(\s*"([a-z0-9]+)"', src("strata", "js", f))
+        elif f == "bones-dinos.js":   # the six ex-Hoodoo dinosaurs: added in a loop over a literal list
+            drawn += re.findall(r'"([a-z0-9]+)"', re.search(r'\[("[a-z0-9]+",?\s*)+\]', src("strata", "js", f)).group(0))
     d = ids_dups(listed) + ids_dups(drawn)
     if d: fails.append(f"duplicate ids: {', '.join(sorted(set(d)))}")
     orphan = sorted(set(drawn) - set(listed))
@@ -307,36 +307,13 @@ def strata():
     ready = sorted(set(listed) & set(drawn))
     undrawn = sorted(set(listed) - set(drawn))
     if undrawn: warns.append(f"{len(undrawn)} listed but not drawn (left out everywhere): {', '.join(undrawn[:5])}")
-    hf = src("hoodoo-digs/js/finds.js")
-    hoodoo_sets = re.findall(r'\{ id: "(\w+)", name: "[^"]+", line:', hf[hf.find("const SETS"):hf.find("const P =")])
-    if len(ready) + len(hoodoo_sets) != 100:
-        warns.append(f"Dinosaur Hall counts {len(ready)} Strata + {len(hoodoo_sets)} Hoodoo = {len(ready) + len(hoodoo_sets)} creatures, not 100")
+    if len(ready) != 100:
+        warns.append(f"Dinosaur Hall counts {len(ready)} Strata creatures (six of them the ex-Hoodoo dinosaurs), not 100")
     info.update(give=len(ready), museum=len(ready))
     return fails, warns, [], info
 
 
-def hoodoo():
-    fails, warns, info = [], [], {}
-    s = src("hoodoo-digs/js/finds.js")
-    sets = re.findall(r'\{ id: "(\w+)", name: "[^"]+", line:', s[s.find("const SETS"):s.find("const P =")])
-    pieces = [f"{a}-{b}" for a, b in re.findall(r'P\("(\w+)", "(\w+)"', s)]
-    items = re.findall(r'\{ id: "([\w-]+)", name: "[^"]+", group: "(\w+)"', s)
-    geodes = re.findall(r'\{ id: "(geode-\w+)"', s)
-    ids = pieces + [i for i, _ in items] + geodes
-    d = ids_dups(ids)
-    if d: fails.append(f"duplicate ids: {', '.join(d)}")
-    art = src("hoodoo-digs/js/art.js")
-    dino_keys = set(keys_of_const(art, "DINO"))
-    nod = [x for x in sets if x not in dino_keys]
-    if nod: fails.append(f"dinosaurs with no skeleton drawing: {', '.join(nod)}")
-    shown = [i for i, g in items if g == "fossil"] + geodes   # the museum shows dino pieces, fossils and gems
-    noart = [i for i in shown if i != "geode" and not re.search(r'(?:^|[\s{,])"?' + re.escape(i) + r'"?\s*:\s*\{', art, re.M)]
-    if noart: fails.append(f"fossils with no drawing in art.js: {', '.join(noart)}")
-    info.update(give=f"{len(sets)} dinosaurs ({len(pieces)} pieces) + {len(shown)} fossils/gems", museum=len(pieces) + len(shown))
-    return fails, warns, [], info
-
-
-COLLECTIONS = {"plants": plants, "beetles": beetles, "twobytwo": twobytwo, "deep": deep, "strata": strata, "hoodoo": hoodoo}
+COLLECTIONS = {"plants": plants, "beetles": beetles, "twobytwo": twobytwo, "deep": deep, "strata": strata}
 
 
 def wiring():

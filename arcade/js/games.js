@@ -57,7 +57,7 @@ window.ARCADE_ADDED = {
   "sock-drawer": "2026-12-21", "cookie-box": "2026-12-21", "circuit-trace": "2026-12-21",
   "hamster-tubes": "2026-12-21", "carousel": "2026-12-21", "stuffy-sort": "2026-12-21", "sweet-sleuth": "2026-12-21",
   "dress-up": "2026-12-21", "kakuro": "2026-12-21", "plain-crossword": "2026-12-21", "balloon-heights": "2026-12-21",
-  "bath-time": "2026-12-23", "snug-lunch": "2026-12-23", "beetle-match": "2026-12-23", "roly-poly-lanes": "2026-12-24",
+  "bath-time": "2026-12-23", "snug-lunch": "2026-12-23", "beetle-match": "2026-12-23",
   "teeny-golf": "2026-12-24", "little-pinball": "2026-12-24", "bonk-a-clown": "2026-12-24", "cake-stacks": "2026-12-21", "masyu": "2026-12-21",
   "slitherlink": "2026-12-21", "crossroads": "2026-12-21", "galaxies": "2026-12-21", "balance": "2026-12-21",
   "toy-box": "2026-12-21",
@@ -66,7 +66,6 @@ window.ARCADE_ADDED = {
   // Its date stays, so the notice board doesn't announce it a second time.
   "racer": "2026-12-25",
   "billiards": "2026-12-26",
-  "hoodoo-digs": "2026-12-27",
   "hive-five": "2026-12-27",   // HIVE-FIVE (Book Nook word game for Han); the hub may move this to its launch day
   "marble-run": "2026-12-28",
   "stained-glass": "2026-12-29",
@@ -170,9 +169,9 @@ window.ARCADE_KIND = {
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
   "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
-  "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "roly-poly-lanes": "Bowling", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
+  "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
   "spot-of-tea": "Spot the difference", "the-usual": "Find the twin", "mole-pop": "Pop-up tapping", "billiards": "Billiards",
-  "hoodoo-digs": "Fossil dig", "racer": "Kart racing",
+  "racer": "Kart racing",
   "hive-five": "Guess the word",   // HIVE-FIVE
   "jazz-jam": "Rhythm game",   // JAZZ JAM
   "trail-ride": "Word ladder",   // TRAIL RIDE
@@ -212,8 +211,7 @@ window.ARCADE_PLACE = {
   "beetle-match": "windmill",   // Jaime's "windmill section" idea for beetles
   "teeny-golf": "windmill",   // a windmill is the classic mini golf hole
   "mole-pop": "windmill",   // Jaime, 2026-12-25: the moles pop up in a garden by the windmill
-  "strata": "windmill",   // STRATA: the cliff dig beside Hoodoo Digs (no new building)
-  "hoodoo-digs": "windmill",   // Jaime, 2026-12-28: Hoodoo Digs goes to the windmill (no new building: keep the map space)
+  "strata": "windmill",   // STRATA: the cliff dig at the windmill (no new building)
   "billiards": "cottage",   // Pocket Parlour: a billiards table in Pepper's parlour
   "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
   "patchwork-sums": "booknook", "kakuro": "booknook",
@@ -246,7 +244,6 @@ window.ARCADE_PLACE = {
   "hamster-tubes": "cottage", "sock-drawer": "cottage", "yarn-paws": "cottage", "stuffy-sort": "cottage", "picross": "cottage",
   "dress-up": "cottage",
   "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
-  "roly-poly-lanes": "fair",   // a bowling alley at the fair, with the carousel and the big top
   "little-pinball": "fair",   // a classic pinball table at the fair
   "bonk-a-clown": "fair",   // a knockdown booth is a fairground stall
   "juice-junction": "fair",   // JUICE JUNCTION: a juice stand at the fairground
@@ -331,12 +328,11 @@ window.ARCADE_ORDER = [
   "vine-weaver",   // VINE WEAVER: the garden trellis, just before Rain Garden
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
-  "strata",   // STRATA: next to Hoodoo Digs, the other fossil game (before it: its warm wall sits clear of Pixel Pals' paper)
+  "strata",   // STRATA: the fossil game (its warm wall sits clear of Pixel Pals' paper)
   "marble-run",   // MARBLE MACHINE
   "slitherlink",
   "shunting-yard",   // SHUNTING YARD: beside Choo-Choo Circuit, Baba's other train game
   "crossroads",
-  "roly-poly-lanes",
   "spider-solitaire",
   "chess-pals",
   "dress-up",
@@ -348,7 +344,6 @@ window.ARCADE_ORDER = [
   "carousel",
   "balloon-heights",
   "carrot-patch",
-  "hoodoo-digs",
   "kakuro",
   "lets-go-fishing",
   "moss-and-pip",
@@ -967,21 +962,9 @@ window.ARCADE_GAMES = [
   // skeleton gets its own show. One endless dig (2026-12-31): a new row of rock rises from below every few taps, the era
   // changes every 25 m (Ice Age to Permian) and the dig ends when the rock reaches the top; Easy, Medium or Hard.
   // Saves in strata.v1 (best per difficulty, the dig in progress, the deepest era) and strata.found (the creatures, for the museum).
-  { id: "strata", name: "Strata", url: "/strata/", img: "img/strata.jpg", saves: ["strata."], blurb: "Crumble the rock before the rising cliff reaches the top and free the fossils inside, digging ever deeper from a glacier cave through a fern grotto, a sea cliff and a red canyon to the deep Permian bedrock.", color: "#e7c3b1", tags: ["puzzle"],
+  { id: "strata", name: "Strata", url: "/strata/", img: "img/strata.jpg", saves: ["strata.", "hoodoodigs."], blurb: "Crumble the rock before the rising cliff reaches the top and free the fossils inside, digging ever deeper from a glacier cave through a fern grotto, a sea cliff and a red canyon to the deep Permian bedrock.", color: "#e7c3b1", tags: ["puzzle"],
     read: (s) => { const d = s.json("strata.found"), n = d && d.found && typeof d.found === "object" ? s.vals(d.found).length : 0, v = s.json("strata.v1") || {}, cur = v.cur && typeof v.cur === "object" ? v.cur : {};
       return { stats: [n && `${n} fossil${n === 1 ? "" : "s"} found`], cont: s.vals(cur).some((c) => c && typeof c === "object") }; } },
-  // Hoodoo Digs (built 2026-12-27; launched by the hub with its cover, share picture and portfolio card).
-  // Saves in hoodoodigs.v1: found = { id: { at, site } }, dig = the wall in progress.
-  { id: "hoodoo-digs", name: "Hoodoo Digs", url: "/hoodoo-digs/", img: "img/hoodoo-digs.jpg", saves: ["hoodoodigs."], blurb: "Dig dinosaur bones, fossils and lost treasures out of the badlands rock, then brush them clean for your collection. Mind the wobble!", color: "#bbdee7", tags: ["puzzle"],
-    read: (s) => { const d = s.json("hoodoodigs.v1"), n = d && d.found && typeof d.found === "object" ? s.vals(d.found).length : 0;
-      return { stats: [n && `${n} find${n === 1 ? "" : "s"}`], cont: !!(d && d.dig && typeof d.dig === "object") }; } },
-  // Roly Poly Lanes (launched 2026-12-24). Cover buddy: Cheese in a coral bow tie. Saves in roly-poly-lanes.v1: best = top score, games = games finished, game = the one in progress.
-  { id: "roly-poly-lanes", name: "Roly Poly Lanes", url: "/roly-poly-lanes/", img: "img/roly-poly-lanes.jpg", saves: ["roly-poly-lanes."], blurb: "Pull back, swing forward and roll: trick lanes with ramps, bumpers and sliding pins, each a little puzzle to clear.", color: "#b8cdea", tags: ["cozy", "action"],
-    // trick lanes: lanes cleared in the first world (trick.best.alley holds fewest balls per lane, 0 = not yet). Old
-    // ten-frame saves (best, game) are simply not shown; ?classic=1 still reads them.
-    read: (s) => { const d = s.json("roly-poly-lanes.v1"), t = d && d.trick && typeof d.trick === "object" && d.trick.best && typeof d.trick.best === "object" ? d.trick.best.alley : null,
-        n = Array.isArray(t) ? t.filter((x) => typeof x === "number" && x > 0).length : 0, all = Array.isArray(t) ? Math.max(t.length, 9) : 9;
-      return { stats: [n > 0 && `${n} of ${all} lanes cleared`] }; } },
   // Teeny Golf (launched 2026-12-24). Cover buddy: Capy in his golf-ball hat with a putter. Saves in teeny-golf.v1: worlds[id] = { at: next hole, best: lowest total, cur: the ball mid-hole }, nine holes a world.
   { id: "teeny-golf", name: "Teeny Golf", url: "/teeny-golf/", img: "img/teeny-golf.jpg", saves: ["teeny-golf."], blurb: "Pull back to aim and let go to putt, round twenty-two cozy worlds with a friend to hold the flag.", color: "#c2e0b8", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("teeny-golf.v1"), ws = d && d.worlds && typeof d.worlds === "object" ? s.vals(d.worlds).filter((w) => w && typeof w === "object") : [];

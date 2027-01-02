@@ -52,7 +52,7 @@ Then check it: `python tools/check_versions.py <folder>` (below).
 - `arcade/js/games.js` is loaded with a `?v=` by **five pages: `index.html`, `town.html`, `museum.html`,
   `move.html` and `order.html`** (the shelf-order helper page). Change games.js, bump all five (same tag).
 - `town.js` and `whatsnew.js` are tagged in `town.html`; museum files in `museum.html`; room files in `room.html`.
-- The arcade's `SHELL` also lists files **borrowed from games** (`../hoodoo-digs/js/art.js`,
+- The arcade's `SHELL` also lists files **borrowed from games** (`../strata/js/dino-art.js`,
   `../dress-up/js/cast.js`, `../stuffy-sort/js/plushies.js` and more). Changing one of those means an arcade
   bump too.
 

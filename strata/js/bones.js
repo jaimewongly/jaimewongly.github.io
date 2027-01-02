@@ -1,5 +1,5 @@
 /* Strata: the bone kit and the skeleton registry. Every creature's drawing lives in a group file (bones-1.js ...),
- * which adds it with STRATA_ART.add(id, def). The kit is the same bone style as Hoodoo Digs (hoodoo-digs/js/art.js,
+ * which adds it with STRATA_ART.add(id, def). The kit is the same bone style as the old dig game's (strata/js/dino-art.js,
  * copied so the game works offline in its own folder): flat bone fills, the one outline #7a4e32, round joins, the
  * soft-outline "ghost" for a missing piece, and the masked bone texture. Skeletons face right in a 240 x 130 space
  * (ground at about y 126) unless a creature gives its own box.

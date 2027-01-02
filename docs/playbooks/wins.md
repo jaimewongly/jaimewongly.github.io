@@ -5,7 +5,7 @@ unless she asks; an art pass never changes how a win behaves.
 
 ## The rules
 
-- **Themed:** the show makes sense in the game's world (Hoodoo Digs' skeleton dances, Stained Glass's panes light
+- **Themed:** the show makes sense in the game's world (Strata's skeleton dances, Stained Glass's panes light
   in waves, Teeny Golf's cuckoo clock strikes nine). No butterflies, spiders, flashing or strobing.
 - **Same length at every size and difficulty:** a bigger board steps faster, it doesn't play longer.
 - **1.2 s grace, then tap to skip.** Taps and keys are ignored for the first 1.2 s, so the move that finished the
@@ -57,7 +57,7 @@ unless she asks; an art pass never changes how a win behaves.
   `makePool()` in `js/burrito.js` is the pattern. To prove a rewrite looks the same, pin `performance.now` and
   drive `requestAnimationFrame` by hand, then compare old and new screenshots at the same moments.
 
-## Reference code (Hoodoo Digs, `hoodoo-digs/js/game.js`, `winShow`)
+## Reference code (Strata, `strata/js/win.js`)
 
     const GRACE = 1200, t0 = performance.now();
     const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip";

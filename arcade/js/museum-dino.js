@@ -1,4 +1,4 @@
-/* Cozy Arcade Museum: the Dinosaur Hall (museum.html#dinohall), the east wing for Hoodoo Digs (2026-12-27).
+/* Cozy Arcade Museum: the Dinosaur Hall (museum.html#dinohall), the east wing, built for the dig game (2026-12-27), its six dinosaurs now Strata's.
  *
  * A tall gallery that scrolls up and down, like the Bug Zoo, in Jaime's picked layout (mock-up A2, with the glow-up's
  * scenery: dusty teal walls, kept by Jaime for the contrast with the bones; a walnut dado, sandstone floors, rust
@@ -13,7 +13,7 @@
  *   7. the Strata wing (2026-12-30): Strata's creatures by era (Ice Age to Permian), two to a row, each in a linen alcove
  *      on its plinth; swimmers and fliers held up on brass rods. It grows as Strata adds creatures (toward 100), and the
  *      hall's scroll grows with it. Its drawings are Strata's own (STRATA_ART), its data MUSEUM_DATA.strata().
- * The skeletons are Hoodoo Digs' own drawings (FOSSIL_ART.skeleton: found pieces solid, missing ones a faint outline),
+ * The skeletons are the old dig game's own drawings (strata/js/dino-art.js) (FOSSIL_ART.skeleton: found pieces solid, missing ones a faint outline),
  * each on a plinth with a brass plate "T. rex · 2 of 4" and a gold star once complete. No Western or lost-and-found
  * finds here: those stay in the game (Jaime, 2026-12-27). The scenery comes from museum-glow.js.
  *
@@ -175,7 +175,7 @@
 
     // ---- 6. the Fossils and Gems wall ----
     const wallItems = (o.list || []).filter((it) => it.group === "fossil" && it.id !== "amber");
-    s += GL.plate(195, 1226, 230, `FOSSILS &amp; GEMS · ${wallItems.filter((x) => x.found).length} of ${wallItems.length}`, 10);
+    s += GL.plate(195, 1226, 230, `FOSSILS &amp; GEMS${wallItems.length ? " · " + wallItems.length + " kept" : ""}`, 10);
     CASES.forEach(([name, , x0, x1, y]) => { s += glassCase(name, x0, x1, y); });
     const wing = WH ? strataWing(GL, SW0, H) : { s: "", over: "" };
     s += wing.s + GL.dado(SW0 + WH, SW0 + WH + 50) + `</g>`;
@@ -230,7 +230,7 @@
         s += `<g class="ms-sk" data-set="${st.id}">${sk.replace(/^<svg /, `<svg x="${(cx - w / 2).toFixed(1)}" y="${top.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" `)}</g>`;
         s += GL.plinthL(x0 + 2, x1 - 2, ay1, st.name, st.got, st.of);
         const label = esc(`${st.name}: ${st.got} of ${st.of} pieces found${st.complete ? ", complete" : ""}`);
-        // the skeleton dances and snaps its jaw like the Hoodoo Digs ones (Jaime, 2026-12-30); the plinth opens its card
+        // the skeleton dances and snaps its jaw like the Strata ones (Jaime, 2026-12-30); the plinth opens its card
         const dl = esc(st.complete ? `${st.name}: make it dance` : `${st.name} skeleton, not finished yet`);
         over += `<button type="button" class="mu-dino mu-dance" data-dance="${st.id}" aria-label="${dl}" style="left:${P(x0, W)};top:${P(ay0 + SH, H)};width:${P(x1 - x0, W)};height:${P(ay1 - 2 - ay0, H)}"></button>`;
         over += `<button type="button" class="mu-dino" data-strata="${st.id}" aria-label="${label}" style="left:${P(x0, W)};top:${P(ay1 - 2 + SH, H)};width:${P(x1 - x0, W)};height:${P(30, H)}"></button>`;

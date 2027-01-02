@@ -58,10 +58,10 @@ PASS on all four (check_wins may WARN for a short toast win).
     python tools/smoke/collect.py [games] [--no-full]
 
 One headless browser: for each giving game (the five plant games, Beetle Match, Two by Two fish and cupcakes, Trench
-Lights, Strata, Hoodoo Digs) it wipes the saves, plays a win through the game's real saving path, checks a new id is
+Lights, Strata) it wipes the saves, plays a win through the game's real saving path, checks a new id is
 saved and its find card shows, then opens the museum room and checks the find is shown as found. Then the same with
 the whole collection already found (no crash, nothing saved twice, a card still shows). Note: a plant game's `?demo=`
-pages never save, and Strata's, Hoodoo Digs' and Trench Lights' smoke `win` hooks play the show without giving a
+pages never save, and Strata's and Trench Lights' smoke `win` hooks play the show without giving a
 find, so the robot uses the games' own taps and digs instead.
 
 ## The friends check (any cast change, every launch)

@@ -46,6 +46,7 @@
   const save = () => { try { localStorage.setItem(KEY, JSON.stringify(st)); } catch (e) { /* full or private: play on */ } };
   save();
   let found = F.readFound();
+  try { if (localStorage.getItem("hoodoodigs.v1") != null) setTimeout(() => saveFound(), 0); } catch (e) { /* the retired Hoodoo Digs' finds are copied into strata.found once */ }
   function saveFound() { try { localStorage.setItem(F.KEY, JSON.stringify({ found })); } catch (e) { /* ignore */ } }
 
   // ---------- the endless dig (Jaime 2026-12-31: "so much better") ----------

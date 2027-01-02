@@ -7,7 +7,7 @@
  * The fair's games, each with a little nod in the room:
  *   Carousel          the carousel itself, its horses drawn the Carousel game's way (white horse, coloured mane, gold trim)
  *   Bonk-a-Clown      the clown plushie on the prize shelf (Bonk-a-Clown's own clown drawings) and its balls on the shelf below
- *   Roly-Poly Lanes   bowling pins and a bowling ball on the prize shelf
+ *   bowling pins and a bowling ball on the prize shelf
  *   Balloon Heights   the bunch of balloons tied to the treat cart
  *   Little Pinball    the pinball machine on the right
  *   Big Top Meadow    the pinball's backglass: a big top tent beside a tree (the puzzle's tent and tree)
@@ -754,7 +754,7 @@
     // the roof, on top of the poles
     s += `<g data-slot="canopy" data-hop="canopy">${finial(cp, CX, TOP, api, 1)}${canopy(cp, CX, TOP, RIM, HALF, 1, !api.reduced)}</g>`;
 
-    // ---- the prize stall shelf (right): the clown plushie on top, Roly-Poly's pins, Bonk-a-Clown's balls ----
+    // ---- the prize stall shelf (right): the clown plushie on top, bowling pins, Bonk-a-Clown's balls ----
     const SX = 324, SW = 62;
     s += `<rect x="${SX}" y="150" width="${SW}" height="${FLOOR - 150}" rx="4" fill="#8a5a3a" ${S(2.6)}/><rect x="${SX + 6}" y="160" width="${SW - 12}" height="${FLOOR - 170}" rx="3" fill="#e6cc96" ${S(2)}/>`;
     // the stall's little scalloped awning

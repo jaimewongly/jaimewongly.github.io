@@ -7,7 +7,7 @@ already sent, so the next letter must be a best letter when a fresh best is in "
   1. a puzzle time (Sock Drawer, 1:42 on "8×8 Tricky") brings a best letter with "1:42" filled in and no { } left;
   2. the same best never brings a second best letter (the game is marked in the letters' save; once every letter she
      can get has come, an ordinary letter may come round again: js/letters-loop.js);
-  3. a bowling score (Roly Poly Lanes, 187) brings one with "187" filled in;
+  3. a pinball score (Little Pinball, 187) brings one with "187" filled in;
   4. a best older than a week, or no "cozy.bests.v1" at all, brings no best letter.
 Exit 1 on any failure."""
 import functools, http.server, json, os, socketserver, sys, threading, time
@@ -87,11 +87,11 @@ def main():
                     fails.append(f"2: a second letter came for the same best: {s2['wait'].get('id')}")
                 else:
                     print("PASS 2  the same best brings no second letter")
-            # 3. a bowling score
-            s = run({"roly-poly-lanes|best": {"kind": "score", "value": 187}})
+            # 3. a pinball score
+            s = run({"little-pinball|best": {"kind": "score", "value": 187}})
             w = (s or {}).get("wait") or {}
             if not w or "best" not in w.get("id", "") or "187" not in w.get("t", "") or "{" in w.get("t", ""):
-                fails.append(f"3: no filled bowling best letter (wait: {w})")
+                fails.append(f"3: no filled pinball best letter (wait: {w})")
             else:
                 print(f"PASS 3  {w['id']} ({w['f']}): {w['t']}")
             # 4. too old, and no record at all

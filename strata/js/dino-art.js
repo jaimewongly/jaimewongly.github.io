@@ -1,4 +1,6 @@
-/* Hoodoo Digs: every drawing, in code (first-pass stand-ins in the flat house style, to be refined by the house artist).
+/* (Hoodoo Digs retired 2027-01-01: its six dinosaurs moved into Strata, and the museum's Dinosaur Hall still draws them with
+ * this file. Only the DINO drawings and skeleton/find/box/skelBox/ORDER are used now; the rest is the old game's.)
+ * Hoodoo Digs: every drawing, in code (first-pass stand-ins in the flat house style, to be refined by the house artist).
  * Flat fills, the one house outline #7a4e32, round joins, no gradients, glow, gloss or faces on objects, no teeth.
  *
  *   FOSSIL_ART.find(id, { ghost })           -> an <svg> string for any find or collection spot (ghost: the soft outline)
@@ -862,5 +864,5 @@ window.FOSSIL_ART = (() => {
     }
     return s;
   }
-  return { find, piece: pieceInner, skeleton, skelBox, box, wall, tool, site, badlands, backdrop, brush, meterHoodoo, pebble, boneIcon, chatter, hoodooOne, hoodooCluster, ornament, favicon, dust, digScene, SITE, DINO, GEO, ITEMS };
+  return { find, piece: pieceInner, skeleton, skelBox, box, wall, tool, site, badlands, backdrop, brush, meterHoodoo, pebble, boneIcon, chatter, hoodooOne, hoodooCluster, ornament, favicon, dust, digScene, SITE, DINO, GEO, ITEMS, ORDER };
 })();

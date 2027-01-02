@@ -2,8 +2,8 @@
 
 Games share behaviour through the files in `house/` (loaded from `../house/`, never copied in) and through the
 patterns below. Today games build some of these pieces in several different ways ([DRIFT.md](DRIFT.md)). **New
-games and any piece you touch use the reference way here.** The reference game for most of it is Hoodoo Digs
-(`hoodoo-digs/`); copy its code, then change only names and looks.
+games and any piece you touch use the reference way here.** The reference game for most of it is Strata
+(`strata/`); copy its code, then change only names and looks.
 
 ## Load order in index.html
 
@@ -27,7 +27,7 @@ animation, stopped under reduced motion.
 
 ## How to play
 
-Reference (22 games, Hoodoo Digs among them): a native `<dialog id="help" class="sheet">`.
+Reference (22 games, Strata among them): a native `<dialog id="help" class="sheet">`.
 
     function openHelp() { $("help").showModal(); $("help").scrollTop = 0; }
     $("helpBtn").addEventListener("click", openHelp);
@@ -104,7 +104,7 @@ toy box). Shapes that ARE the game (clues, suits, rules) are not marks.
 
 ## Haptics (every sound has a buzz)
 
-Copy Hoodoo Digs' helper into the game's `sound.js`, and call it **before** any "sound is off" return so a muted
+Copy Strata's helper into the game's `sound.js`, and call it **before** any "sound is off" return so a muted
 game still buzzes:
 
     function buzz(kind, at = 0) {
@@ -156,7 +156,7 @@ Every drag game uses the house helper instead of its own listeners:
     // pointercancel: hold.cancel()
 
 It lets go by itself on a lift with no fingers left, a fresh first finger, leaving the page, and touchcancel.
-Billiards and Hoodoo Digs use it. Touch rules: a tap counts when it lands; small targets get at least a 40px tap
+Billiards uses it. Touch rules: a tap counts when it lands; small targets get at least a 40px tap
 area; a held piece sits above the finger; flick games use "pull back and let go" (Teeny Golf).
 
 ## Screen edges

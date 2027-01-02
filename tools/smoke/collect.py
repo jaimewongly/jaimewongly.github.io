@@ -34,19 +34,17 @@ IDS = {
     "cupcakes": "(() => { const d = JSON.parse(localStorage.getItem('fins-frosting-v1') || 'null'); const f = d && d.settings && d.settings.found || {}; const o = []; for (let i = 1; i <= (f.cupcake || 0); i++) o.push('cupcake-' + i); return o; })()",
     "deep": "(() => { const d = JSON.parse(localStorage.getItem('trench-lights.found') || 'null'); return d && Array.isArray(d.found) ? d.found : []; })()",
     "strata": "(() => { const d = JSON.parse(localStorage.getItem('strata.found') || 'null'); return d && d.found && typeof d.found === 'object' ? Object.keys(d.found) : []; })()",
-    "hoodoo": "(() => { const d = JSON.parse(localStorage.getItem('hoodoodigs.v1') || 'null'); return d && d.found && typeof d.found === 'object' ? Object.keys(d.found) : []; })()",
 }
 
 # the museum: the room, and (in the museum page) [{ id, name, found }] for the given saved ids
-ROOM = {"plants": "conservatory", "beetles": "bugzoo", "twobytwo": "aquarium", "cupcakes": "cafe", "deep": "aquarium", "strata": "dinohall", "hoodoo": "dinohall"}
+ROOM = {"plants": "conservatory", "beetles": "bugzoo", "twobytwo": "aquarium", "cupcakes": "cafe", "deep": "aquarium", "strata": "dinohall"}
 MUSEUM_ITEMS = {
     "plants": "(ids) => MUSEUM_DATA.shown('plant').filter((x) => ids.includes(x.id)).map((x) => ({ id: x.id, name: x.name, found: x.found }))",
     "beetles": "(ids) => MUSEUM_DATA.shown('beetle').filter((x) => ids.includes(x.id)).map((x) => ({ id: x.id, name: x.name, found: x.found }))",
     "twobytwo": "(ids) => { const f = MUSEUM_DATA.shown('fish'); return ids.filter((i) => /^fish-/.test(i)).map((i) => f[+i.slice(5) - 1]).filter(Boolean).map((x) => ({ id: x.id, name: x.name, found: x.found })); }",
     "cupcakes": "(ids) => { const f = MUSEUM_DATA.shown('cupcake'); return ids.filter((i) => /^cupcake-/.test(i)).map((i) => f[+i.slice(8) - 1]).filter(Boolean).map((x) => ({ id: x.id, name: x.name, found: x.found, cake: true })); }",
     "deep": "(ids) => MUSEUM_DATA.shown('deep').filter((x) => ids.includes(x.id)).map((x) => ({ id: x.id, name: x.name, found: x.found }))",
-    "strata": "(ids) => MUSEUM_DATA.strata().filter((s) => s.pieces.some((p) => ids.includes(p.id))).map((s) => ({ id: s.id, name: s.name, found: s.pieces.filter((p) => ids.includes(p.id)).every((p) => p.found), strata: true }))",
-    "hoodoo": "(ids) => MUSEUM_DATA.shown('fossil').filter((x) => ids.includes(x.id)).map((x) => ({ id: x.id, name: x.name, found: x.found }))",
+    "strata": "(ids) => MUSEUM_DATA.strata().filter((s) => s.pieces.some((p) => ids.includes(p.id))).map((s) => ({ id: s.id, name: s.name, found: s.pieces.filter((p) => ids.includes(p.id)).every((p) => p.found), strata: true })).concat(MUSEUM_DATA.dinos().flatMap((s) => s.pieces.filter((p) => ids.includes(p.id)).map((p) => ({ id: p.id, name: p.name, found: p.found }))))",
 }
 # in the museum's #room/all list: is this item shown as found?
 SHOWN_IN_LIST = """((it) => it.strata ? !!document.querySelector(`#mu-list .mu-strata-cell[data-strata="${it.id}"]:not(.locked)`)
@@ -105,14 +103,6 @@ GAMES = [
          card="#find:not([hidden])", full_card="#find:not([hidden])", sec=6, full_js="""(async () => {
            const ids = STRATA_FINDS.collection().sets.flatMap((s) => s.pieces.map((p) => p.id)), f = {};
            ids.forEach((id, i) => { f[id] = { at: '2026-12-01', n: i }; }); __strata.setFound(f); return ids.length; })()"""),
-    # Hoodoo Digs: a real dig, every find uncovered, then the dig ends and the finds are cleaned and kept
-    dict(path="hoodoo-digs", coll="hoodoo",
-         win="""(async () => { const H = window.HOODOO, w = (ms) => new Promise((ok) => setTimeout(ok, ms));
-           H.S.seenHelp = true; H.start(); await w(900); const n = H.G.finds.length; for (let i = 0; i < n; i++) H.uncover(i);
-           await w(300); H.endDig('done'); for (let i = 0; i < 60 && document.getElementById('endCard').offsetParent === null; i++) { try { H.skipClean(); } catch (e) {} await w(300); }
-           return n; })()""", card="#endCard", full_card="#endCard", sec=4, full_js="""(() => {
-           const c = FOSSIL_FINDS.collection(), ids = c.sets.flatMap((s) => s.pieces.map((p) => p.id)).concat(c.items.map((x) => x.id));
-           ids.forEach((id) => { HOODOO.S.found[id] = { at: '2026-12-01', site: 'hoodoo' }; }); localStorage.setItem(FOSSIL_FINDS.KEY, JSON.stringify(HOODOO.S)); return ids.length; })()"""),
 ]
 
 
@@ -201,7 +191,7 @@ class Run:
         if coll == "beetles":
             b.js(f"{POLL}(() => MUSEUM_DATA.count('beetle').of && MUSEUM_DATA.shown('beetle').length, 8)")
         items = b.js(f"({MUSEUM_ITEMS[coll]})({json.dumps(res['new'] if not full else after)})") or []
-        cnt = b.js(f"(() => {{ const c = MUSEUM_DATA.count({json.dumps({'plants': 'plant', 'beetles': 'beetle', 'twobytwo': 'fish', 'cupcakes': 'cupcake', 'deep': 'deep', 'strata': 'fossil', 'hoodoo': 'fossil'}[coll])}); return [c.got, c.of]; }})()")
+        cnt = b.js(f"(() => {{ const c = MUSEUM_DATA.count({json.dumps({'plants': 'plant', 'beetles': 'beetle', 'twobytwo': 'fish', 'cupcakes': 'cupcake', 'deep': 'deep', 'strata': 'fossil'}[coll])}); return [c.got, c.of]; }})()")
         res["museum_count"] = cnt
         if not full:
             if res["new"] and not items:

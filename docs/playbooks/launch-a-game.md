@@ -13,7 +13,7 @@ Before building: Jaime has said yes to the idea; a phone-size mock is approved (
 list is the handbook's new-game checklist; the parts helpers most often get wrong are below.
 
 1. **Folder** `<game>/` at the repo root, named after its address. Copy the structure of the newest similar game,
-   not the oldest (newest: stained-glass, jazz-jam, marble-run, trail-ride, hive-five, hoodoo-digs).
+   not the oldest (newest: stained-glass, jazz-jam, marble-run, trail-ride, hive-five).
 2. **Load the shared house files** from `../house/` (house-kit.js, house-icons.js, house-base.css,
    house-frame.css, and winfx.js if the win uses it). Never copy them into the game. See [game-ui.md](game-ui.md).
 3. **Own `sw.js`** copied from the newest game's (the 37-game template with the `?v=` prefetch), with

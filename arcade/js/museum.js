@@ -29,8 +29,8 @@
     bugzoo: { kind: "beetle", name: "Bug Zoo", things: "beetles", plaque: "The beetle book", game: "Beetle Match", hint: "Tap a beetle for its plaque. Tap or hold anywhere else and see what happens." },
   };
   ROOMS.lounge = { kind: null, name: "Jazz Lounge", sub: "the house band, live", hint: "During the house tunes, tap a friend for a solo. Tap Next for another song: every song you've played in Jazz Jam can be requested too." };
-  // the Dinosaur Hall (2026-12-27): Hoodoo Digs' dinosaurs, fossils and gems, in a tall gallery (js/museum-dino.js)
-  ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "creatures", plaque: "The fossil book", game: "Hoodoo Digs", hint: "Tap a plate or a find for its plaque, and a finished skeleton to see it dance." };
+  // the Dinosaur Hall (2026-12-27): Strata's six hall dinosaurs, in a tall gallery (js/museum-dino.js)
+  ROOMS.dinohall = { kind: "fossil", name: "Dinosaur Hall", things: "creatures", plaque: "The fossil book", game: "Strata", hint: "Tap a plate or a find for its plaque, and a finished skeleton to see it dance." };
   // the Conservatory (2026-12-30): the house's plant drawings in a tall glasshouse (js/museum-conservatory.js). The five
   // plant games fill ONE shared plant book (plants.found, house/js/plant-reward.js); a plant not grown yet is a seed
   ROOMS.conservatory = { kind: "plant", name: "Conservatory", things: "plants", plaque: "The plant book", game: "the plant games", hint: "Tap a plant for its plaque." };
@@ -285,7 +285,7 @@
     const c = D.count(R.kind), full = c.of > 0 && c.got >= c.of, dc = id === "aquarium" ? D.count("deep") : { of: 0 };
     $("mu-room").className = "mu-view mu-room-" + id;
     const cvColl = id === "conservatory" && D.collection && D.collection();
-    $("mu-all").innerHTML = cvColl ? `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.of} plants<i> in the Conservatory's own collection</i></small></span><span class="go">See all${A.ICON.next}</span>` : `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${dc.of ? `${c.got} of ${c.of}<i> in ${esc(R.game)}</i> · ${dc.got} of ${dc.of}<i> in Trench Lights</i>` : id === "dinohall" ? `${c.got} of ${c.of} creatures<i> from Hoodoo Digs and Strata</i>` : (R.kind === "plant" ? `${c.got} of ${c.of} grown<i> from the plant games</i>` : `${c.got} of ${c.of} found<i> in ${esc(R.game)}</i>`)}</small></span><span class="go">See all${A.ICON.next}</span>`;
+    $("mu-all").innerHTML = cvColl ? `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${c.of} plants<i> in the Conservatory's own collection</i></small></span><span class="go">See all${A.ICON.next}</span>` : `${A.ICON.plaque}<span class="t">${esc(R.plaque)}<small>${dc.of ? `${c.got} of ${c.of}<i> in ${esc(R.game)}</i> · ${dc.got} of ${dc.of}<i> in Trench Lights</i>` : id === "dinohall" ? `${c.got} of ${c.of} creatures<i> from Strata</i>` : (R.kind === "plant" ? `${c.got} of ${c.of} grown<i> from the plant games</i>` : `${c.got} of ${c.of} found<i> in ${esc(R.game)}</i>`)}</small></span><span class="go">See all${A.ICON.next}</span>`;
     $("mu-hint").textContent = id === "aquarium" && calm() ? "Tap a sea friend for its plaque." : id === "cafe" && patOn() ? "Tap a cupcake or a cake for its plaque, all the way up the cabinet. Try the bell, the jar, the cup and the plate." : R.hint;
     sc.setAttribute("role", "group"); sc.setAttribute("aria-label", "The " + R.name);
     if (id === "dinohall") { drawDinoHall(sc, c, D.creatures ? D.creatures().pieces : c); return; }
@@ -362,7 +362,7 @@
   // ---------- the Dinosaur Hall (js/museum-dino.js draws it; this places it and runs its wayfinding) ----------
   // The floor-guide chips stick under the top bar: the one for the section on screen is yellow, and a tap scrolls there.
   // The yellow "Scroll down for more" pill bobs at the bottom until the first scroll, ever (cozy.museum.found).
-  // With nothing dug up yet, a welcome in the T. rex's sky points to Hoodoo Digs.
+  // With nothing dug up yet, a welcome in the T. rex's sky points to Strata.
   const MD = window.MUSEUM_DINO;
   let dino = null;   // { sections, onScroll }
   function stopDino() { stopDrop(); stopDances(); stopCues(); if (dino) { removeEventListener("scroll", dino.onScroll); removeEventListener("resize", dino.onScroll); dino = null; } const m = $("mu-more"); if (m) m.hidden = true; }
@@ -372,12 +372,12 @@
   // and a little sparkle each. When one finishes a dinosaur, it settles with a burst of sparkles, its plate gets the
   // star, and a short chime plays. The hall scrolls to each dinosaur in turn. A tap anywhere skips to the end; with
   // reduced motion the bones fade in. Which pieces the hall has shown lives in cozy.museum.dino { shown: [ids] }, so
-  // each drops only once. No Hoodoo Digs save: no show.
+  // each drops only once. No Strata (or old Hoodoo Digs) save: no show.
   let drop = null;   // { t: [timeouts], skip }
   function stopDrop() { if (!drop) return; drop.t.forEach(clearTimeout); removeEventListener("pointerdown", drop.skip, true); removeEventListener("keydown", drop.skip, true); const k = $("mu-skip"); if (k) k.remove(); drop = null; }
   const shownSave = () => { const v = store("cozy.museum.dino"); return v && Array.isArray(v.shown) ? v : { shown: [] }; };
   function newBones() {
-    try { if (!window.FOSSIL_FINDS || localStorage.getItem("hoodoodigs.v1") == null) return []; } catch (e) { return []; }
+    try { if (!window.STRATA_FINDS || (localStorage.getItem("strata.found") == null && localStorage.getItem("hoodoodigs.v1") == null)) return []; } catch (e) { return []; }
     const seen = new Set(shownSave().shown), out = [];
     D.dinos().forEach((st) => st.pieces.forEach((p) => { if (p.found && !seen.has(p.id)) out.push(p.id); }));
     return out;
@@ -450,7 +450,7 @@
   }
 
   // ---------- a finished dinosaur dances (2026-12-27) ----------
-  // A tap on a finished skeleton plays its Hoodoo Digs win dance, the same moves (hoodoo-digs/js/wins.js): two happy
+  // A tap on a finished skeleton plays its win dance, the same moves as Strata's show (strata/js/win.js): two happy
   // hops (the grand Brachiosaurus a third, bigger one), then its jaw snaps open and shut ten times in two bursts of
   // five, round its hinge, with the win's little shiver on each clack, and settles back exactly as it was. The whole
   // skeleton moves as one, so every bone stays on its joint; only the jaw swings, on its own hinge.
@@ -462,7 +462,7 @@
   function stopDances() { Object.keys(dances).forEach((id) => { const q = dances[id]; cancelAnimationFrame(q.raf); q.stop(); delete dances[id]; }); }
   function dinoDance(sc, id) {
     if (drop || dances[id]) return;
-    // a Hoodoo Digs skeleton (.md-sk), or one in the Strata wing (.ms-sk), which dances the same way
+    // a hall skeleton (.md-sk), or one in the Strata wing (.ms-sk), which dances the same way
     const g = sc.querySelector(`.md-sk[data-set="${id}"]`) || sc.querySelector(`.ms-sk[data-set="${id}"]`);
     const st = D.dinos().find((q) => q.id === id) || (D.strata ? D.strata().find((q) => q.id === id) : null); if (!g || !st) return;
     const still = calm(), b = g.getBBox(), cx = b.x + b.width / 2, foot = b.y + b.height;
@@ -559,9 +559,9 @@
     sc.style.removeProperty("--ar");
     const wl = MD.WELCOME, pc = (v, of) => (100 * v / of).toFixed(2) + "%";
     sc.innerHTML = r.svg + r.over + (pcs.got ? "" : `<div class="mu-welcome" style="left:${pc(wl.x, r.W)};top:${pc(wl.y, r.H)};width:${pc(wl.w, r.W)}">
-      <b>Nothing dug up yet</b><span>Bones you find in Hoodoo Digs will stand right here.</span><a href="../hoodoo-digs/">Play Hoodoo Digs${A.ICON.next}</a></div>`);
+      <b>Nothing dug up yet</b><span>Dinosaur bones you find in Strata will stand right here.</span><a href="../strata/">Play Strata${A.ICON.next}</a></div>`);
     sc.setAttribute("aria-label", `The Dinosaur Hall. ${c.got} of ${c.of} creatures complete.`);
-    $("mu-hint").innerHTML = `${esc(ROOMS.dinohall.hint)} <a class="mu-dig" href="../hoodoo-digs/">Dig for more in Hoodoo Digs${A.ICON.next}</a>`;
+    $("mu-hint").innerHTML = `${esc(ROOMS.dinohall.hint)} <a class="mu-dig" href="../strata/">Dig for more in Strata${A.ICON.next}</a>`;
     $("mu-chips").innerHTML = r.sections.map((q, i) => `<button type="button" class="mu-chip${i ? "" : " on"}" data-sec="${i}">${esc(q.name)}</button>`).join("");
     dino = { sections: r.sections, onScroll: () => dinoScroll() };
     addEventListener("scroll", dino.onScroll, { passive: true }); addEventListener("resize", dino.onScroll);
@@ -896,7 +896,7 @@
     }
     if (R.kind === "fossil") {   // the dinosaurs piece by piece, then the fossils and gems, each under its heading
       const first = list.findIndex((it) => it.group === "fossil");
-      head = (k) => k === 0 && list.length ? `<h2 class="mu-section">Dinosaurs<small> from Hoodoo Digs, piece by piece</small></h2>` : k === first ? `<h2 class="mu-section">Fossils and gems<small> from Hoodoo Digs</small></h2>` : "";
+      head = (k) => k === 0 && list.length ? `<h2 class="mu-section">Dinosaurs<small> from Strata, piece by piece</small></h2>` : k === first ? `<h2 class="mu-section">Fossils and gems<small> from Strata</small></h2>` : "";
     }
     if (R.kind === "plant") {   // the plant book: by where they live, from the pond up
       const Z = CV ? CV.ZONES : [], NAME = { pond: "Water garden", floor: "Forest floor", under: "Understory", canopy: "Canopy", dry: "Dry house" };
@@ -912,7 +912,7 @@
       list = order.map((i) => list[i]); order = list.map((it, i) => i);
     }
     const cr = R.kind === "fossil" && D.creatures ? D.creatures() : null;
-    $("mu-intro").textContent = cr ? `${cr.got} of ${cr.of} creatures complete: ${cr.hoodoo.got} of ${cr.hoodoo.of} dinosaurs from Hoodoo Digs and ${cr.strata.got} of ${cr.strata.of} from Strata. Tap one to read its plaque.`
+    $("mu-intro").textContent = cr ? `${cr.got} of ${cr.of} creatures complete: ${cr.hall.got} of ${cr.hall.of} in the main hall and ${cr.strata.got} of ${cr.strata.of} in the Strata wing, all from Strata. Tap one to read its plaque.`
       : R.kind === "plant" && D.collection && D.collection() ? `${c.of} plants in the Conservatory's own collection, from the water garden up to the Dry House. Tap one to read its plaque.`
       : R.kind === "plant" ? `${c.got} of ${c.of} plants grown, from the water garden up to the Dry House. Each one comes from a plant game: Hanagrams, Vine Weaver, Garden Strands, Hedge Slide or Word Square Garden. The rest are still seeds. Tap one to read its plaque.`
       : dc.of ? `${c.got + dc.got} of ${c.of + dc.of} sea friends found: ${c.got} of ${c.of} in ${R.game} and ${dc.got} of ${dc.of} in Trench Lights. Tap one to read its plaque.`
@@ -968,7 +968,7 @@
       let sk = ""; try { sk = window.FOSSIL_ART.skeleton(st.id, st.pieces.filter((p) => p.found).map((p) => p.id)); } catch (e) { sk = ""; }
       return `<div class="art" style="background:#f3e3c4">${sk}</div><h2 id="mu-card-h">${esc(st.name)}</h2><span class="from">${st.got} of ${st.of} pieces${st.complete ? " · complete" : ""}</span><span class="flo">${A.ICON.flourish}</span>
         <p class="fact">${esc(st.line)}</p><ul class="mu-pieces">${st.pieces.map((p) => `<li class="${p.found ? "got" : ""}"><span>${esc(p.name.replace(st.name + " ", "").replace(/^./, (ch) => ch.toUpperCase()))}</span><i>${p.found ? "found" : "not found yet"}</i></li>`).join("")}</ul>
-        ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Hoodoo Digs.</p>` : ""}${nav(n + 1, sets.length, "dinosaur")}${close}`;
+        ${st.got < st.of ? `<p class="fact mu-small">Dig for the rest in Strata.</p>` : ""}${nav(n + 1, sets.length, "dinosaur")}${close}`;
     }
     if (card.type === "strata") {   // a Strata creature (the Strata wing): its skeleton so far, its era, its pieces
       const sets = D.strata(), n = sets.findIndex((q) => q.id === card.set), st = sets[n]; if (!st) return close;

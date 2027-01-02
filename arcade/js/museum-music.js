@@ -9,7 +9,7 @@
  *
  * Each room colours it a little: the hall has the vibraphone; the aquarium a glassy vibraphone with a slower
  * shimmer and more echo; the café the electric piano takes the tune; the bug zoo a wooden marimba; the Dinosaur Hall
- * keeps the hall's vibraphone and adds a skull snapping its jaw in time (the Hoodoo Digs win's clack, DINO_LAYER below).
+ * keeps the hall's vibraphone and adds a skull snapping its jaw in time (the dig win's clack, DINO_LAYER below).
  * The Jazz Lounge has its own house band instead (Lounge, below): four tunes to pick from and a solo for each player.
  * After its own four tunes, the Lounge's song picker lists every Jazz Jam song you have played at least once (Requests,
  * below): the band plays the game's real arrangement, through Jazz Jam's own songs.js and music.js.
@@ -95,7 +95,7 @@
   }
 
   // ---------- the room colours ----------
-  // The Dinosaur Hall's layer: a skull snapping its jaw, the very clack of the Hoodoo Digs win (hoodoo-digs/js/sound.js
+  // The Dinosaur Hall's layer: a skull snapping its jaw, the very clack of the old dig game's win (strata/js/sound.js
   // clack: a hollow wooden tock gliding down, a low one then a high one, with a dusty tick on top).
   //   "A": clack-clack (low, high) on beat 4 and its off-beat, every bar (about every 3.3 s): Jaime's pick
   //   "B": a little chatter, four quick clacks on beat 4, at the end of every 8 bars (about every 27 s)
@@ -663,7 +663,7 @@
   }
 
   // ---------- the Dinosaur Hall's dance clacks (2026-12-27) ----------
-  // A finished skeleton's dance (js/museum.js) snaps its jaw with the very clack of the Hoodoo Digs win (its Sound Lab
+  // A finished skeleton's dance (js/museum.js) snaps its jaw with the very clack of the dig win (its Sound Lab
   // recipe, as the room's clack layer above: a hollow wooden tock gliding down, low and high in turn, with a dusty
   // tick), but at the museum's own effect loudness, on top of the music (its tap is about -39). Played straight to
   // the speakers, not through the band, so it sounds with the music off too.

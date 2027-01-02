@@ -10,9 +10,9 @@
  *                      Test switch: museum.html?deep=all shows every one as found (for pictures; nothing is saved).
  *   strata.found       Strata, read through its own reader STRATA_FINDS.collection() (../strata/js/creatures.js): the
  *                      Dinosaur Hall's Strata wing shows its creatures piece by piece (MUSEUM_DATA.strata())
- *   hoodoodigs.v1      Hoodoo Digs, read through its own reader FOSSIL_FINDS.collection() (../hoodoo-digs/js/finds.js,
- *                      loaded by museum.html): the Dinosaur Hall shows the dinosaurs piece by piece, plus the fossils
- *                      and gems. The game's Western and lost-and-found finds stay in the game (Jaime, 2026-12-27).
+ *                      Hoodoo Digs was retired 2027-01-01: its six dinosaurs (DINO_ORDER below) are Strata creatures now,
+ *                      with the same piece ids, and Strata's reader also counts pieces saved under the old key
+ *                      hoodoodigs.v1. The Dinosaur Hall's main room shows those six (drawn by FOSSIL_ART, strata/js/dino-art.js).
  *   plants.found       The plant book (2026-12-30): { v: 1, found: [plant ids], at: { id: day }, from: { id: game id } },
  *                      ONE shared collection the five plant games fill (Hanagrams, Vine Weaver, Garden Strands, Hedge
  *                      Slide, Word Square Garden), read through ../house/js/plant-reward.js PLANT_REWARD.collection(), which
@@ -93,33 +93,29 @@
     beetles = (Array.isArray(list) ? list : []).filter((b) => b && typeof b.id === "string" && typeof b.name === "string")
       .map((b) => ({ id: b.id, name: b.name, fact: typeof b.line === "string" ? b.line : "", img: "../beetle-match/img/" + (b.svg || "beetles/" + b.id + ".svg") }));
   }
-  // ---- the Dinosaur Hall (Hoodoo Digs). The hall's own order: the T. rex first, then the dinosaurs as they stand. ----
+  // ---- the Dinosaur Hall's main room: six dinosaurs (from Strata since 2027-01-01). The hall's own order: the T. rex first. ----
   const DINO_ORDER = ["trex", "trike", "ankylo", "brachio", "stego", "para"];
-  const SITE_NAME = { hoodoo: "Hoodoo Hills", river: "Riverbank", canyon: "Coulee Canyon" };
-  function fossilWorld() { const F = window.FOSSIL_FINDS; if (!F || typeof F.collection !== "function") return null; try { return { F, c: F.collection() }; } catch (e) { return null; } }
+  function strataSets() { const S = window.STRATA_FINDS; if (!S || typeof S.collection !== "function") return []; try { return S.collection().sets; } catch (e) { return []; } }
   const when = (at) => { const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(at || ""); if (!m) return ""; return `${["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"][+m[2] - 1]} ${+m[3]}, ${m[1]}`; };
-  // where a find turns up most (a gentle hint for one not found yet)
-  function bestSite(F, def) { const s = def && def.sites; if (!s) return ""; let best = "", n = -1; Object.keys(s).forEach((k) => { if (s[k] > n) { n = s[k]; best = k; } }); return SITE_NAME[best] || ""; }
-  function fossilFrom(F, id, found) { const r = found[id]; if (!r) return "Hoodoo Digs"; const w = when(r.at), at = SITE_NAME[r.site]; return `Dug up${at ? " at " + at : ""}${w ? ", " + w : ""}`; }
-  // the six dinosaurs, piece by piece, in the hall's order: [{ id, name, line, complete, got, of, pieces: [{ id, name, found }] }]
+  const eraName = (era) => { const S = window.STRATA_FINDS, e = S && S.eraOf ? S.eraOf(era) : null; return e ? e.name : ""; };
+  // the six dinosaurs, piece by piece, in the hall's order: [{ id, name, line, era, complete, got, of, pieces: [{ id, name, found }] }]
   function dinos() {
-    const w = fossilWorld(); if (!w) return [];
-    return DINO_ORDER.map((id) => w.c.sets.find((s) => s.id === id)).filter(Boolean)
-      .map((s) => ({ ...s, got: s.pieces.filter((p) => p.found).length, of: s.pieces.length }));
+    const all = strataSets();
+    return DINO_ORDER.map((id) => all.find((s) => s.id === id)).filter(Boolean);
   }
-  // the Strata wing (2026-12-30): Strata's creatures, piece by piece, through its own reader (../strata/js/creatures.js,
-  // drawings ../strata/js/bones*.js): [{ id, name, era, line, pose, complete, got, of, pieces }], drawn ones only
-  function strata() { const S = window.STRATA_FINDS; if (!S || typeof S.collection !== "function") return []; try { return S.collection().sets; } catch (e) { return []; } }
-  // everything the hall shows, as one list (the book's order): every dinosaur piece, then the fossils and gems
+  // the rest of Strata's creatures (the Strata wing, 2026-12-30): piece by piece, through its own reader
+  // (../strata/js/creatures.js, drawings ../strata/js/bones*.js): [{ id, name, era, line, pose, complete, got, of, pieces }]
+  function strata() { return strataSets().filter((s) => DINO_ORDER.indexOf(s.id) < 0); }
+  // everything the hall's main room shows, as one list (the book's order): every piece of the six dinosaurs
   function fossilList() {
-    const w = fossilWorld(); if (!w) return [];
-    const { F, c } = w, out = [];
+    const out = [];
     dinos().forEach((s) => s.pieces.forEach((p) => {
-      out.push({ id: p.id, name: p.name, set: s.id, group: "dino", found: p.found, secret: false, fact: s.line, from: fossilFrom(F, p.id, c.found),
-        how: `Dig for it in Hoodoo Digs.${bestSite(F, F.setOf(s.id)) ? ` It turns up most at ${bestSite(F, F.setOf(s.id))}.` : ""}` }); }));
-    c.items.filter((it) => it.group === "fossil").forEach((it) => { const def = F.FIND[it.id] || F.FIND[F.SPOT[it.id] && F.SPOT[it.id].of];
-      out.push({ id: it.id, name: it.name, group: "fossil", found: it.found, secret: false, fact: it.line, from: fossilFrom(F, it.id, c.found),
-        how: /^geode-/.test(it.id) ? `Crack open a geode in Hoodoo Digs.${bestSite(F, def) ? ` Geodes turn up most at ${bestSite(F, def)}.` : ""}` : `Dig for it in Hoodoo Digs.${bestSite(F, def) ? ` It turns up most at ${bestSite(F, def)}.` : ""}` }); });
+      out.push({ id: p.id, name: p.name, set: s.id, group: "dino", found: p.found, secret: false, fact: s.line,
+        from: p.found ? `Found in Strata${when(p.at) ? ", " + when(p.at) : ""}` : "Strata",
+        how: `Dig for it in Strata.${eraName(s.era) ? ` It lies in the ${eraName(s.era)} layers.` : ""}` }); }));
+    // the fossils and gems dug up in the retired dig game stay on the hall's wall as keepsakes (found ones only, read only)
+    try { const F = window.FOSSIL_FINDS; if (F && typeof F.collection === "function") F.collection().items.filter((it) => it.group === "fossil" && it.found).forEach((it) => {
+      out.push({ id: it.id, name: it.name, group: "fossil", found: true, secret: false, fact: it.line, from: `Dug up${when(it.at) ? ", " + when(it.at) : ""}`, how: "" }); }); } catch (e) { /* no old save: no keepsakes */ }
     return out;
   }
   // ---- the deep-sea friends (Trench Lights): the aquarium's deeper zones ----
@@ -168,13 +164,13 @@
     const got = beetleIds();
     return (beetles || []).map((b) => ({ ...b, found: got.has(b.id), secret: false, from: "Beetle Match", how: "Find its pair in Beetle Match." }));
   }
-  // the Dinosaur Hall counts CREATURES (2026-12-30, Jaime: every collection out of 100): Hoodoo Digs' 6 dinosaurs and
-  // Strata's creatures, each done when all its pieces are found. The pieces (and the fossils and gems) still show in
-  // the rooms. { got, of, hoodoo: { got, of }, strata: { got, of }, pieces: { got, of } (the old count, every find) }
+  // the Dinosaur Hall counts CREATURES (2026-12-30, Jaime: every collection out of 100): the 6 hall dinosaurs and
+  // the rest of Strata's creatures (all Strata's now), each done when all its pieces are found. The pieces still show in
+  // the rooms. { got, of, hall: { got, of }, strata: { got, of }, pieces: { got, of } (the old count, every find) }
   function creatures() {
     const dn = dinos(), st = strata(), fl = fossilList();
     const h = { got: dn.filter((s) => s.complete).length, of: dn.length }, t = { got: st.filter((s) => s.complete).length, of: st.length };
-    return { got: h.got + t.got, of: h.of + t.of, hoodoo: h, strata: t,
+    return { got: h.got + t.got, of: h.of + t.of, hall: h, strata: t,
       pieces: { got: fl.filter((x) => x.found).length + st.reduce((n, s) => n + s.got, 0), of: fl.length + st.reduce((n, s) => n + s.of, 0) } };
   }
   // "7 of 11": found and total of what is on show. Beetles count out of 100 even before the list has loaded.

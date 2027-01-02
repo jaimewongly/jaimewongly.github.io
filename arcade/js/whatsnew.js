@@ -73,8 +73,6 @@ window.ARCADE_WHATSNEW = [
   { date: "2026-12-27", items: [
     "Two new games in the Book Nook: Trail Ride, a word ladder up a Western cliff, and Hive Five, a guess-the-word game with a little bee.",
     "Blueberry the pony moved into town! He carries you up the cliff in Trail Ride, and now he stands up tall with everyone.",
-    "A new game at the Windmill Garden: Hoodoo Digs! Dig dinosaur bones, fossils and lost treasures out of the badlands rock and brush them clean.",
-    "The museum has a Dinosaur Hall for your Hoodoo Digs finds. Tap a finished skeleton and it does its happy dance.",
     "The museum aquarium is a tall dive now, from the sunlit reef down to the deep, and the Bug Zoo lives in a giant tree.",
     "More word puzzles: 15 new Comfy Clues (30 in all), 10 new Teacup Cryptics (30 in all) and 30 new Four's Company puzzles (63 in all).",
     "The clock tower chimes on the hour while the town is showing, and its bell swings. Tap the tower to hear the chime.",
@@ -91,7 +89,7 @@ window.ARCADE_WHATSNEW = [
   ] },
   { date: "2026-12-24", items: [
     "Snowball the white pig moved into town! He rides the balloon in Lofty, runs the Bonk-a-Clown booth, caddies in Teeny Golf, and is a plushie in Stuffy Sort.",
-    "Four new games: Teeny Golf, Little Pinball, Roly Poly Lanes and Bonk-a-Clown.",
+    "Three new games: Teeny Golf, Little Pinball and Bonk-a-Clown.",
     "The notice board pops up to tell you about new games, new friends and new worlds.",
     "Move my progress: take your progress to the app or another device with one code. No account, nothing sent anywhere.",
     "The polar bear has a new name: Pudding.",

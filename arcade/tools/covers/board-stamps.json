@@ -99,10 +99,6 @@
   "hive-five/css/style.css": "fb6fd595b214",
   "hive-five/js/art.js": "b0ea584bb0a6"
  },
- "hoodoo-digs": {
-  "hoodoo-digs/css/style.css": "68a51134881e",
-  "hoodoo-digs/js/art.js": "4b33fbcc8d0b"
- },
  "icing-on-top": {
   "icing-on-top/css/menu.css": "7179ade7968c",
   "icing-on-top/css/style.css": "2bd023e41519",
@@ -206,10 +202,6 @@
  "raindrop-run": {
   "raindrop-run/css/style.css": "2814557149c3",
   "raindrop-run/js/art.js": "1ec6846dc65c"
- },
- "roly-poly-lanes": {
-  "roly-poly-lanes/css/style.css": "2b0ffef4eb42",
-  "roly-poly-lanes/js/art-list.js": "38befec5e71b"
  },
  "seating-plan": {
   "seating-plan/css/style.css": "f9d5897e1ac3",

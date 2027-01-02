@@ -1,5 +1,5 @@
 // Strata: the win show when a creature's skeleton is complete, about 11 to 13 seconds, skippable with a tap (game.js adds
-// the 1.2 s grace and the "Tap to skip" chip). Built from Hoodoo Digs' show (hoodoo-digs/js/wins.js).
+// the 1.2 s grace and the "Tap to skip" chip). Built from the old dig game's show.
 //
 //   STRATA_WIN.play(host, { set, backdrop, reduced }) -> { done: Promise, skip(), END }
 //

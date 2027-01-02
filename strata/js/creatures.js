@@ -12,7 +12,7 @@
  * drawing in a group file. Until it is drawn (STRATA_ART.has(id)), it is left out everywhere. */
 window.STRATA_FINDS = (() => {
   "use strict";
-  const KEY = "strata.found";
+  const KEY = "strata.found", LEGACY = "hoodoodigs.v1";
 
   // the eras, top of the cliff to the bottom; layers: how many layers of each a cliff has
   const ERAS = [
@@ -84,6 +84,10 @@ window.STRATA_FINDS = (() => {
     C("kosmo", "Kosmoceratops", "cretaceous", "The most horned face of any dinosaur known: fifteen horns and hooks, ten of them curling down over the top of its frill like a fringe.", [SK, BODY, TAIL]),
     C("amarga", "Amargasaurus", "cretaceous", "A long-neck from Argentina with two rows of tall spines running down its neck. Skin between them may have made a pair of sails.", [SK, ["neck", "neck"], BODY, TAIL, LEGS]),
     C("hesper", "Hesperornis", "cretaceous", "A big diving bird with teeth in its beak. Its wings were tiny stubs, and it swam by kicking its big feet, like a loon.", [SK, BODY, LEGS], { pose: "swim" }),
+    C("trex", "T. rex", "cretaceous", "The biggest meat-eater of the badlands, with a huge head and tiny arms.", [["skull", "skull"], ["torso", "ribs"], ["tail", "tail"], ["legs", "legs"]]),
+    C("trike", "Triceratops", "cretaceous", "Three horns and a great frill, munching ferns all day.", [["skull", "skull"], ["body", "ribs and front legs"], ["tail", "hips and tail"]]),
+    C("ankylo", "Ankylosaurus", "cretaceous", "Covered in armour, with a club on the end of its tail.", [["skull", "skull"], ["body", "armour"], ["tail", "club tail"]]),
+    C("para", "Parasaurolophus", "cretaceous", "A duck-billed plant-eater with a long hollow crest it could hoot through.", [["skull", "crested skull"], ["body", "body"], ["tail", "tail"]]),
     // ---- Jurassic ----
     C("diplo", "Diplodocus", "jurassic", "One of the longest dinosaurs ever, about 26 metres from nose to tail, and most of that is neck and tail.", [SK, ["neck", "neck"], BODY, TAIL, LEGS]),
     C("allo", "Allosaurus", "jurassic", "The big meat-eater of its day, about 80 million years before T. rex, with a little bony horn in front of each eye.", [SK, BODY, TAIL, LEGS]),
@@ -105,6 +109,8 @@ window.STRATA_FINDS = (() => {
     C("hetero", "Heterodontosaurus", "jurassic", "A turkey-sized plant-eater with three kinds of teeth, little tusks included, a bit like a mammal's. Its name means 'different-toothed lizard'.", [SK, BODY, TAIL, LEGS]),
     C("dimorpho", "Dimorphodon", "jurassic", "A flying reptile with a big, deep head, a little like a puffin's. Its name means 'two kinds of teeth'. Mary Anning found the first one.", [SK, ["wings", "wings"], BODY, TAIL], { pose: "fly" }),
     C("pterodact", "Pterodactylus", "jurassic", "The very first flying reptile ever found. The first scientist to study it thought it might be a swimming animal.", [SK, ["wings", "wings"], BODY], { pose: "fly" }),
+    C("stego", "Stegosaurus", "jurassic", "Big plates down its back and a spiky tail, with a teeny head.", [["skull", "skull"], ["body", "back plates"], ["tail", "spiked tail"]]),
+    C("brachio", "Brachiosaurus", "jurassic", "The tallest of them all: a neck like a crane, and front legs longer than its back ones.", [["skull", "skull"], ["neck", "long neck"], ["body", "body"], ["tail", "tail"], ["legs", "legs"]]),
     // ---- Triassic ----
     C("coelo", "Coelophysis", "triassic", "One of the very first dinosaurs. A Coelophysis skull has even been to space, on a space shuttle in 1998.", [SK, BODY, TAIL]),
     C("plateo", "Plateosaurus", "triassic", "One of the first big long-necked plant-eaters. It walked on its back legs, and over a hundred have been found.", [SK, BODY, TAIL, LEGS]),
@@ -141,6 +147,10 @@ window.STRATA_FINDS = (() => {
     try {
       const s = JSON.parse((storage || window.localStorage).getItem(KEY) || "null"), raw = isObj(s) && isObj(s.found) ? s.found : {};
       for (const [id, v] of Object.entries(raw)) if (PIECE[id]) out[id] = { at: isObj(v) && typeof v.at === "string" && DATE.test(v.at) ? v.at : "" };
+      // Hoodoo Digs was retired 2027-01-01 and its six dinosaurs live here now with the same piece ids: every piece
+      // found there still counts (read only; the game writes them into strata.found on its next save)
+      const old = JSON.parse((storage || window.localStorage).getItem(LEGACY) || "null"), oldFound = isObj(old) && isObj(old.found) ? old.found : {};
+      for (const [id, v] of Object.entries(oldFound)) if (PIECE[id] && !out[id]) out[id] = { at: isObj(v) && typeof v.at === "string" && DATE.test(v.at) ? v.at : "" };
     } catch (e) { /* damaged: an empty collection */ }
     return out;
   }

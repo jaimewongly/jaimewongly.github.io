@@ -3,7 +3,7 @@
  * the statues (hand-carved WOOD until a collection is complete, then bright brass GOLD), the floors, ropes, banners and
  * the Dinosaur Hall's teal walls. Kept apart from the rooms' layouts (museum-art.js, museum-dino.js) so a later look
  * can be swapped in here without touching them.
- * Needs MUSEUM_FISH (museum-fish.js) and, for the fossils, FOSSIL_ART (../hoodoo-digs/js/art.js) when called.
+ * Needs MUSEUM_FISH (museum-fish.js) and, for the fossils, FOSSIL_ART (../strata/js/dino-art.js) when called.
  * Sets window.MUSEUM_GLOW. */
 (function () {
 "use strict";
@@ -370,7 +370,7 @@ const WIN = {
   dino(w, h) {
     const gy = h - 46, A = FA(), k = .78;
     let sk = "";
-    try { const ids = window.FOSSIL_FINDS ? window.FOSSIL_FINDS.piecesOf("brachio").map((p) => p.id) : []; sk = A && ids.length ? A.skeleton("brachio", ids, { ground: false }) : ""; } catch (e) { sk = ""; }
+    try { const ids = window.STRATA_FINDS && window.STRATA_FINDS.BY.brachio ? window.STRATA_FINDS.BY.brachio.pieces.map((p) => p.id) : []; sk = A && ids.length ? A.skeleton("brachio", ids, { ground: false }) : ""; } catch (e) { sk = ""; }
     sk = sk.replace(/^<svg /, `<svg x="${r1(w * .56 - 189 * k)}" y="${r1(h - 29 - 128 * k)}" width="${r1(240 * k)}" height="${r1(130 * k)}" `);
     return badlands2(0, 0, w, h - 14, { ground: gy, sunX: .78, sunY: .2, clouds: [[.18, .3, .55, 2]], far: [[-4, h * .66], [w * .3, h * .66], [w * .36, h * .6], [w * .7, h * .6], [w * .76, h * .64], [w + 4, h * .64]], bh: 7,
         mound: false, hoodoos: [[.84, 40, 6]], cracks: [], pebbles: [], sage: [[.2, .45, .5]] })

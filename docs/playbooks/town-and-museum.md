@@ -44,7 +44,7 @@ All of it lives in `arcade/`. Every file's top comment is its full API; read it 
 - The secret-tier rule lives only in museum-data.js (`shown(kind)`): secret finds aren't shown at all, not even as
   a silhouette, until found. Every view uses it.
 - A hall that shows a game's finds reuses that game's own art file and its own collection reader (the Dinosaur
-  Hall loads `../hoodoo-digs/js/finds.js` and `art.js`), never a redrawn copy. Add borrowed files to the arcade
+  Hall loads `../strata/js/creatures.js` and the six ex-Hoodoo dinosaurs' `dino-art.js`), never a redrawn copy. Add borrowed files to the arcade
   `SHELL`.
 - A game that belongs to a hall gets a sign or link there, hidden while the game is in `ARCADE_HIDDEN` (Jazz Jam's
   lounge sign: `#mu-jzplay` in museum.html, shown by museum.js).
@@ -53,8 +53,8 @@ All of it lives in `arcade/`. Every file's top comment is its full API; read it 
   ([sea-creatures.md](sea-creatures.md)).
 - **Every collection counts out of 100** (Jaime, 2026-12-30; the Cafe's cupcakes are 11): the Aquarium 100 (11 Two by
   Two sea friends + 89 Trench Lights friends; the two secret Two by Two tiers add on top once found, by the secret-tier
-  rule), the Bug Zoo 100 beetles, the Conservatory 100 plants, and the Dinosaur Hall 100 CREATURES (Hoodoo Digs' 6
-  dinosaurs + Strata's 94, each counted when all its pieces are found: `MUSEUM_DATA.creatures()`; the pieces, fossils
+  rule), the Bug Zoo 100 beetles, the Conservatory 100 plants, and the Dinosaur Hall 100 CREATURES (the 6 hall
+  dinosaurs (ex-Hoodoo Digs, retired 2027-01-01) + Strata's 94, each counted when all its pieces are found: `MUSEUM_DATA.creatures()`; the pieces, fossils
   and gems still show inside the hall and its book). Hall cards, statues, room signs and the books all use `count()`.
   Adding a creature to a game changes the total: keep it at 100 or tell Jaime.
 - Plaques reuse the menu-page look. Bug Zoo bugs live behind glass (that's the one place bugs are welcome).
