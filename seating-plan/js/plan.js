@@ -22,7 +22,7 @@
     ["tumble", "Tumble"], ["capy", "Capy"], ["baba", "Baba"], ["skunky", "Skunky"], ["leelee", "Leelee"], ["jingles", "Jingles"],
     ["daisy", "Daisy"], ["mabel", "Mabel"], ["snowball", "Pudding"], ["hazel", "Hazel"], ["lion", "Lion"], ["pepper", "Pepper"],
     ["lenteja", "Lenteja"], ["pip", "Pip"], ["luigi", "Luigi"], ["cheese", "Cheese"], ["snowpig", "Snowball"], ["blueberry", "Blueberry"],
-    ["gator", "Pickle"], ["camel", "Camel"], ["rosie", "Rosie"],
+    ["gator", "Pickle"], ["camel", "Camel"], ["typhoon", "Typhoon"], ["rosie", "Rosie"],
   ];
   const NAME = Object.fromEntries(CAST);
 

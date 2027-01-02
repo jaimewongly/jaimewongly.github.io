@@ -107,7 +107,8 @@
   const PARTY = { luigi: 168, capy: 132, skunky: 207, baba: 139, jingles: 147, tumble: 165, rosie: 175, lion: 150, cheese: 134, leelee: 144, gator: 167, camel: 123,
     daisy: [134, 233], pepper: 146, pip: 126, mabel: 149, snowball: 138, hazel: 210, lenteja: 165,
     snowpig: 157,   // Snowball, the white pig (2026-12-24); "snowball" is the polar bear, shown as Pudding
-    blueberry: [179, 235] };   // Blueberry, the horse (2026-12-27): his ears stand taller, so his picture is taller, as Daisy's is
+    blueberry: [179, 235],
+    typhoon: 175 };   // Typhoon, the water dragon (2027-01-02); his fins and tail make his picture a little wider than tall   // Blueberry, the horse (2026-12-27): his ears stand taller, so his picture is taller, as Daisy's is
   const sizeOf = (id) => { const p = PARTY[id]; return Array.isArray(p) ? p : [p, 220]; };
   const partyOf = (id) => { if (!PARTY[id]) return null; const [w, h] = sizeOf(id); return { id, img: `img/friends/party-${id}.png`, ar: w / h, k: h / 220 }; };
   let closetFavs = [];
@@ -768,6 +769,9 @@
   // The friend is a small card (their face, their name) among that day's notices; a tap opens their bigger paper.
   // (Snowball the white pig's id is "snowpig": "snowball" is the polar bear, shown as Pudding.)
   const NEW_PALS = [
+    { id: "typhoon", name: "Typhoon", date: "2027-01-02", until: "2027-02-06", img: "img/friends/party-typhoon.png",
+      hello: "He is the little water dragon from Castles in the Sky, and now he joins everyone in the closet.",
+      links: [["Play Castles in the Sky", "/little-constellations/"], ["Dress him up", "/dress-up/"]] },
     { id: "blueberry", name: "Blueberry", date: "2026-12-27", until: "2027-02-03", img: "img/friends/party-blueberry.png",
       hello: "He is the pony from Trail Ride, and now he stands up tall with everyone.",
       links: [["Play Trail Ride", "/trail-ride/"], ["Dress him up", "/dress-up/"]] },

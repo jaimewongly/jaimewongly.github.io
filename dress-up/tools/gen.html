@@ -403,7 +403,21 @@ async function newFriends() {
     OWN_HEAD.blueberry = K.head;
     OUT.friends.blueberry = { svg, frags: {} };
   }
-  // Cheese (Hamster Tubes, Cake Stacks), as the arcade draws Cheese on the house body: golden fur, cream cheeks, a brown
+  // Typhoon (Castles in the Sky), the water dragon (Jaime, 2027-01-02): drawn by the game's own code,
+  // little-constellations/js/typhoon.js, on the house body. Aqua, a narrow head with the house chin line, two pale-gold
+  // horns, short whiskers, tall side fins, little wings, a fin tail, tiny triangle claws and fangs. His horns are part of
+  // his head (they join the face layer, under any hat); the closet's hats sit over them. Nothing of his own to hold.
+  {
+    const M = await kit("little-constellations/js/mascots.js"); delete window.Typhoon; await load(CODE + "little-constellations/js/typhoon.js");
+    const K = window.Typhoon.spec();
+    need(K && K.head && K.ears.length === 2 && K.hat && K.faceExtra && !K.neck, "typhoon spec");
+    // the six claws on his feet are a group of their own (tf-claws): the closet takes them out when he wears shoes
+    const over = (up, o) => { const s = K.over(up, o), feet = s.match(/<path [^>]*\/>/g).slice(-6).join(""); need(s.endsWith(feet), "typhoon feet claws"); return s.slice(0, -feet.length) + `<g class="tf-claws">${feet}</g>`; };
+    const svg = M.build({ ...K, hat: "@HAT@", neck: "@NECK@", faceExtra: K.faceExtra + K.hat, fullChin: true, over }, "idle", { vb: VB, noItem: true });
+    need(count(svg, "@OUTFIT@") === 1 && count(svg, "@NECK@") >= 1 && count(svg, "@HAT@") === 1 && count(svg, "tf-claws") === 1, "typhoon markers");
+    OWN_HEAD.typhoon = K.head;
+    OUT.friends.typhoon = { svg, frags: {} };
+  }
   // patch over one eye, whiskers and cookie crumbs on the cheeks; a sunflower seed from the Hamster Tubes cover
   {
     const M = await kit("little-lagoons/js/mascots.js");

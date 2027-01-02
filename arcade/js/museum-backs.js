@@ -41,6 +41,7 @@ window.MUSEUM_BACKS = (() => {
     blueberry: BLUEBERRY_BACK,   // his mane, from behind (above)
     gator: { m: '<g fill="#5fae6c" stroke="#7a4e32" stroke-width="3"><ellipse cx="100" cy="62" rx="6" ry="8"/><ellipse cx="100" cy="84" rx="7" ry="9"/><ellipse cx="100" cy="108" rx="7.5" ry="10"/><ellipse cx="100" cy="134" rx="8" ry="10.5"/></g>' },
     camel: { m: '' },
+    typhoon: { m: '' },
   };
   const isOutline = (c) => !c || c === "none" || /^#7a4e32$/i.test(c);
   const fillOf = (el) => el.getAttribute("fill") || (el.parentNode && el.parentNode.getAttribute && el.parentNode.getAttribute("fill")) || "";
