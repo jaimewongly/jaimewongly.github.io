@@ -888,10 +888,12 @@ body { background-color: var(--tw-sea, var(--wall)); background-image: var(--tw-
 .tw-night .town-foot { color: #f3ead8; } .tw-night .town-foot a { color: #fffaf0; }
 
 /* the walking friends (js/town.js walkers()): a thin layer over the map, CSS transforms only, no taps */
-.fw { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; }
+.fw { position: absolute; inset: 0; z-index: 2; pointer-events: none; overflow: hidden; opacity: 0; transition: opacity .45s ease-out; }
+.fw.on { opacity: 1; }   /* shown once every friend's outline is drawn (town.js walkers()) */
+.fw.now { transition: none; }
 .fw-x { position: absolute; animation: none 16s linear infinite; will-change: transform; }
 .fw-b { width: 100%; height: 100%; transform-origin: 50% 96%; animation: fw-b 16s linear infinite; }
 .fw canvas { display: block; width: 100%; height: 100%; }
 .still .fw-x, .still .fw-b, .sheet-open .fw-x, .sheet-open .fw-b, .map-off .fw-x, .map-off .fw-b,
 .map-off .town-map * { animation-play-state: paused !important; }
-@media (prefers-reduced-motion: reduce) { .fw-x, .fw-b { animation: none !important; } }
+@media (prefers-reduced-motion: reduce) { .fw-x, .fw-b { animation: none !important; } .fw { transition: none; } }

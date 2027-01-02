@@ -124,6 +124,11 @@
       }
     }
   } catch (e) { /* none */ }
+  // (Jaime, 2027-01-02: back from the museum the friends came in big and in their plain looks, then shrank, dressed
+  // and set off) the favourites' outfits come from the closet's visit.js, a big file that can take a moment on a
+  // phone. Until it has answered (or given up), no friend is shown at all; then they all fade in dressed, at their
+  // own size, already walking.
+  let dressing = closetFavs.length > 0;
   function rng(seed) {   // a small seeded PRNG: the same fill-ins all day, a new draw tomorrow
     let h = 2166136261; for (const c of seed) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); }
     return () => { h += 0x6D2B79F5; let t = h; t = Math.imul(t ^ (t >>> 15), t | 1); t ^= t + Math.imul(t ^ (t >>> 7), t | 61); return ((t ^ (t >>> 14)) >>> 0) / 4294967296; };
@@ -145,11 +150,13 @@
     if (!closetFavs.length) return;
     const SRC = "../dress-up/js/visit.js";
     const s = document.createElement("script"); s.src = SRC; s.async = true;
-    const fail = setTimeout(() => { s.onload = null; }, 10000);
+    const settle = () => { if (!dressing) return; dressing = false; render(); };   // show the friends now, dressed or not
+    const fail = setTimeout(() => { s.onload = null; settle(); }, 10000);
+    s.onerror = () => { clearTimeout(fail); settle(); };
     s.onload = () => {
       clearTimeout(fail);
       const V = window.COZY_VISIT;
-      if (!V || typeof V.drawFriend !== "function") return;
+      if (!V || typeof V.drawFriend !== "function") { settle(); return; }
       Promise.resolve(V.ready).then(() => {
         const box = document.createElement("div");
         box.style.cssText = "position:absolute;left:-9999px;top:0;width:240px;height:290px;visibility:hidden";
@@ -176,8 +183,8 @@
           } catch (e) { /* this friend keeps the picture */ }
         });
         box.remove();
-        if (Object.keys(dressed).length) render();
-      }).catch(() => {});
+        settle();
+      }).catch(settle);
     };
     document.head.appendChild(s);
   }
@@ -349,6 +356,7 @@
   // not, a phone turned): so at any window size they stay on the spot the art puts them, never in the sea or on the
   // Speedway (Jaime, 2026-12-31: in a smaller laptop window they had stayed where the full-screen map had put them).
   // A resize moves them at once without restarting their walk; the outlines are redrawn crisp a moment after it settles.
+  let fwShown = false;   // the friends have been shown once on this page (later redraws need no fade)
   let fwNow = null;   // the walking layer on show: { lay, st, list: [{ g, box, bob, rect: [x, y, w, h] in map units, walk }], K, dim }
   function fwKeyframes(sc, K, list) {
     // the step-bob and sway, shared: ten steps each way, a little hop in each pause
@@ -373,28 +381,30 @@
   const fwDpr = () => Math.min(3, Math.max(1, window.devicePixelRatio || 1));
   // lay every walker on its map spot for the map's current size; redraw: their outlines too, at that size
   function fwPlace(redraw) {
-    const F = fwNow; if (!F || !F.lay.isConnected) return;
-    const v = fwView(F.svg, F.lay.parentNode); if (!v) return;
+    const F = fwNow, drawn = []; if (!F || !F.lay.isConnected) return drawn;
+    const v = fwView(F.svg, F.lay.parentNode); if (!v) return drawn;
     const dpr = fwDpr(), rim = FW_RIM * F.K * v.sc * dpr, pad = Math.ceil(rim) + 2, padC = pad / dpr;
     F.list.forEach((f) => {
       const [x, y, w, h] = f.rect, [l, t] = v.pt(x, y), [r, b] = v.pt(x + w, y + h), W = r - l, H = b - t;
       Object.assign(f.box.style, { left: `${(l - padC).toFixed(1)}px`, top: `${(t - padC).toFixed(1)}px`, width: `${(W + 2 * padC).toFixed(1)}px`, height: `${(H + 2 * padC).toFixed(1)}px` });
       if (!redraw) return;
-      fwCanvas(f.g, Math.round(W * dpr), Math.round(H * dpr), pad, rim, F.dim).then((cv) => {
+      drawn.push(fwCanvas(f.g, Math.round(W * dpr), Math.round(H * dpr), pad, rim, F.dim).then((cv) => {
         if (fwNow !== F || !F.lay.isConnected) return;
         const old = f.bob.querySelector("canvas"), c = cv.isConnected ? fwCopy(cv) : cv;
         if (old) old.replaceWith(c); else f.bob.appendChild(c);
         f.g.setAttribute("display", "none");
-      }).catch(() => { if (!f.bob.querySelector("canvas")) f.box.remove(); });
+      }).catch(() => { if (!f.bob.querySelector("canvas")) { f.box.remove(); f.g.style.visibility = ""; } }));   // no canvas: it stands on the map as before
     });
     F.st.textContent = fwKeyframes(v.sc, F.K, F.list);   // new walk lengths; the running walks carry on where they are
     F.sc = v.sc;
+    return drawn;
   }
   function walkers(K) {
     const map = $("map"), wrap = map.parentNode, svg = map.querySelector("svg.town-map");
     const old = wrap.querySelector(".fw"); if (old) old.remove();
     fwNow = null;
     const gs = svg ? [...svg.querySelectorAll(".friend")] : []; if (!gs.length) return;
+    if (dressing) { gs.forEach((g) => { g.style.visibility = "hidden"; }); return; }   // outfits still coming: nobody yet
     const ctm = svg.getScreenCTM(), inv = ctm && ctm.inverse();
     if (!fwView(svg, wrap) || !inv) return;
     const dimEl = svg.querySelector("#twInk .sn-dim"), dim = dimEl ? dimEl.getAttribute("values").trim().split(/[\s,]+/).map(Number) : null;
@@ -413,7 +423,17 @@
     const st = document.createElement("style"); lay.appendChild(st);
     wrap.appendChild(lay);
     fwNow = { lay, st, svg, list, K, dim, sc: 0 };
-    fwPlace(true);
+    // the friends on the map itself stay out of sight, and the layer shows once every outline is drawn: all at once,
+    // final size and outfit from the first frame. Outlines already drawn (a redraw) come back the same moment with no
+    // fade; the first showing on this page always fades in gently.
+    list.forEach((f) => { f.g.style.visibility = "hidden"; });
+    const F = fwNow, t0 = performance.now();
+    Promise.allSettled(fwPlace(true)).then(() => {
+      if (fwNow !== F || !lay.isConnected) return;
+      if (fwShown && performance.now() - t0 < 60) lay.classList.add("now");
+      fwShown = true;
+      requestAnimationFrame(() => lay.classList.add("on"));   // a frame at opacity 0 first, so the fade runs
+    });
     fwWatch(map, wrap);
   }
   // the map changing size: move the walkers at once (each frame), redraw their outlines once it has settled
