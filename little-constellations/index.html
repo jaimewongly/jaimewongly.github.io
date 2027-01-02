@@ -30,14 +30,11 @@
     .hf .hf-orn .mascot { width: 40px; height: 43px; display: block; }
     .hf-plate { overflow: visible; }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
-    /* Typhoon, the silent friend in the corner under the board (never over it) */
-    .buddy { position: fixed; left: max(6px, env(safe-area-inset-left)); width: 64px; pointer-events: none; z-index: 0; }
-    .buddy svg { width: 100%; height: auto; display: block; }
   </style>
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
   <link rel="stylesheet" href="css/theme.css?v=20270102castles">
-  <link rel="stylesheet" href="css/style.css?v=20270102castles">
-  <link rel="stylesheet" href="css/glow.css?v=20270102castles">
+  <link rel="stylesheet" href="css/style.css?v=20270102peaks">
+  <link rel="stylesheet" href="css/glow.css?v=20270102peaksb">
   <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23fcc9c0'/%3E%3Cpath d='M9 26 L31 26 L24 36 L16 36 Z' fill='%23cdb6c6' stroke='%237a4e32' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M8 26 Q20 21 32 26 Z' fill='%23a4d67e' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='13' y='16' width='14' height='9' fill='%23fff5e4' stroke='%237a4e32' stroke-width='1.6'/%3E%3Cpath d='M15 16 L20 6 L25 16 Z' fill='%23f48fab' stroke='%237a4e32' stroke-width='1.6' stroke-linejoin='round'/%3E%3Crect x='18' y='19' width='4' height='6' fill='%23ffd95a' stroke='%237a4e32' stroke-width='1.2'/%3E%3C/svg%3E">
 </head>
 <body>
@@ -73,7 +70,6 @@
         <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="group-note"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </header>
 
-      <div class="buddy" id="buddy" aria-hidden="true"></div>
       <main id="board-wrap">
         <svg id="board" role="img" aria-label="Puzzle board"></svg>
         <div id="loading" class="loading" hidden>Raising new castles…</div>
@@ -144,12 +140,12 @@
   <script src="js/mascots.js?v=20270102castles"></script>
   <script src="js/typhoon.js?v=20270102castles"></script>
   <script src="js/castles-art.js?v=20270102castles"></script>
-  <script src="js/theme.js?v=20270102castles"></script>
-  <script src="js/scene.js?v=20270102castles"></script>
+  <script src="js/theme.js?v=20270102peaksc"></script>
+  <script src="js/scene.js?v=20270102peaksd"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20270102castles"></script>
   <script src="js/sound.js?v=20270102castles"></script>
-  <script src="js/app.js?v=20270102castles"></script>
+  <script src="js/app.js?v=20270102peakse"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

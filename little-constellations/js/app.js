@@ -171,32 +171,17 @@
     const scr = $('play-screen'), wrap = $('board-wrap');
     if (scr.hidden) return;
     const cs = getComputedStyle($('app'));
-    const other = scr.getBoundingClientRect().height - wrap.getBoundingClientRect().height +
-      parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
+    // the height of everything else on the screen (the screen itself stretches to the page, so add up its parts)
+    const kids = [...scr.children].filter((e) => e !== wrap && getComputedStyle(e).display !== 'none' && !/fixed|absolute/.test(getComputedStyle(e).position));
+    const gap = parseFloat(getComputedStyle(scr).rowGap) || 0;
+    const other = kids.reduce((t, e) => { const st = getComputedStyle(e); return t + e.getBoundingClientRect().height + parseFloat(st.marginTop) + parseFloat(st.marginBottom); }, 0) +
+      gap * kids.length + parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     wrap.style.setProperty('--fit-h', Math.floor(document.documentElement.clientHeight - other) + 'px');
-  }
-  // Typhoon sits in the corner under the board, only when there is room for him there (never over the board)
-  function placeBuddy() {
-    const bud = $('buddy'), tools = document.querySelector('.tools');
-    if (!bud || !tools) return;
-    // first choice: on the cloud bank under the buttons; else in the gap between the board and the buttons
-    const b = board.getBoundingClientRect(), t = tools.getBoundingClientRect();
-    const below = innerHeight - t.bottom, gap = t.top - b.bottom;
-    let h, top;
-    if (below >= 74) { h = Math.min(96, below - 12); top = t.bottom + 6; }
-    else if (gap >= 60) { h = Math.min(92, gap - 4); top = t.top - h - 2; }
-    bud.hidden = !h;
-    if (!h) return;
-    bud.style.width = Math.round(h * 228 / 290) + 'px';
-    bud.style.top = Math.round(top + scrollY) + 'px';
-    bud.style.position = 'absolute';
   }
   fitBoard();
   addEventListener('resize', fitBoard);
-  addEventListener('resize', placeBuddy);
-  setTimeout(placeBuddy, 0);
+  if (document.fonts) document.fonts.ready.then(() => { fitBoard(); if (window.CastleScene) CastleScene.layout(); });
   let skyTimer = 0;
-  if (document.fonts) document.fonts.ready.then(() => { fitBoard(); placeBuddy(); });
   addEventListener('resize', () => { clearTimeout(skyTimer); skyTimer = setTimeout(drawPageSky, 150); });
 
   function buildBoard() {
@@ -807,7 +792,6 @@
 
   $('mascot').innerHTML = Theme.ornament();
   $('win-mascot').innerHTML = Theme.friend();
-  $('buddy').innerHTML = Typhoon.svg('idle');
 
   // fonts change text metrics; redraw once they're in
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (game) Theme.onChange(); });

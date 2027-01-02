@@ -42,8 +42,8 @@
     ornament() {
       return '<svg viewBox="-0.7 -1.08 1.4 1.5" aria-hidden="true">' + CASTLES.island({ cx: 0, cy: 0, n: '', mode: 'full', roof: 0, done: true }) + '</svg>';
     },
-    // the win card's friend: Typhoon, waving
-    friend() { return Typhoon.svg('tada', { happy: true }); },
+    // the win card's corner: a little castle on its rock (no host friend in the game, Jaime 2027-01-02)
+    friend() { return Theme.ornament(); },
 
     onChange: null,
   };
