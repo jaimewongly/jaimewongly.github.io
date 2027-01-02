@@ -207,21 +207,15 @@
     if (full) {
       const room = yT - rt;   // the wall showing between the buttons and the counter top
       if (P.awning) s += awning(w, Math.max(rt + 18, yT - Math.min(86, room - 4)));
-      else if (pick === "b") s += etagere(f1(w * .36), yT);
+      else if (pick === "b") s += etagere(f1(w / 2), yT);
       else if (room > 50) s += menu(w / 2, Math.max(rt + 18, yT - 62), 84, Math.min(46, yT - 10 - Math.max(rt + 18, yT - 62)));
       if (P.pend) {
         const xs = P.pend === 3 ? [w * .17, w * .5, w * .83] : [w * .18, w * .82];
         xs.forEach((x, i) => { s += pendant(f1(x), rt - 40, Math.max(rt + 2, yT - 84), i); });
       }
-      // Pudding, the patissier of Pudding & Co. (this is his shop; Jaime 2027-01-02), silent behind the case in his
-      // Pudding & Co. whites: the closet's Patissier apron and Pepper's ribbon chef's hat (baked into img/pudding.svg)
-      if (pick === "b") {
-        const k = Math.min(.46, (yT - rt - 10) / 195), pw = 200 * k;   // his chin clears the counter top, his hat stays under the buttons
-        if (k > .3) s += `<image href="img/pudding.svg" x="${f1(w * .64 - pw / 2)}" y="${f1(yT + 2 - 218 * k)}" width="${f1(pw)}" height="${f1(290 * k)}"/>`;
-      }
       s += vitrine(w, yT, G, h);
       s += dome(f1(w * .14), yT);
-      s += teacup(f1(w * (pick === "b" ? .85 : .67)), yT);
+      s += teacup(f1(w * (pick === "b" ? .74 : .67)), yT);
       s += pot(f1(w - 20), yT, "posy");
       if (pick === "c") s += menuCard(f1(w * .4), yT);
     }
