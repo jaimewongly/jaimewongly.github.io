@@ -254,7 +254,7 @@
     if (IA) DATA.forEach((d, i) => { const [c, r] = at[i], x = GX0 + c * CW, y = GY0 + r * RH;
       try { cakes += place(i, x + 8, y + 10, CW - 16, RH - 23, have.has(d[0])); } catch (e) { /* one cake that will not draw leaves its place empty */ } });
     if (IA && window.TART) Array.from({ length: TOTAL }, (_, j) => { const [c, r] = tat[j], x = GX0 + c * CW, y = GY0 + r * RH;
-      try { cakes += placeTart(j, x + 8, y + 10, CW - 16, RH - 23, j < TIDS.length && have.has("t:" + TIDS[j])); } catch (e) { /* one tart that will not draw leaves its place empty */ } });
+      try { cakes += placeTart(j, x + 11, y + 10, CW - 22, RH - 23, j < TIDS.length && have.has("t:" + TIDS[j])); } catch (e) { /* one tart that will not draw leaves its place empty */ } });
     s += `<g id="muPatCakes">${cakes}</g>`;
     // glass glints, the two walnut door frames with brass beads, the ornate handles
     for (let c = 0; c < 3; c++) [0, 3, 6].forEach((r) => { const x = GX0 + c * CW, y = GY0 + r * RH; s += `<path d="M${f1(x + 12)},${y + 30} L${f1(x + 30)},${y + 12} M${f1(x + 13)},${y + 42} L${f1(x + 22)},${y + 33}" stroke="#fbf6ec" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; });
