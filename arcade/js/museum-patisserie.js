@@ -185,7 +185,7 @@
   function tartFlat(k, found) {
     const T = window.TART, img = (u) => `<image href="${u}" width="352" height="356"/>`;
     let g = img(T.shell(5)) + (k ? img(T.base(k)) : "");
-    if (found) g += T.tops(k).map((o) => o.svg).join("") + T.tartCentre(k) + T.card(T.CX + 40, T.CY - 32, -8, 1.05).replace('font-size="10.5" fill="#c49a48">', 'font-size="10" fill="#c49a48" textLength="35" lengthAdjust="spacingAndGlyphs">');
+    if (found) g += T.tops(k).map((o) => o.svg).join("") + T.tartCentre(k);
     return g;
   }
   function tartG(k, found) {
@@ -202,6 +202,8 @@
     const flat = (dy) => `<g transform="translate(0 ${dy}) scale(1 ${TSQ}) rotate(${TROT}) translate(${-T.CX} ${-T.CY + 2})">`;
     let side = ""; for (let d = depth; d >= 2; d -= 3) side += `${flat(d)}<image href="${T.shell(5)}" width="352" height="356"/></g>`;
     g += `<g filter="url(#muTartSide)">${side}</g>` + `${flat(0)}${tartFlat(k, found)}</g>`;
+    // the P & Co. tag: the cakes' own tag code, standing upright on the tart (drawn after the tip-back, so it is not squashed); scaled to read as large as on a cake
+    if (found) g += `<g transform="translate(52 -6) scale(1.15)">${tag(window.ICING && IA ? IA.topping(["plaque"]) : "")}</g>`;
     return g;
   }
   // tart j in the box x, y, w, h, the stand's foot on the bottom edge; one not made yet is a flat silhouette
