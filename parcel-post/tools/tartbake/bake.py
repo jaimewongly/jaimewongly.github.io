@@ -25,9 +25,9 @@ def specks(rng, n, R, op=.42, rmin=.32, rmax=.5, shape="disc", W=None, ox=0, oy=
             x, y = rng.uniform(0, W), rng.uniform(0, W)
         x += ox; y += oy
         if rng.random() < .4:   # a fine fleck: a tiny elongated seed
-            s += f'<ellipse cx="{f1(x)}" cy="{f1(y)}" rx="{rng.uniform(.7, 1.05):.2f}" ry=".32" transform="rotate({rng.randrange(180)} {f1(x)} {f1(y)})" fill="{SPK2}" opacity=".82"/>'
+            s += f'<ellipse cx="{f1(x)}" cy="{f1(y)}" rx="{rng.uniform(1.1, 1.6):.2f}" ry=".5" transform="rotate({rng.randrange(180)} {f1(x)} {f1(y)})" fill="{SPK2}" opacity=".82"/>'
         else:
-            s += f'<circle cx="{f1(x)}" cy="{f1(y)}" r="{rng.uniform(.3, .5):.2f}" fill="{SPK}" opacity=".9"/>'
+            s += f'<circle cx="{f1(x)}" cy="{f1(y)}" r="{rng.uniform(.5, .8):.2f}" fill="{SPK}" opacity=".9"/>'
     return s
 S8.specks = specks
 def custard10():
@@ -72,7 +72,7 @@ def field10(kind):
     elif kind == "blackberry":
         s += S8.hexfield(27.5, lambda x, y: use("fbk%d" % rng.randrange(6), "BLACK_SIL", x, y, rng.uniform(0, 360), 2.15), rng)
     elif kind == "peach":
-        s += peach_fans(rng, k=1.15)
+        return C.field_peach()          # Jaime 2027-01-02: peach slices laid as a rose like the mango
     elif kind == "strawberry":
         s += S8.hexfield(21, lambda x, y: use("sbh%d" % rng.randrange(5), "STRAW_SIL", x, y, rng.uniform(0, 360), 1.55), rng)
     else:
@@ -98,7 +98,15 @@ def pure_centre(kind, rng=None):
 FRUITS = S9.FRUITS
 fix = lambda s: s.replace('href="#blu', 'href="#bb').replace('href="#kw', 'href="#kk')
 
+# ---------------------------------------------------------------- Jaime 2027-01-02 (round 3): the final centrepieces
+# mock/centres.py: finale_pure (own fruit only, no plain cream dots), shaped star-tip corner rosettes, and her picked
+# top-down piped-cream centrepieces with edible flowers and gold leaf (the gold comes last, in the form the win lifts)
+import centres as C
 def finale_parts(kind):
+    base = C.finale_pure(kind, corners=False)
+    tops = [[round(x, 1), round(y, 1), a] for x, y, a in C.corner_tops(kind)]
+    return base, tops, C.tartCentre(kind)
+def finale_parts_r9(kind):
     CUR[0] = kind
     c2 = B.corners2
     B.corners2 = lambda kind, rng, k=2.0: ""
