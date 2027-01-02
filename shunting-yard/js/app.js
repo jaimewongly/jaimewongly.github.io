@@ -135,7 +135,10 @@
     layers = { root };
     layers.yard = el("g", { class: "yard" }, root);
     layers.ground = el("g", { class: "ground" }, layers.yard);
-    layers.ground.innerHTML = ART.yardGround(geo, (game.puzzle.seed | 0) % 97 + 3);
+    const gr = ART.yardGround(geo), base = el("g", { class: "base" }, layers.ground), lay = game.puzzle.lay;
+    base.innerHTML = gr;
+    ART.bakeGround(lay, gr, (url) => { if (base.isConnected) base.innerHTML = `<image href="${url}" x="0" y="0" width="${ART.W}" height="${geo.H}"/>`; });
+    el("g", { class: "marks" }, layers.ground).innerHTML = ART.yardMarks(geo);
     layers.hi = el("g", { class: "hi" }, layers.yard);
     layers.tt = el("g", { class: "tt" }, layers.yard);
     layers.cars = el("g", { class: "cars" }, layers.yard);
@@ -148,9 +151,9 @@
     const tsd = geo.sidings.find((s) => s.isTT);
     if (tsd) {
       layers.bridge = el("g", { class: "bridge", transform: `translate(${tsd.pit.x} ${tsd.pit.y})` }, layers.tt);
-      layers.bridge.innerHTML = ART.bridge(2 * tsd.pit.r - 2);
-      const b = el("g", { class: "turn-btn", transform: `translate(${tsd.pit.x + tsd.pit.r + 20} ${tsd.pit.y + 30})`, role: "button", "aria-label": "Turn the turntable" }, layers.ui);
-      b.innerHTML = `<circle r="24" fill="transparent"/>` + ART.turnButton();
+      layers.bridge.innerHTML = ART.bridge();
+      const b = el("g", { class: "turn-btn", transform: `translate(${geo.btn.x} ${geo.btn.y})`, role: "button", "aria-label": "Turn the turntable" }, layers.ui);
+      b.innerHTML = `<circle r="27" fill="transparent"/>` + ART.turnButton();
     }
     // the border on top
     el("rect", { x: 1, y: 1, width: ART.W - 2, height: geo.H - 2, rx: 14, fill: "none", stroke: "#7a4e32", "stroke-width": 3 }, board);
@@ -159,7 +162,7 @@
     layers.cars.innerHTML = "";
     const mk = (k, body, top) => {
       const g = el("g", { class: k === "eng" ? "veh eng" : "veh car", "data-c": k }, layers.cars);
-      if (k !== "eng") el("rect", { class: "shadow", x: -19, y: -10, width: 42, height: 28, rx: 5, fill: "#7a4e32" }, g);
+      if (k !== "eng") el("rect", { class: "shadow", x: -33, y: -16, width: 76, height: 44, rx: 6, fill: "#7a4e32" }, g);
       const sel = el("g", { class: "lift" }, g);
       sel.innerHTML = body;
       const up = el("g", { class: "upright" }, sel);
@@ -173,11 +176,12 @@
     if (typeof fitBoard === "function") fitBoard();
   }
   // put every vehicle where the state says: the train waiting clear of the switches, the cars in their sidings
-  const restEngine = (n) => geo.sClear - (n ? carOffset(n - 1) + CAR / 2 : ENG / 2);
+  const restEngine = () => geo.home;
   function place(k, route, s, extra = 0) {
     const v = vehicles[k]; if (!v) return;
     const p = route.at(s), a = (p.a * 180) / Math.PI + extra;
     v.g.setAttribute("transform", `translate(${f1(p.x)} ${f1(p.y)}) rotate(${f1(a)})`);
+    if (k !== "eng") v.g.style.setProperty("--a", f1(-a) + "deg");   // the cargo stays right way up
     v.up.setAttribute("transform", (k === "eng" ? `translate(${ART.CAB_X} 0) ` : "") + `rotate(${f1(-a)})`);
     v.at = { x: p.x, y: p.y, a };
   }
@@ -199,7 +203,7 @@
   /* ---------- the station board: the order the train must leave in ---------- */
   function drawBoardSign() {
     const p = game.puzzle;
-    $("order").innerHTML = `<span class="ord-eng">${ART.boardEngine(38)}</span>` + p.cars.map((ci, k) => `<span class="ord" data-k="${k}"><i class="lamp"></i>${ART.badge(ci, 30)}</span>`).join("");
+    $("order").innerHTML = `<span class="ord-eng">${ART.boardEngine()}</span>` + p.cars.map((ci, k) => `<span class="ord" data-k="${k}">${ART.badge(ci)}<b>${k + 1}</b></span>`).join("");
     $("order").setAttribute("aria-label", "Leaving for town in this order: " + p.cars.map((ci) => ART.look(ci).name + (ART.marksOn() ? " " + ART.look(ci).mark : "")).join(", "));
     lightBoard();
   }
@@ -242,10 +246,10 @@
     g.innerHTML = ART.puff(big ? 5.5 : 4);
     setTimeout(() => g.remove(), 1300);
   }
-  function chimney() { const v = vehicles.eng.at; if (!v) return [0, 0]; const a = (v.a * Math.PI) / 180; return [v.x - Math.cos(a) * 15, v.y - Math.sin(a) * 15]; }
+  function chimney() { const v = vehicles.eng.at; if (!v) return [0, 0]; const a = (v.a * Math.PI) / 180; return [v.x - Math.cos(a) * 35, v.y - Math.sin(a) * 35 - 6]; }
   // drive the engine from e0 to e1 on a route, its train in tow, chuffing
-  function drive(route, e0, e1, cars, speed = 0.34) {
-    const dist = Math.abs(e1 - e0), dur = reduceMotion() ? 80 : Math.max(260, 170 + dist / speed);
+  function drive(route, e0, e1, cars, speed = 1.05) {
+    const dist = Math.abs(e1 - e0), dur = reduceMotion() ? 80 : Math.max(420, 380 + dist / speed);
     let last = 0;
     Sfx.chuff(dur / 1000);
     return tween(dur, (x) => {
@@ -356,28 +360,30 @@
   // which thing a point is on: the turn button, a car on the train, the engine, or a siding (and which of its cars)
   function hitTest(q) {
     const tb = layers.ui.querySelector(".turn-btn");
-    if (tb) { const sd = geo.sidings.find((s) => s.isTT); const bx = sd.pit.x + sd.pit.r + 20, by = sd.pit.y + 30; if (Math.hypot(q.x - bx, q.y - by) < 25) return { turn: sd.i }; }
+    if (tb && Math.hypot(q.x - geo.btn.x, q.y - geo.btn.y) < 27) return { turn: geo.sidings.find((s) => s.isTT).i };
     const inCar = (k, rx, ry) => {
       const v = vehicles[k] && vehicles[k].at; if (!v) return false;
       const a = (-v.a * Math.PI) / 180, dx = q.x - v.x, dy = q.y - v.y;
       const lx = dx * Math.cos(a) - dy * Math.sin(a), ly = dx * Math.sin(a) + dy * Math.cos(a);
       return Math.abs(lx) <= rx && Math.abs(ly) <= ry;
     };
-    for (let k = st[0].length - 1; k >= 0; k--) if (inCar(st[0][k], 23, 30)) return { train: k };
-    if (inCar("eng", 27, 30)) return { engine: true };
+    for (let k = st[0].length - 1; k >= 0; k--) if (inCar(st[0][k], 41, 28)) return { train: k };
+    if (inCar("eng", 52, 32)) return { engine: true };
     for (const sd of geo.sidings) {
       const S = st[sd.i + 1];
-      for (let k = 0; k < S.length; k++) if (inCar(S[k], 23, 36)) return { siding: sd.i, car: k };
+      for (let k = 0; k < S.length; k++) if (inCar(S[k], 41, 32)) return { siding: sd.i, car: k };
       if (sd.isTT) { if (Math.hypot(q.x - sd.pit.x, q.y - sd.pit.y) < sd.pit.r + 4) return { siding: sd.i, car: -1 }; continue; }
-      if (Math.abs(q.y - sd.y) < 36 && q.x > sd.end - 30 && q.x < sd.mouth + 12) return { siding: sd.i, car: -1 };
+      if (Math.abs(q.x - sd.x) < 33 && q.y > 62 && q.y < sd.end + 30) return { siding: sd.i, car: -1 };
     }
     return null;
   }
   board.addEventListener("click", (ev) => {
     if (!game || show || game.solved || finished) return;
     const q = svgPoint(ev); if (!q) return;
+    // a car tapped while the train is still rolling is the car under the finger, not whatever is there once it stops
+    const live = anim ? hitTest(q) : null;
     snap();
-    const h = hitTest(q);
+    const h = live && (live.train != null || live.car >= 0) ? live : hitTest(q);
     if (!h) { if (sel >= 0) { sel = -1; markSel(); Sfx.tap(); } return; }
     if (h.turn != null) {
       const S = st[h.turn + 1];
@@ -416,7 +422,7 @@
   let drag = null;
   const DRAG_SLOP = 6;
   // pulling cars out of a siding: there is one move, to fetch that car and the ones in front of it, and the train is where it lands
-  function nearTrain(q) { return st[0].concat("eng").some((c) => { const v = vehicles[c] && vehicles[c].at; return v && Math.hypot(q.x - v.x, q.y - v.y) < 46; }); }
+  function nearTrain(q) { return st[0].concat("eng").some((c) => { const v = vehicles[c] && vehicles[c].at; return v && Math.hypot(q.x - v.x, q.y - v.y) < 62; }); }
   function dragTarget(q, d) {   // the siding under the finger and whether the cars fit
     if (d && d.fetch) return { fetch: true, ok: nearTrain(q) };
     const h = hitTest(q);
@@ -549,7 +555,7 @@
     }
     persist();
   }
-  function ring(x, y) { layers.hi.innerHTML = `<circle class="hint-ring" cx="${f1(x)}" cy="${f1(y)}" r="28"/><circle class="hint-ring in" cx="${f1(x)}" cy="${f1(y)}" r="30.5"/>`; }
+  function ring(x, y) { layers.hi.innerHTML = `<circle class="hint-ring" cx="${f1(x)}" cy="${f1(y)}" r="46"/><circle class="hint-ring in" cx="${f1(x)}" cy="${f1(y)}" r="48.5"/>`; }
 
   /* ---------- status ---------- */
   function updateStatus() {
@@ -569,9 +575,12 @@
   }
   // fit the yard so the header, board, tip line and buttons all stay in view
   function fitBoard() {
-    const wrap = $("board-wrap"), top = wrap.getBoundingClientRect().top + scrollY;
+    const wrap = $("board-wrap");
     const side = matchMedia("(orientation: landscape) and (max-height: 520px), (min-width: 1000px) and (min-aspect-ratio: 5/4)").matches;
-    const below = side ? 0 : [".hint-slot", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
+    // (measured from the foot of the header: the yard itself sits centred in the room left over, so its own top moves)
+    const top = (side ? 8 : document.querySelector("#play-screen > .top").getBoundingClientRect().bottom + 8) + scrollY;
+    const below = side ? 0 : [".hint-slot", ".tools"].reduce((n, s) => { const e = document.querySelector(s); const r = e && getComputedStyle(e).position !== "absolute" ? e.getBoundingClientRect().height : 0; return n + (r > 0 ? r + 8 : 0); }, 0);
+    const strip = document.querySelector(".hs-strip"); document.documentElement.style.setProperty("--strip-y", Math.round(strip.getBoundingClientRect().top + scrollY) + "px");
     const pad = parseFloat(getComputedStyle($("app")).paddingBottom) || 12;
     const h = Math.max(180, innerHeight - top - below - pad - 6);
     // beside the controls (phones held sideways, iPads), the yard also fits the width left over
@@ -686,13 +695,13 @@
     ords.forEach((o, k) => at(plan.lamps + k * lampStep, () => { o.classList.remove("pop"); void o.offsetWidth; o.classList.add("on", "pop"); }));
     at(plan.signal, () => {
       const arm = layers.front.querySelector(".sig-arm"), lamp = layers.front.querySelector(".sig-lamp");
-      if (arm) { arm.style.transition = "transform .45s ease-out"; arm.style.transform = "rotate(-40deg)"; }
+      if (arm) { arm.style.transition = "transform .45s ease-out"; arm.style.transform = "rotate(40deg)"; }
       if (lamp) lamp.setAttribute("fill", "#7fd36b");
     });
     at(plan.whistle, () => { const [x, y] = chimney(); puffAt(x, y, true); setTimeout(() => { const [x2, y2] = chimney(); puffAt(x2, y2, true); }, 220); });
     // out through the tunnel: the engine pulls away slowly, then faster; the cars follow it in
     at(plan.depart, () => {
-      const route = geo.sidings[0].route, e0 = restEngine(N), e1 = 490 - carOffset(N - 1) - 30;
+      const route = geo.sidings[0].route, e0 = restEngine(N), e1 = geo.x0 - carOffset(N - 1) - CAR / 2 - 14;
       let last = 0;
       showTween(3400, (x) => {
         placeTrain(route, e0 + (e1 - e0) * x, st[0]);
@@ -780,35 +789,31 @@
   // animation is left out and the picture shows the move done, with its label.
   const HOW_D = 6.5;   // seconds per loop
   function howPicture(kind) {
+    const ART = window.ART.small, M = (x) => 340 - x;   // the pictures are laid out with Baba on the right, then flipped with M: he waits on the LEFT, as on the station board
     const still = reduceMotion(), O = "#7a4e32", Y = 46;
     const ease = (vals) => vals.slice(1).map((v, k) => (v === vals[k] ? "0 0 1 1" : "0.45 0 0.55 1")).join(";");
     // an animation (left out under reduced motion); the element's own attribute is the finished picture
     const anim = (attr, vals, times) => still ? "" : `<animate attributeName="${attr}" values="${vals.join(";")}" keyTimes="${times.join(";")}" dur="${HOW_D}s" repeatCount="indefinite"/>`;
     const slide = (vals, times) => still ? "" : `<animateTransform attributeName="transform" type="translate" values="${vals.map((v) => v + " 0").join(";")}" keyTimes="${times.join(";")}" calcMode="spline" keySplines="${ease(vals)}" dur="${HOW_D}s" repeatCount="indefinite"/>`;
     // a group that slides along the track: drawn where it starts, its transform is where it ends up
-    const mover = (dx, vals, times, body) => `<g transform="translate(${dx} 0)">${slide(vals, times)}${body}</g>`;
+    const mover = (dx, vals, times, body) => `<g transform="translate(${-dx} 0)">${slide(vals.map((v) => -v), times)}${body}</g>`;
     const shown = (vals, times, body, end = 1) => `<g opacity="${end}">${anim("opacity", vals, times)}${body}</g>`;
     const HP = ART.pal, themed = ART.theme !== "now";
-    const track = (x0, x1, y = Y) => {
-      const d = `M${x0} ${y} H${x1}`;
-      if (themed) return ART.trackSvg([d]);
-      return `<path d="${d}" stroke="${O}" stroke-width="25" fill="none"/><path d="${d}" stroke="#e8d6ae" stroke-width="22" fill="none"/>` +
-        `<path d="${d}" stroke="#b07f55" stroke-width="19" stroke-dasharray="4.2 5" fill="none"/><path d="M${x0} ${y - 5} H${x1} M${x0} ${y + 5} H${x1}" stroke="#86766c" stroke-width="2.2"/>`;
-    };
-    const buffer = (x, n) => (themed ? `<g transform="translate(${x - 2} ${Y})">${ART.bufferStop()}</g>` : `<rect x="${x - 4}" y="${Y - 15}" width="8" height="30" rx="2" fill="#e8655c" stroke="${O}" stroke-width="1.8"/>`) + ART.plaque(x - 16, Y, n);
-    const bay = (x, room) => `<rect x="${x - 20}" y="${Y - 13}" width="40" height="26" rx="4.5" fill="${room ? "#f6d68a" : "none"}" stroke="${room ? "#e0a020" : (themed ? ART.yardBay : "#9c8463")}" stroke-width="${room ? 2.6 : 1.6}" stroke-dasharray="4 3.4"/>`;
+    const track = (x0, x1, y = Y) => ART.trackLine(M(x1), M(x0), y);
+    const buffer = (x, n) => `<g transform="translate(${M(x - 2)} ${Y})">${ART.bufferStop()}</g>` + ART.plaque(M(x - 15), Y, n);
+    const bay = (x, room) => `<rect x="${M(x) - 20}" y="${Y - 13}" width="40" height="26" rx="4.5" fill="${room ? "#f6d68a" : "rgba(255,250,235,.16)"}" stroke="${room ? "#e0a020" : "#fff4d8"}" stroke-width="${room ? 2.6 : 1.6}" stroke-dasharray="4 3.4"/>`;
     const ring = `<rect x="-20" y="-13" width="40" height="26" rx="4.5" fill="none" stroke="#f2b632" stroke-width="3.6"/>`;
-    const car = (x, ci, gold) => `<g transform="translate(${x} ${Y})">${ART.car(ci)}${gold || ""}${ART.carMark(ci)}</g>`;
+    const car = (x, ci, gold) => `<g transform="translate(${M(x)} ${Y})">${ART.car(ci)}${gold || ""}${ART.carMark(ci)}</g>`;
     // Baba's engine facing right (front to +x), his head upright over the cab
-    const engine = (x, y = Y) => `<g transform="translate(${x} ${y})"><g transform="rotate(180)">${ART.engine()}</g><g transform="translate(${-ART.CAB_X} 0)">${ART.babaHead()}</g></g>`;
-    const tap = (cx, cy, vals, times, r = 22) => `<circle class="how-tap" cx="${cx}" cy="${cy}" r="${r}" opacity="0">${anim("opacity", vals, times)}${anim("r", [r - 4, r + 2, r - 4], [0, 0.5, 1].map(String))}</circle>`;
+    const engine = (x, y = Y) => `<g transform="translate(${M(x)} ${y})">${ART.engine()}<g transform="translate(${ART.CAB_X} 0)">${ART.babaHead()}</g></g>`;
+    const tap = (cx, cy, vals, times, r = 22) => `<circle class="how-tap" cx="${M(cx)}" cy="${cy}" r="${r}" opacity="0">${anim("opacity", vals, times)}${anim("r", [r - 4, r + 2, r - 4], [0, 0.5, 1].map(String))}</circle>`;
     // a cream label with a little arrow, the plain words for what just happened
-    const label = (x, y, text, w, arrow = "") => `<g transform="translate(${x} ${y})"><rect x="${-w / 2}" y="-11" width="${w}" height="22" rx="11" fill="#fffaf3" stroke="${O}" stroke-width="2"/>` +
+    const label = (x, y, text, w, arrow = "") => `<g transform="translate(${M(x)} ${y})"><rect x="${-w / 2}" y="-11" width="${w}" height="22" rx="11" fill="#fffaf3" stroke="${O}" stroke-width="2"/>` +
       (arrow ? `<path d="${arrow}" fill="none" stroke="${O}" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>` : "") +
       `<text x="${arrow ? 8 : 0}" y="4.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="13" fill="#5a3a22">${text}</text></g>`;
-    const grass = (h) => `<rect x="0" y="0" width="340" height="${h}" fill="${HP.grass}"/>`;
+    const grass = (h) => ART.meadow(h);
     // a siding's own patch of ground, so it reads apart from the open track where Baba waits
-    const pad = (x1) => `<rect x="3" y="${Y - 22}" width="${x1 - 3}" height="48" rx="10" fill="${HP.pad}" stroke="${HP.padEdge}" stroke-width="1.6"/>`;
+    const pad = () => "";
     // the whole moving picture fades out at the end of a loop and back in at the start
     const loop = (body) => shown(["0", "1", "1", "0"], ["0", "0.03", "0.95", "1"], body);
     const T = (a) => a.map(String);
@@ -820,25 +825,21 @@
       h = 136;
       const order = [4, 0, 1];
       const num = (x, y, n, fill, ink) => `<g transform="translate(${x} ${y})"><circle r="7" fill="${fill}" stroke="${O}" stroke-width="1.4"/><text y="3.6" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="700" font-size="10" fill="${ink}">${n}</text></g>`;
-      s += grass(h) + `<rect x="48" y="5" width="244" height="72" rx="10" fill="${HP.sign}" stroke="${O}" stroke-width="2.6"/>` +
-        `<text x="62" y="22" font-family="Fredoka, sans-serif" font-weight="600" font-size="12" fill="#ffe08a">To town</text>` +
-        `<g transform="translate(92 52) scale(0.85)">${ART.sideEngine("idle")}</g>`;
+      s += grass(h) + `<rect x="30" y="6" width="280" height="62" rx="10" fill="#2f6f53" stroke="${O}" stroke-width="2.6"/><rect x="34" y="10" width="272" height="54" rx="7" fill="none" stroke="#e9bf58" stroke-width="1.6"/>` +
+        `<g transform="translate(78 32) scale(1.15)">${ART.engine()}<g transform="translate(${ART.CAB_X} 0)">${ART.babaHead()}</g></g>`;
       order.forEach((ci, k) => {
-        const x = 146 + k * 46, on = 0.18 + k * 0.12;
-        s += `<g transform="translate(${x} 44)"><rect x="-20" y="-18" width="40" height="38" rx="8" fill="#f2c96a" opacity="1">${anim("opacity", ["0", "0", "1", "1"], T([0, on, on + 0.02, 1]))}</rect>` +
-          `<g transform="translate(0 6) scale(0.92)"><rect x="-15.5" y="-13.5" width="31" height="27" rx="6" fill="${ART.look(ci).c}" stroke="${O}" stroke-width="2.6"/>${ART.tileMark(ci, 8.2, 1.8)}</g>` +
-          `<circle cx="0" cy="-11" r="4.2" fill="#ffe08a" stroke="${O}" stroke-width="1.4">${anim("fill", [HP.lampOff, HP.lampOff, "#ffe08a", "#ffe08a"], T([0, on, on + 0.02, 1]))}</circle></g>` +
-          num(x, 69, k + 1, HP.signLine, "#fff4dc");
+        const x = 146 + k * 56, on = 0.18 + k * 0.12;
+        s += `<g transform="translate(${x} 0)"><rect x="-26" y="13" width="52" height="48" rx="8" fill="#f6c64f" stroke="${O}" stroke-width="2">${anim("opacity", ["0", "0", "1", "1"], T([0, on, on + 0.02, 1]))}</rect><g transform="translate(0 30) scale(1.15)">${ART.car(ci)}${ART.carMark(ci)}</g></g>` + num(x, 52, k + 1, "#fff8e4", "#5a3a22");
       });
-      const ty = 106, ex = 292;
+      const ty = 102, ex = 48;
       s += track(0, 340, ty);
-      let train = engine(ex, ty);
+      let train = engine(340 - ex, ty);
       order.forEach((ci, k) => {
-        const on = 0.18 + k * 0.12, x = ex - ART.carOffset(k);
-        train += `<g transform="translate(${x} ${ty})">${ART.car(ci)}${shown(["0", "0", "1", "1"], T([0, on, on + 0.02, 1]), ring)}${ART.carMark(ci)}</g>` + num(x, ty + 22, k + 1, "#fffaf3", "#5a3a22");
+        const on = 0.18 + k * 0.12, x = ex + ART.carOffset(k);
+        train += `<g transform="translate(${x} ${ty})">${ART.car(ci)}${shown(["0", "0", "1", "1"], T([0, on, on + 0.02, 1]), ring)}${ART.carMark(ci)}</g>` + num(x, ty + 24, k + 1, "#fffaf3", "#5a3a22");
       });
-      // it waits while the lamps light, car by car, then chuffs off to town
-      s += still ? train : loop(mover(0, [0, 0, 300, 300], T([0, 0.62, 0.88, 1]), train));
+      // it waits while the places light, car by car, then chuffs off to town
+      s += still ? train : loop(mover(0, [0, 0, 330, 330], T([0, 0.62, 0.88, 1]), train));
     }
 
     if (kind === "fetch") {
@@ -849,11 +850,11 @@
       s += car(54, 3);
       const fetched = car(100, 1, lit(0.2)) + car(146, 0, lit(0.2));
       const eng = engine(300);
-      s += still ? `<g transform="translate(103 0)">${fetched}</g>` + eng
+      s += still ? `<g transform="translate(-103 0)">${fetched}</g>` + eng
         : loop(mover(103, [0, 0, 103, 103], T([0, back[0], back[1], 1]), fetched) + mover(0, [0, 0, -103, -103, 0, 0], T([0, go[0], go[1], back[0], back[1], 1]), eng));
       s += tap(100, Y, ["0", "0", "1", "1", "0", "0"], T([0, 0.06, 0.09, 0.26, 0.3, 1]));
-      s += shown(["0", "0", "1", "1", "0"], T([0, 0.78, 0.8, 0.95, 1]), label(226, 15, "2 cars, 1 move", 126, "M-54 0 H-43 M-47 -4 L-43 0 L-47 4"));
-      s += `<text x="100" y="78" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="11" fill="${HP.label}">siding 1</text>`;
+      s += shown(["0", "0", "1", "1", "0"], T([0, 0.78, 0.8, 0.95, 1]), label(226, 15, "2 cars, 1 move", 126, "M-43 0 H-54 M-50 -4 L-54 0 L-50 4"));
+      s += `<text x="240" y="78" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="11" fill="${HP.label}">siding 1</text>`;
     }
 
     if (kind === "drop") {
@@ -864,10 +865,10 @@
       const push = [0.46, 0.62], back = [0.66, 0.84];
       const left = car(203, 1, lit) + car(157, 3, lit);
       const stay = car(249, 0) + engine(300);
-      s += still ? `<g transform="translate(-103 0)">${left}</g>` + stay
+      s += still ? `<g transform="translate(103 0)">${left}</g>` + stay
         : loop(mover(-103, [0, 0, -103, -103], T([0, push[0], push[1], 1]), left) + mover(0, [0, 0, -103, -103, 0, 0], T([0, push[0], push[1], back[0], back[1], 1]), stay));
       s += tap(203, Y, ["0", "0", "1", "1", "0", "0"], T([0, 0.04, 0.07, 0.17, 0.2, 1]));
-      s += `<text x="77" y="78" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="11" fill="${HP.label}">siding 2</text><text x="228" y="78" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="11" fill="${HP.label}">Baba's train</text>`;
+      s += `<text x="263" y="78" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="11" fill="${HP.label}">siding 2</text><text x="112" y="78" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="11" fill="${HP.label}">Baba's train</text>`;
       s += tap(77, Y, ["0", "0", "1", "1", "0", "0"], T([0, 0.28, 0.31, 0.42, 0.45, 1]), 24);
       s += shown(["0", "0", "1", "1", "0"], T([0, 0.86, 0.88, 0.95, 1]), label(110, 15, "2 cars left, 1 move", 150));
     }
@@ -875,12 +876,12 @@
     if (kind === "turn") {
       // two cars on the turntable; tap the brass button and the bridge turns half way round: they swap places
       const k = 0.8, px = 130, py = 42, r = 49;
-      s += grass(h) + track(px + r * k - 2, 340, py) + `<g transform="translate(${px} ${py}) scale(${k})">` +
+      s += grass(h) + track(px + r * k - 2, 340, py) + `<g transform="translate(${M(px)} ${py}) scale(${k})">` +
         (themed ? ART.pit(0, 0, r) : `<circle r="${r + 2}" fill="#d9c39a" stroke="${O}" stroke-width="2.4"/><circle r="${r - 4}" fill="none" stroke="#86766c" stroke-width="2.4"/><circle r="5" fill="#86766c" stroke="${O}" stroke-width="1.4"/>`) +
         `<g transform="rotate(180)">${still ? "" : `<animateTransform attributeName="transform" type="rotate" values="0;0;180;180" keyTimes="0;0.3;0.6;1" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.55 1;0 0 1 1" dur="${HOW_D}s" repeatCount="indefinite"/>`}` +
         ART.bridge(2 * r - 2) +
         [[-23, 5], [23, 4]].map(([x, ci]) => `<g transform="translate(${x} 0)">${ART.car(ci)}<g transform="rotate(-180)">${still ? "" : `<animateTransform attributeName="transform" type="rotate" values="0;0;-180;-180" keyTimes="0;0.3;0.6;1" calcMode="spline" keySplines="0 0 1 1;0.45 0 0.55 1;0 0 1 1" dur="${HOW_D}s" repeatCount="indefinite"/>`}${ART.carMark(ci)}</g></g>`).join("") +
-        `</g><g transform="translate(${r + 26} ${r * 0.62})">${ART.turnButton()}</g></g>`;
+        `</g><g transform="translate(${-r - 26} ${r * 0.62})">${ART.turnButton()}</g></g>`;
       s += engine(300, py);
       const bx = px + (r + 26) * k, by = py + r * 0.62 * k;
       s += tap(bx, by, ["0", "0", "1", "1", "0", "0"], T([0, 0.08, 0.11, 0.26, 0.3, 1]), 19);
@@ -892,7 +893,7 @@
     { head: "The goal", pic: "goal", text: "Line up every car behind Baba in the order on the <b>station board</b>: car 1 right behind his engine, then 2, then 3. Then the train is off to town. Take as many moves as you like." },
     { head: "Fetch cars: several at once", pic: "fetch", text: "Tap any car in a siding. Baba pulls it out <b>with every car between it and him</b>, all in one move, onto the back of his train. The cars deeper in the siding stay put." },
     { head: "Leave cars in a siding", pic: "drop", text: "Tap a car on the train: it <b>and every car farther from Baba</b> light up. Then tap a siding with enough empty slots, and Baba leaves them all there in one move. Park cars, then fetch them back in the order you need." },
-    { head: "Hard: the turntable", pic: "turn", text: "On <b>Hard</b>, choose the <b>Turntable</b> yard (top left of the screen). The turntable is a siding for two cars: leave two there, tap its brass button, and they swap places (one move). <b>Hint</b> and <b>Undo</b> are always there." },
+    { head: "Hard: the turntable", pic: "turn", text: "On <b>Hard</b>, choose the <b>Turntable</b> yard (top of the screen). The turntable is a siding for two cars: leave two there, tap its brass button, and they swap places (one move). <b>Hint</b> and <b>Undo</b> are always there." },
   ];
   let howPage = 0;
   function showHowPage(i) {

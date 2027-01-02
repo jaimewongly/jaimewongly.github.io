@@ -55,7 +55,7 @@ SQ = {
     "beetle-match": {"crop": [0.0, 0.0, 1.0, 0.796]},
     "clover-journal": {"crop": [0.06, 0.065, 0.94, 0.945]},
     "strata": {"crop": [0.01, 0.127, 0.985, 1.0]},
-    "shunting-yard": {"crop": [0.0, 0.03, 1.0, 0.939]},
+    "shunting-yard": {"crop": [0.01, 0.175, 0.99, 0.9917]},
     "plain-crossword": {"crop": [0.0, 0.066, 1.0, 1.0]},
     "picross": {"crop": [0.105, 0.0, 1.0, 1.0]},
     "spider-solitaire": {"crop": [0.131, 0.04, 0.97, 0.955]},

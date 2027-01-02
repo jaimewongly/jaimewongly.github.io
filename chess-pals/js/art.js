@@ -226,15 +226,15 @@
   // blue). No conductor's cap or red neckerchief: those belong to his own game, Choo-Choo Circuit. The bear himself is drawn exactly as there (slitherlink js/mascot-kit.js,
   // A.conductor): faded blue-black fur, a tan snout, and a head 92% of the house width. He holds a queen.
   PALS.baba = (() => {
-    const FUR = '#8983aa', SNOUT = '#d2a77c', BLUE = '#6fa8de', DOT = '#fffaf2';
+    const FUR = '#77696a', SNOUT = '#dcb48a', BLUE = '#6fa8de', DOT = '#fffaf2';
     const glasses = `<g fill="none" stroke="${O}" stroke-width="4"><circle cx="74.08" cy="110" r="18.4"/><circle cx="125.92" cy="110" r="18.4"/><path d="M92.5 108 Q100 102 107.5 108" stroke-linecap="round"/></g>`;
     const ear = (cx) => `M${cx - 22},72 C${cx - 22},58 ${cx - 12},48 ${cx},48 C${cx + 12},48 ${cx + 22},58 ${cx + 22},72 C${cx + 22},86 ${cx + 12},94 ${cx},94 C${cx - 12},94 ${cx - 22},86 ${cx - 22},72 Z`;
     return {
       fur: FUR, chin: true, headW: 0.92, ears: [ear(40), ear(160)],
-      earIn: `<circle cx="40" cy="72" r="11" fill="#c9b3cc"/><circle cx="160" cy="72" r="11" fill="#c9b3cc"/>`,
-      belly: '#a29dbf', bellyRx: 22, bellyRy: 22,
+      earIn: `<circle cx="40" cy="72" r="11" fill="#cdb5b0"/><circle cx="160" cy="72" r="11" fill="#cdb5b0"/>`,
+      belly: '#918281', bellyRx: 22, bellyRy: 22,
       headPatch: `<ellipse cx="100" cy="135" rx="27" ry="20" fill="${SNOUT}"/>`,
-      face: (o) => eyes({ ...o, brow: '#c9b3cc' }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + mouth(137, o) + glasses,
+      face: (o) => eyes({ ...o, brow: '#cdb5b0' }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + mouth(137, o) + glasses,
       // the dots are a pattern; a fresh pattern id for every drawing, as several Babas share a page
       neck: () => { const pd = id('dots'); return `<defs><pattern id="${pd}" width="12" height="12" patternUnits="userSpaceOnUse"><rect width="12" height="12" fill="${BLUE}"/><circle cx="3" cy="3" r="2.1" fill="${DOT}"/><circle cx="9" cy="9" r="2.1" fill="${DOT}"/></pattern></defs>` +
         `<path d="M66,154 C88,166 112,166 134,154 L104,200 C102,203 98,203 96,200 Z" fill="url(#${pd})" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +

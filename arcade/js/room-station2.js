@@ -1495,7 +1495,7 @@
   };
   R.add({
     music: MUSIC,
-    id: "station2", title: "Waiting Room", sub: "at the Station", building: "station", view: [W, H], mark: MARK, needs: ["plush"], later: ["cast"], scripts: ["../slitherlink/js/mascot-kit.js?v=20261222brows"],
+    id: "station2", title: "Waiting Room", sub: "at the Station", building: "station", view: [W, H], mark: MARK, needs: ["plush"], later: ["cast"], scripts: ["../slitherlink/js/mascot-kit.js?v=20270102babacoal"],
     groups: [
       { id: "window", label: "Window", slots: ["train", "blimp"] },
       { id: "bench", label: "Bench", slots: ["traveller", "plush", "cushion", "bag"] },

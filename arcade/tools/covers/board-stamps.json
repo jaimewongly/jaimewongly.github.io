@@ -42,7 +42,7 @@
  },
  "chess-pals": {
   "chess-pals/css/style.css": "3972312f9085",
-  "chess-pals/js/art.js": "5483f1f4f80f"
+  "chess-pals/js/art.js": "880da952eb44"
  },
  "circuit-trace": {
   "circuit-trace/css/style.css": "80cf5061c5c2",
@@ -202,9 +202,10 @@
   "seating-plan/js/art.js": "85bd80ee3411"
  },
  "shunting-yard": {
-  "shunting-yard/css/style.css": "e2fddf2980aa",
+  "shunting-yard/css/style.css": "f02e1843a86a",
   "shunting-yard/js/art.js": "e42575740db4",
-  "shunting-yard/js/themes.js": "f8b1506afde0"
+  "shunting-yard/js/themes.js": "f8b1506afde0",
+  "shunting-yard/js/yard-art.js": "4709f6cab8c9"
  },
  "sliding-vines": {
   "sliding-vines/css/style.css": "f30338e3cf68",

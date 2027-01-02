@@ -65,7 +65,7 @@ R = {
     'plain-crossword': {"compose": 1, "go": []},
     'rain-garden': {"compose": 1},
     'raindrop-run': {"zoom": 0.75, "zoomOn": "#board"},
-    'shunting-yard': {},
+    'shunting-yard': {"compose": 1, "go": []},
     'sliding-vines': {},
     'slitherlink': {"compose": 1, "bminA": 0.03, "bgdrop": "#board, .board, .boardwrap, #wrap, .board-wrap"},
     'turtle-tilt': {"zoom": 0.62, "zoomOn": "#board", "dy": 30},

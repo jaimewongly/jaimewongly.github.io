@@ -2,17 +2,18 @@
 <html lang="en">
 <head><meta charset="utf-8"><title>Baba's Rail Yard: cover board</title>
 <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 600px; height: 660px; }</style></head>
+<style>html, body { margin: 0; background: transparent; } #board { display: block; width: 600px; height: 720px; }</style></head>
 <body>
 <!-- The arcade cover's board picture (arcade/tools/covers/render_covers.py LIVE_BOARDS): a Medium 6-car yard part way
      through, Baba's engine on the lead with a few cars already coupled, the rest waiting in the sidings.
      ?seed= picks another yard. -->
-<svg id="board" viewBox="0 0 400 440"></svg>
+<svg id="board" viewBox="0 0 400 480"></svg>
 <script src="../../house/js/trees.js"></script>
 <script src="../js/yard.js"></script>
 <script src="../js/mascot-kit.js"></script>
 <script src="../js/themes.js"></script>
 <script src="../js/art.js"></script>
+<script src="../js/yard-art.js"></script>
 <script>
 (function () {
   const q = new URLSearchParams(location.search);
@@ -30,13 +31,13 @@
   }
   const geo = ART.geometry(Yard.LAYOUTS[p.lay]), f1 = ART.f1, O = ART.O;
   let s = `<defs><clipPath id="cb-clip"><rect x="0" y="0" width="400" height="${geo.H}" rx="14"/></clipPath></defs><g clip-path="url(#cb-clip)">`;
-  s += ART.yardGround(geo, p.seed % 97 + 3);
+  s += ART.yardGround(geo) + ART.yardMarks(geo);
   const at = (k, route, d, top, body) => {
     const pt = route.at(d), a = (pt.a * 180) / Math.PI;
-    return `<g transform="translate(${f1(pt.x)} ${f1(pt.y)}) rotate(${f1(a)})">${body}<g transform="${k === "eng" ? `translate(${ART.CAB_X} 0) ` : ""}rotate(${f1(-a)})">${top}</g></g>`;
+    return `<g style="--a:${f1(-a)}deg" transform="translate(${f1(pt.x)} ${f1(pt.y)}) rotate(${f1(a)})">${body}<g transform="${k === "eng" ? `translate(${ART.CAB_X} 0) ` : ""}rotate(${f1(-a)})">${top}</g></g>`;
   };
-  const r0 = geo.sidings[0].route, n = st[0].length;
-  const e = geo.sClear - (n ? ART.carOffset(n - 1) + ART.CAR / 2 : ART.ENG / 2);
+  const r0 = geo.sidings[0].route;
+  const e = geo.home;
   s += at("eng", r0, e, ART.babaHead(), ART.engine());
   st[0].forEach((c, k) => { s += at(c, r0, e + ART.carOffset(k), ART.carMark(p.cars[c]), ART.car(p.cars[c])); });
   st.slice(1).forEach((cars, i) => { const sd = geo.sidings[i]; cars.forEach((c, k) => { s += at(c, sd.route, sd.slot(cars.length - 1 - k), ART.carMark(p.cars[c]), ART.car(p.cars[c])); }); });

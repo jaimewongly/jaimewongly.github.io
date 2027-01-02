@@ -268,3 +268,36 @@ button { cursor: pointer; }
    snapped to the two far edges with a hole between them (this game only; house-status.css is unchanged) */
 .top .hs-strip { justify-content: center; gap: 4px 8px; }
 .top .hs-strip .hs-clock { margin-left: 0; }
+
+/* ---------- the 2027 yard (js/yard-art.js): bigger cars, a real station board, room for the tip on every phone ---------- */
+.hf .hf-btn { flex: none; }   /* the round buttons stay round */
+.sign { --sign: #2f6f53; --sign-line: #2f6f53; border-radius: 13px; padding: 5px 7px; box-shadow: inset 0 0 0 2px #e9bf58, 0 4px 0 #8a5f3f; }
+.sign-head { display: none; }
+.order { align-items: center; gap: 2px; margin: 0; min-height: 0; }
+.ord-eng { flex: 0 1 78px; margin: 0 2px 0 0; min-width: 0; } .ord-eng svg { width: 100%; height: auto; overflow: visible; }
+.ord { flex: 0 1 62px; min-width: 0; padding: 4px 3px 2px; gap: 1px; border: 2px solid transparent; border-radius: 9px; }
+.ord svg { width: 100%; height: auto; overflow: visible; }
+.ord b { width: 17px; height: 17px; border-radius: 50%; background: #f2e2bd; border: 1.5px solid #7a4e32; color: #5a3a22; font-size: 0.68rem; line-height: 14px; font-weight: 600; text-align: center; box-sizing: border-box; }
+.ord.on { background: #f6c64f; border-color: #7a4e32; } .ord.on b { background: #fff8e4; }
+#board { box-shadow: 0 4px 0 #6b8f4c; }
+#board .veh.sel .lift, #board .veh.ghost .lift { transform: translate(-2px, -4px) scale(1.07); }
+#board .veh.sel .lift .cbody, #board .veh.ghost .lift .cbody { stroke: #ffcf3a; stroke-width: 5; }
+#board .bay.room { stroke: #f2b632; stroke-width: 3.4; fill: rgba(255, 214, 110, 0.75); }
+.how-pic text { paint-order: stroke; }
+@media (max-height: 600px) and (max-width: 520px) and (orientation: portrait) {
+  /* the yard gets all the height there is: the tip takes the moves-and-clock row while it shows, never the yard */
+  #app { padding-bottom: 6px; }
+  .screen, .top { gap: 4px; }
+  .top .hs-strip { min-height: 0; height: 26px; flex-wrap: nowrap; }
+  .seg button { min-height: 30px; } .pickers .hs-new { min-height: 38px; }
+  .sign { padding: 3px 5px; border-width: 2.4px; } .ord { padding: 2px 2px 1px; } .ord b { width: 15px; height: 15px; font-size: 0.6rem; line-height: 12px; }
+  .hint-slot { order: -1; position: absolute; left: 8px; right: 8px; width: auto; top: var(--strip-y, 100px); height: 26px; min-height: 0; margin: 0; z-index: 5; }
+  .hint-slot .hint-toast:not([hidden]) { position: static; transform: none; width: auto; max-width: 100%; font-size: 0.66rem; line-height: 1.08; padding: 0 8px; border-width: 1.6px; border-radius: 11px; box-shadow: none; height: 28px; display: flex; align-items: center; justify-content: center; }
+  #board-wrap { min-width: 0; }
+  .tool { min-height: 38px; }
+}
+@media (max-width: 369px) { .pickers .hs-new { padding: 0 10px; } .pickers .hs-new-t { display: none; } }
+@media (orientation: landscape) and (max-height: 520px) { .hf { --hf-size-wide: 25px; } .ord { flex-basis: 56px; } .pickers .hs-new-t { display: inline; } }
+@media (min-width: 700px) and (min-height: 700px) { .ord { flex-basis: 84px; } .ord-eng { flex-basis: 108px; } .ord b { width: 21px; height: 21px; font-size: 0.84rem; line-height: 18px; } .sign { padding: 8px 12px; } #board-wrap { width: min(100%, 760px, var(--fit-w, 100%)); } }
+@media (min-width: 1000px) and (min-aspect-ratio: 5/4) { .hf { --hf-size: 24px; --hf-size-wide: 24px; } .hf .hf-plate { padding-left: 14px; padding-right: 14px; } .order { justify-content: space-between; } }
+#diff-seg button { flex: 1 1 auto; } .seg { gap: 2px; } @media (max-width: 420px) { .pickers { gap: 5px; } .pickers .hs-new { padding: 0 10px 0 7px; } .seg button { padding: 0 6px; font-size: 0.79rem; } } @media (max-width: 369px) { .seg button { padding: 0 5px; font-size: 0.74rem; } }

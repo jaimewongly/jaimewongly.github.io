@@ -448,7 +448,7 @@ window.ART = (() => {
     { id: "gator", name: "Pickle", kart: "Swamp Skimmer", body: "#25b04f", trim: "#1b8a3d", tail: ["gator", "#8fd19a", "#5fae6c"] },
     { id: "leelee", name: "Leelee", kart: "Steamer Zoomer", body: "#7cc61e", trim: "#e9b04f", tail: ["puff", "#fffdf8"] },
     { id: "tumble", name: "Tumble", kart: "Sock Drawer Dash", body: "#8a52f0", trim: "#ffc61a", tail: ["ring", "#c9c3d3", "#6f6880"] },
-    { id: "baba", name: "Baba", kart: "Choo-Choo Cruiser", body: "#e8302f", trim: "#3a2f36", tail: ["puff", "#8983aa"] },
+    { id: "baba", name: "Baba", kart: "Choo-Choo Cruiser", body: "#e8302f", trim: "#3a2f36", tail: ["puff", "#77696a"] },
     { id: "skunky", name: "Skunky", kart: "Cookie Tin", body: "#14bcc4", trim: "#fff1dc" },
     { id: "jingles", name: "Jingles", kart: "Big Top Buggy", body: "#ff2d55", trim: "#ffd21a", tail: ["puff", "#d9a066"] },
     { id: "mabel", name: "Mabel", kart: "Mailbox Zip", body: "#ffc800", trim: "#ff4b3a", tail: ["thin", "#ffb0c0"] },

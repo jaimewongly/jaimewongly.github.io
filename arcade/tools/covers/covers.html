@@ -797,7 +797,7 @@ if (NEWER[C]) {
       // Baba in his Choo-Choo Circuit conductor's cap and red neckerchief (his own railway, so the costume is on), built by
       // the game's house mascot kit like the yard's own Baba, holding up one of its little freight cars in his paw
       delete window.MASCOTS; await load(CODE + "shunting-yard/js/mascot-kit.js");
-      await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/themes.js"); await load(CODE + "shunting-yard/js/art.js");
+      await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/themes.js"); await load(CODE + "shunting-yard/js/art.js"); await load(CODE + "shunting-yard/js/yard-art.js");
       const held = `<g transform="translate(164 206) rotate(-6) scale(1.6)">${ART.sideCar(0)}</g>`;
       castArt(MASCOTS.build(MASCOTS.A.conductor, "idle", { mood: "happy", noItem: true }).replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "rain-garden") {
