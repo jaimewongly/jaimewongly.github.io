@@ -13,6 +13,6 @@
     "teeny-golf/sw.js": "The caddies: one friend per golf world, a game-chosen cast.",
     "teeny-golf/js/kit-pieces.js": "The caddies: one friend per golf world, a game-chosen cast.",
     "sound-lab/js/levels.js": "Sound names only, for the games whose sounds name a friend; not a cast list.",
-    "jazz-jam/js/songs.js": "The house band's parts (Lion's bass, Leelee's piano, Pepper's drums, Luigi's sax, Snowball's trumpet...): who plays what, not a cast list.",
+    "jazz-jam/js/songs.js": "The house band's parts (Lion's bass, Leelee's piano, Pepper's drums, Luigi's sax, Snowball's trumpet...): who plays what, not a cast list."
   }
 }

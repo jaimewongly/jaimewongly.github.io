@@ -27,6 +27,7 @@ ARCADE = {
     "hazel": "tile-garden", "lion": "chess-pals", "gator": "chess-pals", "camel": "parcel-post", "pepper": "billiards",
     "luigi": "yarn-paws", "mabel": "beetle-match", "cheese": "hamster-tubes",
     "snowpig": "balloon-heights",   # Snowball, the white pig (2026-12-24): Lofty's host. Never "snowball": that id is the polar bear's
+    "typhoon": "little-constellations",   # Typhoon, the water dragon (2027-01-02): Castles in the Sky's friend and cover buddy
     "blueberry": "trail-ride",   # Blueberry, the horse (2026-12-27): Trail Ride's pony, standing up
     "rosie": "teacup-cryptics",
 }
