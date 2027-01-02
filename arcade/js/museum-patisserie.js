@@ -177,10 +177,10 @@
   function tslots(have) { const order = Array.from({ length: TOTAL }, (_, i) => i).sort((a, b) => (have.has("t:" + TIDS[b]) ? 1 : 0) - (have.has("t:" + TIDS[a]) ? 1 : 0) || a - b), at = [];
     order.forEach((i, k) => { at[i] = [k % 3, 2 - Math.floor(k / 3)]; }); return at; }
   // One finished tart as Tartlet's finale ends (centrepiece, corner toppings, gold leaf and the P & Co. card), laid in the
-  // cakes' gentle 3/4 view: the flat tart is turned a little and squashed to 0.6 (the cakes' own SQ), with a band of crust
+  // cakes' gentle 3/4 view: the flat tart is tipped back (squashed to 0.6, no turn) (the cakes' own SQ), with a band of crust
   // under its edge, on a SQUARE footed stand of the cakes' stand colours (ivory plate, stem, foot). Local units: the tart's
   // middle at (0, 0), the drawing inside TVB.
-  const TVB = "-216 -124 432 322", TSQ = 0.6, TROT = -8, TOL = INK;
+  const TVB = "-196 -112 392 290", TSQ = 0.6, TROT = 0, TOL = INK;
   const TSTAND = { stand: "#efe7da", standD: "#d6cbbb", lace: "#f6f0e5" };
   function tartFlat(k, found) {
     const T = window.TART, img = (u) => `<image href="${u}" width="352" height="356"/>`;
@@ -189,11 +189,11 @@
     return g;
   }
   function tartG(k, found) {
-    const T = window.TART, R = TROT * Math.PI / 180, ca = Math.cos(R), sa = Math.sin(R), half = 188, depth = 14, thick = 16, py = depth + 2;
+    const T = window.TART, R = TROT * Math.PI / 180, ca = Math.cos(R), sa = Math.sin(R), half = 184, depth = 14, thick = 16, py = depth + 2;
     const cor = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [(x * ca - y * sa) * half, (x * sa + y * ca) * half * TSQ + py]);
     const poly = (pts, dy = 0) => pts.map(([x, y]) => f1(x) + "," + f1(y + dy)).join(" ");
-    let g = `<path d="M-22,${py + 128} L-34,${py + 160} H34 L22,${py + 128} Z" fill="${TSTAND.stand}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`
-      + `<ellipse cx="0" cy="${py + 162}" rx="64" ry="11" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5"/>`
+    let g = `<path d="M-22,${py + 104} L-34,${py + 142} H34 L22,${py + 104} Z" fill="${TSTAND.stand}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`
+      + `<ellipse cx="0" cy="${py + 144}" rx="64" ry="11" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5"/>`
       + `<polygon points="${poly(cor, thick)}" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`;
     for (let i = 0; i < 4; i++) { const p = cor[i], q = cor[(i + 1) % 4]; if ((p[1] + q[1]) / 2 > py + 1) g += `<polygon points="${poly([p, q], 0)} ${poly([q, p], thick)}" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`; }
     g += `<polygon points="${poly(cor)}" fill="${TSTAND.stand}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`
@@ -248,7 +248,7 @@
     if (IA) DATA.forEach((d, i) => { const [c, r] = at[i], x = GX0 + c * CW, y = GY0 + r * RH;
       try { cakes += place(i, x + 8, y + 10, CW - 16, RH - 23, have.has(d[0])); } catch (e) { /* one cake that will not draw leaves its place empty */ } });
     if (IA && window.TART) Array.from({ length: TOTAL }, (_, j) => { const [c, r] = tat[j], x = GX0 + c * CW, y = GY0 + r * RH;
-      try { cakes += placeTart(j, x + 8, y + 10, CW - 16, RH - 23, j < TIDS.length && have.has("t:" + TIDS[j])); } catch (e) { /* one tart that will not draw leaves its place empty */ } });
+      try { cakes += placeTart(j, x + 1, y + 6, CW - 2, RH - 17, j < TIDS.length && have.has("t:" + TIDS[j])); } catch (e) { /* one tart that will not draw leaves its place empty */ } });
     s += `<g id="muPatCakes">${cakes}</g>`;
     // glass glints, the two walnut door frames with brass beads, the ornate handles
     for (let c = 0; c < 3; c++) [0, 3, 6].forEach((r) => { const x = GX0 + c * CW, y = GY0 + r * RH; s += `<path d="M${f1(x + 12)},${y + 30} L${f1(x + 30)},${y + 12} M${f1(x + 13)},${y + 42} L${f1(x + 22)},${y + 33}" stroke="#fbf6ec" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; });
