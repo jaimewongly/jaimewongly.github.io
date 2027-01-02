@@ -1,4 +1,7 @@
-/* Win sound: "Supernova", Jaime's pick in the Sound Lab (sound-lab/js/wins/little-constellations.js), copied as it is.
+/* Win sound: "Nightfall over the kingdom" (Castles in the Sky, 2027-01-02), one piece timed to the win show:
+ * a warm sunset swell, a lantern-plink run as the lanterns light along the bridges, the night settling in low,
+ * twinkles rising as the constellation draws, and one bell chord for the finale (about 7 s). The helpers below
+ * (the struck bell, held notes, washes, the celesta) are the ones from the old "Supernova".
  * WinSound.play(ctx, dest, gain) plays it into the game's output node through WinFX (js/winfx.js) and
  * returns WinFX's handle, whose stop() fades it out quickly. */
 window.WinSound = (function () {
@@ -77,24 +80,31 @@ window.WinSound = (function () {
     held(v, { at, f: f * 3, dur: dur * 0.4, vol: vol * 0.08, type: "sine", attack: 0.05, rel: dur * 0.25, lp: LP, wet: 0.6 });
   };
 
-  // ---- the pick ----
+  // ---- the piece ----
+  const LAMP = [N.G5, N.A5, N.C6, N.D6, N.E6, N.G6, N.A6, N.C7];
+  const TWINK = [N.E6, N.G6, N.A6, N.C7, N.D7, N.E7, N.G7];
   const draw = (v) => {
-    // the swell
-    held(v, { f: N.C2, dur: 1.0, vol: 0.05, type: "sine", attack: 0.7, rel: 0.25, lp: 500 });
-    held(v, { f: N.G2, dur: 1.0, vol: 0.03, type: "sine", attack: 0.7, rel: 0.25, lp: 500 });
-    wash(v, { dur: 0.8, vol: 0.04, f: 200, to: 3000, glide: 0.75, q: 0.8, attack: 0.7, wet: 0.4 });
-    v.tone({ f: 200, to: 1600, glide: 0.75, dur: 0.78, vol: 0.015, attack: 0.6, lp: LP });
-    // the burst
-    const b = 0.75;
-    v.tone({ at: b, f: 70, to: 38, glide: 0.3, dur: 0.5, vol: 0.12, attack: 0.003 });
-    v.noise({ at: b, filter: "lowpass", f: 300, dur: 0.2, vol: 0.1, attack: 0.002 });
-    rbell(v, b, N.C5, 0.06, 1.2, LP);
-    [N.C5, N.G5, N.C6, N.E6].forEach((f) => glass(v, b + 0.05, f, 2.3, 0.022));
-    for (let i = 0; i < 30; i++) {
-      const at = b + 0.04 + 1.2 * Math.pow(i / 30, 1.4);
-      celesta(v, at, PENTA_HI[(i * 4 + (i >> 2)) % PENTA_HI.length], 0.032 * (1 - i / 40), 0.6);
+    // 0 s: the sunset deepens, a warm swell (F major, low and soft)
+    held(v, { f: N.F2, dur: 3.6, vol: 0.045, type: "sine", attack: 0.9, rel: 1.2, lp: 600 });
+    held(v, { f: N.C3, dur: 3.6, vol: 0.03, type: "sine", attack: 1.0, rel: 1.2, lp: 700 });
+    [N.A4, N.C5, N.F5].forEach((f, i) => glass(v, 0.15 + i * 0.32, f, 1.9, 0.018));
+    // 1.6 s: the lanterns light, a plink for each, climbing
+    for (let i = 0; i < 14; i++) celesta(v, 1.65 + i * 0.135, LAMP[(i * 3) % LAMP.length] * (i > 9 ? 1 : 1), 0.03 * (0.75 + (i % 3) * 0.12), 0.55);
+    // 3.6 s: night settles, low and calm (D minor to B-flat)
+    held(v, { at: 3.5, f: N.D2, dur: 2.0, vol: 0.04, type: "sine", attack: 0.6, rel: 0.8, lp: 500 });
+    held(v, { at: 3.5, f: N.A2, dur: 2.0, vol: 0.026, type: "sine", attack: 0.7, rel: 0.8, lp: 600 });
+    wash(v, { at: 3.5, dur: 1.6, vol: 0.018, f: 500, to: 1800, glide: 1.4, q: 0.7, attack: 0.9, wet: 0.5 });
+    // 3.9 to 6.2 s: the stars come out and the constellation draws, twinkles rising
+    for (let i = 0; i < 20; i++) {
+      const at = 3.9 + 2.3 * Math.pow(i / 20, 0.9);
+      celesta(v, at, TWINK[(i * 2 + (i >> 2)) % TWINK.length], 0.022 + 0.01 * (i / 20), 0.5);
     }
-    crackers(v, b + 0.05, 20, 1.0, 0.025);
+    // 6.5 s: the finale, one bell chord (F major) and a glass shimmer
+    const b = 6.5;
+    held(v, { at: b, f: N.F2, dur: 2.4, vol: 0.05, type: "sine", attack: 0.02, rel: 1.8, lp: 600 });
+    rbell(v, b, N.F5, 0.06, 1.3, LP);
+    [N.F5, N.A5, N.C6, N.F6].forEach((f) => glass(v, b + 0.03, f, 2.2, 0.02));
+    crackers(v, b + 0.04, 10, 0.6, 0.016);
   };
   return { play: (ctx, dest, gain) => window.WinFX.play(ctx, dest, draw, gain) };
 })();

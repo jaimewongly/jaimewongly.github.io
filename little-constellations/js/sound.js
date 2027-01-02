@@ -174,7 +174,7 @@
   // loudness of each Sound Lab sound, matched to the sound it replaced
   const LAB_LEVEL = { remove: 3.85, chime: 1.51, starDone: 1.46, boop: 4.84, tap: 6.5 };
 
-  // the win: "Supernova", Jaime's pick in the Sound Lab (js/winsound.js), played through js/winfx.js into the
+  // the win: "Nightfall over the kingdom" (js/winsound.js), played through js/winfx.js into the
   // master volume, so the sound switch and the limiter apply. WIN_GAIN matches it to the old win's loudness.
   const WIN_GAIN = 3.84;
 
@@ -207,7 +207,7 @@
 
     // the win sound; a skip or a new puzzle stops it (a quick fade)
     win() {
-      // "Supernova": the solve, the burst (a deep boom), the sparkles tumbling out
+      // "Nightfall over the kingdom": the sunset swell, the lanterns, the stars, the bell chord
       [['medium', 0.04], ['heavy', 0.76], ['light', 1.3]].forEach(([k, at]) => buzz(k, at));
       const c = ensure(); if (!c || !master || !window.WinSound) return;
       Sfx.stopWin();

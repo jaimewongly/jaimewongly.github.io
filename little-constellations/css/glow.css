@@ -1,35 +1,66 @@
-/* (glow-up, Mr. Picky round 2) Little Constellations: a stargazing hill. The Milky Way and the hill scene are in
-   js/scene.js; here: their layout, the board's sky made a little see-through, the stars' glow, the thread lines.
-   Layout, sizes and hit areas are unchanged. */
-.lc-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.lc-scene svg { position: absolute; display: block; overflow: visible; }
-.lc-milky { inset: 0; width: 100%; height: 100%; }
-.lc-hill { left: 0; bottom: 0; width: 100%; height: 230px; }
-@media (min-width: 700px) and (min-height: 700px) { .lc-hill { height: 250px; } }
-/* phones on their side: the page scrolls and the board covers the bottom, so just the Milky Way */
-@media (max-height: 520px) { .lc-hill { display: none; } }
+/* Castles in the Sky: the page backdrop (js/scene.js) and the board's castle art (js/castles-art.js).
+   Day is the pastel sunset; the win moves through deep sunset, dusk and night (body.cs-deep / cs-dusk / cs-night). */
+.cs-back { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.cs-sky { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+.cs-sky.day { opacity: 1; background: linear-gradient(180deg, #ffd7b5 0%, #fdc4bd 30%, #f6b5c7 55%, #dcbde6 78%, #c6b2e6 100%); }
+.cs-sky.deep { background: linear-gradient(180deg, #f59c8a 0%, #ee8fa4 34%, #c98cc0 64%, #9f88c9 100%); }
+.cs-sky.dusk { background: linear-gradient(180deg, #4f4590 0%, #7c62a8 40%, #c184ae 74%, #e9a3a0 100%); }
+.cs-sky.night { background: linear-gradient(180deg, #1d1b4b 0%, #2c2868 42%, #473d82 76%, #6a5596 100%); }
+body.cs-deep .cs-sky.deep, body.cs-dusk .cs-sky.dusk, body.cs-night .cs-sky.night { opacity: 1; }
+.cs-land { position: absolute; left: 0; bottom: 0; width: 100%; height: 100%; display: block; }
+.cs-land * { transition: fill 1.6s ease, opacity 1.6s ease; }
 
-/* the board: the same night bands, a little see-through, with a soft starlit rim instead of a hard card edge */
-#board { background: linear-gradient(180deg, rgba(48, 45, 85, 0.78), rgba(69, 58, 102, 0.72) 50%, rgba(92, 69, 109, 0.7));
-  box-shadow: 0 0 0 2px rgba(150, 140, 210, 0.55), 0 0 22px rgba(190, 180, 255, 0.18), 0 10px 30px rgba(0, 0, 0, 0.22); }
+/* the colours, day first */
+.cs-back { --m1: #e2cbe6; --m2: #cfb0d8; --m3: #b993c4; --m4: #a07cb4; --snow: #fff6f1; --rim: #ffdcd6; --mist: #fff1f2;
+  --cl-t: #fff3ef; --cl-u: #f4d6df; --far-rk: #cdb3da; --far-wl: #f4e6ee; --far-rf: #c3a6dc; --far-gr: #d9d7bd; --far-lt: #f4e6ee; --sun: #fff2c4; }
+body.cs-deep .cs-back { --m1: #d7a9c8; --m2: #bf93c0; --m3: #a583b9; --m4: #9475b0; --snow: #ffe9e4; --rim: #ffc6b4; --mist: #fbd6d6;
+  --cl-t: #fbd6d2; --cl-u: #e7b1c0; --far-rk: #bb95c3; --far-wl: #ecd3e0; --far-rf: #af8cc6; --far-gr: #c8b6b4; --far-lt: #ffd95a; --sun: #ffd9a0; }
+body.cs-dusk .cs-back { --m1: #8e74ae; --m2: #7a62a0; --m3: #695492; --m4: #5b4886; --snow: #d9cfee; --rim: #e2a9c0; --mist: #b89cc4;
+  --cl-t: #a88abf; --cl-u: #8d73ad; --far-rk: #7d66a6; --far-wl: #b79bc4; --far-rf: #6a5496; --far-gr: #7b6e9a; --far-lt: #ffd95a; --sun: #ffc98e; }
+body.cs-night .cs-back { --m1: #3f3778; --m2: #352f6c; --m3: #2d2860; --m4: #272356; --snow: #b6b3e0; --rim: #564c92; --mist: #4a4283;
+  --cl-t: #4a4283; --cl-u: #3c356f; --far-rk: #3b3474; --far-wl: #5b4f8c; --far-rf: #332d66; --far-gr: #433c76; --far-lt: #ffd95a; --sun: #ffc98e; }
 
-/* each star's own soft glow, breathing */
-.island-glow { fill: url(#halo-grad); opacity: 0.32; pointer-events: none; }
-.island.done .island-glow { opacity: 0.5; }
-.island.dim .island-glow { opacity: 0.05; }
+.cs-m1 { fill: var(--m1); } .cs-m2 { fill: var(--m2); } .cs-m3 { fill: var(--m3); } .cs-m4 { fill: var(--m4); }
+.cs-snow path, .cs-snow2 path { fill: var(--snow); }
+.cs-rim path, .cs-rim2 path { fill: var(--rim); opacity: .5; }
+.cs-shade path { fill: #6a4f8a; opacity: .12; }
+.cs-mist { fill: var(--mist); opacity: .55; }
+.cs-mist.m2 { opacity: .45; }
+.cs-far .rk { fill: var(--far-rk); } .cs-far .wl { fill: var(--far-wl); } .cs-far .rf { fill: var(--far-rf); } .cs-far .gr { fill: var(--far-gr); }
+.cs-far .lt rect { fill: var(--far-lt); }
+.cs-cl .t { fill: var(--cl-t); } .cs-cl .u { fill: var(--cl-u); }
+.cs-sun .disc { fill: var(--sun); } .cs-sun .halo { fill: var(--sun); opacity: .4; }
+.cs-sun { transition: transform 2.4s ease, opacity 1.6s ease; }
+body.cs-deep .cs-sun { transform: translateY(46px); }
+body.cs-dusk .cs-sun, body.cs-night .cs-sun { transform: translateY(90px); opacity: 0; }
+.cs-moon { fill: #fff0c0; opacity: 0; }
+.cs-stars { opacity: 0; }
+body.cs-dusk .cs-stars { opacity: .45; }
+body.cs-night .cs-stars, body.cs-night .cs-moon { opacity: 1; }
+
+/* gentle motion: the cloud bank drifts, the far mist drifts the other way, stars twinkle, flags and lanterns flutter */
 @media (prefers-reduced-motion: no-preference) {
-  .island-glow { animation: lc-breathe 4s ease-in-out infinite; }
-  .lc-tw { animation: twinkle 3.2s ease-in-out infinite alternate; }
-  .lc-fly { animation: lc-blink 3.4s ease-in-out infinite; }
-  .lc-lamp { animation: lc-blink 5s ease-in-out infinite; }
+  .cs-bank { animation: cs-drift 46s ease-in-out infinite alternate; }
+  .cs-mist.m1 { animation: cs-drift-b 60s ease-in-out infinite alternate; }
+  .cs-mist.m2 { animation: cs-drift 52s ease-in-out infinite alternate; }
+  .cs-tw { animation: cs-twinkle 3.2s ease-in-out infinite alternate; }
+  .castle .wave { animation: cs-flutter 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+  .lantern .glowc { animation: cs-flicker 2.2s ease-in-out infinite; }
 }
-@keyframes lc-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-.island-glow { transform-box: fill-box; transform-origin: center; }
-@keyframes lc-blink { 0%, 100% { opacity: 0.25; } 45%, 60% { opacity: 1; } }
-
-/* the lines: a fine bright thread down each, with beads of light */
-.bridge .thread { stroke: #fffef6; opacity: 0.85; stroke-linecap: round; pointer-events: none; }
-.bridge .bead { fill: #fffef6; opacity: 0.9; pointer-events: none; }
-.bridge.flash .thread, .bridge.flash .bead { opacity: 0.3; }
-/* tall tablets: the button row runs right across the bottom, so the picnic would hide behind it; keep the moon and hill */
-@media (min-width: 700px) and (orientation: portrait) { .lc-picnic { display: none; } }
+@keyframes cs-drift { to { transform: translateX(16px); } }
+@keyframes cs-drift-b { to { transform: translateX(-22px); } }
+@keyframes cs-twinkle { from { opacity: .25; } to { opacity: 1; } }
+@keyframes cs-flutter { 0%, 100% { transform: scaleX(1) skewY(0); } 50% { transform: scaleX(.86) skewY(-6deg); } }
+@keyframes cs-flicker { 0%, 100% { opacity: .3; } 50% { opacity: .5; } }
+/* the win's lanterns pop in along the bridges, and the constellation draws itself */
+.lantern { opacity: 0; transition: opacity .5s ease; }
+.lantern.on { opacity: 1; }
+.cs-const { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.cs-const { transition: opacity .8s ease; }
+.cs-const.gone { opacity: 0; }
+.cs-const .ln { transition: stroke-dashoffset .5s ease; }
+.cs-const .st { opacity: 0; transition: opacity .35s ease; }
+.cs-const .st.on { opacity: 1; }
+/* at night the header's pickers step aside for the constellation, and come back with the card */
+.top .pickers, .top .hs-strip { transition: opacity .8s ease; }
+body.cs-show .top .pickers, body.cs-show .top .hs-strip { opacity: 0; pointer-events: none; }

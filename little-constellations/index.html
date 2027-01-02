@@ -3,41 +3,42 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#37345e">
-  <title>Little Constellations</title>
-  <meta name="description" content="Little Constellations: a Hashi bridges logic puzzle. Join every star with glowing lines into one cozy constellation.">
+  <meta name="theme-color" content="#ffd7b5">
+  <title>Castles in the Sky</title>
+  <meta name="description" content="Castles in the Sky: a Hashi bridges logic puzzle. Join every floating castle with rope bridges into one kingdom in the clouds.">
   <meta property="og:type" content="website">
-  <meta property="og:title" content="Little Constellations">
-  <meta property="og:description" content="A Hashi bridges logic puzzle. Join every star with glowing lines into one cozy constellation.">
+  <meta property="og:title" content="Castles in the Sky">
+  <meta property="og:description" content="A Hashi bridges logic puzzle. Join every floating castle with rope bridges into one kingdom in the clouds.">
   <meta property="og:url" content="https://jaimewongly.github.io/little-constellations/">
-  <meta property="og:image" content="https://jaimewongly.github.io/little-constellations/og-image.jpg?v=20261226glow4">
+  <meta property="og:image" content="https://jaimewongly.github.io/little-constellations/og-image.jpg?v=20270102castles">
   <meta property="og:image:width" content="1200">
   <meta property="og:image:height" content="630">
   <meta name="twitter:card" content="summary_large_image">
-  <meta name="twitter:title" content="Little Constellations">
-  <meta name="twitter:description" content="A Hashi bridges logic puzzle. Join every star with glowing lines into one cozy constellation.">
-  <meta name="twitter:image" content="https://jaimewongly.github.io/little-constellations/og-image.jpg?v=20261226glow4">
+  <meta name="twitter:title" content="Castles in the Sky">
+  <meta name="twitter:description" content="A Hashi bridges logic puzzle. Join every floating castle with rope bridges into one kingdom in the clouds.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/little-constellations/og-image.jpg?v=20270102castles">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <style>
-    /* Little Constellations: indigo title on the cream plate (long name, so a little smaller);
-       the sleepy moon sits at the corner and one star on the plate twinkles */
-    .hf { --hf-title: #4b4596; --hf-shadow: #15143a; --hf-tag: #7a6a8f; --hf-size: 21px; --hf-size-tight: 17px; --hf-size-wide: 28px; }
-    .hf .hf-orn { left: -22px; top: -18px; width: 38px; height: 38px; }
-    .hf .hf-orn .mascot { width: 38px; height: 38px; display: block; }
-    .hf .lc-star { position: absolute; right: 9px; top: 6px; width: 14px; height: 14px; animation: lc-twinkle 2.6s ease-in-out infinite; }
+    /* Castles in the Sky: plum title on the cream plate (long name, so a little smaller); a little castle on its
+       rock sits at the plate's top-left corner (house rule: the ornament on the LEFT) */
+    .hf { --hf-title: #8a4a9e; --hf-shadow: #5a3a28; --hf-tag: #7a6a8f; --hf-size: 22px; --hf-size-tight: 18px; --hf-size-wide: 29px; }
+    .hf .hf-orn { left: -25px; top: -25px; width: 40px; height: 43px; }
+    .hf .hf-orn .mascot { width: 40px; height: 43px; display: block; }
     .hf-plate { overflow: visible; }
-    @keyframes lc-twinkle { 0%, 100% { transform: scale(0.7) rotate(0); opacity: 0.5; } 50% { transform: scale(1.1) rotate(20deg); opacity: 1; } }
     .hf .sound-btn svg { stroke: #5a4636; } .hf .sound-btn .spk { fill: #fffaf3; } .hf .sound-btn .mute { stroke: #e0574b; }
+    /* Typhoon, the silent friend in the corner under the board (never over it) */
+    .buddy { position: fixed; left: max(6px, env(safe-area-inset-left)); width: 64px; pointer-events: none; z-index: 0; }
+    .buddy svg { width: 100%; height: auto; display: block; }
   </style>
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
-  <link rel="stylesheet" href="css/theme.css?v=20261221dusk">
-  <link rel="stylesheet" href="css/style.css?v=20261230cons">
-  <link rel="stylesheet" href="css/glow.css?v=20261226glow">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23232a5e'/%3E%3Cpath d='M9 20h22' stroke='%23e6f3ff' stroke-width='2.5'/%3E%3Cpath d='M9 11l2.4 4.6 5 .8-3.6 3.6.8 5-4.6-2.3-4.6 2.3.8-5L1.6 16.4l5-.8z' transform='translate(1 4)' fill='%23ffd95a' stroke='%237a4e32' stroke-width='1.4' stroke-linejoin='round'/%3E%3Cpath d='M9 11l2.4 4.6 5 .8-3.6 3.6.8 5-4.6-2.3-4.6 2.3.8-5L1.6 16.4l5-.8z' transform='translate(23 4)' fill='%23ffd95a' stroke='%237a4e32' stroke-width='1.4' stroke-linejoin='round'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/theme.css?v=20270102castles">
+  <link rel="stylesheet" href="css/style.css?v=20270102castles">
+  <link rel="stylesheet" href="css/glow.css?v=20270102castles">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect width='40' height='40' rx='9' fill='%23fcc9c0'/%3E%3Cpath d='M9 26 L31 26 L24 36 L16 36 Z' fill='%23cdb6c6' stroke='%237a4e32' stroke-width='1.6' stroke-linejoin='round'/%3E%3Cpath d='M8 26 Q20 21 32 26 Z' fill='%23a4d67e' stroke='%237a4e32' stroke-width='1.6'/%3E%3Crect x='13' y='16' width='14' height='9' fill='%23fff5e4' stroke='%237a4e32' stroke-width='1.6'/%3E%3Cpath d='M15 16 L20 6 L25 16 Z' fill='%23f48fab' stroke='%237a4e32' stroke-width='1.6' stroke-linejoin='round'/%3E%3Crect x='18' y='19' width='4' height='6' fill='%23ffd95a' stroke='%237a4e32' stroke-width='1.2'/%3E%3C/svg%3E">
 </head>
 <body>
   <svg class="page-sky" id="page-sky" aria-hidden="true"></svg>
@@ -47,7 +48,7 @@
       <header class="top">
         <div class="hf">
       <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="icon-btn hf-btn" id="how-btn" aria-label="How to play">?</button></div>
-      <h1 class="hf-plate"><span class="hf-name">Little Constellations</span><span class="hf-tag">a Hashi bridges logic puzzle</span><span class="hf-orn" aria-hidden="true"><span class="mascot" id="mascot"></span></span><svg class="lc-star" viewBox="0 0 20 20"><path d="M10 1.6l2.3 5.2 5.6.6-4.2 3.8 1.2 5.5L10 13.9l-4.9 2.8 1.2-5.5-4.2-3.8 5.6-.6Z" fill="#ffd95a" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/></svg></h1>
+      <h1 class="hf-plate"><span class="hf-name">Castles in the Sky</span><span class="hf-tag">a bridges logic puzzle</span><span class="hf-orn" aria-hidden="true"><span class="mascot" id="mascot"></span></span></h1>
       <div class="hf-side hf-r"><button class="icon-btn sound-btn hf-btn" id="sound-btn" aria-pressed="true" aria-label="Sound on">
             <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
           </button></div>
@@ -72,9 +73,10 @@
         <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="group-note"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
       </header>
 
+      <div class="buddy" id="buddy" aria-hidden="true"></div>
       <main id="board-wrap">
         <svg id="board" role="img" aria-label="Puzzle board"></svg>
-        <div id="loading" class="loading" hidden>Finding new stars…</div>
+        <div id="loading" class="loading" hidden>Raising new castles…</div>
       </main>
       <div class="hint-slot"><div id="hint-toast" class="hint-toast" role="status" aria-live="polite" hidden></div></div>
 
@@ -92,7 +94,7 @@
   <div class="modal" id="win-modal" hidden>
     <div class="card win-card" role="dialog" aria-labelledby="win-title">
       <div class="win-thumb"><div id="win-thumb"></div><div class="mascot" id="win-mascot"></div></div>
-      <h2 id="win-title">Constellation complete!</h2>
+      <h2 id="win-title">Kingdom complete!</h2>
       <p id="win-time"></p>
       <p id="win-best" class="hs-best-line" hidden></p>
       <div class="card-btns">
@@ -115,21 +117,21 @@
   <div class="modal" id="how-modal" hidden>
     <div class="card how" role="dialog" aria-labelledby="how-title">
       <h2 id="how-title">How to play</h2>
-      <p class="how-intro"><b>Little Constellations</b> is a Hashi (bridges) logic puzzle. Every puzzle has exactly one answer, and you never need to guess.</p>
+      <p class="how-intro"><b>Castles in the Sky</b> is a Hashi (bridges) logic puzzle. Every puzzle has exactly one answer, and you never need to guess.</p>
       <ul>
-        <li>Join the stars with glowing lines. Each star's number says how many lines touch it.</li>
-        <li>Lines run straight across or down, and can't cross each other.</li>
-        <li>Up to two lines can join the same pair of stars.</li>
-        <li>All the stars must end up joined into one constellation: every star connects to every other, through the lines.</li>
-        <li>So two 1s can never be joined only to each other: they would make a little group of their own.</li>
+        <li>Join the floating castles with rope bridges. Each castle's shield says how many bridges touch it.</li>
+        <li>Bridges run straight across or down, and can't cross each other.</li>
+        <li>Up to two bridges can join the same pair of castles.</li>
+        <li>All the castles must end up joined into one kingdom: every castle connects to every other, through the bridges.</li>
+        <li>So two 1s can never be joined only to each other: they would make a little kingdom of their own.</li>
       </ul>
       <h3>Controls</h3>
       <ul>
-        <li><b>Drag</b> from a star towards a neighbour to add a line. Drag again for a double line, and once more to remove it.</li>
-        <li><b>Tap a line</b> to do the same thing.</li>
-        <li>A gold star has all its lines. A pink one has too many.</li>
-        <li><b>Hint</b> shows one line that has to be there, or takes away one that's wrong.</li>
-        <li><b>Show group</b> highlights the stars joined to the last one you touched.</li>
+        <li><b>Drag</b> from a castle towards a neighbour to add a bridge. Drag again for a double bridge, and once more to remove it.</li>
+        <li><b>Tap a bridge</b> to do the same thing.</li>
+        <li>When a castle has all its bridges, its flag goes up, its windows light and its shield turns gold. A pink shield has too many.</li>
+        <li><b>Hint</b> shows one bridge that has to be there, or takes away one that's wrong.</li>
+        <li><b>Show group</b> highlights the castles joined to the last one you touched.</li>
       </ul>
       <div class="card-btns how-foot"><button class="tool primary" id="how-close">Got it</button></div>
     </div>
@@ -139,12 +141,15 @@
   <script src="../house/js/house-icons.js?v=20261230consd"></script>
   <script src="../house/js/house-clock.js?v=20261230bestb"></script>
   <script src="js/hashi.js?v=20261221hint"></script>
-  <script src="js/theme.js?v=20261226glow"></script>
-  <script src="js/scene.js?v=20261226glow"></script>
+  <script src="js/mascots.js?v=20270102castles"></script>
+  <script src="js/typhoon.js?v=20270102castles"></script>
+  <script src="js/castles-art.js?v=20270102castles"></script>
+  <script src="js/theme.js?v=20270102castles"></script>
+  <script src="js/scene.js?v=20270102castles"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
-  <script src="js/winsound.js?v=20261224win"></script>
-  <script src="js/sound.js?v=20261227wake"></script>
-  <script src="js/app.js?v=20261230fix"></script>
+  <script src="js/winsound.js?v=20270102castles"></script>
+  <script src="js/sound.js?v=20270102castles"></script>
+  <script src="js/app.js?v=20270102castles"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>

@@ -1,0 +1,7 @@
+<!doctype html><meta charset="utf-8"><title>Typhoon poster</title>
+<!-- Typhoon standing, for the arcade cover's buddy picture (arcade/tools/covers/boards/fr2-little-constellations.png, 4 px a
+     closet unit): shoot at 912 x 1160 with a clear background -->
+<style>html,body{margin:0;background:transparent}svg{display:block;width:912px;height:1160px}</style>
+<div id="t"></div>
+<script src="../js/mascots.js"></script><script src="../js/typhoon.js"></script>
+<script>document.getElementById('t').innerHTML = Typhoon.svg('idle', { size: 912 }).replace(/width="\d+"/, 'width="912"').replace(/height="\d+"/, 'height="1160"');</script>
