@@ -480,6 +480,6 @@
   };
 
   layout(); menu();
-  if (!SAVE.seenTide) { SAVE.seenHelp = SAVE.seenTide = true; persist(); $("help").showModal(); }
+  if (!SAVE.seenTide) { SAVE.seenHelp = SAVE.seenTide = true; persist(); $("help").showModal(); $("help").scrollTop = 0; }
   requestAnimationFrame(loop);
 })();

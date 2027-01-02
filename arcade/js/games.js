@@ -948,7 +948,7 @@ window.ARCADE_GAMES = [
       const n = st.reduce((a, x) => a + (x.served | 0), 0);
       return { stats: [n && `${n} served`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   // Tide Peekers since 2027-01-02 (the same game and saves, as a tide pool: nine creatures, a hermit crab that takes two
-  // taps, the gold garibaldi, and a pearl clam to leave alone; Hazel on the cover with a sand pail). Before that:
+  // taps, the gold garibaldi, and a pearl clam to leave alone; Typhoon the water dragon on the cover with a sand pail). Before that:
   // Mole Pop (launched 2026-12-25). Moles pop up in a garden by the windmill; Daisy pops up too, with her carrot, and is the one
   // NOT to pop. No visiting friend in the game (Jaime, 2026-12-25). Cover buddy: Hazel in her own sun hat and the closet's
   // butter flower neckerchief, holding a little watering can. Saves in molepop.v1: best = top score, cur = the round in progress.

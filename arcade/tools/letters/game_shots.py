@@ -57,7 +57,7 @@ R = {
     'little-pinball': {"compose": 1, "go": []},
     'marble-run': {"compose": 1, "go": ["t:^Play", "t:^Let's play"]},
     'masyu': {"compose": 1, "go": []},
-    'mole-pop': {"go": ["t:^Play"], "page": 1},
+    'mole-pop': {"compose": 1, "go": [], "bcrop": [0, 0.12, 0, 0.24]},
     'noon-and-moon': {"compose": 1, "bminA": 0.03, "bh": 0.74},
     'orbit-cipher': {"zoom": 0.72, "zoomOn": "#board", "drop": "#console"},
     'parcel-post': {"compose": 1, "go": []},
