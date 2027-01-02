@@ -98,6 +98,24 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
       <circle cx="0" cy="-136" r="5.5" fill="#ffd166" stroke="${O}" stroke-width="3"/></g>`;
   })();
 
+  // Flea Market (was Tile Garden): the game's own lava lamp, straight from its finds, held up in Tumble's right paw. The
+  // hanging arm is swapped for one reaching out (every copy of its path: fill, outline, clip), his tail swings down a
+  // little so the lamp stands clear of it, and the paw closes round the lamp's narrow waist, two finger lines showing.
+  const lavaLamp = async (svg) => {
+    await load(CODE + "tile-garden/js/finds.js");
+    const art = FINDS.find((f) => f.id === "lava-lamp").svg, count = (s, x) => s.split(x).length - 1;
+    const ARM = 'd="M116,159 C134,157 150,167 160,181 C166,190 172,196 170,204 C168,212 158,214 154,208 C150,203 146,196 140,190 Z"';
+    const PAW = '<ellipse cx="160" cy="203" rx="13" ry="11"/>', T = '<path d="M132,214 C158,226 194,214 198,182';
+    if (!count(svg, ARM) || !count(svg, PAW) || !count(svg, T)) throw new Error("Tumble's drawing has changed: redo lavaLamp");
+    svg = svg.split(ARM).join('d="M116,159 C134,156 150,164 162,173 C170,179 178,181 188,181 C202,181 204,204 190,205 C168,208 150,202 140,190 Z"').replace(PAW, "");
+    const i = svg.indexOf("</defs>" + T) + 7, e = svg.indexOf("/>", svg.lastIndexOf(T)) + 2;
+    svg = svg.slice(0, i) + '<g transform="rotate(30 136 206)">' + svg.slice(i, e) + "</g>" + svg.slice(e);
+    return svg.replace(/<\/svg>\s*$/, `<g transform="translate(190 199) rotate(5) scale(2.1) translate(-24 -41)">${art}</g>` +
+      `<path d="M172,193 C172,185 177,182 184,182 L198,182.5 C208,184 209,192 207,197 C205,202 200,203.5 194,203.5 L178,203.5 C173,202 172,198 172,193 Z" fill="#7e7896"/>` +
+      `<path d="M171.5,194 C172,185 177,182 184,182 L198,182.5 C208,184 209,192 207,197 C205,202 200,203.5 194,203.5 L177,203.5" fill="none" stroke="${O}" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>` +
+      `<path d="M198,189.5 h7 M198,196.5 h6" stroke="${O}" stroke-width="2.6" stroke-linecap="round"/></svg>`);
+  };
+
   // Little Constellations: a flat star on Capy's head, where his yuzu sits
   const star = `<g transform="rotate(10 110 46)"><path d="M110.0,27.0 L115.6,38.3 L128.1,40.1 L119.0,48.9 L121.2,61.4 L110.0,55.5 L98.8,61.4 L101.0,48.9 L91.9,40.1 L104.4,38.3 Z" fill="#ffd166" stroke="#7a4e32" stroke-width="3.8" stroke-linejoin="round" stroke-linecap="round"/></g>`;
   const R = {
@@ -119,6 +137,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "masyu": { who: "snowpig", ward: { ribbon: "mustard", hand: "pinwheel" } },   // Breezy Blimp: Snowball the white pig with his paper pinwheel and mustard bell ribbon (Jaime, 2026-12-24); Pepper had it before
     "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none", head: "leafhat" }, after: onigiri },   // and the closet's Leaf hat (Jaime, 2026-12-24)        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
     "mole-pop": { who: "typhoon", after: sandPail },   // Tide Peekers (Mole Pop until 2027-01-02): Typhoon the water dragon (Jaime, 2027-01-02; Hazel before), with a little sand pail (no visiting friend in the game)
+    "tile-garden": { who: "tumble", ward: { overalls: "denim", sock: "none" }, redraw: lavaLamp },   // Flea Market (Tile Garden until 2027-01-02): Tumble, out at the market, with the lava lamp (Jaime, 2027-01-02; Hazel before)
     "billiards": { who: "pepper", ward: { head: "none", neck: "none", hand: "none" }, after: cue },   // Pocket Parlour (not launched yet): Pepper, the parlour's host, with a cue held upright
     "racer": { who: "skunky", ward: { hand: "none" }, after: Q.get("noflag") ? "" : racingFlag },   // Toot Toot Rally (on the list 2026-12-28): Skunky, who drives the Cookie Tin, waving the chequered flag   // Hoodoo Digs (2026-12-27): Pickle the fossil hunter, his dig outfit for this game only
   };
@@ -147,6 +166,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     const side = "M60,182 C48,168 34,152 24,138 C16,128 20,116 30,116 C38,116 42,124 48,132 C58,144 70,156 80,166";
     svg = svg.replace(/<\/svg>\s*$/, `<path d="${side} Z" fill="${fur}"/><path d="${side}" fill="none" stroke="#7a4e32" stroke-width="5" stroke-linejoin="round" stroke-linecap="round"/></svg>`);
   }
+  if (r.redraw) svg = await r.redraw(svg);
   if (r.after) svg = svg.replace(/<\/svg>\s*$/, r.after + "</svg>");
   document.getElementById("f").innerHTML = svg;
   document.title = "ready";

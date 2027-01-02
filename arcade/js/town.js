@@ -648,7 +648,7 @@
     }
   }
   const norm = (t) => String(t).toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/['\u2019]/g, "").replace(/[^a-z0-9]+/g, " ").trim();
-  const HAY = new Map(GAMES.map((g) => [g.id, " " + norm([g.name, KIND[g.id] || "", g.blurb, ...(g.tags || []), T.PLACES[PLACE[g.id]] ? T.PLACES[PLACE[g.id]].name : ""].join(" "))]));
+  const HAY = new Map(GAMES.map((g) => [g.id, " " + norm([g.name, g.aka || "", KIND[g.id] || "", g.blurb, ...(g.tags || []), T.PLACES[PLACE[g.id]] ? T.PLACES[PLACE[g.id]].name : ""].join(" "))]));
   function search() {
     const words = norm($("q").value).split(" ").filter(Boolean), out = $("results");
     $("q-clear").hidden = !$("q").value;
@@ -832,6 +832,7 @@
   //         { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "...", links: [["Pick favourites", "/dress-up/"]] },
   // Test: town.html?board=demo&news=1 (these notices), ?board=show (every notice).
   const NEWS_DATA = [
+    { id: "flea-market", game: "tile-garden", date: "2027-01-02", img: "img/tile-garden.jpg", head: "Flea Market", line: "Tile Garden, all new", note: "Tile Garden is Flea Market now! The same mahjong solitaire, at an evening flea market: pair up price-tagged boxes of old treasures, from a roller skate to a lava lamp, until the stall is sold out and the whole market lights up, string by string. There are 54 finds to come across, on Easy, Medium or Hard. The boards are new, so best times start fresh, but your count carries on and a game you left half played is still there." },
     { id: "rail-yard-new", game: "shunting-yard", date: "2027-01-02", img: "img/shunting-yard.jpg", head: "Baba's Rail Yard", line: "a whole new yard", note: "Baba's Rail Yard is all new! Big freight cars of presents, fish, cheese, frogs, oranges and jam roll through a green mountain yard with a duck pond, a brick station and a grand turntable. The rules are the same, and your saved games are all still there. Baba has a new warm charcoal coat too, all over town." },
     { id: "tide-peekers", game: "mole-pop", date: "2027-01-02", img: "img/mole-pop.jpg", head: "Tide Peekers", line: "Mole Pop, all new", note: "Mole Pop is Tide Peekers now! The same quick tapping game, down at the tide pools: tap the octopus, the urchin, the sea stars and the rest before they duck. A hermit crab tucks into its shell and takes two taps, a gold garibaldi is worth 50, and the clam is only minding its pearl, so leave it be. Your best score is still there." },
     { game: "clover-journal", date: "2027-01-02", head: "Clover Journal", line: "find the four-leaf clovers", note: "A new game by the windmill: Clover Journal! Swipe to sweep the pink and white clover blossoms aside, find the four-leaf clovers (look closely, some three-leafs try to fool you) and press every one into a botanist's journal. Beetles wander the patch, and Hint sends one to sit on a lucky clover. Very rarely a patch hides one of twenty rare specimens, each with its own plate, and the museum's Conservatory has a new Clover Cabinet to show them.", links: [["Play Clover Journal", "/clover-journal/"]] },

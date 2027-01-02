@@ -473,17 +473,20 @@ window.ARCADE_GAMES = [
       return { stats: [done && `${done} solved`], cont: going };
     },
   },
+  // Flea Market since 2027-01-02 (the same game and saves, as an evening flea market: price-tagged boxes of old treasures, and
+  // the stalls light up at the end; Tumble on the cover with the lava lamp). Before that: Tile Garden, with Hazel.
   {
-    id: "tile-garden", name: "Tile Garden", url: "/tile-garden/", img: "img/tile-garden.jpg", saves: ["tile-garden-"],
-    blurb: "Match free tiles and clear the whole garden.", color: "#c8e0b8", tags: ["puzzle", "cozy"],
+    id: "tile-garden", name: "Flea Market", url: "/tile-garden/", img: "img/tile-garden.jpg", saves: ["tile-garden-"], aka: "Tile Garden",
+    blurb: "Pair up price-tagged old treasures until the whole stall is sold.", color: "#ebbfbc", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("tile-garden-v1") || {};
-      // gardens bloomed: one count since endless only (2026-12-27); a save from before it counts as it used to
+      // markets lit up (each was a garden bloomed before): one count since endless only (2026-12-27); a save from before it counts as it used to
       const n = typeof d.bloomed === "number" && d.bloomed > 0 ? Math.floor(d.bloomed) : "bloomed" in d ? 0 : s.vals(d.cleared).filter(Boolean).length + s.size(d.daily) + ((d.endless && Number(d.endless.n)) || 0);
-      const times = s.vals(d.best).filter((t) => typeof t === "number" && t > 0);
+      const b = d.best && typeof d.best === "object" ? d.best : {};   // today's three levels only: the old gardens' times are for other boards
+      const times = ["easy", "medium", "hard"].map((k) => b[k]).filter((t) => typeof t === "number" && t > 0);
       const g = d.game;
       return {
-        stats: [n && `${n} garden${n === 1 ? "" : "s"} bloomed`, times.length && `Fastest ${s.time(Math.min(...times))}`],
+        stats: [n && `${n} market${n === 1 ? "" : "s"} lit up`, times.length && `Fastest ${s.time(Math.min(...times))}`],
         cont: !!(g && !g.won && Array.isArray(g.hist) && g.hist.length),
       };
     },

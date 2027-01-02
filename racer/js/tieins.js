@@ -1,7 +1,7 @@
 // Toot Toot Rally: world tie-ins, little nods to the other arcade games (Jaime, 2026-12-25: "Easter eggs, doesn't have to
 // be too subtle"). Every drawing is the other game's REAL one, read from that game's own folder, so they always match:
 //   Windmill Garden: Mole Pop's moles peeking out of little holes by the road (they duck as you whizz past; one wears the
-//     flowerpot hat, one is the gold mole), and a row of Tile Garden tiles standing in a flower bed.
+//     flowerpot hat, one is the gold mole), and a row of Flea Market's price-tagged boxes standing in the grass.
 //   Seaside Harbour: Little Lagoons' crabs scuttling on the sand and its sea stars on the sand, the rocks and the pier
 //     posts, plus a tiny lagoon island (its palm, hut, flower and a sea star) out on the water.
 //   Tumbleweed Gulch: Choo-Choo Circuit's own toy engine (its cab left empty: no conductor bear in the racer, Jaime 2026-12-25) and two carriages in its
@@ -41,9 +41,9 @@ window.TIEINS = (() => {
       [[236, 1.85, "ti_mole"], [252, -1.9, "ti_mole"], [266, 1.95, "ti_pmole"], [282, -1.85, "ti_mole"], [304, 1.85, "ti_mole"], [316, -1.95, "ti_mole"]]
         .forEach(([i, x, k]) => put(G, i, k, x));
       [[1076, -1.85, "ti_mole"], [1086, -1.95, "ti_gmole"], [1098, -1.85, "ti_mole"]].forEach(([i, x, k]) => put(G, i, k, x));
-      // a flower bed on the sweets straight (inside the picket fence) with Tile Garden tiles standing in it
+      // a flower bed on the sweets straight (inside the picket fence) with Flea Market's boxes standing in it
       put(G, 1079, "ti_tile", 1.72, { v: 0 }); put(G, 1082, "ti_tile", 1.72, { v: 1 }); put(G, 1085, "ti_tile", 1.72, { v: 2 });
-      // (round 2 tail: no flat flower-bed oval under them any more; the tiles stand in the grass)
+      // (round 2 tail: no flat flower-bed oval under them any more; the boxes stand in the grass)
     }
     const H = TR("harbour");
     if (H && H.stretch) {
@@ -133,13 +133,13 @@ window.TIEINS = (() => {
     }
   }
 
-  // ---------- Tile Garden: three of its tiles standing in a flower bed (Ivory, with a tulip, a daisy and a sunflower) ----------
-  async function tiles(TG) {
-    if (!TG || !TG.KINDS || !TG.tileOf) return;
-    const list = TG.KINDS.garden || [], out = [];
-    for (const name of ["Tulip", "Daisy", "Sunflower"]) {
-      const k = list.find((q) => q.name === name); if (!k) return;
-      const c = await img(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-2 -2 50 62">${TG.tileOf(k, "ivory")}</svg>`, 50, 62, 3); if (!c) return;
+  // ---------- Flea Market (Tile Garden until 2027-01-02): three of its price-tagged boxes (a record, a boot, the lava lamp) ----------
+  async function boxes(FM) {
+    if (!FM || !FM.FINDS || !FM.MARKET || !FM.MARKET.box) return;
+    const out = [];
+    for (const id of ["record", "boot", "lava-lamp"]) {
+      const f = FM.FINDS.find((q) => q.id === id); if (!f) return;
+      const c = await img(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="-3 -4 50 62">${FM.MARKET.box(f)}</svg>`, 50, 62, 3); if (!c) return;
       out.push(A.mips(c));
     }
     SP.ti_tile = out;
@@ -307,10 +307,10 @@ window.TIEINS = (() => {
   }
 
   async function load(gameSP, WORLD_W) {
-    const [LL, MP, TG, CS, TW, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", "../tile-garden/js/art.js", "../cake-stacks/js/candle.js", "../arcade/js/town-art.js", ["../house/js/sea-kit.js", "../arcade/js/museum-fish.js"]].map(borrow));
+    const [LL, MP, FM, CS, TW, MF] = await Promise.all(["../little-lagoons/js/art.js", "../mole-pop/js/art.js", ["../tile-garden/js/finds.js", "../tile-garden/js/market.js"], "../cake-stacks/js/candle.js", "../arcade/js/town-art.js", ["../house/js/sea-kit.js", "../arcade/js/museum-fish.js"]].map(borrow));
     const TH = await borrowTrain(), GM = await borrow("../sparkle-swap/js/gems.js");
     await Promise.all([
-      lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), tiles(TG && TG.ART).catch(() => {}),
+      lagoon(LL && LL.ART).catch(() => {}), moles(MP && MP.MP_ART).catch(() => {}), boxes(FM).catch(() => {}),
       train(TH).catch(() => {}), cakes(CS && CS.CAKE_WIN).catch(() => {}), town(TW && TW.TOWN_ART).catch(() => {}), cityTown(TW && TW.TOWN_ART).catch(() => {}), seaFriends(MF && MF.MUSEUM_FISH).catch(() => {}), gemBuddies(GM && GM.GEMS).catch(() => {}), teaSet().catch(() => {}),
     ]);
     if (window.SCENE && SCENE.vividAll && !/[?&]soft\b/.test(location.search)) {   // the same bolder colours as the rest

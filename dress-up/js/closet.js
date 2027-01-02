@@ -12,7 +12,7 @@
   // piece: { id, label, crop (viewBox for the tile picture), options: [{ id, label, c: {token: colour} } | { id, label, f: frag key }] }
   // The first option is the friend's look in their own game; the usual look is that, except where VISIT says otherwise.
   const FRIENDS = [
-    { id: "tumble", name: "Tumble", game: "Sock Drawer", pieces: [
+    { id: "tumble", name: "Tumble", game: "Sock Drawer and Flea Market", pieces: [
       { id: "overalls", label: "Overalls", crop: "40 140 120 104", options: [
         { id: "denim", label: "Denim", c: { ov: "#6f9fd8", ovp: "#5b88c2" } },
         { id: "tomato", label: "Tomato", c: { ov: "#ee8079", ovp: "#d9655e" } },
@@ -121,7 +121,7 @@
         { id: "mustard", label: "Mustard", c: { sc: "#ebb54a", scs: "#fff4e8" } },
       ] },
     ] },
-    { id: "hazel", name: "Hazel", game: "Tile Garden", pieces: [
+    { id: "hazel", name: "Hazel", game: "Rain Garden", pieces: [
       { id: "band", label: "Hatband", crop: "20 6 160 90", options: [
         { id: "green", label: "Leaf green", c: { hb: "#8fd47a" } }, { id: "sky", label: "Sky", c: { hb: "#8fc6f0" } },
         { id: "coral", label: "Coral", c: { hb: "#ff9a7a" } }, { id: "butter", label: "Butter", c: { hb: "#f5c95a" } },
