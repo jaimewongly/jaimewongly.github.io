@@ -73,14 +73,33 @@ def field10(kind):
         s += S8.hexfield(27.5, lambda x, y: use("fbk%d" % rng.randrange(6), "BLACK_SIL", x, y, rng.uniform(0, 360), 2.15), rng)
     elif kind == "peach":
         s += peach_fans(rng, k=1.15)
+    elif kind == "strawberry":
+        s += S8.hexfield(21, lambda x, y: use("sbh%d" % rng.randrange(5), "STRAW_SIL", x, y, rng.uniform(0, 360), 1.55), rng)
     else:
         return S9.field9(kind)
     return s
+
+# ---------------------------------------------------------------- Jaime 2027-01-02: every tart is PURE single fruit
+# the second-fruit rings become cream rosette rings, every corner gets a plain cream rosette (no berry on it), and the
+# strawberry field loses its odd blueberry; the centrepiece is a plain top-down cream swirl until the redesign lands
+_tuse0 = B.tuse
+B.tuse = lambda tid, *a, **kw: _tuse0("t_ros" if tid == "t_rosb" else tid, *a, **kw)
+B.accent_ring = lambda kind, r, n, k, rng: B.cream_ring(r, n, k, rng)
+B.corners2 = lambda kind, rng, k=2.0: "".join(_tuse0("t_ros", GX + 38 + qx * (WB - 76), GY + 38 + qy * (WB - 76), 0, k) for qx, qy in ((0, 0), (1, 0), (0, 1), (1, 1)))
+_border0 = B.border
+CUR = [None]
+def _border(pid, sil, k, n, **kw):
+    if CUR[0] == "blackberry" and sil == "RASP_SIL": pid, sil, k = ["blk%d" % i for i in range(6)], "BLACK_SIL", k * 1.15
+    return _border0(pid, sil, k, n, **kw)
+B.border = _border
+def pure_centre(kind, rng=None):
+    return f'<g transform="translate({CX} {CY})">{S8.dome8(34)}</g>'
 
 FRUITS = S9.FRUITS
 fix = lambda s: s.replace('href="#blu', 'href="#bb').replace('href="#kw', 'href="#kk')
 
 def finale_parts(kind):
+    CUR[0] = kind
     c2 = B.corners2
     B.corners2 = lambda kind, rng, k=2.0: ""
     base = fix(B.finale(kind, False))
@@ -89,9 +108,9 @@ def finale_parts(kind):
     tops = []
     for qx, qy in ((0, 0), (1, 1), (1, 0), (0, 1)):
         x, y = GX + 38 + qx * (WB - 76), GY + 38 + qy * (WB - 76)
-        art = tuse("t_rosb", x, y, qx * 40, 2.0) if (qx == qy or kind in ("kiwi", "mango", "peach")) else fix(B.cluster(kind, x, y, 1.15, rng))
+        art = _tuse0("t_ros", x, y, qx * 40, 2.0)
         tops.append([round(x, 1), round(y, 1), art])
-    show = fix(B.showpiece(kind, random.Random("sp")))
+    show = pure_centre(kind)
     return base, tops, show
 
 # ---------------------------------------------------------------- packing

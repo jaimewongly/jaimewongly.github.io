@@ -334,7 +334,7 @@ body::after { display: none; }
 @keyframes cut-in { 0% { transform: scale(.9); opacity: .35; } 70% { transform: scale(1.02); } 100% { transform: none; } }
 .clue.bad circle { transition: fill .2s; }
 /* the win: a warm glow rises behind the tart, and a soft shadow spreads under it as it lifts */
-.tart-glow { position: absolute; left: 50%; top: 50%; width: 114%; height: 110%; z-index: 0; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) scale(0);
+.tart-glow { position: absolute; left: 50%; top: 50%; width: min(114%, 100vw); height: 110%; z-index: 0; pointer-events: none; opacity: 0; transform: translate(-50%, -50%) scale(0);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 400 380'%3E%3Cellipse cx='200' cy='190' rx='200' ry='190' fill='%23fff6dc' opacity='.8'/%3E%3Cellipse cx='200' cy='190' rx='150' ry='140' fill='%23fffaf0' opacity='.6'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
 .tart-lift { position: absolute; left: 50%; bottom: -16px; width: 86%; height: 22px; z-index: 0; pointer-events: none; opacity: 0; transform: translateX(-50%);
   background: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 20'%3E%3Cellipse cx='50' cy='10' rx='50' ry='10' fill='%235a3420' opacity='.22'/%3E%3C/svg%3E") center / 100% 100% no-repeat; }
