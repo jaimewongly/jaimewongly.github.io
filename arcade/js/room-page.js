@@ -370,7 +370,7 @@
   Promise.all(loads).then(() => {
     document.body.classList.remove("rm-loading");
     const late = [];
-    if ((L.includes("cast") || N.includes("cast")) && !window.CAST) late.push(addScript("../dress-up/js/cast.js?v=20270102babaface"));
+    if ((L.includes("cast") || N.includes("cast")) && !window.CAST) late.push(addScript("../dress-up/js/cast.js?v=20270102babahat"));
     // an activity gets everything its room loads (needs, scripts and later art) before it opens
     if (act) { Promise.all(late).then(startActivity); return; }
     draw();
