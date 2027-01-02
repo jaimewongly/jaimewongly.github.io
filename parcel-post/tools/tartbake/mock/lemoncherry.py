@@ -140,6 +140,6 @@ def field(kind):
     rng = random.Random("fd" + kind)
     bed = f'<rect x="{B.GX}" y="{B.GY}" width="{B.WB}" height="{B.WB}" rx="22" fill="{G.GLAZE[kind][0]}"/>'
     if kind == "lemon":
-        return bed + lemon_rose(B.CX, B.CY, 240, 1.5, rng)
+        return bed + lemon_rose(B.CX, B.CY, 240, 2.1, rng)   # bigger, fewer slices: light enough for the win's moving board
     import sheet8 as S8
     return bed + S8.hexfield(22, lambda x, y: use((CHP if rng.random() < .22 else CHH)[rng.randrange(2)], "CH_SIL", x, y, rng.uniform(0, 360), 1.2), rng)

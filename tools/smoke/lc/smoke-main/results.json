@@ -1,0 +1,78 @@
+{
+ "meta": {
+  "date": "smoke-main",
+  "games": 1,
+  "shas": {
+   "parcel-post": "535dd4a3 (this repo)"
+  },
+  "notes": [],
+  "minutes": 0.9,
+  "source": "each game at `origin/main` (snapshots; the folders were not touched)",
+  "drift": []
+ },
+ "results": [
+  {
+   "path": "parcel-post",
+   "size": "iphone",
+   "hook": "",
+   "shots": [
+    "parcel-post--iphone--first.jpg",
+    "parcel-post--iphone--again.jpg"
+   ],
+   "why": [],
+   "nodes": [
+    3413,
+    3413,
+    3413,
+    3383,
+    3389
+   ],
+   "frames": {
+    "n": 239,
+    "avg": 16.66569037656904,
+    "p95": 16.799999999999272,
+    "max": 16.80000000000109
+   },
+   "overflow": 0,
+   "keys": [
+    "parcel-post.v1"
+   ],
+   "errors": [],
+   "failed": [],
+   "ok": true
+  },
+  {
+   "path": "parcel-post",
+   "size": "iphone",
+   "hook": "win",
+   "shots": [
+    "parcel-post--iphone--win--0.5s.jpg",
+    "parcel-post--iphone--win--2s.jpg",
+    "parcel-post--iphone--win--5s.jpg"
+   ],
+   "why": [],
+   "nodes": [
+    4069,
+    4069,
+    4069,
+    4069,
+    4069,
+    4074
+   ],
+   "frames": {
+    "n": 106,
+    "avg": 49.68396226415094,
+    "p95": 66.70000000000073,
+    "max": 83.29999999999927
+   },
+   "overflow": 0,
+   "keys": [
+    "cozy.bests.v1",
+    "parcel-post.v1"
+   ],
+   "errors": [],
+   "failed": [],
+   "ok": true
+  }
+ ]
+}
