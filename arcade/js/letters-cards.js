@@ -77,6 +77,11 @@
       t: "Snow on the hill behind the tea shop all morning. Someone had left the red sledge at the bottom, so I pulled it back up to the top, where it belongs. Then, I admit, I rode it down once." },
     { id: "card-winter-skunky", f: "skunky", s: "winter", scene: "winter-skunky", greet: "Winter wishes",
       t: "Snowed in at the bakery, so I baked: gingerbread, oat biscuits and a whole tray of jam stars, and the lane smells of it. The Cookie Tin has a hat of snow and won't start until noon. Got to go, the oven's pinging." },
+    // Typhoon (2027-01-01): a quiet summer sunset and a snowy winter, over the floating castles
+    { id: "card-summer-typhoon", f: "typhoon", s: "summer", scene: "summer-typhoon", greet: "Happy summer",
+      t: "The sun goes down late now, and slowly, and every castle turns the colour of apricots for a while. I sat out on the west wall until it finished. The clouds below kept the warmth a little longer than the sky did. Sky tonight: clear, with a soft wind." },
+    { id: "card-winter-typhoon", f: "typhoon", s: "winter", scene: "winter-typhoon", greet: "Happy winter",
+      t: "Snow on all the castles since yesterday, soft and very quiet. Every tower has a small white hat, and the clouds below look like a folded blanket. I kept my wings tucked in and watched it fall. Sky tonight: snow clearing by midnight, then stars." },
   ];
 
   // ---------- the postcards ----------

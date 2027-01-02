@@ -132,6 +132,13 @@
       me: { x: 96, feet: 414, h: 128 }, t: "Stacked the stones on the beach this morning and they stayed up, even the wobbly top one. The sea was flat as a plate. Balanced on my nose today: a pebble." },
     { id: "post-toy-box", f: "daisy", g: ["toy-box"], src: "game:toy-box", title: "Tiki Getaway", where: "at the tiki getaway",
       me: { x: 96, feet: 414, h: 128 }, t: "Slid the blocks around the tiki box until the little mask got out. Took me three goes, and the third one was very quick. The moles say hello." },
+    // Typhoon (2027-01-01): waves, clouds and a harbour, from the rally's courses
+    { id: "post-glass-tunnel", f: "typhoon", g: ["racer"], src: "racer:sea", title: "The Glass Tunnel", where: "in the glass tunnel under the waves",
+      me: { x: 96, feet: 414, h: 128 }, t: "Rode through the glass tunnel under the sea today, where the whales go by overhead, slow and blue. It felt a lot like flying, only wetter. The light through the water makes the whole road ripple. Sky tonight: clear, somewhere above the waves." },
+    { id: "post-pea-pod", f: "typhoon", g: ["racer"], src: "racer:beanstalk", title: "The Pea-Pod Tunnel", where: "at the foot of the beanstalk",
+      me: { x: 96, feet: 414, h: 128 }, t: "Came to the pea-pod tunnel, with the beanstalk climbing out of sight behind it. I followed it with my eyes all the way into the clouds, and then I wanted to follow it with my wings. Sky tonight: low cloud, and the top of the stalk somewhere inside it." },
+    { id: "post-harbour-bridge", f: "typhoon", g: ["racer"], src: "racer:harbour", title: "The Harbour Bridge", where: "on the harbour boardwalk",
+      me: { x: 584, feet: 414, h: 128 }, t: "The harbour bridge at dusk, with the sailboat bobbing and the bunting out. The waves come in the same slow way the clouds do, only a little saltier. I stayed for the whole tide. Sky tonight: clear, with a gentle swell." },
   ];
   // RETIRED 2026-12-30 (Jaime: the pictures came out too plain). They are never sent again, but stay in the list so a
   // postcard already in someone's letter box still opens. Not in LC.posts, so nothing picks them.
