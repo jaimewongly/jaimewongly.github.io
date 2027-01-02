@@ -122,7 +122,7 @@ def ids_dups(ids):
 # ---------------------------------------------------------------- the collections
 PLANT_GAMES = ["garden-strands", "hanagrams", "vine-weaver", "sliding-vines", "word-square"]
 REWARD_MODULES = ["house/js/plant-reward.js", "house/js/find-card.js", "trench-lights/js/collect.js", "trench-lights/js/creatures.js",
-                  "strata/js/creatures.js", "arcade/js/museum-data.js"]
+                  "strata/js/creatures.js", "arcade/js/museum-data.js", "clover-journal/js/rare.js"]
 # each giver: the collection(s) and the scripts its own index.html must load (and its sw.js SHELL keep)
 GIVERS = {
     **{g: (["plants"], ["../house/js/plant-reward.js", "../house/js/find-card.js"]) for g in PLANT_GAMES},
@@ -130,15 +130,17 @@ GIVERS = {
     "double-bubble": (["twobytwo"], ["../house/js/find-card.js", "js/stickers.js", "js/game.js"]),
     "trench-lights": (["deep"], ["js/creatures.js", "js/collect.js"]),
     "strata": (["strata"], ["js/creatures.js", "js/bones.js"]),
+    "clover-journal": (["clovers"], ["js/flora.js", "js/rare.js", "js/game.js"]),
 }
 # every save the museum reads (arcade/js/museum-data.js)
-COLLECTION_KEYS = ["plants.found", "beetlematch.v1", "fins-frosting-v1", "trench-lights.found", "strata.found", "hoodoodigs.v1"]
+COLLECTION_KEYS = ["plants.found", "beetlematch.v1", "fins-frosting-v1", "trench-lights.found", "strata.found", "hoodoodigs.v1", "cloverjournal.v1"]
 # what arcade/museum.html must load to read and draw each collection
 MUSEUM_READS = {
     "plants": ["../house/js/plant-reward.js", "js/museum-plants.js", "js/museum-conservatory.js"],
     "beetles": ["js/museum-bugzoo.js"],
     "twobytwo": ["../double-bubble/js/stickers.js", "js/museum-fish.js"],
     "deep": ["../trench-lights/js/creatures.js", "js/museum-aqua.js"],
+    "clovers": ["../clover-journal/js/flora.js", "../clover-journal/js/rare.js", "js/museum-clovers.js"],
     "strata": ["../strata/js/creatures.js", "../strata/js/bones.js", "../strata/js/bones-dinos.js", "../strata/js/dino-art.js", "../strata/js/dino-finds.js"],
 }
 
@@ -313,7 +315,24 @@ def strata():
     return fails, warns, [], info
 
 
-COLLECTIONS = {"plants": plants, "beetles": beetles, "twobytwo": twobytwo, "deep": deep, "strata": strata}
+def clovers():
+    """Clover Journal's rare set: the game and the museum's Clover Cabinet share one list (clover-journal/js/rare.js),
+    so every id the game can give is one the cabinet frames; check the list itself and that the cabinet draws from it."""
+    fails, warns = [], []
+    rs = src("clover-journal/js/rare.js")
+    ids = re.findall(r'\{ id: "([\w-]+)", name:', rs)
+    if len(ids) != 20: fails.append(f"rare.js lists {len(ids)} rare clovers, not 20")
+    d = ids_dups(ids)
+    if d: fails.append(f"duplicate rare ids: {', '.join(d)}")
+    if "seven" not in ids: fails.append("the seven-leaf is missing")
+    mc = src("arcade/js/museum-clovers.js")
+    if "CLOVER_RARE.LIST" not in mc or "CLOVER_RARE.specimen" not in mc: fails.append("museum-clovers.js doesn't draw from CLOVER_RARE")
+    g = src("clover-journal/js/game.js")
+    if "S.rare[k.rare]" not in g: fails.append("game.js doesn't save rare finds into S.rare")
+    return fails, warns, [], {"give": len(ids), "museum": len(ids)}
+
+
+COLLECTIONS = {"clovers": clovers, "plants": plants, "beetles": beetles, "twobytwo": twobytwo, "deep": deep, "strata": strata}
 
 
 def wiring():

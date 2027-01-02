@@ -41,6 +41,7 @@ window.ARCADE_HIDDEN = ["lets-go-fishing", "moss-and-pip", "snack-snake", "cooki
 // The board pops up when a game was added since this device last saw it. Games from before the board all read
 // 2026-12-21; a new game gets the day it launches. A game without a date is never on the board.
 window.ARCADE_ADDED = {
+  "clover-journal": "2027-01-02",   // CLOVER JOURNAL
   "weigh-in": "2026-12-31",   // WEIGH-IN
   "icing-on-top": "2026-12-31",   // ICING ON TOP
   "pyrotechnics": "2027-01-01",   // PYROTECHNICS
@@ -184,6 +185,7 @@ window.ARCADE_KIND = {
   "pyrotechnics": "Fireworks chain puzzle",   // PYROTECHNICS
   "weigh-in": "Weighing logic",   // WEIGH-IN
   "icing-on-top": "Stencil layering",   // ICING ON TOP
+  "clover-journal": "Sweep and seek",   // CLOVER JOURNAL
   "raindrop-run": "Water routing",   // RAINDROP RUN
   "trench-lights": "Bubble shooter",   // TRENCH LIGHTS
   "juice-junction": "Tube routing",   // JUICE JUNCTION
@@ -222,6 +224,7 @@ window.ARCADE_PLACE = {
   "seating-plan": "cottage",   // SEATING PLAN: a dinner party in the cottage dining room (friends round the table at home; the Bakery is for shops and baking)
   "icing-on-top": "bakery",   // ICING ON TOP: a boutique bakery counter, sugar stencils on cakes
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
+  "clover-journal": "windmill",   // CLOVER JOURNAL: the clover meadow by the windmill, with the beetles
   "trench-lights": "harbour",   // TRENCH LIGHTS: the deep sea trench past the harbour, where the lantern lights glow
   "weigh-in": "fair",   // BEST IN SHOW: the beetle show and the giant gourd weigh-in are fairground contests
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
@@ -308,6 +311,7 @@ window.ARCADE_ORDER = [
   "vine-weaver",   // VINE WEAVER: the garden trellis, just before Rain Garden
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
   "beetle-match",
+  "clover-journal",   // CLOVER JOURNAL: beside Beetle Match (its beetles wander the clover)
   "strata",   // STRATA: the fossil game (its warm wall sits clear of Pixel Pals' paper)
   "marble-run",   // MARBLE MACHINE
   "slitherlink",
@@ -898,6 +902,12 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("bentobox.v1"), n = d && d.done && typeof d.done === "object" ? s.vals(d.done).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;
       return { stats: [n && `${n} lunch${n === 1 ? "" : "es"} packed`], cont: !!(d && d.game && Array.isArray(d.game.pieces)) }; } },
   // Beetle Match (launched 2026-12-23). Cover buddy: Mabel with a magnifying glass. Saves in beetlematch.v1: found = beetle ids, game = the patch in progress.
+  // CLOVER JOURNAL (2027-01-02): sweep the clover blossoms aside, tap the four-leafs, press them into a botanist's
+  // journal; a rare set of 20 (museum Conservatory, the Clover Cabinet). Save cloverjournal.v1: count (ordinary
+  // four-leafs), rare { id: { d, spot } }, patches, cur (a patch in play: found indices).
+  { id: "clover-journal", name: "Clover Journal", url: "/clover-journal/", img: "img/clover-journal.jpg", saves: ["cloverjournal."], blurb: "Sweep the clover blossoms aside, find the four-leaf clovers and press every one into your journal. Twenty rare specimens hide in the meadow.", color: "#d2e1bc", tags: ["puzzle"],
+    read: (s) => { const d = s.json("cloverjournal.v1") || {}, n = Number(d.count) || 0, r = d.rare && typeof d.rare === "object" ? Object.keys(d.rare).length : 0;
+      return { stats: [n && `🍀 ${n} lucky find${n === 1 ? "" : "s"}`, r && `${r} of 20 rare`], cont: !!(d.cur && Array.isArray(d.cur.found) && d.cur.found.length) }; } },
   { id: "beetle-match", name: "Beetle Match", url: "/beetle-match/", img: "img/beetle-match.jpg", saves: ["beetlematch."], blurb: "Peek under the leaves and rocks to find matching beetles, on your own or with a friend.", color: "#c5e0b8", tags: ["puzzle", "cozy"],
     read: (s) => { const d = s.json("beetlematch.v1"), n = d && Array.isArray(d.found) ? d.found.length : 0;
       return { stats: [n && `${n} beetle${n === 1 ? "" : "s"} found`], cont: !!(d && d.game && Array.isArray(d.game.cards)) }; } },

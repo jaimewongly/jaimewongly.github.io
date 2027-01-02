@@ -1,4 +1,5 @@
 {
+  "clover-journal": [{"name": "mid", "query": "?nohelp=1&seed=42", "js": "__x.ready.then(() => (__x.sweepSome(.55, 3), __x.findOne(), 1))", "shots": [0.8]}, {"name": "win", "query": "?nohelp=1&seed=43", "js": "__x.ready.then(() => (__x.sweepSome(.3, 3), __x.demoWin(), 1))", "shots": [1, 2.5, 5]}],
   "_readme": "Ways to force a win, big show or high-score party, keyed by the game's URL path. query: added to the address. js: run once the page has settled. shots: seconds after the trigger. A game with no entry here goes on the report's to-do list.",
   "spider-solitaire": [{"name": "win", "query": "?winmock=1", "shots": [0.5, 2, 5]}],
   "tile-garden": [{"name": "win", "js": "__tg.win()", "shots": [0.5, 2, 5]}],

@@ -222,6 +222,7 @@ const CTHEME = {
   "weigh-in": { w: "#d1e9c3", i: "#b6e29d", m: lay("beetle", "flower") },   // card #c7e0b8
   "juice-junction": { w: "#e8edbf", i: "#e0e896", m: lay("juice", "orange") },   // card #e3e8ba
   "pyrotechnics": { w: "#d1d2eb", i: "#acb0e2", m: lay("burst", "spark") },   // card #c1c4e1
+  "clover-journal": { w: "#d9e7c6", i: "#c5dea1", m: lay("clover", "blossom") },   // card #d2e1bc
   "icing-on-top": { w: "#e8d4c4", i: "#e0bb9e", m: lay("swirl", "spark") },   // card #e2ccbb
 };
 // THEME-TABLE-END
@@ -626,6 +627,7 @@ if (C === "hive-five") {
 //   just-a-splash  boards/just-a-splash.png: from just-a-splash/tools/cover-board.html (a Medium tea order part way, a big pour from one jug into another, Capy at the counter), 330 high at x 292
 //   seating-plan   boards/seating-plan.png: from seating-plan/tools/cover-board.html (a Medium long-table dinner part way, four cards seated, two waiting on the sideboard), 330 high at x 292
 //   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Best in Show summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
+//   clover-journal boards/clover-journal.png: a Medium-looking patch (seed 42) part swept, one four-leaf pressed No. 1, the beetles out (render_covers.py GAME_BOARDS), 330 high at x 292
 //   icing-on-top   boards/icing-on-top.png: from arcade/tools/covers/icing-on-top-board.html (Pudding & Co., the walnut-and-ivory patisserie, a finished Grand Berry & Vanilla Cream cake on its stand as the win shows it), 318 high at x 292
 const NEWER = { "marble-run": [372, 290, 25], "pyrotechnics": [340, 300, 20], "juice-junction": [232, 232, 30], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "turtle-tilt": [318, 287, 40, "shaped"],
@@ -643,6 +645,7 @@ const NEWER = { "marble-run": [372, 290, 25], "pyrotechnics": [340, 300, 20], "j
   "seating-plan": [330, 292, 26],
   "weigh-in": [330, 292, 26],
   "icing-on-top": [318, 292, 30],
+  "clover-journal": [330, 292, 26],
   "parcel-post": [318, 292, 30] };
 const INK = O, LEAD = "#1f1a22";
 // a little four-colour pane of stained glass, held up in the friend's right paw (closet units)
@@ -850,6 +853,16 @@ if (NEWER[C]) {
       const hat = window.HEADS && HEADS[Q.get("hat") || "chef-ribbon"];
       if (hat) s = s.replace(/<\/svg>\s*$/, `<g transform="translate(0 ${+(Q.get("hy") || -8)})">${hat.split("@n1@").join("#f6c3cd")}</g></svg>`);
       castArt(s);
+    } else if (C === "clover-journal") {
+      // Clover Journal (2027-01-02): Lenteja the botanist, in her own look (drawn by the closet itself, visit.js), holding the
+      // magnifying glass (brass rim, clear lens) in her right paw, and her four-leaf moved to the inner side of her right ear
+      // (left and up about 1.5x its width, Jaime's note on the mock)
+      localStorage.removeItem("cozy.wardrobe"); localStorage.removeItem("cozy.favourites");
+      await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
+      const lf = (a) => `<path transform="rotate(${a})" d="M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z" fill="#6fa845" stroke="${INK}" stroke-width="1.6" stroke-linejoin="round"/><path transform="rotate(${a})" d="M8.6 -5.2 Q5 0 8.6 5.2" fill="none" stroke="#e4f0c4" stroke-width="1.6" stroke-linecap="round"/>`;
+      const ear = `<g transform="translate(128 46) rotate(-20) scale(1.15)"><path d="M0 0 Q4 8 2 14" stroke="${INK}" stroke-width="3.2" fill="none" stroke-linecap="round"/><path d="M0 0 Q4 8 2 14" stroke="#5e8f36" stroke-width="1.5" fill="none" stroke-linecap="round"/>${lf(45)}${lf(135)}${lf(225)}${lf(315)}<circle r="1.6" fill="${INK}"/></g>`;
+      const glass = `<g transform="translate(166 204) rotate(30) scale(1.2)"><rect x="-3.8" y="-6" width="7.6" height="24" rx="3.8" fill="#8a5f40" stroke="${INK}" stroke-width="2.4"/><rect x="-4.6" y="-11" width="9.2" height="6" rx="1.4" fill="#c99a3a" stroke="${INK}" stroke-width="2.2"/><circle cx="0" cy="-23" r="13" fill="#e8f0ea" stroke="#c99a3a" stroke-width="5"/><circle cx="0" cy="-23" r="15.5" fill="none" stroke="${INK}" stroke-width="2"/><circle cx="0" cy="-23" r="10.5" fill="none" stroke="${INK}" stroke-width="1.4"/></g>`;
+      castArt(COZY_VISIT.drawFriend("lenteja", { viewBox: "0 -40 200 290" }).replace(/<\/svg>\s*$/, ear + glass + "</svg>"));
     } else if (C === "icing-on-top") {
       // Pudding (closet id snowball), the patissier of Pudding & Co. (Jaime, 2026-12-31: the cover friend), standing proud
       // beside his cake, all in closet pieces drawn by the closet itself (visit.js): the Patissier apron over a honey-gold tee

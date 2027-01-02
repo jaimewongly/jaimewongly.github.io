@@ -29,6 +29,7 @@ ARCADE = {
     "snowpig": "balloon-heights",   # Snowball, the white pig (2026-12-24): Lofty's host. Never "snowball": that id is the polar bear's
     "blueberry": "trail-ride",   # Blueberry, the horse (2026-12-27): Trail Ride's pony, standing up
     "rosie": "teacup-cryptics",
+    "lenteja": "clover-journal",   # Lenteja, the botanist (2027-01-02): Clover Journal is her home game now
 }
 arcade_js = "{" + ", ".join(f'"{k}": "{v}"' for k, v in ARCADE.items()) + "}"
 

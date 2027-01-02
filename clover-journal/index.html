@@ -1,0 +1,105 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <meta name="theme-color" content="#dfe6c8">
+  <title>Clover Journal</title>
+  <meta name="description" content="Clover Journal: sweep the clover blossoms aside, find the lucky four-leaf clovers, and press every one into a botanist's journal, with twenty rare specimens to discover.">
+  <meta property="og:type" content="website">
+  <meta property="og:title" content="Clover Journal">
+  <meta property="og:description" content="Sweep the blossoms, find the four-leaf clovers, press them into your journal. Twenty rare specimens hide in the meadow.">
+  <meta property="og:url" content="https://jaimewongly.github.io/clover-journal/">
+  <meta property="og:image" content="https://jaimewongly.github.io/clover-journal/og-image.jpg?v=1">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta name="twitter:card" content="summary_large_image">
+  <meta name="twitter:title" content="Clover Journal">
+  <meta name="twitter:description" content="Sweep the blossoms, find the four-leaf clovers, press them into your journal. Twenty rare specimens hide in the meadow.">
+  <meta name="twitter:image" content="https://jaimewongly.github.io/clover-journal/og-image.jpg?v=1">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&family=Playfair+Display:ital,wght@0,600;0,700;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
+  <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
+  <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
+  <link rel="stylesheet" href="css/style.css?v=1">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='-20 -20 40 40'%3E%3Crect x='-18' y='-18' width='36' height='36' rx='9' fill='%23f8f0dc' stroke='%237a4e32' stroke-width='2.5'/%3E%3Cg fill='%237fa650' stroke='%237a4e32' stroke-width='1.6' stroke-linejoin='round'%3E%3Cpath transform='rotate(45)' d='M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z'/%3E%3Cpath transform='rotate(135)' d='M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z'/%3E%3Cpath transform='rotate(225)' d='M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z'/%3E%3Cpath transform='rotate(315)' d='M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z'/%3E%3C/g%3E%3C/svg%3E">
+</head>
+<body>
+  <svg id="backdrop" aria-hidden="true"></svg>
+  <div id="app">
+    <header class="top">
+      <div class="hf">
+        <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="helpBtn" aria-label="How to play" title="How to play">?</button></div>
+        <h1 class="hf-plate"><span class="hf-name">Clover Journal</span><span class="hf-tag">sweep the blossoms, find the lucky ones</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+        <div class="hf-side hf-r"><button class="hf-btn sound-btn" id="soundBtn" aria-pressed="true" aria-label="Sound on">
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path class="spk" d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z"/><path class="waves" d="M15.5 9a4 4 0 0 1 0 6M18 6.5a7.5 7.5 0 0 1 0 11"/><path class="mute" d="M16 9.5l5 5M21 9.5l-5 5"/></svg>
+        </button></div>
+      </div>
+      <div class="pickers">
+        <button class="btn primary hs-new" id="newBtn" aria-label="New patch"><i data-hi="plus"></i><span class="hs-new-t">New</span></button>
+        <div class="seg" id="diffSeg" role="radiogroup" aria-label="Difficulty">
+          <button role="radio" data-d="easy">Easy</button><button role="radio" data-d="medium">Medium</button><button role="radio" data-d="hard">Hard</button>
+        </div>
+      </div>
+      <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="prog"></span></div><span class="hs-chip" id="jcount"></span></div>
+    </header>
+    <main id="board-wrap"><canvas id="field" aria-label="A patch of clover under its blossoms"></canvas><div id="note" class="note" hidden></div></main>
+    <p class="tip" id="tip" hidden>Swipe to sweep the blossoms. Tap a four-leaf.</p>
+    <nav class="tools">
+      <button class="btn" id="hintBtn"><i data-hi="hint"></i> Hint</button>
+      <button class="btn" id="journalBtn">Journal</button>
+    </nav>
+  </div>
+
+  <div class="win" id="win" hidden>
+    <div class="win-card" role="dialog" aria-labelledby="winTitle">
+      <canvas class="win-pic" id="winPic" width="160" height="110" aria-hidden="true"></canvas>
+      <h2 id="winTitle">Patch pressed</h2>
+      <p class="win-line" id="winLine"></p>
+      <p class="win-rare" id="winRare" hidden></p>
+      <div class="win-btns"><button class="btn" id="admireBtn">Admire it</button><button class="btn" id="winJournal">Journal</button><button class="btn primary" id="winNext">New patch</button></div>
+    </div>
+  </div>
+  <button class="btn primary back-card" id="backCard" hidden>Back to the card</button>
+  <div class="skip-chip" id="skipChip" hidden>Tap to skip</div>
+
+  <dialog id="help" class="sheet" aria-labelledby="helpTitle">
+    <h2 id="helpTitle" tabindex="-1">How to play</h2>
+    <canvas class="how-pic" id="howPic" width="300" height="120" aria-hidden="true"></canvas>
+    <ul>
+      <li><b>Swipe</b> across the patch to sweep the fallen blossoms, daisies and buttercups aside.</li>
+      <li><b>Tap a clover with four leaves</b> to press it into your journal. Look closely: a neighbour's leaf peeking in, a nibbled leaf or a folded one can make a three-leaf look lucky. A wrong tap just gets a small note.</li>
+      <li>Every lucky clover is fair: all four of its leaves show once the blossoms are swept away.</li>
+      <li>The beetles only wander. <b>Hint</b> sends the nearest beetle to rest on a lucky clover.</li>
+      <li>Find them all and the patch is pressed. Very rarely a patch holds a <b>rare specimen</b>: there are twenty, each with its own plate in the journal and a frame in the museum's Clover Cabinet.</li>
+    </ul>
+    <p class="small">No timer and no score. Take as long as you like.</p>
+    <form method="dialog"><button class="btn primary">Let's look</button></form>
+  </dialog>
+
+  <dialog id="journal" class="journal" aria-labelledby="jTitle">
+    <h2 class="vh" id="jTitle" tabindex="-1">The journal</h2>
+    <div class="jbook" id="jbook">
+      <div class="jtabs"><button class="jtab" id="tabFinds" data-go="finds">Lucky finds</button><button class="jtab" id="tabRare" data-go="rare">Rare set</button></div>
+      <div class="jstage" id="jstage"></div>
+    </div>
+    <div class="jnav">
+      <button class="btn jarrow" id="jPrev" aria-label="Previous page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg></button>
+      <span class="jpn" id="jPageN"></span>
+      <button class="btn jarrow" id="jNext" aria-label="Next page"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5l7 7-7 7"/></svg></button>
+    </div>
+    <div class="jfoot"><a class="jmuseum" href="../arcade/museum.html?cabinet=1#conservatory">The Clover Cabinet</a><button class="btn primary" id="jClose">Close</button></div>
+  </dialog>
+
+  <script src="../house/js/house-kit.js?v=20261231fixb"></script>
+  <script src="../house/js/house-icons.js?v=20261230consd"></script>
+  <script src="js/flora.js?v=1"></script>
+  <script src="js/rare.js?v=1"></script>
+  <script src="js/sound.js?v=1"></script>
+  <script src="js/journal.js?v=1"></script>
+  <script src="js/game.js?v=1"></script>
+<script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
+</body>
+</html>

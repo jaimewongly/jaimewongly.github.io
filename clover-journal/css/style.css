@@ -1,0 +1,106 @@
+/* Clover Journal: a botanist's field journal. Sage paper, a cream specimen plate, the house brown line #7a4e32,
+   a serif (Playfair Display) for the journal's own writing, Fredoka for the buttons. */
+:root {
+  --ink: #7a4e32; --ink2: #5c3b26; --paper: #f8f0dc; --bg: #dfe6c8; --accent: #4f7a3a; --accent2: #3e6430; --gold: #c49a48; --chip: #fbf5e6;
+  --serif: "Playfair Display", Georgia, "Times New Roman", serif;
+}
+* { box-sizing: border-box; }
+html { overflow-x: hidden; }
+html, body { margin: 0; height: 100%; background: var(--bg); color: var(--ink); font-family: Fredoka, system-ui, sans-serif; }
+body { overflow: hidden; overflow-x: clip; }
+#backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#backdrop .sway { transform-box: fill-box; transform-origin: 0% 50%; animation: cj-sway 7s ease-in-out infinite alternate; }
+#backdrop .sway.b { animation-duration: 9s; animation-delay: -3s; }
+#backdrop .sway.c { animation-duration: 11s; animation-delay: -6s; }
+#backdrop .drift { animation: cj-drift 26s linear infinite alternate; }
+@keyframes cj-sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.4deg); } }
+@keyframes cj-drift { from { transform: translate(0, 0); } to { transform: translate(18px, 6px); } }
+
+#app { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px); }
+.top { display: flex; flex-direction: column; gap: 7px; }
+.hf { --hf-title: #4f6b2e; --hf-shadow: #dfe6c8; --hf-tag: #8a6a4a; }
+.hf .hf-name { font-family: var(--serif); font-style: italic; font-weight: 700; letter-spacing: 0; }
+.hf .hf-orn { left: -16px; top: -16px; width: 34px; height: 34px; animation: cj-orn 6s ease-in-out infinite alternate; }
+.hf-plate { overflow: visible; }
+@keyframes cj-orn { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+.hf .sound-btn svg { fill: none; stroke: var(--ink); stroke-width: 2; stroke-linecap: round; stroke-linejoin: round; }
+.hf .sound-btn .spk { fill: #fffaf3; }
+.hf .sound-btn .mute { display: none; stroke: #c4574b; }
+.hf .sound-btn.off .waves { display: none; } .hf .sound-btn.off .mute { display: inline; }
+.pickers { display: flex; gap: 8px; width: 100%; }
+.btn { font: 600 15px Fredoka, sans-serif; color: var(--ink); background: var(--chip); border: 2.5px solid var(--ink); border-radius: 999px;
+  padding: 8px 14px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; min-height: 44px; display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.btn:disabled { opacity: .45; }
+.btn.primary { background: var(--accent); color: #fbf5e6; }
+.btn i[data-hi] { display: inline-flex; width: 18px; height: 18px; }
+.btn i[data-hi] svg { width: 100%; height: 100%; }
+.seg { flex: 1; display: flex; background: var(--chip); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ink); overflow: hidden; }
+.seg button { flex: 1; font: 600 14px Fredoka, sans-serif; color: var(--ink); background: none; border: 0; padding: 7px 2px; cursor: pointer; min-height: 39px; }
+.seg button[aria-checked="true"] { background: #e7d9a8; }
+.seg button + button { border-left: 1.5px solid #d9c49a; }
+.hs-strip { --hs-ink: #4f6b2e; --hs-paper: #fbf5e6; --hs-line: #d9c49a; }
+#board-wrap { position: relative; flex: 1; min-height: 0; margin: 8px 0 6px; touch-action: none; }
+#field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.note { position: absolute; transform: translate(-50%, -120%); font-family: var(--serif); font-style: italic; font-size: 14px;
+  color: var(--ink2); background: rgba(251, 245, 230, .95); border: 1.5px solid #7a4e32; border-radius: 8px; padding: 3px 10px; box-shadow: 0 2px 0 rgba(122, 78, 50, .25); white-space: nowrap;
+  pointer-events: none; transition: opacity .5s; z-index: 2; }
+.tip { margin: 0 0 6px; text-align: center; font-family: var(--serif); font-style: italic; font-size: 13.5px; color: #6b5a40; }
+.tools { display: flex; gap: 8px; justify-content: center; }
+.tools .btn { flex: 1; max-width: 170px; }
+#journalBtn.bump { animation: cj-bump .5s ease-out; }
+@keyframes cj-bump { 40% { transform: scale(1.08); } }
+
+/* the win card, over the middle of the board */
+.win { position: fixed; inset: 0; z-index: 5; display: flex; align-items: center; justify-content: center; padding: 20px; background: rgba(60, 70, 40, .35); }
+.win[hidden] { display: none; }
+.win-card { background: var(--paper); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); padding: 14px 16px 16px;
+  text-align: center; max-width: 360px; width: 100%; animation: cj-rise .5s ease-out; }
+.win-pic { width: 160px; height: 110px; display: block; margin: 0 auto 2px; }
+.win-card h2 { margin: 0; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 25px; color: #4f6b2e; }
+.win-line { margin: 4px 0 6px; font-size: 14.5px; color: #8a6a4a; }
+.win-rare { margin: 0 0 8px; font-family: var(--serif); font-style: italic; font-size: 14.5px; color: #8a5a20; }
+.win-btns { display: flex; gap: 6px; justify-content: center; flex-wrap: wrap; margin-top: 8px; }
+.win-btns .btn { padding: 8px 12px; }
+@keyframes cj-rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+.back-card { position: fixed; z-index: 4; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 70px); }
+.back-card[hidden] { display: none; }
+.skip-chip { position: fixed; z-index: 6; left: 50%; transform: translateX(-50%); bottom: calc(env(safe-area-inset-bottom) + 66px); font: 600 13px Fredoka, sans-serif;
+  background: rgba(251, 245, 230, .95); border: 2px solid var(--ink); border-radius: 999px; padding: 4px 14px; color: var(--ink); pointer-events: none; }
+.skip-chip[hidden] { display: none; }
+
+/* sheets (how to play) */
+.sheet { border: 2.5px solid var(--ink); border-radius: 18px; background: var(--paper); color: var(--ink); max-width: min(440px, calc(100vw - 24px));
+  max-height: calc(100vh - 40px); overflow-y: auto; padding: 16px 18px 18px; box-shadow: 0 4px 0 var(--ink); }
+.sheet::backdrop { background: rgba(60, 70, 40, .5); }
+.sheet h2 { margin: 0 0 8px; text-align: center; font-family: var(--serif); font-style: italic; font-weight: 700; font-size: 24px; color: #4f6b2e; outline: none; }
+.sheet ul { padding-left: 18px; margin: 8px 0; } .sheet li { margin: 6px 0; font-size: 15px; line-height: 1.35; }
+.sheet .small { font-size: 13.5px; color: #8a6a4a; text-align: center; }
+.sheet form { text-align: center; margin-top: 8px; }
+.how-pic { display: block; width: 300px; max-width: 100%; height: auto; aspect-ratio: 300 / 120; margin: 0 auto; border: 1.5px solid #d9c49a; border-radius: 8px; }
+
+/* the journal: a cloth-bound book; its pages slide */
+.journal { border: 0; padding: 0; background: transparent; width: min(560px, 100vw); max-width: 100vw; height: 100%; max-height: 100%; margin: 0 auto; overflow: hidden; }
+.journal::backdrop { background: #3a4e30; }
+.journal[open] { display: flex; flex-direction: column; }
+.vh { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); margin: 0; outline: none; }
+.jbook { position: relative; flex: 1; min-height: 0; margin: calc(env(safe-area-inset-top) + 12px) 12px 6px; background: #3f5c33; border: 2.5px solid var(--ink); border-radius: 14px; padding: 6px 26px 6px 6px; }
+.jstage { position: relative; width: 100%; height: 100%; overflow: hidden; border: 2px solid var(--ink); border-radius: 8px; background: #fbf4e2; box-shadow: inset 12px 0 0 -6px #e6d6b2; touch-action: pan-y; }
+.jpage { position: absolute; inset: 0; width: 100%; height: 100%; display: block; }
+.jtabs { position: absolute; right: -2px; top: 60px; display: flex; flex-direction: column; gap: 10px; z-index: 2; }
+.jtab { writing-mode: vertical-rl; font: 600 12px Fredoka, sans-serif; color: var(--ink2); background: #c9b27a; border: 2px solid var(--ink); border-left: 0; border-radius: 0 8px 8px 0;
+  padding: 10px 4px; cursor: pointer; min-width: 28px; }
+.jtab.on { background: #fbf4e2; }
+.jnav { display: flex; align-items: center; justify-content: center; gap: 14px; }
+.jarrow { width: 48px; padding: 0; }
+.jarrow svg { width: 22px; height: 22px; fill: none; stroke: var(--ink); stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+.jpn { font-family: var(--serif); font-style: italic; font-size: 14px; color: #f4ecd4; min-width: 110px; text-align: center; }
+.jfoot { display: flex; align-items: center; justify-content: center; gap: 12px; padding: 8px 12px calc(env(safe-area-inset-bottom) + 12px); }
+.jmuseum { font-family: var(--serif); font-style: italic; font-size: 14.5px; color: #f4ecd4; text-decoration: underline; text-underline-offset: 3px; padding: 10px 4px; }
+.jfoot .btn { min-width: 130px; }
+
+@media (min-width: 700px) and (min-height: 700px) { #app { max-width: 760px; } .journal { width: min(680px, 100vw); } }
+@media (prefers-reduced-motion: reduce) {
+  #backdrop .sway, #backdrop .drift, .hf .hf-orn, .win-card, #journalBtn.bump { animation: none; }
+}

@@ -154,7 +154,7 @@
     // Mochi outfit or favourite from before is simply not read any more (see readFavs and chosen)
     // Lenteja, the grey Persian cat (Jaime, 2026-12-24), in the place Mochi left. Her home was Spot of Tea, retired 2027-01-01 (she now has no home game; 2026-12-25; Snowball took Bonk-a-Clown's booth). The house body
     // with her own fluffy head, so every shared piece fits her as it fits the rest. Her party hat and ball stay in her game.
-    { id: "lenteja", name: "Lenteja", game: "Rosie's tea shop", pieces: [] },
+    { id: "lenteja", name: "Lenteja", game: "Clover Journal", pieces: [] },
     { id: "pip", name: "Pip", game: "Big Top Meadow", pieces: [
       { id: "ball", label: "Ball", crop: "62 -8 76 64", options: [
         { id: "coral", label: "Coral", c: { ball: "#ff8070", band: "#fff4dc" } }, { id: "sky", label: "Sky", c: { ball: "#7fb6e8", band: "#fff4dc" } },

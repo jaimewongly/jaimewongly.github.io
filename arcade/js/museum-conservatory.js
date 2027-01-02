@@ -750,7 +750,9 @@
     <path d="M-16,8 V-14 Q0,-20 16,-14 V8 Z" fill="#7fa3a0" ${S(2.2)}/><path d="M-16,-6 Q0,-11 16,-6" fill="none" stroke="#6a8e8b" stroke-width="1.6"/><path d="M-8,-17 Q2,-30 12,-16" fill="none" ${S(3.4)}/><path d="M-8,-17 Q2,-30 12,-16" fill="none" stroke="#94b6b2" stroke-width="1.6"/><rect x="-16" y="6" width="32" height="4" rx="1.5" fill="#6a8e8b" ${S(1.6)}/></g></svg>`;
   function toys(M) {
     const x = 352, y = M.pondTop + M.pondH - 18;
-    return `<button type="button" class="cv-toy cv-can" data-cv="can" aria-label="The watering can" style="left:${pct(x - 26, W)};top:${pct(y - 30, M.H)};width:${pct(52, W)}">${CAN}</button>`;
+    // the Clover Cabinet (2027-01-02): Clover Journal's rare clovers, in an iron-and-brass case at the pond's left end
+    const CC = window.MUSEUM_CLOVERS, cab = CC ? `<button type="button" class="cv-toy cv-cab" data-cabinet="1" aria-label="The Clover Cabinet, ${CC.count().got} of 20 rare clovers" style="left:${pct(6, W)};top:${pct(M.pondTop - 30, M.H)};width:${pct(40, W)}">${CC.ICON}</button>` : "";
+    return cab + `<button type="button" class="cv-toy cv-can" data-cv="can" aria-label="The watering can" style="left:${pct(x - 26, W)};top:${pct(y - 30, M.H)};width:${pct(52, W)}">${CAN}</button>`;
   }
 
   function draw(sc, o) {
@@ -772,7 +774,7 @@
     sc.style.setProperty("--cvh", M.H / W);
     sc.innerHTML = html;
     sc.setAttribute("aria-label", `The Conservatory: a glasshouse garden from the water garden up to the glass dome. ${list.length} plants ${coll ? "on show" : `, ${list.filter((it) => it.found).length} grown`}.`);
-    $("mu-hint").innerHTML = `Tap a plant for its plaque.<span class="bt-links"><span class="cv-try">Try the fountain, the pond, the can and the sun.</span><a class="mu-dig" href="#conservatory/all">The plant book${api.ICON.next}</a></span>`;
+    $("mu-hint").innerHTML = `Tap a plant for its plaque.<span class="bt-links"><span class="cv-try">Try the fountain, the pond, the can and the sun.</span><a class="mu-dig" href="#conservatory/all">The plant book${api.ICON.next}</a>${window.MUSEUM_CLOVERS ? `<a class="mu-dig" href="#conservatory" data-cabinet="1">The Clover Cabinet${api.ICON.next}</a>` : ""}</span>`;
     $("mu-chips").innerHTML = ZONES.map((z, i) => `<button type="button" class="mu-chip${i ? "" : " on"}" data-sec="${i}">${esc(z.name)}</button>`).join("");
     $("mu-chips").setAttribute("aria-label", "The Conservatory's levels, from the pond up");
     const more = $("mu-more"); more.innerHTML = `<i aria-hidden="true"></i>Scroll up for more<i aria-hidden="true"></i>`; more.classList.add("bt-up");
@@ -851,6 +853,7 @@
   function click(e, el) {
     if (!room) return false;
     if (el.closest("#mu-all") || el.closest("#mu-mark") || el.closest("#mu-snd")) return false;
+    if (el.closest("[data-cabinet]") && window.MUSEUM_CLOVERS) { e.preventDefault(); snd("tap"); window.MUSEUM_CLOVERS.open(); return true; }
     const sec = el.closest("[data-sec]"); if (sec) { snd("tap"); jump(+sec.dataset.sec); return true; }
     if (el.closest("#mu-more")) { snd("tap"); jump(1); room.api.tried("conservatory", "climb"); $("mu-more").hidden = true; return true; }
     if (el.closest(".bt-links a")) return false;

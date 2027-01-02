@@ -25,6 +25,9 @@ LANDSCAPE = {"juice-junction": (844, 390)}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Clover Journal (2027-01-02): the specimen plate part swept (seed 42), one four-leaf pressed, the beetles wandering
+    "clover-journal": ("clover-journal/?nohelp=1&seed=42", """(() => { localStorage.removeItem("cloverjournal.v1"); return __x.ready.then(() => { __x.sweepSome(.5, 3); __x.findOne(); document.getElementById("note").hidden = true; return true; }); })()""",
+     """(() => { const r = document.getElementById('field').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
     # Tartlet (2027-01-02, the Parcel Post reskin): a fresh 5x5 tart with all but two fruit slices cut, the patchwork showing
     "parcel-post": ("parcel-post/", """(() => { document.getElementById('help').hidden = true; __pp.solveIt(2); return true; })()""",
      """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
