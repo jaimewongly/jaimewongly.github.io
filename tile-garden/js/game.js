@@ -1,7 +1,9 @@
-// Tile Garden: the game. Art lives in art.js, deals and the free-tile rule in deal.js, sounds in sound.js.
+// Flea Market (Tile Garden until 2027-01-02): the game. The finds live in finds.js, the boxes and the market in
+// market.js, deals and the free-box rule in deal.js, sounds in sound.js. The folder, the save key and the layout ids
+// keep their old names, so nobody loses a game or a best time. The title itself is only written in index.html.
 (() => {
   const $ = id => document.getElementById(id);
-  const D = window.DEAL, A = window.ART, SND = window.SND;
+  const D = window.DEAL, A = window.MARKET, FINDS = window.FINDS, SND = window.SND;
   const NS = "http://www.w3.org/2000/svg";
   const STORE = "tile-garden-v1";
   const MAX_SHUFFLES = 3;
@@ -10,18 +12,18 @@
   const isObj = o => !!o && typeof o === "object" && !Array.isArray(o);
   const saved = (() => { try { const v = JSON.parse(localStorage.getItem(STORE)); return isObj(v) ? v : {}; } catch (e) { return {}; } })();
   const S = Object.assign({
-    set: "garden", look: "ivory", shade: true, sound: true, seenHelp: false,
+    shade: true, sound: true, seenHelp: false,
     layout: "seedling", dealNo: {}, best: {}, cleared: {}, bloomed: 0, base: (Math.random() * 1e9) | 0,
     game: null,
   }, saved);
   // a damaged save never stops the game: anything malformed goes back to its default
   if (!D.ORDER.includes(S.layout)) S.layout = "seedling";
-  if (!A.SETS[S.set]) S.set = "garden";
-  if (!A.LOOKS[S.look]) S.look = "ivory";
+  delete S.set; delete S.look;   // the old tile sets and tile colours: the finds are the only set now
   for (const k of ["dealNo", "best", "cleared"]) if (!isObj(S[k])) S[k] = {};
   const G0 = S.game;
-  if (!isObj(G0) || ["kinds", "alive", "hist"].some(k => !Array.isArray(G0[k])) || (G0.start != null && !Array.isArray(G0.start)) || G0.alive.length !== G0.kinds.length || !D.ORDER.includes(G0.layout)) S.game = null;
-  // endless only (Jaime, 2026-12-27: no daily in games that make their own puzzles): the four gardens are the only
+  const kindOk = k => Number.isInteger(k) && k >= 0;
+  if (!isObj(G0) || ["kinds", "alive", "hist"].some(k => !Array.isArray(G0[k])) || (G0.start != null && !Array.isArray(G0.start)) || G0.alive.length !== G0.kinds.length || !D.ORDER.includes(G0.layout) || !G0.kinds.every(kindOk) || !(G0.start || []).every(kindOk)) S.game = null;
+  // endless only (Jaime, 2026-12-27: no daily in games that make their own puzzles): the four layouts are the only
   // picker and every deal is a fresh random one. An old save lets its Daily and mode go quietly: a half-played Endless
   // garden carries on as that layout's deal, a Daily one is dropped; best times, ticks and the bloomed count stay.
   if ("mode" in S || "daily" in S || "endless" in S) {
@@ -38,32 +40,35 @@
   }
   if (!Number.isFinite(S.bloomed) || S.bloomed < 0) S.bloomed = 0;
   if (!Number.isFinite(S.base)) S.base = (Math.random() * 1e9) | 0;
+  // a half-played game from before the finds (it had 60 kinds of garden tile): each old kind becomes a find, by its
+  // rank in this deal, in the boxes, the deal as first dealt and any shuffles that Undo can go back to
+  if (S.game) {
+    const g = S.game, lists = [g.start, g.kinds, ...g.hist.map(h => h && h.kinds)].filter(Array.isArray);
+    const used = [...new Set(lists.flat())].sort((a, b) => a - b);
+    if (used[used.length - 1] >= FINDS.length) {
+      const map = new Map(used.map((k, i) => [k, i % FINDS.length])), move = l => l.map(k => map.get(k));
+      if (g.start) g.start = move(g.start);
+      g.kinds = move(g.kinds);
+      for (const h of g.hist) if (h && Array.isArray(h.kinds)) h.kinds = move(h.kinds);
+    }
+  }
   const save = () => { try { localStorage.setItem(STORE, JSON.stringify(S)); } catch (e) { /* private mode */ } };
   SND.set(S.sound);
 
-  // ---------- the current garden ----------
+  // ---------- the current game ----------
   let G = null;      // { key, mode, layout, seed, start, kinds, alive, hist, elapsed, shuffles, won }
   let pos = [], nb = null, sel = -1, hintPair = null, streak = 0, busy = false;
   // the house clock (house-clock.js, consistency pass 2026-12-30): it pauses by itself while a sheet is open or the
-  // tab is away, and the arcade's "Show the clock" switch can hide it; G.elapsed (seconds) is still saved with the garden
+  // tab is away, and the arcade's "Show the clock" switch can hide it; G.elapsed (seconds) is still saved with the game
   const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (G && !G.won) G.elapsed = s; } });
 
   const hash = (...xs) => { let h = 2166136261; for (const c of xs.join("|")) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
-  // deals draw from 60 kinds but use at most 36, so a smaller set (Garden Pips) shows each kind by its rank in this deal
-  let rankOf = { src: null, set: "", map: null };
-  const vk = k => {
-    if (!G || !G.kinds) return k;
-    const src = G.start || G.kinds; // the deal as first dealt: the same kinds for the whole game
-    if (rankOf.src !== src || rankOf.set !== S.set) {
-      const n = A.KINDS[S.set].length, used = [...new Set(src)].filter(x => x >= 0).sort((a, b) => a - b);
-      rankOf = { src, set: S.set, map: used[used.length - 1] < n ? null : new Map(used.map((x, i) => [x, i])) };
-    }
-    return rankOf.map ? rankOf.map.get(k) : k;
-  };
-  const kindName = k => A.KINDS[S.set][vk(k)].name.toLowerCase();
+  // a find's name inside a sentence: "cowboy boot" (names like T-shirt or TV keep their capitals)
+  const findName = n => /^[A-Z][a-z]/.test(n) ? n[0].toLowerCase() + n.slice(1) : n;
+  const kindName = k => findName(FINDS[k].name);
 
-  // the garden to show: the picked layout's next deal, a random one (this player's own base, so no two players share them)
+  // the market to show: the picked layout's next deal, a random one (this player's own base, so no two players share them)
   function target() {
     const n = S.dealNo[S.layout] || 1;
     return { key: S.layout + "-" + n, mode: "gardens", layout: S.layout, seed: hash(S.layout, S.base, n) };
@@ -74,26 +79,29 @@
     pos = D.layout(t.layout); nb = D.neighbours(pos);
     if (resume && resume.key === t.key && resume.kinds.length === pos.length) G = resume;
     else {
-      const d = D.deal(t.layout, t.seed);
+      const d = D.deal(t.layout, t.seed, FINDS.length);
       G = { ...t, start: d.kinds.slice(), kinds: d.kinds, alive: pos.map(() => true), hist: [], elapsed: 0, shuffles: MAX_SHUFFLES, won: false };
     }
-    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); $("sky").textContent = ""; busy = false;
+    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); dayAgain(); busy = false;
     S.game = G; save();
     $("win").hidden = true; $("stuck").hidden = true;
     renderAll(); layout(); updateUI();
-    if (G.won) { say("This garden is already in bloom. Pick another, or <b>start it over</b>.", "yay"); bloomField(false); if (G.owed) { const g = G; setTimeout(() => owedCard(g), 400); } }
-    else if (G.hist.length) say("Welcome back! Your garden waited for you.");
+    if (G.won) { say("This market is all lit up already. Pick another, or tap <b>New</b>.", "yay"); lightUp(false); if (G.owed) { const g = G; setTimeout(() => owedCard(g), 400); } }
+    else if (G.hist.length) say("Welcome back! Your boxes are just where you left them.");
     else sayFirst();
   }
 
   // ---------- drawing the board ----------
   const board = $("board");
   const tileCache = {};
-  const baseTile = k => { k = vk(k); const key = S.set + S.look + k; return tileCache[key] || (tileCache[key] = A.tile(S.set, S.look, k)); };
+  const baseTile = k => tileCache[k] || (tileCache[k] = A.box(FINDS[k]));
   const sxy = i => [pos[i][0] * (A.TW / 2) - pos[i][2] * A.DEPTH, pos[i][1] * (A.TH / 2) - pos[i][2] * A.DEPTH];
-  const R = 7, OV = `<rect class="ov-dim" x="1" y="1" width="${A.TW - 2}" height="${A.TH - 2}" rx="${R - 1}"/>` +
-    `<rect class="ov-sel" x="1" y="1" width="${A.TW - 2}" height="${A.TH - 2}" rx="${R - 1}"/>` +
-    `<rect class="ov-hint" x="2.5" y="2.5" width="${A.TW - 5}" height="${A.TH - 5}" rx="${R - 2}"/>`;
+  // the states, drawn over a box: a dusky shade on the whole box when it can't move yet, a cream rim when it can, a thick
+  // gold frame when it's picked, and a pulsing red-and-cream frame for a hint
+  const R = A.R, OV = `<path class="ov-dim" d="M${R},-1 H${A.TW - R} L${A.TW + A.DEPTH + 1},${A.DEPTH + 1} V${A.TH + A.DEPTH + 1} H${A.DEPTH + 1} L-1,${A.TH - R} V${R} Q-1,-1 ${R},-1 Z"/>` +
+    `<rect class="ov-free" x="1.9" y="1.9" width="${A.TW - 3.8}" height="${A.TH - 3.8}" rx="${R - 1.4}"/>` +
+    `<g class="ov-sel"><rect x="1.6" y="1.6" width="${A.TW - 3.2}" height="${A.TH - 3.2}" rx="${R - 1}"/><rect class="in" x="4" y="4" width="${A.TW - 8}" height="${A.TH - 8}" rx="${R - 2}"/></g>` +
+    `<g class="ov-hint"><rect x="1.6" y="1.6" width="${A.TW - 3.2}" height="${A.TH - 3.2}" rx="${R - 1}"/><rect class="in" x="4" y="4" width="${A.TW - 8}" height="${A.TH - 8}" rx="${R - 2}"/></g>`;
   let order = [];
   function renderAll() {
     order = pos.map((_, i) => i).sort((a, b) => pos[a][2] - pos[b][2] || (pos[a][0] + pos[a][1]) - (pos[b][0] + pos[b][1]) || pos[a][0] - pos[b][0]);
@@ -113,6 +121,7 @@
   const tileEl = i => board.querySelector(`.tile[data-i="${i}"]`);
   // update free / picked / hint looks and the labels for screen readers
   function refresh() {
+    board.classList.toggle("hinting", !!hintPair);
     for (const el of board.querySelectorAll(".tile")) {
       const i = +el.dataset.i, free = D.freeOf(nb, G.alive, i);
       el.classList.toggle("blocked", !free);
@@ -123,61 +132,90 @@
       el.setAttribute("aria-label", `${kindName(G.kinds[i])}${free ? "" : ", can't move yet"}${i === sel ? ", picked" : ""}`);
     }
   }
-  function bounds() {
+  function bounds(of = pos) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    pos.forEach((_, i) => { const [x, y] = sxy(i); x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + A.TW + A.DEPTH); y1 = Math.max(y1, y + A.TH + A.DEPTH); });
+    of.forEach(p => { const x = p[0] * (A.TW / 2) - p[2] * A.DEPTH, y = p[1] * (A.TH / 2) - p[2] * A.DEPTH; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + A.TW + A.DEPTH); y1 = Math.max(y1, y + A.TH + A.DEPTH); });
     return [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8];
   }
   const safeProbe = document.createElement("div");   // measures the notch and the home bar's extra (env() can't be read from JS directly)
   safeProbe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:calc(env(safe-area-inset-top) + max(0px, env(safe-area-inset-bottom) - 14px));visibility:hidden;pointer-events:none";
   document.body.appendChild(safeProbe);
   function safeTop() { return safeProbe.getBoundingClientRect().height; }
+  const TALLEST = (() => { let m = null; for (const id of D.ORDER) { const b = bounds(D.layout(id)); if (!m || b[3] / b[2] > m[3] / m[2]) m = b; } return m; })();
   function layout() {
     const wide = matchMedia("(min-width: 900px) and (min-height: 620px) and (orientation: landscape)").matches;
-    // iPad standing up (2026-12-23): the garden takes the width and whatever height the picker, buttons and Hazel leave
-    const tall = !wide && matchMedia("(min-width: 700px) and (min-height: 700px)").matches;
-    const cw = document.documentElement.clientWidth;
-    let W = wide ? Math.min(cw - 320 - 40 - 50, 1000) : Math.min(cw - 14, 640);
-    let H = (wide ? innerHeight - (cw >= 1100 && innerHeight >= 700 ? 188 : 175) : Math.max(260, innerHeight - (cw < 480 ? 318 : 300))) - safeTop();
-    if (tall) {
+    const tall = !wide && matchMedia("(min-width: 700px) and (min-height: 700px)").matches;   // an iPad standing up
+    const cw = document.documentElement.clientWidth, app = $("app").style, [x, y, w, h] = bounds();
+    let W, H, cap, sky = 0, lamps = 0;
+    if (wide) {
+      W = Math.min(cw - 320 - 40 - 50, 1000); cap = 2.3; lamps = 22;
+      H = innerHeight - (cw >= 1100 && innerHeight >= 700 ? 206 : 193) - safeTop();
+    } else {
+      // everything around the board is measured, so the buttons and the line of words always stay on the screen
+      W = tall ? Math.min(cw - 48, 940) : Math.min(cw - 10, 640); cap = tall ? 2.3 : cw >= 600 ? 1.6 : 1.2;
+      app.setProperty("--sky", "0px"); app.setProperty("--lamps", "0px");
       const above = $("board-wrap").getBoundingClientRect().top + scrollY;
-      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * 8 + parseFloat(getComputedStyle($("app")).paddingBottom) + 40;   // the two gaps, #app's bottom padding, the grass strip
-      W = Math.min(cw - 48, 940); H = Math.max(300, innerHeight - above - below);
+      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * parseFloat(getComputedStyle($("app")).rowGap) + parseFloat(getComputedStyle($("app")).paddingBottom) + 6;
+      H = Math.max(260, innerHeight - above - below);
+      // room left over on a tall phone goes to the market: a strip of evening sky under the title and the lamps over the
+      // table. It's worked out from the tallest layout, so the pickers stay put when you change layouts.
+      const spare = Math.max(0, H - TALLEST[3] * Math.min(W / TALLEST[2], H / TALLEST[3], cap));
+      lamps = Math.min(tall ? 54 : 34, spare * 0.4); sky = Math.min(tall ? 120 : 64, spare * 0.45);
+      if (lamps < 24) { lamps = H > 420 ? 24 : Math.min(8, spare); sky = 0; }   // a tall enough screen always has its lamps
+      if (tall) H -= 92;   // an iPad standing up keeps a strip at the bottom for the finds on the ground
+      H -= lamps + sky;
     }
-    if (!wide && !tall && safeTop() > 0) {
-      // phones with a notch and a home bar: the same measuring, so the buttons and Hazel stay on the screen under the
-      // garden. The fixed allowance came up short once the header moved down under the notch, and the taller gardens
-      // pushed Hazel's speech bubble into the home bar and made the page scroll.
-      const above = $("board-wrap").getBoundingClientRect().top + scrollY;
-      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * 8 + parseFloat(getComputedStyle($("app")).paddingBottom) + 6;
-      if (above > 0 && below > 0) H = Math.max(260, Math.min(H, innerHeight - above - below));
-    }
-    const [x, y, w, h] = bounds();
-    const sc = Math.min(W / w, H / h, wide || tall ? 2.3 : cw >= 600 ? 1.6 : 1.15);
+    app.setProperty("--sky", Math.round(sky) + "px"); app.setProperty("--lamps", Math.round(lamps) + "px");
+    const sc = Math.min(W / w, H / h, cap);
     board.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
     board.setAttribute("width", Math.round(w * sc)); board.setAttribute("height", Math.round(h * sc));
-    placeScene(wide);
+    placeScene(wide, tall);
   }
-  // the garden bed (phone glow-up G1, 2026-12-31): drawn into the band the buttons and Hazel leave free at the bottom
+  // the evening market behind everything (market.js draws it): its lines follow the page's own, so the pickers sit on the
+  // stall's roof, the board on the table and, where a tall screen leaves room, the finds stand on the ground in front
   let sceneKey = "";
-  function placeScene(wide) {
-    const el = $("gscene"); if (!el || !A.scene) return;
-    const low = Math.max(...["board-wrap", "controls", "foot"].map(id => $(id).getBoundingClientRect().bottom));
-    const band = Math.floor(innerHeight - low - 4), cw = document.documentElement.clientWidth;
-    if (wide || band < 72) { el.classList.remove("on"); document.body.classList.remove("has-scene"); sceneKey = ""; return; }
-    const hgt = Math.min(band, 240), k = Math.max(0.85, Math.min(1.3, hgt / 135));
-    const key = cw + "x" + hgt; if (key === sceneKey) return; sceneKey = key;
-    el.style.height = hgt + "px";
-    el.innerHTML = A.scene(Math.round(cw / k), Math.round(hgt / k));
-    el.classList.add("on"); document.body.classList.add("has-scene");
+  function placeScene(wide, tall) {
+    const box = id => { const r = $(id).getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY, left: r.left, right: r.right }; };
+    const cw = document.documentElement.clientWidth;
+    const head = document.querySelector(".hf").getBoundingClientRect().bottom + scrollY, strip = document.querySelector(".hs-strip"), bd = box("board");
+    const low = Math.round(Math.max(box("controls").bottom, box("foot").bottom)), k = tall ? 1.45 : 1;
+    // a page too tall for the screen (a phone held sideways) scrolls, and then the market scrolls along with it
+    const long = low + 14 > innerHeight + 12, ih = long ? low + 14 : innerHeight, mk = document.querySelector(".mk");
+    mk.style.position = long ? "absolute" : ""; mk.style.height = long ? ih + "px" : "";
+    let awn0, awn1, edge = 0, things = null;
+    if (wide) {
+      awn1 = Math.round(head + 6); awn0 = Math.round(awn1 - 46);
+      const y = ih - 22, size = Math.min(1.5, (y - box("foot").bottom - 16) / 84);
+      if (size > 0.7) things = [Math.max(14, box("foot").left - 20), bd.left - 24, y, size];
+    } else {
+      awn0 = Math.round(box("layout-row").top - 9); awn1 = Math.round(strip.getBoundingClientRect().bottom + scrollY + 16);
+      const band = ih - low - 8;
+      if (band > 62) { edge = low + 8; things = [6, cw - 6, ih - Math.round(Math.max(22, Math.min(40, (ih - edge) * 0.26)) * 0.55), Math.min(k, (ih - edge - 4) / 92)]; }
+    }
+    const key = [cw, ih, awn0, awn1, edge, Math.round(bd.left)].join();
+    if (key === sceneKey) return; sceneKey = key;
+    $("scene").innerHTML = A.scene(cw, ih, { awn0, awn1, edge, things });
+    // the parts that move, each on its own small layer: flags in the sky, lamps along the roof's edge, their pools of light
+    const live = $("live"), n = Math.max(3, Math.round(cw / (tall || wide ? 170 : 118)));
+    const from = wide ? bd.left : 0, to = wide ? cw : cw, step = (to - from) / n, gap = bd.top - awn1;
+    let h = "";
+    const flagY = Math.round(document.querySelector(".hf-plate").getBoundingClientRect().top + scrollY - 4);
+    h += `<div class="flags" style="top:${flagY}px">${A.bunting(cw)}</div>`;
+    for (let i = 0; i < n; i++) {
+      const lx = Math.round(from + (i + 0.5) * step), drop = Math.max(3, Math.min(14, gap - 16));
+      if (gap > 10) h += `<div class="pool" style="left:${lx - step * 0.56}px;top:${awn1 + drop + 4}px;width:${step * 1.12}px;height:${step * 0.8}px;animation-delay:-${(i * 1.7).toFixed(1)}s"></div>`;
+      if (gap > 10) h += `<div class="lamp" style="left:${lx - 16}px;top:${awn1 - 2}px;animation-delay:-${(i * 1.3).toFixed(1)}s">${A.lampSvg(drop)}</div>`;
+    }
+    h += `<div class="roofline" style="top:${awn1 - 13}px">${A.roofBulbs(cw)}</div>`;   // dark until the win's last string
+    if (edge) h += `<div class="roofline" style="top:${edge - 8}px">${A.roofBulbs(cw)}</div>`;
+    live.innerHTML = h;
   }
   addEventListener("resize", () => { layout(); placeWinCard(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); placeWinCard(); });   // the header settles once its font is in
 
-  // ---------- Hazel's line ----------
-  const HINT0 = "<b>Tap</b> two matching <b>free</b> tiles to pick them. Stuck? Tap me!";
-  const hint = $("hint"), hazel = $("hazel");
-  let poseT = 0;
+  // ---------- the line of words under the buttons ----------
+  const HINT0 = "<b>Tap</b> two matching <b>free</b> boxes. Stuck? Tap <b>Hint</b>.";
+  const hint = $("hint");
   /* Tips: first 3 games only (house rule, handbook style-guide.md "Tips: first 3 games only").
      Copied, not shared. KEY must start with one of this game's saves: prefixes in arcade/js/games.js so
      Move my progress carries it. SEL picks the static tip element(s). Call firstTips.done(id) once per game
@@ -209,7 +247,7 @@
       },
     };
   })("tile-garden-tips", "#hint.first-tip");
-  // Hazel's opening line is the static tip: after 3 games her bubble stays hidden until she has something new to say
+  // the opening line is the static tip: after 3 games the label stays hidden until there's something new to say
   function sayFirst(pre = "") {
     if (firstTips.on) { say(pre + HINT0); hint.classList.add("first-tip"); }
     else if (pre) say(pre.trim());
@@ -221,13 +259,6 @@
     hint.className = "hint" + (kind ? " " + kind : "");
     void hint.offsetWidth; hint.classList.add("pop");
   }
-  function pose(p, ms = 1800, opt = {}) {
-    hazel.innerHTML = A.hazel(p, opt);
-    clearTimeout(poseT);
-    if (ms) poseT = setTimeout(() => { hazel.innerHTML = A.hazel("idle"); }, ms);
-  }
-  hazel.innerHTML = A.hazel("idle");
-
   // ---------- the timer ----------
   function startTimer() {
     if (clock.running || G.won) return;
@@ -244,11 +275,11 @@
     const el = tileEl(i);
     hintPair = null;
     if (!D.freeOf(nb, G.alive, i)) {
-      SND.boop(); pose("think", 1600);
+      SND.boop();
       el.classList.remove("nudge"); void el.getBBox(); el.classList.add("nudge");
       const why = D.whyBlocked(nb, G.alive, i);
-      say(why === "under" ? `That <b>${kindName(G.kinds[i])}</b> is tucked under another tile. Clear the ones on top first.`
-        : `That <b>${kindName(G.kinds[i])}</b> is hemmed in. A tile needs its <b>left or right</b> side open.`, "oops");
+      say(why === "under" ? `The <b>${kindName(G.kinds[i])}</b> box is under another one. Clear the top ones first.`
+        : `The <b>${kindName(G.kinds[i])}</b> box is hemmed in. It needs its <b>left or right</b> side open.`, "oops");
       refresh(); return;
     }
     startTimer();
@@ -256,7 +287,7 @@
     if (sel < 0) { sel = i; SND.pick(); SND.buzz("select"); refresh(); return; }
     if (G.kinds[sel] !== G.kinds[i]) {
       SND.pick(); SND.buzz("select");
-      say(`A <b>${kindName(G.kinds[sel])}</b> and a <b>${kindName(G.kinds[i])}</b> don't match, so I picked up the ${kindName(G.kinds[i])} instead.`, "tip");
+      say(`Those two don't match, so now you're holding the <b>${kindName(G.kinds[i])}</b> box.`, "tip");
       sel = i; streak = 0; refresh(); return;
     }
     match(sel, i);
@@ -270,7 +301,7 @@
     for (const i of [a, b]) {
       const el = tileEl(i);
       if (!el) continue;
-      petals(i);
+      bits(i);
       el.classList.add("ghost"); el.removeAttribute("role"); el.removeAttribute("tabindex");
       $("fx").appendChild(el);
       setTimeout(() => el.remove(), 450);
@@ -283,18 +314,19 @@
   }
   function progressLine(open) {
     const left = pairsLeft();
-    // (no "halfway" or "in a row" cheers from Hazel: Jaime, 2026-12-28, grown-up not kiddish)
+    // (no "halfway" or "in a row" cheers: Jaime, 2026-12-28, grown-up not kiddish)
     if (left <= 3) say(left === 1 ? "<b>Just one pair</b> to go!" : `<b>Just ${left} pairs</b> to go!`, "yay");
     else if (open === 1) say("Only <b>one match</b> is open right now. Look carefully!", "tip");
     else say(`<b>${open} matches</b> open right now.`);
   }
-  function petals(i) {
-    const [x, y] = sxy(i), cx = x + A.TW / 2, cy = y + A.TH / 2;
-    const cols = ["#ffc4d6", "#ffd45c", "#c6ec9a", "#cdb8f4"];
+  // a pair is taken: little price tags and sparks in the box's own colours fly out
+  function bits(i) {
+    const [x, y] = sxy(i), cx = x + A.TW / 2, cy = y + A.TH / 2, bg = FINDS[G.kinds[i]].bg;
+    const cols = ["#fff6e2", "#f2c04e", bg, A.shade(bg, 0.4)];
     let h = "";
     for (let n = 0; n < 6; n++) {
       const a = n / 6 * Math.PI * 2 + Math.random() * 0.5, d = 22 + Math.random() * 14;
-      h += `<ellipse class="petal" cx="${cx}" cy="${cy}" rx="3.2" ry="5" fill="${cols[n % 4]}" stroke="#7a4e32" stroke-width="1.2" style="--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d - 8).toFixed(1)}px;--r:${(Math.random() * 300 - 150) | 0}deg"/>`;
+      h += `<path class="bit" d="${n % 2 ? `M${cx},${cy - 5} q.8,4.200 5,5 q-4.200,.8 -5,5 q-.8,-4.200 -5,-5 q4.200,-.8 5,-5 Z` : `M${cx - 5},${cy} l3,-3.500 h7 v7 h-7 Z`}" fill="${cols[n % 4]}" stroke="#7a4e32" stroke-width="1.2" stroke-linejoin="round" style="--dx:${(Math.cos(a) * d).toFixed(1)}px;--dy:${(Math.sin(a) * d - 8).toFixed(1)}px;--r:${(Math.random() * 300 - 150) | 0}deg"/>`;
     }
     const g = document.createElementNS(NS, "g"); g.innerHTML = h; $("fx").appendChild(g);
     setTimeout(() => g.remove(), 750);
@@ -318,14 +350,14 @@
     SND.tap(); SND.buzz("light"); sel = -1; hintPair = null; streak = 0;
     renderAll(); updateUI(); save();
     if (h.t === "pair") { for (const i of [h.a, h.b]) tileEl(i)?.classList.add("lift"); say("Undone. Take your time."); }
-    else say("Shuffle undone. The tiles are back where they were.");
+    else say("Shuffle undone. The boxes are back where they were.");
   }
 
   function shuffle(free) {
     if (busy || G.won) return false;
-    if (!free && G.shuffles <= 0) { say("No shuffles left in this garden, but <b>Undo</b> works as far back as you like.", "tip"); return false; }
+    if (!free && G.shuffles <= 0) { say("No shuffles left in this market, but <b>Undo</b> works as far back as you like.", "tip"); return false; }
     const next = D.reshuffle(G.layout, G.kinds, G.alive, (Math.random() * 1e9) | 0);
-    if (!next) { say("These tiles are stacked so no shuffle can help. <b>Undo</b> a few steps instead.", "oops"); return false; }
+    if (!next) { say("These boxes are stacked so no shuffle can help. <b>Undo</b> a few steps instead.", "oops"); return false; }
     G.hist.push({ t: "shuffle", kinds: G.kinds, shuffles: G.shuffles });
     G.kinds = next; if (!free) G.shuffles--;
     sel = -1; hintPair = null; streak = 0;
@@ -334,7 +366,7 @@
     board.classList.add("mixing");
     setTimeout(() => { renderAll(); board.classList.remove("mixing"); busy = false; }, 260);
     updateUI(); save();
-    say("All mixed up! Every garden can still be cleared from here.", "yay"); pose("wave", 1300);
+    say("All mixed up! It can still be cleared from here.", "yay");
     return true;
   }
 
@@ -342,19 +374,17 @@
     if (busy || G.won) return;
     SND.unlock();
     $("hint-btn").classList.remove("twinkle"); void $("hint-btn").offsetWidth; $("hint-btn").classList.add("twinkle");
-    pose("think", 0);
-    say("Hmm, let me look…");
+    say("Looking for a pair…");
     setTimeout(() => {
       const r = D.solve(G.layout, G.kinds, G.alive, 30000);
-      let pair = r.ok ? r.first : null, kind = "tip";
+      let pair = r.ok ? r.first : null;
       const ms = D.moves(nb, G.kinds, G.alive);
       if (!pair && ms.length) pair = ms.sort((p, q) => pos[q[0]][2] + pos[q[1]][2] - pos[p[0]][2] - pos[p[1]][2])[0];
       SND.hint();
-      if (!pair) { stuck(); pose("idle", 1); return; }
+      if (!pair) { stuck(); return; }
       hintPair = pair; sel = -1; refresh();
-      if (r.ok === false) { say(`Try the two <b>${kindName(G.kinds[pair[0]])}</b> tiles. But this garden can't be finished from here any more, so <b>undo</b> a few steps or <b>shuffle</b>.`, "oops"); kind = ""; }
-      else say(`Try the two <b>${kindName(G.kinds[pair[0]])}</b> tiles!`, "tip");
-      pose("wave", 1500);
+      if (r.ok === false) { say(`Try the two <b>${kindName(G.kinds[pair[0]])}</b> boxes. But this can't be finished from here, so <b>Undo</b> a few steps or <b>Shuffle</b>.`, "oops"); }
+      else say(`Try the two <b>${kindName(G.kinds[pair[0]])}</b> boxes!`, "tip");
       setTimeout(() => { if (hintPair === pair) { hintPair = null; refresh(); } }, 4600);
     }, 40);
   }
@@ -364,23 +394,22 @@
   function stuck() {
     if (G.won || D.moves(nb, G.kinds, G.alive).length) return;
     stopTimer();
-    say("No free tiles match right now.", "oops");
+    say("No free boxes match right now.", "oops");
     const canShuffle = !!D.reshuffle(G.layout, G.kinds, G.alive, 1);
     $("stuck-text").textContent = canShuffle
-      ? "None of the free tiles match. No worries: shuffle what's left (this one's on the house), or undo a few steps."
-      : "None of the free tiles match, and the tiles left are stacked so a shuffle can't help. Undo a few steps and try another way.";
+      ? "None of the free boxes match. No worries: shuffle what's left (this one's on the house), or undo a few steps."
+      : "None of the free boxes match, and the ones left are stacked so a shuffle can't help. Undo a few steps and try another way.";
     $("stuck-shuffle").hidden = !canShuffle;
-    $("stuck-hazel").innerHTML = A.hazel("think");
     openModal("stuck", canShuffle ? $("stuck-shuffle") : $("stuck-undo"));
   }
 
   function restart() {
     G.kinds = G.start.slice(); G.alive = pos.map(() => true); G.hist = []; G.elapsed = 0; G.shuffles = MAX_SHUFFLES; G.won = false;  delete G.owed;
-    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); $("sky").textContent = ""; busy = false;
+    sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); dayAgain(); busy = false;
     $("win").hidden = true; renderAll(); updateUI(); save();
     sayFirst("A fresh start. ");
   }
-  function nextGarden() {
+  function nextMarket() {
     S.dealNo[S.layout] = (S.dealNo[S.layout] || 1) + 1;
     save(); newGame(target());
   }
@@ -395,17 +424,16 @@
   }
   function winCard(prev) {   // prev: this board's best (seconds) before this win; 0 on a first one
     if (G.owed) { delete G.owed; save(); }
-    // the game's own piece, a matched pair of tiles from this board's set (friends stay off the win cards: Jaime, 2026-12-27)
-    const pair = A.tile(S.set, S.look, 0);
-    $("win-hazel").innerHTML = `<svg viewBox="-10 -8 110 80" aria-hidden="true"><g transform="translate(4 8) rotate(-9 23 29)">${pair}</g><g transform="translate(46 4) rotate(8 23 29)">${pair}</g></svg>`;
-    $("win-title").textContent = "The garden bloomed!";
+    // the game's own piece, a matched pair of boxes from this deal (friends stay off the win cards: Jaime, 2026-12-27)
+    const pair = baseTile((G.start || G.kinds)[0]);
+    $("win-pair").innerHTML = `<svg viewBox="-10 -8 110 80" aria-hidden="true"><g transform="translate(4 8) rotate(-9 23 29)">${pair}</g><g transform="translate(46 4) rotate(8 23 29)">${pair}</g></svg>`;
     $("win-what").textContent = D.LAYOUTS[G.layout].name;
     $("win-time").textContent = fmt(G.elapsed);
     HOUSE_CLOCK.bestLine($("win-best"), Math.floor(G.elapsed), prev || null);   // the house "New best time!" line, only on a real new best
     openModal("win", $("next-btn"));
     placeWinCard();
   }
-  // left during the bloom show: its card comes now (without the show), once Help or Settings is closed
+  // left during the show: its card comes now (without the show), once Help or Settings is closed
   function owedCard(g) {
     if (G !== g || !G.won || !G.owed) return;
     if (!$("help").hidden || !$("settings").hidden) { setTimeout(() => owedCard(g), 300); return; }
@@ -420,11 +448,9 @@
     S.cleared[G.layout] = true;
     S.bloomed++;   // read by the Arcade page
     save(); updateUI(); renderLayouts();
-    say("<b>Every tile picked!</b> Look at your garden bloom!", "yay");
-    hazel.classList.add("cheer"); pose("cheer", 2600, { happy: true });
-    setTimeout(() => hazel.classList.remove("cheer"), 2300);
-    const still = calm(), show = bloomField(!still);
-    SND.win(); // Jaime's Sound Lab pick, Songbird Garden: its birds sing while the beds rise and its chord rings as the wave blooms
+    say("<b>Every find is paired!</b> Look, the lamps are coming on.", "yay");
+    const still = calm(), show = lightUp(!still);
+    SND.win(); // Jaime's Sound Lab pick, Songbird Garden: its birds sing while the stalls rise and its chord rings as the strings light up
     const card = () => {
       endShow();
       // How to play or Settings opened during the show: the card waits until it is closed
@@ -433,10 +459,10 @@
       winCard(prev);
       SND.buzz("success");   // the very end of the show
     };
-    if (still) return card(); // reduced motion: the bloomed garden stands still and the card comes at once
+    if (still) return card(); // reduced motion: the lit market stands still and the card comes at once
     showT.push(setTimeout(card, show.peak));
     // tap-to-skip: after the house's 1.2 s grace (so the last pick never skips the show), a "Tap to skip" chip shows
-    // and any tap or key settles the garden and brings the card now
+    // and any tap or key lights everything and brings the card now
     const skip = e => {
       if (e.type === "keydown" && (e.key === "Shift" || e.key === "Control" || e.key === "Alt" || e.key === "Meta")) return;
       e.preventDefault();
@@ -451,73 +477,75 @@
       skipOff = () => { chip.remove(); removeEventListener("pointerdown", skip, true); removeEventListener("keydown", skip, true); };
     }, GRACE));
   }
-  // skipping: every bed, stem and flower jumps to its bloomed look and the petals in the air go
+  // skipping: every stall, string and lamp jumps to its lit look and the lanterns in the air go
   function settle() {
     $("fx").classList.add("settled");
     $("sky").querySelectorAll(".swirl").forEach(el => el.remove());
+    document.body.classList.remove("win-night"); document.body.classList.add("win-lit");
   }
-  // the win (Jaime's pick, 2026-12-21): soil beds rise on the cleared board, stems shoot up with a bud on each, then
-  // the buds pop open bigger one after another in a wave that sweeps across the beds; every flower flings its petals
-  // and a leaf or two, and they swirl up the screen. Nothing of it exists while you play: it's drawn into the fx layer at the win.
-  // move = false draws the bloomed garden still (a won garden reloaded, or reduced motion).
-  function bloomField(move) {
-    const [bx, by, bw, bh] = bounds(), O = A.O;
+  function dayAgain() { $("sky").textContent = ""; document.body.classList.remove("win-night", "win-lit"); }
+  // the win (the same show as the garden's bloom that Jaime picked on 2026-12-21, in market dress): the evening darkens,
+  // stalls rise on the cleared board, a string is drawn across each and its finds pop up on the counter, then the strings
+  // light up one after another, bulb by bulb, and every bulb sends up sparks and little paper lanterns. With the last
+  // string the whole market's lamps come up. Nothing of it exists while you play: it's drawn into the fx layer at the win.
+  // move = false draws the lit market still (a won market reloaded, or reduced motion).
+  function lightUp(move) {
+    const [bx, by, bw, bh] = bounds(), O = A.O, GL = A.GLOWS;
     const rows = bh > 300 ? 3 : 2, rowH = bh / rows, cols = Math.max(4, Math.round((bw - 16) / 42));
-    const step = (bw - 16) / cols, stemH = Math.min(40, rowH - 46);
-    const r = D.rng(G.seed), flowers = A.SETS.garden.suits[0][1].slice(0, 9).map(f => [r(), f]).sort((p, q) => p[0] - q[0]).map(p => p[1]); // a different pair for every bed
+    const step = (bw - 30) / cols, r = D.rng(G.seed);
+    const seen = [...new Set(G.start || G.kinds)].map(k => [r(), k]).sort((p, q) => p[0] - q[0])
+      .map(p => p[1]);   // this deal's own finds go on show first, then others, so no find is out twice
+    FINDS.forEach((_, i) => { if (!seen.includes(i)) seen.push(i); });
+    const roof = ["#c8614d", "#e0a33e", "#7d6a9c"];
+    const first = 850, span = (cols - 1) * 120 + (rows - 1) * 90;   // the strings start and end when the old wave did
     const spots = [];
     let h = "", waveEnd = 0;
     for (let k = 0; k < rows; k++) {
-      const soil = by + rowH * (k + 1) - 20, pair = [flowers[2 * k], flowers[2 * k + 1]];
-      const bd = k * 150; // ms: the beds rise one after another
-      h += `<g class="bed" style="animation-delay:${bd}ms"><rect x="${bx + 6}" y="${soil}" width="${bw - 12}" height="18" rx="9" fill="#b5794a" stroke="${O}" stroke-width="2.6"/>` +
-        Array.from({ length: Math.floor((bw - 20) / 26) }, (_, q) => `<ellipse cx="${bx + 20 + q * 26}" cy="${soil + 10}" rx="2.4" ry="1.6" fill="#8a5a32"/>`).join("") +
-        Array.from({ length: Math.floor((bw - 16) / 15) }, (_, q) => { const x = bx + 12 + q * 15; return `<path d="M${x - 4},${soil + 1} l1.6,-6 l2.4,4.4 l2.4,-7 l1.6,7" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/>`; }).join("") + `</g>`;
+      const top = by + rowH * k + 5, sh = rowH - 9, base = top + sh - 21, sy = top + 15, sag = 9;
+      const bd = k * 150;   // ms: the stalls rise one after another
+      const fs = Math.min(1, (sh - 66) / 48, (step - 3) / 48);   // the finds stand between the bulbs and the counter
+      const on = first + Math.round(span * k / rows);   // when this row's string starts to light: its back wall warms up with it
+      h += `<g class="bed" style="animation-delay:${bd}ms"><rect x="${bx + 12}" y="${top + 8}" width="${bw - 24}" height="${sh - 24}" fill="#54487a"/></g>` +
+        `<rect class="lit" x="${bx + 12}" y="${top + 8}" width="${bw - 24}" height="${sh - 24}" fill="#f6cd8c" style="animation-delay:${on}ms"/>` +
+        `<g class="bed" style="animation-delay:${bd}ms">${A.stall(bx + 5, top, bw - 10, sh, roof[k])}</g>`;
+      h += `<path class="stem" pathLength="1" style="animation-delay:${bd + 200}ms" d="M${bx + 12},${sy} Q${bx + bw / 2},${sy + sag * 2} ${bx + bw - 12},${sy}" stroke="${O}" stroke-width="1.8" stroke-linecap="round"/>`;
       for (let c = 0; c < cols; c++) {
-        const x = bx + 8 + step * (c + 0.5), d = bd + 200 + c * 30, [, draw] = pair[c % 2];
-        const w = 850 + c * 120 + k * 90; // the wave: it travels left to right, a step behind in each lower bed
-        h += `<path class="stem" pathLength="1" style="animation-delay:${d}ms" d="M${x},${soil + 2} V${soil - stemH}" stroke="#6fb35a" stroke-width="2.6" stroke-linecap="round"/>`;
-        h += `<g transform="translate(${x - 1},${soil - stemH * 0.42})"><path class="bloom" style="animation-delay:${d + 150}ms" d="M0,0 q-7,-3 -9,-9 q7,0 9,7 Z" fill="#7cc46a" stroke="${O}" stroke-width="1.3" stroke-linejoin="round"/></g>`;
-        h += `<g transform="translate(${x - 16},${soil - stemH - 18}) scale(.8)"><g class="bloom" style="animation-delay:${d + 250}ms"><g class="wave" style="animation-delay:${w}ms">${draw()}</g></g></g>`;
-        spots.push({ x, y: soil - stemH - 4, t: w + 150, hues: hues(draw()) });
+        const x = bx + 15 + step * (c + 0.5), d = bd + 200 + c * 30, u = (x - bx - 12) / (bw - 24), ly = sy + 4 * sag * u * (1 - u);
+        const w = first + Math.round(span * (k + c / cols) / rows + (k === rows - 1 && c === cols - 1 ? span / rows / cols : 0));   // string by string, left to right
+        const f = FINDS[seen[(k * cols + c) % seen.length]], col = GL[(k + c) % GL.length];
+        h += `<g transform="translate(${x - 24 * fs},${base - 47 * fs}) scale(${fs})"><g class="bloom" style="animation-delay:${d + 250}ms">${f.svg}</g></g>`;
+        h += `<g transform="translate(${x},${ly})"><g class="bloom top" style="animation-delay:${d + 150}ms">${A.bulbOff()}</g><g class="wave" style="animation-delay:${w}ms">${A.bulbOn(col)}</g></g>`;
+        spots.push({ x, y: ly + 8, t: w + 150, hues: [col, GL[(k + c + 2) % GL.length]] });
         waveEnd = Math.max(waveEnd, w + 600);
       }
     }
     const g = document.createElementNS(NS, "g"); g.innerHTML = h; $("fx").appendChild(g);
-    if (!move) g.classList.add("settled");
-    if (!move) return { waveEnd: 0, peak: 0 };
+    if (!move) { g.classList.add("settled"); document.body.classList.add("win-lit"); return { waveEnd: 0, peak: 0 }; }
+    document.body.classList.add("win-night");
+    showT.push(setTimeout(() => { document.body.classList.remove("win-night"); document.body.classList.add("win-lit"); }, waveEnd - 600));
     return { waveEnd, peak: swirl(spots) };
   }
-  // a flower's own colours (its fills less the outline brown and the leaf greens), for its petals
-  const LEAFS = ["#7cc46a", "#9bd583", "#6fb35a"];
-  function hues(svg) {
-    const all = [...new Set((svg.match(/fill="#[0-9a-fA-F]{6}"/g) || []).map(s => s.slice(6, 13).toLowerCase()))];
-    const own = all.filter(c => c !== A.O && !LEAFS.includes(c) && c !== "#fffdf8" && c !== "#5a4636");
-    return own.length ? own : ["#ffc4d6"];
-  }
-  // petals and leaves swirl up the screen from each flower as the wave opens it; returns when the swirl peaks (ms)
+  // sparks and lanterns float up the screen from each bulb as it lights; returns when the last are well up (ms)
   function swirl(spots) {
     const sky = $("sky"), m = board.getScreenCTM(); if (!m) return 2600;
     const per = Math.max(1, Math.min(3, Math.round(54 / spots.length)));
-    const PETAL = '<path d="M10,1.5 C15.5,5 15.5,14 10,18.5 C4.5,14 4.5,5 10,1.5 Z" fill="F" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/>';
-    const LEAF = '<path d="M10,1 C17,5 17,14 10,19 C3,14 3,5 10,1 Z" fill="F" stroke="#7a4e32" stroke-width="1.6" stroke-linejoin="round"/><path d="M10,4 V16" stroke="#7a4e32" stroke-width="1.2" fill="none" stroke-linecap="round"/>';
     let peak = 0, n = 0;
     for (const s of spots) {
       const sx = m.a * s.x + m.c * s.y + m.e, sy = m.b * s.x + m.d * s.y + m.f;
       for (let q = 0; q < per; q++, n++) {
-        const leaf = n % 4 === 3, el = document.createElement("div");
-        const size = (leaf ? 24 : 20) + Math.random() * 9, dur = 2.6 + Math.random() * 1.2, delay = s.t + Math.random() * 260;
-        const fill = leaf ? LEAFS[n % 2] : s.hues[(n + q) % s.hues.length];
-        el.className = "swirl";
+        const lan = n % 3 === 1, el = document.createElement("div");
+        const size = (lan ? 27 : 15) + Math.random() * 9, dur = 2.6 + Math.random() * 1.2, delay = s.t + Math.random() * 260;
+        const fill = s.hues[(n + q) % s.hues.length];
+        el.className = "swirl" + (lan ? " lan" : "");
         el.style.cssText = `left:${sx - size / 2}px;top:${sy - size / 2}px;--s:${size.toFixed(1)}px;--dx:${(Math.random() * 120 - 60) | 0}px;--dy:${-(sy + 60) | 0}px;` +
           `--dur:${dur.toFixed(2)}s;--a:${(18 + Math.random() * 26) | 0}px;--sw:${(0.55 + Math.random() * 0.35).toFixed(2)}s;--sp:${(0.8 + Math.random() * 0.9).toFixed(2)}s;animation-delay:${delay | 0}ms`;
-        el.innerHTML = `<i style="animation-delay:-${(Math.random() * 0.8).toFixed(2)}s"><svg viewBox="0 0 20 20" style="animation-direction:${n % 2 ? "reverse" : "normal"}">${(leaf ? LEAF : PETAL).replace("F", fill)}</svg></i>`;
+        el.innerHTML = `<i style="animation-delay:-${(Math.random() * 0.8).toFixed(2)}s"><svg viewBox="0 0 20 20" style="animation-direction:${n % 2 ? "reverse" : "normal"}">${lan ? A.lantern(fill) : A.spark(fill)}</svg></i>`;
         sky.appendChild(el);
         showT.push(setTimeout(() => el.remove(), delay + dur * 1000 + 50));
         peak = Math.max(peak, delay);
       }
     }
-    return peak + 700; // the card comes once the last flower's petals are well up in the air
+    return peak + 700; // the card comes once the last bulb's lanterns are well up in the air
   }
   function placeWinCard() {
     if ($("win").hidden) return;
@@ -558,23 +586,12 @@
   $("layouts").addEventListener("click", e => {
     const b = e.target.closest("[data-layout]"); if (!b || busy) return;
     if (S.layout === b.dataset.layout) return;
-    if (G.hist.length && !G.won) firstTips.done(G.key);   // only one garden is kept, so this one is left unfinished
+    if (G.hist.length && !G.won) firstTips.done(G.key);   // only one game is kept, so this one is left unfinished
     stopTimer(); S.layout = b.dataset.layout; save(); renderLayouts(); newGame(target());
   });
 
   // ---------- settings ----------
-  const sample = (set, look, k) => `<svg width="30" height="38" viewBox="-1 -1 ${A.TW + 7} ${A.TH + 7}" aria-hidden="true">${A.tile(set, look, k)}</svg>`;
-  function renderSettings() {
-    $("set-choices").innerHTML = Object.entries(A.SETS).map(([id, s]) => `<button class="choice" aria-pressed="${S.set === id}" data-set="${id}">${sample(id, S.look, 0)}${sample(id, S.look, 18)}${s.name}</button>`).join("");
-    $("look-choices").innerHTML = Object.entries(A.LOOKS).map(([id, l]) => `<button class="choice" aria-pressed="${S.look === id}" data-look="${id}">${sample(S.set, id, id === "tinted" ? 9 : 4)}${l.name}</button>`).join("");
-    $("opt-shade").checked = S.shade; $("opt-sound").checked = S.sound;
-  }
-  $("settings").addEventListener("click", e => {
-    const s = e.target.closest("[data-set]"), l = e.target.closest("[data-look]");
-    if (s) S.set = s.dataset.set; else if (l) S.look = l.dataset.look; else return;
-    save(); renderSettings(); renderAll();
-    if (G.won) bloomField(false);
-  });
+  function renderSettings() { $("opt-shade").checked = S.shade; $("opt-sound").checked = S.sound; }
   $("opt-shade").addEventListener("change", e => { S.shade = e.target.checked; board.classList.toggle("shade", S.shade); save(); });
   $("opt-sound").addEventListener("change", e => { S.sound = e.target.checked; SND.set(S.sound); save(); if (S.sound) SND.pick(); });
   $("settings-btn").addEventListener("click", () => { renderSettings(); openModal("settings"); });
@@ -590,25 +607,26 @@
   });
   $("undo-btn").addEventListener("click", undo);
   $("hint-btn").addEventListener("click", giveHint);
-  hazel.addEventListener("click", () => { if (G.won) { pose("cheer", 1600, { happy: true }); say("Isn't it lovely? Tap <b>New</b> for another garden.", "yay"); return; } giveHint(); });
   $("shuffle-btn").addEventListener("click", () => shuffle(false));
-  // New (in the garden row): a garden with tiles picked asks first in the house sheet; a fresh or bloomed one doesn't
-  $("new-btn").addEventListener("click", () => { if (busy) return; if (G.hist.length && !G.won) openModal("newask", $("newask-yes")); else nextGarden(); });
-  $("newask-yes").addEventListener("click", () => { closeModal("newask"); firstTips.done(G.key); nextGarden(); });
+  // New (in the picker row): a market with boxes taken asks first in the house sheet; a fresh or finished one doesn't
+  $("new-btn").addEventListener("click", () => { if (busy) return; if (G.hist.length && !G.won) openModal("newask", $("newask-yes")); else nextMarket(); });
+  $("newask-yes").addEventListener("click", () => { closeModal("newask"); firstTips.done(G.key); nextMarket(); });
   $("stuck-undo").addEventListener("click", () => { closeModal("stuck"); undo(); });
   $("stuck-shuffle").addEventListener("click", () => { closeModal("stuck"); shuffle(true); });
   $("stuck-restart").addEventListener("click", () => { closeModal("stuck"); restart(); });
-  $("next-btn").addEventListener("click", () => { closeModal("win"); nextGarden(); });
+  $("next-btn").addEventListener("click", () => { closeModal("win"); nextMarket(); });
   $("admire-btn").addEventListener("click", () => {
     closeModal("win");
-    say("Isn't it lovely? Tap <b>New</b> when you're ready for more.", "yay");
+    say("Isn't it lovely? Tap <b>New</b> when you're ready for another.", "yay");
   });
 
-  // ---------- the how-to demo: six tiles, played out step by step ----------
+  // ---------- the how-to demo: six boxes, played out step by step ----------
   const demo = (() => {
     const svg = $("demo"), cap = $("demo-cap");
     const P = [[0, 0, 0], [2, 0, 0], [4, 0, 0], [6, 0, 0], [8, 0, 0], [3, 0, 1]];
-    const K = [0, 1, 1, 30, 0, 30]; // tulip, daisy, daisy, bee, tulip, and a bee on top
+    const pick = (id, or) => { const i = FINDS.findIndex(f => f.id === id); return i < 0 ? or : i; };
+    const KA = pick("boot", 0), KB = pick("record", 1), KC = pick("teddy", 2);
+    const K = [KA, KB, KB, KC, KA, KC];   // boot, record, record, teddy, boot, and a teddy on top
     const dnb = D.neighbours(P);
     let alive, selD, hintD, nudge, t = 0, step = 0;
     const xy = i => [P[i][0] * A.TW / 2 - P[i][2] * A.DEPTH, P[i][1] * A.TH / 2 - P[i][2] * A.DEPTH];
@@ -618,21 +636,20 @@
       [0, 1, 2, 3, 4, 5].forEach(i => {
         if (!alive[i]) return;
         const [x, y] = xy(i), free = D.freeOf(dnb, alive, i);
-        h += `<g class="tile${free ? "" : " blocked"}${selD.includes(i) ? " sel" : ""}${hintD.includes(i) ? " hint" : ""}${nudge === i ? " nudge" : ""}" transform="translate(${x},${y})"><g class="tf">${A.tile(S.set, S.look, K[i])}${OV}</g></g>`;
+        h += `<g class="tile${free ? "" : " blocked"}${selD.includes(i) ? " sel" : ""}${hintD.includes(i) ? " hint" : ""}${nudge === i ? " nudge" : ""}" transform="translate(${x},${y})"><g class="tf">${baseTile(K[i])}${OV}</g></g>`;
       });
       svg.innerHTML = h;
     }
-    const name = k => A.KINDS[S.set][k].name.toLowerCase();
     const steps = [
-      () => { alive = P.map(() => true); selD = []; hintD = [0, 4, 5]; nudge = -1; cap.innerHTML = "A tile is <b>free</b> when nothing sits on it and its <b>left or right</b> side is open."; return 2600; },
-      () => { hintD = []; selD = [0]; cap.innerHTML = "Tap a free tile…"; return 1300; },
+      () => { alive = P.map(() => true); selD = []; hintD = [0, 4, 5]; nudge = -1; cap.innerHTML = "A box is <b>free</b> when nothing sits on it and its <b>left or right</b> side is open."; return 2600; },
+      () => { hintD = []; selD = [0]; cap.innerHTML = "Tap a free box…"; return 1300; },
       () => { selD = [0, 4]; cap.innerHTML = "…then its <b>match</b>."; return 700; },
       () => { alive[0] = alive[4] = false; selD = []; cap.innerHTML = "Off they go!"; return 1300; },
-      () => { nudge = 1; cap.innerHTML = `This ${name(1)} can't move yet: a ${name(19)} is <b>on top</b> of it.`; return 2400; },
-      () => { nudge = -1; selD = [5, 3]; cap.innerHTML = `So pick the two <b>${name(19)}s</b> first.`; return 1100; },
-      () => { alive[5] = alive[3] = false; selD = []; cap.innerHTML = `Now the ${name(1)}s are free!`; return 1200; },
+      () => { nudge = 1; cap.innerHTML = `This ${kindName(KB)} box can't move yet: another is <b>on top</b> of it.`; return 2400; },
+      () => { nudge = -1; selD = [5, 3]; cap.innerHTML = `So take the two <b>${kindName(KC)}</b> boxes first.`; return 1100; },
+      () => { alive[5] = alive[3] = false; selD = []; cap.innerHTML = `Now the ${kindName(KB)} boxes are free!`; return 1200; },
       () => { selD = [1, 2]; return 700; },
-      () => { alive[1] = alive[2] = false; selD = []; cap.innerHTML = "Pick <b>every tile</b> and the garden blooms!"; return 2600; },
+      () => { alive[1] = alive[2] = false; selD = []; cap.innerHTML = "Clear <b>every box</b> and the market lights up!"; return 2600; },
     ];
     function run() { const ms = steps[step](); draw(); step = (step + 1) % steps.length; t = setTimeout(run, ms); }
     return { start() { clearTimeout(t); step = 0; run(); }, stop() { clearTimeout(t); } };
@@ -640,11 +657,8 @@
 
   // ---------- start ----------
   document.querySelectorAll("[data-ic]").forEach(el => { el.outerHTML = A.icon(el.dataset.ic); });
-  document.body.style.setProperty("--garden-bg", `url("data:image/svg+xml,${encodeURIComponent(A.backdrop())}")`);
   $("orn").innerHTML = A.ornament();
   HOUSE_CLOCK.mountSwitch($("settings").querySelector(".sheet"), $("settings").querySelector("[data-close]"));   // "Show the clock", one switch for the whole arcade
-  $("edges").innerHTML = `<div class="vine l">${A.flourish("vine")}</div><div class="vine r">${A.flourish("vine")}</div><div class="sprig l">${A.flourish("sprig")}</div><div class="sprig r">${A.flourish("sprig")}</div>`;
-  $("ground").style.backgroundImage = `url("data:image/svg+xml,${encodeURIComponent(A.flourish("border"))}")`;
   renderLayouts();
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
   if (LOCAL && Q.has("layout") && D.ORDER.includes(Q.get("layout"))) { S.layout = Q.get("layout"); S.game = null; S.seenHelp = true; renderLayouts(); }
@@ -654,7 +668,7 @@
   // test hooks, only when running on this computer
   if (LOCAL) {
     window.__tg = {
-      get G() { return G; }, pos: () => pos, tap, win, stuck, shuffle,
+      get G() { return G; }, get S() { return S; }, hint: giveHint, redraw: renderAll, pos: () => pos, tap, win() { G.alive = pos.map(() => false); renderAll(); win(); }, stuck, shuffle,
       // play n correct moves using the solver
       autoplay(n = 999) { for (let k = 0; k < n && G.alive.includes(true) && !G.won; k++) { const r = D.solve(G.layout, G.kinds, G.alive, 30000); if (!r.ok) return r; tap(r.first[0]); tap(r.first[1]); } return "ok"; },
     };

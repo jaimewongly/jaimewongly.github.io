@@ -1,13 +1,14 @@
-// Tile Garden deals: layouts, the free-tile rule, solvable deals, solvable shuffles and a small solver.
+// Flea Market deals (the folder and the save keep their old names): layouts, the free-tile rule, solvable deals, solvable shuffles and a small solver.
 // Positions are in half-tile units (a tile covers 2 x 2), z is the layer. No drawing here.
 window.DEAL = (() => {
   // ---------- layouts ----------
   const rect = (out, x0, y0, cols, rows, z) => { for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) out.push([x0 + i * 2, y0 + j * 2, z]); return out; };
   // rows of full-tile x positions (in tiles) for one layer
   const rows = (out, z, spec, dx = 0, dy = 0) => { spec.forEach((xs, j) => xs.forEach(x => out.push([dx + x * 2, dy + j * 2, z]))); return out; };
+  // the ids are the old garden names: they live in everyone's saves and best times, so only the names changed
   const LAYOUTS = {
     seedling: {
-      name: "Seedling", hint: "Easy", build() {
+      name: "Table", hint: "Easy", build() {
         const t = [];
         rows(t, 0, [[0, 1, 2, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7]]);
         rect(t, 2, 2, 2, 4, 1); rect(t, 10, 2, 2, 4, 1); rect(t, 6, 4, 2, 2, 1);
@@ -15,7 +16,7 @@ window.DEAL = (() => {
       },
     },
     flowerbed: {
-      name: "Flowerbed", hint: "Medium", build() {
+      name: "Wagon", hint: "Medium", build() {
         const t = [];
         rows(t, 0, [[1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6]]);
         rect(t, 2, 2, 6, 5, 1);
@@ -25,7 +26,7 @@ window.DEAL = (() => {
       },
     },
     butterfly: {
-      name: "Butterfly", hint: "Easy+", build() {
+      name: "Stall", hint: "Easy+", build() {
         const t = [];
         rows(t, 0, [[0, 1, 6, 7], [0, 1, 2, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7], [0, 1, 6, 7]]);
         rows(t, 1, [[0, 6], [0, 1, 5, 6], [], [0, 1, 5, 6], [0, 6]], 1, 2);
@@ -36,7 +37,7 @@ window.DEAL = (() => {
       },
     },
     pagoda: {
-      name: "Pagoda", hint: "Hard", build() {
+      name: "Big Tent", hint: "Hard", build() {
         const t = [];
         rect(t, 0, 0, 9, 8, 0);
         rect(t, 2, 2, 7, 6, 1);
@@ -107,14 +108,14 @@ window.DEAL = (() => {
     return null;
   }
 
-  // a new deal: kinds[i] for every position, drawn from N kinds (Garden Party has 60; one deal uses at most 36)
+  // a new deal: kinds[i] for every position, drawn from N kinds (the finds; one deal uses at most 36)
   function deal(layoutId, seed, N = 60) {
     const pos = layout(layoutId), nb = neighbours(pos), r = rng(seed);
     const pairs = pairOrder(pos, nb, pos.map(() => true), r);
-    const P = pairs.length, K = Math.min(36, Math.ceil(P / 2));
+    const P = pairs.length, K = Math.min(36, Math.ceil(P / 2), N);
     const kindsPick = shuffleArr(Array.from({ length: N }, (_, k) => k), r).slice(0, K);
     // each kind is used for two pairs (four tiles), handed out in a shuffled order
-    let bag = []; kindsPick.forEach(k => bag.push(k, k));
+    let bag = []; do kindsPick.forEach(k => bag.push(k, k)); while (bag.length < P);   // (only goes round again with fewer than 36 finds)
     bag = shuffleArr(bag, r).slice(0, P);
     const kinds = pos.map(() => -1);
     pairs.forEach(([a, b], p) => { kinds[a] = kinds[b] = bag[p]; });

@@ -3,11 +3,11 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-  <meta name="theme-color" content="#9bd583">
-  <title>Tile Garden · a tile-matching solitaire</title>
-  <meta name="description" content="Tile Garden: a cozy tile-matching solitaire. Match pairs of free garden tiles until the whole garden is clear. Every deal can be cleared.">
-  <meta property="og:title" content="Tile Garden">
-  <meta property="og:description" content="A cozy tile-matching solitaire. Match free garden tiles until the whole garden blooms.">
+  <meta name="theme-color" content="#8f88b8">
+  <title>Flea Market · find the matching treasures</title>
+  <meta name="description" content="Flea Market: a mahjong solitaire. Pair up the price-tagged boxes of old treasures until the table is clear and the evening market lights up. Every deal can be cleared.">
+  <meta property="og:title" content="Flea Market">
+  <meta property="og:description" content="Mahjong solitaire at an evening flea market. Pair up the boxes of old treasures and light the lamps.">
   <meta property="og:image" content="https://jaimewongly.github.io/tile-garden/og-image.jpg?v=20261229drift">
   <meta property="og:url" content="https://jaimewongly.github.io/tile-garden/">
   <meta name="twitter:card" content="summary_large_image">
@@ -17,15 +17,14 @@
   <link rel="stylesheet" href="../house/css/house-base.css?v=20261231fix">
   <link rel="stylesheet" href="../house/css/house-frame.css?v=20261224">
   <link rel="stylesheet" href="../house/css/house-status.css?v=20261230best">
-  <link rel="stylesheet" href="css/style.css?v=20261231stripc">
-  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Crect x='9' y='7' width='24' height='30' rx='5' fill='%23e9d3b4' stroke='%237a4e32' stroke-width='2.5'/%3E%3Crect x='6' y='4' width='24' height='30' rx='5' fill='%23fffaf0' stroke='%237a4e32' stroke-width='2.5'/%3E%3Ccircle cx='18' cy='18' r='6' fill='%23ff8fa6' stroke='%237a4e32' stroke-width='2'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="css/style.css?v=20270102fix">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 40 40'%3E%3Cpath d='M9 17L20 5L31 17V35Q31 37 29 37H11Q9 37 9 35Z' fill='%23f2c04e' stroke='%237a4e32' stroke-width='2.5' stroke-linejoin='round'/%3E%3Ccircle cx='20' cy='14.5' r='3' fill='%23fffaf0' stroke='%237a4e32' stroke-width='2'/%3E%3Cpath d='M15 24H25M15 30H22' stroke='%23c8614d' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 </head>
 <body>
-  <div class="hedge" aria-hidden="true"></div>
-  <div class="edges" id="edges" aria-hidden="true"></div>
+  <div class="mk" aria-hidden="true"><div id="scene"></div><div class="night"></div><div id="live"></div></div>
   <header class="hf">
     <div class="hf-side hf-l"><a class="hf-btn" data-arcade></a><button class="hf-btn" id="help-btn" aria-label="How to play">?</button></div>
-    <h1 class="hf-plate"><span class="hf-name">Tile Garden</span><span class="hf-tag">a tile-matching solitaire</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
+    <h1 class="hf-plate"><span class="hf-name">Flea Market</span><span class="hf-tag">find the matching treasures</span><span class="hf-orn" id="orn" aria-hidden="true"></span></h1>
     <div class="hf-side hf-r"><button class="hf-btn" id="settings-btn" aria-label="Settings">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 8.5a3.5 3.5 0 1 0 0 7 3.5 3.5 0 0 0 0-7Zm8.3 2.2-1.8-.4a6.8 6.8 0 0 0-.7-1.7l1-1.5-1.9-1.9-1.5 1a6.8 6.8 0 0 0-1.7-.7l-.4-1.8h-2.6l-.4 1.8a6.8 6.8 0 0 0-1.7.7l-1.5-1-1.9 1.9 1 1.5a6.8 6.8 0 0 0-.7 1.7l-1.8.4v2.6l1.8.4c.2.6.4 1.2.7 1.7l-1 1.5 1.9 1.9 1.5-1c.5.3 1.1.5 1.7.7l.4 1.8h2.6l.4-1.8c.6-.2 1.2-.4 1.7-.7l1.5 1 1.9-1.9-1-1.5c.3-.5.5-1.1.7-1.7l1.8-.4Z" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linejoin="round"/></svg>
     </button></div>
@@ -33,13 +32,13 @@
 
   <div id="app">
     <div class="side">
-      <!-- house rule (consistency pass 2026-12-30): New at the left end of the garden row, then one status strip -->
-      <div class="optrow" id="layout-row"><span class="lb" id="layout-lbl" hidden>Garden</span><button class="tab tab-new hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs" id="layouts" aria-labelledby="layout-lbl"></nav></div>
+      <!-- house rule (consistency pass 2026-12-30): New at the left end of the picker row, then one status strip -->
+      <div class="optrow" id="layout-row"><span class="lb" id="layout-lbl" hidden>Market</span><button class="tab tab-new hs-new" id="new-btn" aria-label="New puzzle"><i data-hi="plus"></i><span class="hs-new-t">New</span></button><nav class="tabs" id="layouts" aria-labelledby="layout-lbl"></nav></div>
       <div class="hs-strip"><div class="hs-left"><span class="hs-chip" id="pairs"></span></div><span class="hs-chip hs-clock" id="clock" role="timer"></span></div>
     </div>
 
     <main class="board-wrap" id="board-wrap">
-      <svg class="board" id="board" role="group" aria-label="The garden"></svg>
+      <svg class="board" id="board" role="group" aria-label="The table of boxes"></svg>
     </main>
 
     <div class="controls" id="controls">
@@ -49,13 +48,9 @@
     </div>
 
     <footer class="foot" id="foot">
-      <span class="perch"><button class="mascot-btn" id="hazel" aria-label="Ask Hazel for a hint" title="Tap Hazel for a hint"></button></span>
-      <p class="hint" id="hint"><b>Tap</b> two matching <b>free</b> tiles to pick them. Stuck? Tap Hazel.</p>
+      <p class="hint" id="hint"><b>Tap</b> two matching <b>free</b> boxes. Stuck? Tap <b>Hint</b>.</p>
     </footer>
   </div>
-
-  <div class="ground" id="ground" aria-hidden="true"></div>
-  <div class="gscene" id="gscene" aria-hidden="true"></div>
 
   <div class="toast" id="toast" role="status" hidden></div>
   <div class="sky" id="sky" aria-hidden="true"></div>
@@ -69,12 +64,12 @@
         <div class="demo-cap" id="demo-cap" aria-live="polite"></div>
       </div>
       <ol class="rules">
-        <li><b>Tap</b> two matching tiles to pick them from the garden.</li>
-        <li>A tile is <b>free</b> when nothing sits on top of it and its <b>left or right</b> side is open.</li>
-        <li>Pick <b>every tile</b> and the garden blooms.</li>
+        <li><b>Tap</b> two boxes with the same find to take them.</li>
+        <li>A box is <b>free</b> when nothing sits on top of it and its <b>left or right</b> side is open.</li>
+        <li>Clear <b>every box</b> and the market lights up.</li>
       </ol>
-      <p class="small-print">Every garden can be cleared. If you get tangled, <b>Undo</b> as far back as you like, or <b>Shuffle</b> the tiles that are left. Tap <b>Hazel</b> for a hint.</p>
-      <button class="btn primary" data-close>Let's grow!</button>
+      <p class="small-print">Every deal can be cleared. If you get stuck, <b>Undo</b> as far back as you like, <b>Shuffle</b> the boxes that are left, or tap <b>Hint</b>.</p>
+      <button class="btn primary" data-close>Let's browse</button>
     </div>
   </div>
 
@@ -82,44 +77,41 @@
   <div class="modal" id="settings" role="dialog" aria-modal="true" aria-labelledby="settings-title" hidden>
     <div class="sheet">
       <h2 id="settings-title">Settings</h2>
-      <div class="setgroup"><div class="setlbl">Tiles</div><div class="choices" id="set-choices"></div></div>
-      <div class="setgroup"><div class="setlbl">Tile colour</div><div class="choices" id="look-choices"></div></div>
       <label class="toggle"><input type="checkbox" id="opt-shade"><span class="knob"></span>
-        <span><b>Shade tiles that can't move yet</b>, so the free ones stand out.</span></label>
+        <span><b>Shade boxes that can't move yet</b>, so the free ones stand out.</span></label>
       <label class="toggle"><input type="checkbox" id="opt-sound"><span class="knob"></span>
-        <span><b>Sound</b>: soft taps, chimes and a little tune when the garden blooms.</span></label>
+        <span><b>Sound</b>: soft taps, chimes and a little tune when the market lights up.</span></label>
       <button class="btn primary" data-close>Done</button>
     </div>
   </div>
-  <!-- New with tiles already picked asks first (consistency pass, 2026-12-30) -->
+  <!-- New with boxes already taken asks first (consistency pass, 2026-12-30) -->
   <div class="modal" id="newask" role="dialog" aria-modal="true" aria-labelledby="newask-title" hidden>
     <div class="sheet small">
-      <h2 id="newask-title">A new garden?</h2>
-      <p class="small-print">This garden's tiles go back in the box.</p>
-      <div class="wbtns"><button class="btn" id="newask-no" data-close>Keep playing</button><button class="btn primary" id="newask-yes">New garden</button></div>
+      <h2 id="newask-title">A new market?</h2>
+      <p class="small-print">This table gets packed away and a new one is set out.</p>
+      <div class="wbtns"><button class="btn" id="newask-no" data-close>Keep playing</button><button class="btn primary" id="newask-yes">New market</button></div>
     </div>
   </div>
 
   <!-- stuck -->
   <div class="modal" id="stuck" role="dialog" aria-modal="true" aria-labelledby="stuck-title" hidden>
     <div class="sheet small">
-      <div class="card-mascot" id="stuck-hazel" aria-hidden="true"></div>
       <h2 id="stuck-title">No more matches</h2>
-      <p class="small-print" id="stuck-text">The free tiles don't match. No worries: shuffle what's left (this one's on the house), or undo a few steps.</p>
+      <p class="small-print" id="stuck-text">The free boxes don't match. No worries: shuffle what's left (this one's on the house), or undo a few steps.</p>
       <div class="wbtns"><button class="btn" id="stuck-undo"><i data-hi="undo"></i>Undo</button><button class="btn primary" id="stuck-shuffle"><i data-ic="shuffle"></i>Shuffle</button></div>
-      <button class="btn linkish" id="stuck-restart">Start this garden over</button>
+      <button class="btn linkish" id="stuck-restart">Start this market over</button>
     </div>
   </div>
 
   <!-- win -->
   <div class="modal win" id="win" role="dialog" aria-modal="true" aria-labelledby="win-title" hidden>
     <div class="wincard" id="wincard">
-      <div class="card-mascot" id="win-hazel" aria-hidden="true"></div>
-      <div class="big" id="win-title">The garden bloomed!</div>
-      <div class="sub" id="win-what">Seedling</div>
+      <div class="card-pair" id="win-pair" aria-hidden="true"></div>
+      <div class="big" id="win-title">All lit up!</div>
+      <div class="sub" id="win-what">Table</div>
       <div class="wtime" id="win-time">0:00</div>
       <div class="hs-best-line" id="win-best" hidden></div>
-      <div class="wbtns"><button class="btn" id="admire-btn">Admire it</button><button class="btn primary" id="next-btn"><span id="next-lbl">Next garden</span><i data-ic="next"></i></button></div>
+      <div class="wbtns"><button class="btn" id="admire-btn">Admire it</button><button class="btn primary" id="next-btn"><span id="next-lbl">Next market</span><i data-ic="next"></i></button></div>
     </div>
   </div>
 
@@ -128,12 +120,13 @@
   <script src="../house/js/house-clock.js?v=20261230bestb"></script>
   <script src="../house/js/props.js?v=20261231fixd"></script>
   <script src="../house/js/props-more.js?v=20261231g1"></script>
-  <script src="js/art.js?v=20261231fixb"></script>
-  <script src="js/deal.js?v=2"></script>
+  <script src="js/finds.js?v=20270102flea"></script>
+  <script src="js/market.js?v=20270102flea"></script>
+  <script src="js/deal.js?v=13"></script>
   <script src="../house/js/winfx.js?v=20261224"></script>
   <script src="js/winsound.js?v=20261224level"></script>
   <script src="js/sound.js?v=20261227wake"></script>
-  <script src="js/game.js?v=20261231fixc"></script>
+  <script src="js/game.js?v=20270102fixb"></script>
 <script>if ("serviceWorker" in navigator && (location.protocol === "https:" || location.hostname === "localhost")) addEventListener("load", () => navigator.serviceWorker.register("sw.js").catch(() => {}));</script>
 </body>
 </html>
