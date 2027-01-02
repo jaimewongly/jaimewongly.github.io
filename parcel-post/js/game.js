@@ -1,4 +1,5 @@
-// Parcel Post: a Shikaku logic puzzle. Drawing parcels, saving, hints, the how-to and the win.
+// Tartlet (was Parcel Post; the folder, id and saves keep parcel-post): a Shikaku logic puzzle.
+// Cutting fruit slices, saving, hints, the how-to and the win. A "parcel" in the code is one slice.
 (() => {
   "use strict";
   const SIZES = [5, 7, 9, 12], DIFFS = ["easy", "medium", "hard"];
@@ -6,7 +7,8 @@
   const KEY = "parcel-post.v1";
   const reduced = () => window.matchMedia("(prefers-reduced-motion: reduce)").matches;
   const $ = id => document.getElementById(id);
-  const O = ART.O;
+  const O = TART.O, GX = TART.GX, WB = TART.WB;
+  TART.mountDefs();
 
   // ---------- saved state ----------
   const blank = () => ({ cur: { n: 5, diff: "easy" }, games: {}, best: {}, solved: {}, opts: { mistakes: true, sound: true }, seenHelp: false });
@@ -62,7 +64,7 @@
   // ---------- current game ----------
   let n, diff, puz, parcels, hist, elapsed, done, gameKey, loadToken = 0;
   let clueAt = []; // cell -> clue index, or -1
-  let cs = 48, pad = 8;
+  let cs = 48, finKind = "strawberry";
   const comboKey = () => n + "-" + diff;
   const keyFor = () => "endless-" + comboKey();
 
@@ -83,6 +85,7 @@
     $("win").hidden = true;
     if (usable && !(saved.done && force !== "keep")) {
       puz = saved.p; parcels = saved.parcels; hist = Array.isArray(saved.hist) ? saved.hist : []; elapsed = saved.time || 0; done = !!saved.done;
+      finKind = TART.FRUITS.includes(saved.fin) ? saved.fin : TART.FRUITS[0];
     } else {
       const seed = force === "same" && puz ? puz.seed : (Math.random() * 4294967296) >>> 0;
       $("loading").hidden = false;
@@ -101,7 +104,7 @@
     layout();
     renderAll();
     renderChrome();
-    if (done) { $("board").classList.add("won"); bowsAll(); }
+    if (done) { $("board").classList.add("won"); finaleStill(); }
     clock.reset(elapsed / 1000);
     setRunning(true);
   }
@@ -124,7 +127,7 @@
   function persist() {
     if (!puz) return;
     if (clock.running && !done) elapsed = Math.max(elapsed, clock.sec * 1000);
-    S.games[gameKey] = { p: puz, parcels, hist: hist.slice(-200), time: Math.round(elapsed), done };
+    S.games[gameKey] = { p: puz, parcels, hist: hist.slice(-200), time: Math.round(elapsed), done, fin: finKind };
     save();
   }
 
@@ -159,9 +162,9 @@
     const ins = window.HOUSE_KIT && HOUSE_KIT.insets ? HOUSE_KIT.insets() : { top: 0, bottom: 0 };
     const sideIns = wide ? ins.top + Math.max(0, ins.bottom - 14) : 0;
     const H = wide ? window.innerHeight - 200 - sideIns : tall ? window.innerHeight - 500 : window.innerHeight - 384; // room for the title, buttons (and on phones, the tabs and Camel)
-    const fit = Math.floor((Math.min(W - (wide || tall ? 0 : 16), Math.max(H, wide || tall ? 280 : 240)) - 2 * 8) / n);
-    cs = Math.max(24, Math.min(wide || tall ? 150 : cw >= 600 ? 96 : 64, fit));
-    pad = cs < 34 ? 6 : 8;
+    // the tart's fluted shell takes a tenth more room round the squares
+    const fit = Math.floor(Math.min(W - (wide || tall ? 0 : 16), Math.max(H, wide || tall ? 280 : 240)) / 1.1 / n);
+    cs = Math.max(22, Math.min(wide || tall ? 150 : cw >= 600 ? 96 : 64, fit));
   }
 
   // ---------- rules ----------
@@ -209,60 +212,48 @@
     return { own, bad, badStamp, stuck, full, won: full && bad.size === 0 };
   }
 
-  // ---------- drawing the sheet ----------
-  // one SVG: the kraft sheet, the squares, the parcels, the stamps, then the drag box on top
-  function sheetSVG(N, C, P, st, opt = {}) {
-    const W = N * C + P * 2;
-    // glow-up (2026-12-25): the sheet lies on the post office's wooden wrapping table, brown kraft paper with its
-    // squares marked, and the table's brass corner caps; the parcels wear printed wrapping paper (ART.paperDefs)
-    const pat = (opt.id || "pl") + "pp";
-    let s = ART.paperDefs(pat, C);
-    // (phone glow-up, 2026-12-31: a deeper oak rim and a darker tray under the squares, so the pale sheet stands out
-    // from the pale P.O. box wall; the squares, parcels and stamps are as they were)
-    s += `<rect x="1.5" y="5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="#8a5a3a"/>`;
-    s += `<rect class="sheet-edge" x="1.5" y="1.5" width="${W - 3}" height="${W - 3}" rx="${C * 0.3}" fill="#c48e58" stroke="${O}" stroke-width="3"/>`;
-    // a little wood grain round the table's rim
-    const gr = [0.16, 0.5].map(f => `<path d="M${W * f},${P * 0.35} q${C * 0.6},${-P * 0.12} ${C * 1.2},0" stroke="#a8743f" stroke-width="1.6" fill="none" stroke-linecap="round"/><path d="M${W * (f + 0.12)},${W - P * 0.4} q${C * 0.6},${P * 0.12} ${C * 1.2},0" stroke="#a8743f" stroke-width="1.6" fill="none" stroke-linecap="round"/>`).join("");
-    s += gr;
-    const ins = P * 0.42;
-    s += `<rect x="${ins}" y="${ins}" width="${W - 2 * ins}" height="${W - 2 * ins}" rx="${C * 0.16}" fill="#d6aa72" stroke="#8a5a3a" stroke-width="1.6"/>`;
-    for (let r = 0; r < N; r++) for (let c = 0; c < N; c++) {
-      s += `<rect x="${P + c * C + 1.5}" y="${P + r * C + 1.5}" width="${C - 3}" height="${C - 3}" rx="${C * 0.11}" fill="${(r * 7 + c * 3) % 5 ? "#f6e3c2" : "#f3debb"}"/>`;
-      if ((r * 5 + c * 3) % 4 === 0 && C >= 26) { const fx = P + c * C + C * (0.25 + ((r + c) % 3) * 0.17), fy = P + r * C + C * (0.3 + ((r * c) % 3) * 0.16);   // kraft fibres
-        s += `<path d="M${fx},${fy} l${C * 0.16},${C * 0.04}" stroke="#e5c89b" stroke-width="1.2" stroke-linecap="round"/>`; }
-    }
-    const cap = Math.max(10, C * 0.42);
-    [[0, 0, 0], [W, 0, 90], [W, W, 180], [0, W, 270]].forEach(([cx, cy, rot]) => {
-      s += `<g transform="translate(${cx},${cy}) rotate(${rot})"><path d="M3,${cap} V${C * 0.3 > 3 ? 3 + C * 0.12 : 3} Q3,3 ${3 + C * 0.12},3 H${cap} L${cap * 0.55},${cap * 0.55} Z" fill="#f3c85a" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><circle cx="${cap * 0.36}" cy="${cap * 0.36}" r="${Math.max(1.4, cap * 0.08)}" fill="#b98a2e"/></g>`;
-    });
-    s += `<g id="${opt.id || "pl"}">`;
+  // ---------- drawing the tart ----------
+  // In tart units (viewBox 352 x 356, the custard square at GX..GX+WB): the shell is one still image, each slice is
+  // its fruit's field image cut to the slice's real place (so the fruit lines up across the board), then the numbers
+  // and the drag box on top. Returned as layers so a drag only redraws what changed.
+  function sheetSVG(N, st, opt = {}) {
+    const U = WB / N, id = opt.id || "pl";
+    const sw = Math.max(1.3, 2.4 * U / 64), ins = Math.max(1.6, 3.5 * U / 64), rx = Math.max(3, 7 * U / 64);
+    const shell = `<image href="${TART.shell(N)}" x="0" y="0" width="352" height="356"/>`;
+    let sl = "";
     st.parcels.forEach((p, i) => {
-      const inside = st.clues.findIndex(([r, c]) => r >= p.r && r < p.r + p.h && c >= p.c && c < p.c + p.w);
-      const stamp = inside >= 0 ? [st.clues[inside][0] - p.r, st.clues[inside][1] - p.c] : null;
-      s += `<g class="parcel${opt.fresh === i ? " wrap-in" : ""}" data-i="${i}">${ART.parcel(P + p.c * C, P + p.r * C, p.w, p.h, C, p.k, { stamp, bad: st.bad && st.bad.has(i), bow: st.bows && st.bows.has(i), pat })}</g>`;
+      const x = GX + p.c * U + ins, y = GX + p.r * U + ins, w = p.w * U - 2 * ins, h = p.h * U - 2 * ins;
+      const bad = st.bad && st.bad.has(i);
+      sl += `<g class="parcel${opt.fresh === i ? " cut-in" : ""}" data-i="${i}"><rect x="${x + 1.5}" y="${y + 2.5}" width="${w}" height="${h}" rx="${rx}" fill="#5a3420" opacity=".24"/>`
+        + `<clipPath id="${id}c${i}"><rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}"/></clipPath>`
+        + `<image href="${TART.field(TART.FRUITS[(p.k || 0) % TART.FRUITS.length])}" x="0" y="0" width="352" height="356" clip-path="url(#${id}c${i})"/>`
+        + `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="${rx}" fill="none" stroke="${O}" stroke-width="${sw}"/>`
+        + (bad ? `<rect x="${x + sw * 1.2}" y="${y + sw * 1.2}" width="${w - sw * 2.4}" height="${h - sw * 2.4}" rx="${rx * .8}" fill="none" stroke="#ff6f8c" stroke-width="${sw * 1.5}" stroke-dasharray="${(U * .16).toFixed(1)} ${(U * .1).toFixed(1)}"/>` : "")
+        + `</g>`;
     });
-    s += `</g>`;
+    let top = "";
+    const ck = Math.min(.8, U * .62 / 42), hw = Math.max(3, U * .08);
     st.clues.forEach(([r, c, k], i) => {
       const state = st.badStamp && st.badStamp.has(i) ? "bad" : st.stuck && st.stuck.has(i) ? "stuck" : "";
-      s += ART.stamp(P + c * C + C / 2, P + r * C + C / 2, C * 0.64, k, i, state);
+      top += TART.clue(GX + c * U + U / 2, GX + r * U + U / 2, k, ck, state);
     });
     if (opt.hint != null) {
       const [r, c] = st.clues[opt.hint];
-      s += `<circle class="stamp-hint" cx="${P + c * C + C / 2}" cy="${P + r * C + C / 2}" r="${C * 0.47}" fill="none" stroke="#f7b733" stroke-width="${Math.max(3, C * 0.08)}"/>`;
+      top += `<circle class="stamp-hint" cx="${GX + c * U + U / 2}" cy="${GX + r * U + U / 2}" r="${U * .47}" fill="none" stroke="#f7b733" stroke-width="${hw}"/>`;
     }
     if (opt.hintParcel != null) {
       const p = st.parcels[opt.hintParcel];
-      s += `<rect class="stamp-hint" x="${P + p.c * C + 1}" y="${P + p.r * C + 1}" width="${p.w * C - 2}" height="${p.h * C - 2}" rx="${C * 0.16}" fill="none" stroke="#f7b733" stroke-width="${Math.max(3, C * 0.08)}"/>`;
+      top += `<rect class="stamp-hint" x="${GX + p.c * U + 1}" y="${GX + p.r * U + 1}" width="${p.w * U - 2}" height="${p.h * U - 2}" rx="${rx}" fill="none" stroke="#f7b733" stroke-width="${hw}"/>`;
     }
     if (st.drag) {
-      const d = st.drag;
-      s += `<rect class="drag-box" x="${P + d.c * C + 2}" y="${P + d.r * C + 2}" width="${d.w * C - 4}" height="${d.h * C - 4}" rx="${C * 0.14}" fill="rgba(255,255,255,.38)" stroke="${d.ok ? "#3f9e62" : d.n >= 2 ? "#e05a6c" : O}" stroke-width="3" stroke-dasharray="8 6"/>`;
+      const d = st.drag, dw = Math.max(2, 3 * U / 52);
+      top += `<rect class="drag-box" x="${GX + d.c * U + 2}" y="${GX + d.r * U + 2}" width="${d.w * U - 4}" height="${d.h * U - 4}" rx="${rx}" fill="rgba(255,250,240,.42)" stroke="${d.ok ? "#3f9e62" : d.n >= 2 ? "#e05a6c" : O}" stroke-width="${dw}" stroke-dasharray="8 6"/>`;
     }
     if (st.focus != null) {
       const r = Math.floor(st.focus / N), c = st.focus % N;
-      s += `<rect class="focus-ring" x="${P + c * C + 1}" y="${P + r * C + 1}" width="${C - 2}" height="${C - 2}" rx="${C * 0.14}" fill="none" stroke="#5ccbc0" stroke-width="3"/>`;
+      top += `<rect class="focus-ring" x="${GX + c * U + 1}" y="${GX + r * U + 1}" width="${U - 2}" height="${U - 2}" rx="${rx}" fill="none" stroke="#5ccbc0" stroke-width="3"/>`;
     }
-    return { svg: s, W };
+    return { shell, slices: sl, top };
   }
 
   let A = null, drag = null, fresh = -1, hintShow = null, keyFocus = false, focus = 0;
@@ -272,16 +263,18 @@
     const st = {
       clues: puz.clues, parcels,
       bad: hints() ? A.bad : null, badStamp: hints() ? A.badStamp : null, stuck: hints() ? A.stuck : null,
-      bows: done ? bowSet : null, drag: drag && drag.box, focus: keyFocus && !done ? focus : null,
+      drag: drag && drag.box, focus: keyFocus && !done ? focus : null,
     };
-    const { svg, W } = sheetSVG(n, cs, pad, st, { fresh, hint: hintShow && hintShow.clue, hintParcel: hintShow && hintShow.parcel });
+    const L = sheetSVG(n, st, { fresh, hint: hintShow && hintShow.clue, hintParcel: hintShow && hintShow.parcel });
     fresh = -1;
-    const b = $("board");
-    b.setAttribute("viewBox", `0 0 ${W} ${W + 4}`);
-    b.setAttribute("width", W); b.setAttribute("height", W + 4);
-    b.innerHTML = svg;
+    const b = $("board"), px = Math.round(n * cs * 352 / WB);
+    b.setAttribute("viewBox", "0 0 352 356");
+    b.setAttribute("width", px); b.setAttribute("height", Math.round(px * 356 / 352));
+    if (!b.dataset.lay) { b.innerHTML = '<g class="l0"></g><g class="l1"></g><g class="l2"></g><g class="l3"></g>'; b.dataset.lay = "1"; }
+    // only the layers that changed are redrawn (a drag redraws just the top one)
+    [L.shell, L.slices, L.top].forEach((h, i) => { const g = b.children[i]; if (g._h !== h) { g.innerHTML = h; g._h = h; } });
     b.classList.toggle("won", !!done);
-    b.setAttribute("aria-label", `Puzzle sheet, ${n} by ${n}, ${parcels.length} parcels wrapped`);
+    b.setAttribute("aria-label", `Tart, ${n} by ${n}, ${parcels.length} slice${parcels.length === 1 ? "" : "s"} placed`);
   }
 
   // the top: just the size and the difficulty (endless only, like Little Constellations)
@@ -303,7 +296,7 @@
   const bestKey = () => "endless-" + comboKey();
 
   // ---------- changing parcels ----------
-  // pick a paper colour no neighbouring parcel uses
+  // pick a fruit no neighbouring slice uses
   function paperFor(p, list) {
     const used = new Set();
     list.forEach(q => {
@@ -311,8 +304,8 @@
       if (touch) used.add(q.k);
     });
     const st = cellsOf(p).map(x => clueAt[x]).find(i => i >= 0);
-    const pref = st != null && st >= 0 ? st % ART.PAPERS.length : 0;
-    for (let t = 0; t < ART.PAPERS.length; t++) { const k = (pref + t) % ART.PAPERS.length; if (!used.has(k)) return k; }
+    const F = TART.FRUITS.length, pref = st != null && st >= 0 ? st % F : 0;
+    for (let t = 0; t < F; t++) { const k = (pref + t) % F; if (!used.has(k)) return k; }
     return pref;
   }
   const snap = () => JSON.stringify(parcels);
@@ -352,7 +345,7 @@
     renderChrome();
     persist();
     if (A.won) { win(); return; }
-    if (A.full) { say(hints() ? "Every square is wrapped, but a <b>pink</b> parcel isn't right yet. Tap me for a clue!" : "Every square is wrapped, but a parcel isn't right yet. Each needs one stamp, matching its size.", "oops"); pose("think", 1800); }
+    if (A.full) { say(hints() ? "Every square is filled, but a <b>pink</b> slice isn't right yet. Tap me for a clue!" : "Every square is filled, but a slice isn't right yet. Each needs one number, matching its size.", "oops"); pose("think", 1800); }
   }
   function undo() {
     if (!hist.length || done) return;
@@ -380,8 +373,8 @@
   }
   function hideToast() { const t = $("toast"); t.classList.remove("show"); t.hidden = true; }
   // ---------- Camel's line: the hint under the sheet changes with what you do ----------
-  const HINT0 = "<b>Drag</b> to wrap a parcel. <b>Tap</b> one to unwrap it. Stuck? Tap Camel.";
-  const WIN_LINE = "<b>All delivered!</b> Every parcel has its bow.";
+  const HINT0 = "<b>Drag</b> to cut a slice. <b>Tap</b> one to lift it off. Stuck? Tap Camel.";
+  const WIN_LINE = "<b>The tart is ready!</b> Every slice fits.";
   function say(html, kind = "") {
     const h = $("hint");
     if (h.innerHTML === html && h.dataset.kind === kind) return;
@@ -403,16 +396,16 @@
   // why a parcel is wrong, in Camel's words
   function why(p) {
     const { st } = check(p), a = p.h * p.w;
-    if (!st.length) return "That parcel has <b>no stamp</b>. Every parcel needs exactly one.";
-    if (st.length > 1) return `That parcel has <b>${num(st.length)} stamps</b>. Each one gets its own box!`;
+    if (!st.length) return "That slice has <b>no number</b>. Every slice needs exactly one.";
+    if (st.length > 1) return `That slice has <b>${num(st.length)} numbers</b>. Each one gets its own slice!`;
     const k = puz.clues[st[0]][2];
-    return `That's <b>${a} square${a === 1 ? "" : "s"}</b>, but its stamp says <b>${k}</b>. ${a < k ? "Make it bigger!" : "Make it smaller!"}`;
+    return `That's <b>${a} square${a === 1 ? "" : "s"}</b>, but its number says <b>${k}</b>. ${a < k ? "Make it bigger!" : "Make it smaller!"}`;
   }
   // a plain count: no cheer in front of it (Jaime, 2026-12-28: grown-up, not kiddish)
   function progressLine() {
     const right = parcels.filter(p => check(p).ok).length, total = puz.clues.length;
-    if (right === total - 1) return `Just <b>one</b> parcel to go.`;
-    return `<b>${right}</b> of ${total} parcels wrapped.`;
+    if (right === total - 1) return `Just <b>one</b> slice to go.`;
+    return `<b>${right}</b> of ${total} slices placed.`;
   }
   // say something about the parcel just placed (p), or about the last action
   function react(what, p) {
@@ -421,13 +414,13 @@
       if (hints() && !check(p).ok) { say(why(p), "oops"); pose("think", 1800); return; }
       if (hints() && A.stuck.size) {
         const i = [...A.stuck][0];
-        say(`Hmm, that <b>${puz.clues[i][2]}</b> has no room left. Unwrap a neighbour to make space.`, "oops"); pose("think", 1800); return;
+        say(`Hmm, that <b>${puz.clues[i][2]}</b> has no room left. Lift off a neighbour to make space.`, "oops"); pose("think", 1800); return;
       }
       if (A.full) return; // afterChange says the full-sheet line
-      say(hints() ? progressLine() : `Wrapped! <b>${parcels.length}</b> parcel${parcels.length === 1 ? "" : "s"} so far.`);
-    } else if (what === "unwrap") say("Unwrapped. Try another shape for it.");
+      say(hints() ? progressLine() : `Placed! <b>${parcels.length}</b> slice${parcels.length === 1 ? "" : "s"} so far.`);
+    } else if (what === "unwrap") say("Lifted off. Try another shape for it.");
     else if (what === "undo") say(parcels.length ? "Undone. Back one step." : HINT0);
-    else if (what === "restart") say("A fresh start. Wrap anywhere you like!");
+    else if (what === "restart") say("A fresh start. Cut anywhere you like!");
   }
   let soundHinted = false;
   document.addEventListener("visibilitychange", () => { if (!document.hidden) soundHinted = false; });
@@ -435,12 +428,12 @@
   // ---------- pointer: drag to draw, tap to unwrap ----------
   const board = $("board");
   function cellAt(e, lift) {
-    const rect = board.getBoundingClientRect();
-    const scale = rect.width / (n * cs + pad * 2);
-    const x = (e.clientX - rect.left) / scale - pad;
-    const y = (e.clientY - rect.top) / scale - pad - (lift ? cs * 0.28 : 0);
-    const c = Math.max(0, Math.min(n - 1, Math.floor(x / cs))), r = Math.max(0, Math.min(n - 1, Math.floor(y / cs)));
-    return { r, c, inside: x >= -cs * 0.4 && y >= -cs * 0.6 && x < n * cs + cs * 0.4 && y < n * cs + cs * 0.4 };
+    const rect = board.getBoundingClientRect(), U = WB / n;
+    const scale = rect.width / 352;   // tart units
+    const x = (e.clientX - rect.left) / scale - GX;
+    const y = (e.clientY - rect.top) / scale - GX - (lift ? U * 0.28 : 0);
+    const c = Math.max(0, Math.min(n - 1, Math.floor(x / U))), r = Math.max(0, Math.min(n - 1, Math.floor(y / U)));
+    return { r, c, inside: x >= -U * 0.4 && y >= -U * 0.6 && x < n * U + U * 0.4 && y < n * U + U * 0.4 };
   }
   function boxOf(a, b) {
     const r = Math.min(a.r, b.r), c = Math.min(a.c, b.c), h = Math.abs(a.r - b.r) + 1, w = Math.abs(a.c - b.c) + 1;
@@ -457,10 +450,10 @@
     t.className = "sizetag" + (box.ok ? " ok" : box.n >= 2 ? "" : " plain");
     // float above the finger's square (or below it, near the top edge)
     const rect = board.getBoundingClientRect(), wrap = $("board-wrap").getBoundingClientRect();
-    const scale = rect.width / (n * cs + pad * 2);
-    let x = rect.left - wrap.left + (pad + (at.c + 0.5) * cs) * scale;
-    let y = rect.top - wrap.top + (pad + at.r * cs) * scale - (drag && drag.touch ? cs * 0.55 * scale + 18 : 8);
-    if (y < -26) y = rect.top - wrap.top + (pad + (at.r + 1) * cs) * scale + 40;
+    const scale = rect.width / 352, U = WB / n;
+    let x = rect.left - wrap.left + (GX + (at.c + 0.5) * U) * scale;
+    let y = rect.top - wrap.top + (GX + at.r * U) * scale - (drag && drag.touch ? U * 0.55 * scale + 18 : 8);
+    if (y < -26) y = rect.top - wrap.top + (GX + (at.r + 1) * U) * scale + 40;
     x = Math.max(56, Math.min(wrap.width - 56, x));
     t.style.left = x + "px"; t.style.top = y + "px";
   }
@@ -562,14 +555,14 @@
     if (bad >= 0) {
       const { st } = check(parcels[bad]);
       hintShow = { parcel: bad }; renderAll();
-      tip(st.length === 0 ? "This parcel has no stamp. Every parcel needs exactly one." : st.length > 1 ? "This parcel has more than one stamp. Each parcel holds just one." : `This parcel is ${parcels[bad].h * parcels[bad].w} squares, but its stamp says ${puz.clues[st[0]][2]}.`);
+      tip(st.length === 0 ? "This slice has no number. Every slice needs exactly one." : st.length > 1 ? "This slice has more than one number. Each slice holds just one." : `This slice is ${parcels[bad].h * parcels[bad].w} squares, but its number says ${puz.clues[st[0]][2]}.`);
       return;
     }
     // 2: a right-sized parcel in the wrong spot
     const wrong = parcels.findIndex(p => { const { st } = check(p); return !same(p, solOf(st[0])); });
     if (wrong >= 0) {
       hintShow = { parcel: wrong }; renderAll();
-      tip("This parcel fits its stamp, but it won't work out here. Try another shape for it.");
+      tip("This slice fits its number, but it won't work out here. Try another shape for it.");
       return;
     }
     // 3: the unwrapped stamp with the fewest ways to fit
@@ -591,17 +584,23 @@
     if (best < 0) return;
     hintShow = { clue: best }; renderAll();
     const k = puz.clues[best][2];
-    tip(k === 1 ? "A 1 is a parcel all by itself. Tap it to wrap it." : bestWays === 1 ? `This ${k} has only one way to fit. Can you find it?` : `Try this ${k} next. It only has ${bestWays} ways to fit.`);
+    tip(k === 1 ? "A 1 is a slice all by itself. Tap it to place it." : bestWays === 1 ? `This ${k} has only one way to fit. Can you find it?` : `Try this ${k} next. It only has ${bestWays} ways to fit.`);
   }
   const tip = msg => say(msg, "tip");
   $("mabel").addEventListener("click", giveHint);
 
   // ---------- the win ----------
-  let winTimers = [], bowSet = new Set();
+  // ONE continuous build to one finale, timed on Pudding & Co.'s win show (icing-on-top/js/app.js): one fruit takes
+  // over the whole tart as its finale (a new fruit each tart, round the seven). Its glaze sweeps out from the top-left
+  // corner over the patchwork as the numbers melt away and the tart steps forward and lifts in a warm glow; the corner
+  // toppings land one by one, the cream dome and centrepiece rise, the gold leaf settles on it, and the P & Co. card
+  // drops in with a small swing; the glow swells, then the card. A tap (after a short grace) skips to the end.
+  let winTimers = [], raf = 0;
   const later = (fn, ms) => winTimers.push(setTimeout(fn, ms));
-  // While the win plays, a tap or key anywhere (tabs and pickers too) finishes it and shows the card,
-  // so a stray tap can't switch the game away. The click that follows that tap is eaten too.
-  // It skips only after a 1.2 s grace (so the tap that finished the sheet never skips it), with the house chip.
+  const T = { sweep0: .35, sweep1: 2.0, fwd0: .35, fwd1: 2.85, glow0: 1.95, glow1: 2.85, tops0: 2.9, tops1: 4.2, rise0: 4.25, rise1: 4.7,
+    gold0: 4.85, gold1: 5.3, card0: 5.65, card1: 6.35, swell0: 6.5, swell1: 7.9, end: 8.6 };
+  const ease = x => { x = Math.max(0, Math.min(1, x)); return x < .5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2; };
+  const popc = x => { x = Math.max(0, Math.min(1, x)); return x <= 0 ? 0 : x < .6 ? (x / .6) * 1.18 : 1.18 - .18 * ((x - .6) / .4); };
   const GRACE = 1200;
   let showEnd = null, ateTap = false, showT0 = 0, skipChip = null;
   function chipOff() { if (skipChip) { skipChip.remove(); skipChip = null; } }
@@ -616,20 +615,77 @@
     showEnd();
   }
   ["pointerdown", "click", "keydown"].forEach(t => document.addEventListener(t, guardShow, true));
+  // the finale layer (the board's top layer): the finale base revealed by a growing circle, then the live pieces
+  let F = null;
+  function finaleBuild(kind) {
+    const b = $("board");
+    if (!b.dataset.lay) renderAll();
+    const CX = TART.CX, CY = TART.CY;
+    // the gold leaf is its own beat: lift it off the centrepiece (or give the centrepiece one)
+    let show = TART.tartCentre(kind), gold = "";
+    show = show.replace(/<g transform="translate\(([-\d.]+) ([-\d.]+)\) scale\(([-\d.]+)\)"><use href="#gold_b"\/><\/g>/, (m, x, y, k) => { gold = `<g transform="translate(${CX + +x} ${CY + +y}) scale(${k})"><use href="#gold_b"/></g>`; return ""; });
+    if (!gold) gold = `<g transform="translate(${CX + 6} ${CY - 5}) scale(1.7)"><use href="#gold_b"/></g>`;
+    const tops = TART.tops(kind);
+    const g = b.children[3];
+    g.innerHTML = `<clipPath id="pl-rv"><circle cx="${GX}" cy="${GX}" r="0"/></clipPath>`
+      + `<g clip-path="url(#pl-rv)"><image href="${TART.base(kind)}" x="0" y="0" width="352" height="356"/></g>`
+      + `<clipPath id="pl-sc"><path d="${TART.shellClip}"/></clipPath><g clip-path="url(#pl-sc)"><circle class="f-ring" cx="${GX}" cy="${GX}" r="0" fill="none" stroke="${TART.glaze(kind)}" stroke-width="8" opacity=".35"/></g>`
+      + tops.map(t => `<g class="f-top" style="display:none">${t.svg}</g>`).join("")
+      + `<g class="f-show" style="display:none">${show}</g><g class="f-gold" style="display:none">${gold}</g><g class="f-card" style="display:none"></g>`;
+    const goldAt = gold.match(/translate\(([-\d.]+) ([-\d.]+)\)/);
+    F = { kind, g, rv: g.querySelector("#pl-rv circle"), ring: g.querySelector(".f-ring"), tops: [...g.querySelectorAll(".f-top")].map((el, i) => ({ el, x: tops[i].x, y: tops[i].y })),
+      show: g.querySelector(".f-show"), gold: g.querySelector(".f-gold"), gx: +goldAt[1], gy: +goldAt[2], card: g.querySelector(".f-card"), CX, CY };
+  }
+  const about = (x, y, s, extra = "") => `translate(${x} ${y}) scale(${s.toFixed(3)})${extra} translate(${-x} ${-y})`;
+  // draw the show at time t (seconds); still: no lift or glow (a finished tart reloaded)
+  function frame(t, still) {
+    if (!F) return;
+    const b = $("board"), glow = $("glow");
+    const g = still ? 0 : ease((t - T.fwd0) / (T.fwd1 - T.fwd0));
+    b.style.transform = g ? `translateY(${(4 * g).toFixed(1)}px) scale(${(1 + .025 * g).toFixed(3)})` : "";   // a small step forward that never covers the chips above (Picky)
+    const gl = still ? 0 : ease((t - T.glow0) / (T.glow1 - T.glow0)), sw = 1 + .05 * ease((t - T.swell0) / (T.swell1 - T.swell0));
+    glow.style.opacity = gl.toFixed(3); glow.style.transform = `translate(-50%, -50%) scale(${(gl * sw).toFixed(3)})`;
+    $("lift").style.opacity = (g * .9).toFixed(3); $("lift").style.transform = `translateX(-50%) scaleX(${(1 + .1 * g).toFixed(3)})`;
+    const R = 470 * ease((t - T.sweep0) / (T.sweep1 - T.sweep0));
+    F.rv.setAttribute("r", R.toFixed(1));
+    F.ring.setAttribute("r", (R + 3).toFixed(1)); F.ring.style.display = R > 0 && R < 470 ? "" : "none";
+    b.children[2].style.opacity = (1 - ease((t - .35) / 1.05)).toFixed(3);   // the numbers melt away
+    F.tops.forEach((o, i) => {
+      const t0 = T.tops0 + i / F.tops.length * (T.tops1 - T.tops0 - .2), p = popc((t - t0) / .26), drop = 1 - ease((t - t0) / .2);
+      o.el.style.display = p > 0 ? "" : "none";
+      if (p > 0) o.el.setAttribute("transform", `translate(0 ${(-34 * drop).toFixed(1)}) ` + about(o.x, o.y, p));
+    });
+    const ps = popc((t - T.rise0) / (T.rise1 - T.rise0));
+    F.show.style.display = ps > 0 ? "" : "none";
+    if (ps > 0) F.show.setAttribute("transform", about(F.CX, F.CY, ps));
+    const qg = (t - T.gold0) / (T.gold1 - T.gold0), pg = popc(qg);
+    F.gold.style.display = pg > 0 ? "" : "none";
+    if (pg > 0) F.gold.setAttribute("transform", `translate(0 ${(-16 * (1 - ease(qg))).toFixed(1)}) ` + about(F.gx, F.gy, pg, ` rotate(${(-50 * (1 - ease(qg))).toFixed(1)})`));
+    const q = (t - T.card0) / (T.card1 - T.card0);
+    F.card.style.display = q > 0 ? "" : "none";
+    if (q > 0) {
+      const e = ease(q), swing = 10 * Math.sin(Math.min(1, q) * Math.PI * 2.2) * (1 - Math.min(1, q));
+      F.card.setAttribute("transform", `translate(0 ${(-40 * (1 - e)).toFixed(1)})`); F.card.setAttribute("opacity", Math.min(1, q * 3).toFixed(2));
+      F.card.innerHTML = TART.card(F.CX + 40, F.CY - 32, -8 + swing, 1.05);
+    }
+  }
+  // a finished tart, as it's left after the show (a reload, or Admire)
+  function finaleStill() { finaleBuild(finKind); frame(T.end, true); }
   function clearFx() {
     showEnd = null; chipOff();
     winTimers.forEach(clearTimeout); winTimers = [];
-    bowSet = new Set();
-    $("sky").innerHTML = "";
-    $("postmark").classList.remove("on", "lift");
-    $("postmark").innerHTML = "";
+    cancelAnimationFrame(raf); raf = 0;
+    F = null;
+    const b = $("board");
+    if (b.dataset.lay) { b.children[3].innerHTML = ""; b.children[2].style.opacity = ""; }
+    b.style.transform = "";
+    $("glow").style.opacity = "0"; $("lift").style.opacity = "0";
     $("controls").classList.remove("hide");
     $("foot").classList.remove("won");
     const m = $("mabel"); m.classList.remove("cheer", "waving"); m.innerHTML = ART.camel("idle");
   }
-  function bowsAll() { bowSet = new Set(parcels.map((_, i) => i)); renderAll(); }
   function win() {
-    SND.buzz("medium", 0.1);   // the solve (after the last parcel's ding, past the 40 ms throttle)
+    SND.buzz("medium", 0.1);   // the solve (after the last slice's ding, past the 40 ms throttle)
     done = true;
     const t = Math.round(now());
     setRunning(false);
@@ -639,7 +695,8 @@
     if (isBest) S.best[bk] = t;
     if (isBest) clock.won(t / 1000); clock.best = S.best[bk] / 1000;   // the chip's BEST after a win (a new one also goes to the friends' letters)
     S.solved[bk] = (Number(S.solved[bk]) || 0) + 1;
-    S.wins = (S.wins || 0) + 1;   // every sheet ever wrapped (read by the Arcade page)
+    S.wins = (S.wins || 0) + 1;   // every tart ever finished (read by the Arcade page)
+    finKind = TART.FRUITS[(S.wins - 1) % TART.FRUITS.length];   // the finale fruit goes round the seven, tart by tart
     persist();
     renderChrome();
     $("foot").classList.add("won");
@@ -649,14 +706,12 @@
     hideToast();
     const m = $("mabel");
     m.innerHTML = ART.camel("cheer", { happy: true }); m.classList.add("cheer");
-    // bows pop on in a ripple from the top-left corner
-    const order = parcels.map((p, i) => [p.r + p.h / 2 + p.c + p.w / 2, i]).sort((a, b) => a[0] - b[0]).map(x => x[1]);
+    finaleBuild(finKind);
     const card = () => { showEnd = null; chipOff(); SND.buzz("success"); showCard(t, prev); };   // the very end
     showEnd = () => {
       winTimers.forEach(clearTimeout); winTimers = [];
-      $("sky").innerHTML = "";
-      bowsAll();
-      $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");
+      cancelAnimationFrame(raf); raf = 0;
+      frame(T.end);
       m.classList.remove("cheer"); m.innerHTML = ART.camel("wave"); m.classList.add("waving");
       card();
     };
@@ -665,69 +720,33 @@
     skipChip.hidden = true; document.body.appendChild(skipChip);
     later(() => { if (skipChip) skipChip.hidden = false; }, GRACE);
     if (reduced()) {
-      bowsAll();
-      $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");
-      SND.twinkle(0.05);
-      SND.buzz("heavy", 0.3);   // the postmark
+      frame(T.end, true);
+      SND.finale(0.05);
+      SND.buzz("heavy", 0.3);
       later(card, 700);
       return;
     }
-    // the ripple: a wave rolls across the sheet from the top-left corner; each parcel hops as it
-    // reaches it and its bow spins down onto the knot. Timing follows distance, so the wave reads clearly.
-    const dist = parcels.map(p => p.r + p.h / 2 + p.c + p.w / 2), dMin = Math.min(...dist), dMax = Math.max(...dist);
-    const SPAN = 950;   // the same on every sheet size (as on 5x5): the wave rolls a little quicker on bigger sheets
-    const at = i => 250 + (dMax > dMin ? (dist[i] - dMin) / (dMax - dMin) : 0) * SPAN;
-    order.forEach((i, k) => later(() => {
-      bowSet.add(i);
-      const g = board.querySelector(`.parcel[data-i="${i}"]`);
-      if (g) {
-        const p = parcels[i];
-        const inside = puz.clues.findIndex(([r, c]) => r >= p.r && r < p.r + p.h && c >= p.c && c < p.c + p.w);
-        const stamp = inside >= 0 ? [puz.clues[inside][0] - p.r, puz.clues[inside][1] - p.c] : null;
-        g.innerHTML = ART.parcel(pad + p.c * cs, pad + p.r * cs, p.w, p.h, cs, p.k, { stamp, bow: true });
-        const b = g.querySelector(".bowpop"); if (b) b.classList.add("spin");
-        g.classList.remove("hop", "wave"); void g.getBBox; g.classList.add("wave");
-      }
-      SND.bow(0, k);
-      if (k === 0 || k === order.length - 1) SND.buzz("light");   // the first and the last bow, not every one
-    }, at(i)));
-    const tPost = 250 + SPAN + 450;
-    later(() => {
-      $("postmark").innerHTML = ART.postmark(); $("postmark").classList.add("on");
-      const w = $("board-wrap"); w.classList.remove("thud"); void w.offsetWidth; w.classList.add("thud");
-      SND.thump(); SND.buzz("heavy");   // the postmark lands
-      burst();
-      SND.twinkle(0.25);
-    }, tPost);
-    later(() => { m.classList.remove("cheer"); m.innerHTML = ART.camel("wave"); m.classList.add("waving"); }, tPost + 900);
-    later(card, tPost + 1700);   // after the burst has peaked and begun to drift down
-  }
-  // The postmark's burst: the game's own envelopes, stamps and bows fly out from the postmark,
-  // spinning, then tumble down past the sheet.
-  function burst() {
-    const sky = $("sky"), pm = $("postmark").getBoundingClientRect(), r = board.getBoundingClientRect();
-    const fills = ["#fffdf7", "#ffd3dc", "#cfe3fb", "#fff0a8", "#c9ecd9", "#e8d8f6"];
-    const count = window.innerWidth < 600 ? 51 : 60, reach = Math.max(r.width, 300) * 0.85;   // 1.5x (Jaime)
-    const ox = pm.left + pm.width * 0.27, oy = pm.top + pm.height / 2;   // the round date-stamp
-    let h = "";
-    for (let i = 0; i < count; i++) {
-      const kind = i % 3, a = (i / count) * Math.PI * 2 + Math.random() * 0.3, d = reach * (0.3 + ((i * 0.618) % 1) * 0.7 + Math.random() * 0.15);   // near and far rings, so the burst fills out evenly
-      const dx = Math.cos(a) * d, dy = Math.sin(a) * d * 0.85 - 60, fall = 160 + Math.random() * 220;
-      const s = kind === 0 ? 30 + Math.random() * 16 : kind === 1 ? 24 + Math.random() * 12 : 32 + Math.random() * 14;
-      const art = kind === 0 ? ART.envelope(fills[i % fills.length]) : kind === 1 ? stampPiece(i) : bowPiece();
-      h += `<div class="pop" style="left:${ox}px;top:${oy}px;--s:${s}px;--dx:${dx.toFixed(0)}px;--dy:${dy.toFixed(0)}px;--fx:${(dx * 1.25).toFixed(0)}px;--fy:${(dy + fall).toFixed(0)}px;--r:${((Math.random() - 0.5) * 720).toFixed(0)}deg;--dur:${(2.3 + Math.random() * 0.9).toFixed(2)}s;animation-delay:${(Math.random() * 0.12).toFixed(2)}s">${art}</div>`;
+    const t0 = performance.now();
+    const tick = () => { const s = (performance.now() - t0) / 1000; frame(Math.min(s, T.end)); if (s < T.end) raf = requestAnimationFrame(tick); };
+    raf = requestAnimationFrame(tick);
+    // the sounds, on the beats
+    later(() => SND.sweep(), T.sweep0 * 1000);
+    for (let i = 0; i < 4; i++) {
+      const at = T.tops0 + i / 4 * (T.tops1 - T.tops0 - .2) + .12;
+      later(() => { SND.plop(i); if (i === 0 || i === 3) SND.buzz("light"); }, at * 1000);
     }
-    sky.innerHTML = h;
-    later(() => { sky.innerHTML = ""; }, 3800);
+    later(() => { SND.rise(); SND.buzz("medium"); }, T.rise0 * 1000);
+    later(() => SND.gold(), (T.gold0 + .12) * 1000);
+    later(() => { SND.cardIn(); SND.buzz("heavy"); }, (T.card0 + .35) * 1000);
+    later(() => SND.finale(0), T.swell0 * 1000);
+    later(() => { m.classList.remove("cheer"); m.innerHTML = ART.camel("wave"); m.classList.add("waving"); }, (T.card1 + .3) * 1000);
+    later(card, T.end * 1000);
   }
-  const stampPiece = i => {
-    const face = ART.STAMPS[i % ART.STAMPS.length];
-    return `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="${ART.stampPath(3, 3, 34, 34, 2.2)}" fill="#fffdf7" stroke="${ART.O}" stroke-width="2"/><rect x="9" y="9" width="22" height="22" rx="2" fill="${face}"/><path d="M17,19 c-3,-4 3,-6 3,-2 c0,-4 6,-2 3,2 l-3,3 z" fill="#fffdf7"/></svg>`;
-  };
-  const bowPiece = () => `<svg viewBox="-28 -21 56 44" xmlns="http://www.w3.org/2000/svg">${ART.bow(0, 0, 1)}</svg>`;
   function showCard(t, prev) {   // prev: this size + difficulty's best (ms) before this win
-    // the game's own piece, a wrapped parcel with its bow (friends stay off the win cards: Jaime, 2026-12-27)
-    $("win-mabel").innerHTML = `<svg viewBox="-4 -4 128 128" aria-hidden="true">${ART.paperDefs("wcp", 40)}${ART.parcel(0, 0, 3, 3, 40, 0, { bow: true, pat: "wcp", bowScale: 1.75 })}</svg>`;
+    // the game's own piece: the finished finale tart, small (friends stay off the win cards: Jaime, 2026-12-27)
+    $("win-mabel").innerHTML = `<svg viewBox="0 0 352 356" aria-hidden="true"><image href="${TART.shell(5)}" width="352" height="356"/><image href="${TART.base(finKind)}" width="352" height="356"/>`
+      + TART.tops(finKind).map(o => o.svg).join("") + TART.tartCentre(finKind) + `</svg>`;
+    $("win-title").textContent = `${TART.NAME[finKind]} tart!`;
     $("win-what").textContent = `${n}×${n} · ${DIFF_NAME[diff]}`;
     $("win-time").textContent = fmt(t);
     HOUSE_CLOCK.bestLine($("win-best"), t / 1000, prev ? prev / 1000 : null);   // the house "New best time!" line, only on a real new best
@@ -735,7 +754,7 @@
     placeCard();
     $("next-btn").focus();
   }
-  // centre the card on the sheet, kept on screen (again after a resize or the phone turning, so its
+  // centre the card on the tart, kept on screen (again after a resize or the phone turning, so its
   // buttons can't be left off the edge)
   function placeCard() {
     const c = $("wincard");
@@ -746,7 +765,6 @@
   }
   function admire() {
     $("win").hidden = true;
-    $("postmark").classList.add("lift");
     $("controls").classList.remove("hide");
     $("foot").classList.remove("won");
     renderChrome();
@@ -777,44 +795,46 @@
     m.addEventListener("click", e => { if (m.id === "help" || e.target === m || e.target.closest("[data-close]")) closeModal(m); });
   });
 
-  // ---------- the animated how-to: a little 4x4 sheet that plays itself ----------
-  // clue: [r, c, n]; solution parcels in the same order
+  // ---------- the animated how-to: a little 4x4 tart that plays itself ----------
+  // clue: [r, c, n]; solution slices in the same order
   const DEMO = { clues: [[0, 2, 4], [2, 0, 2], [3, 1, 2], [1, 2, 6], [3, 3, 2]], sol: [[0, 0, 1, 4], [1, 0, 2, 1], [3, 0, 1, 2], [1, 1, 2, 3], [3, 2, 1, 2]] };
   const DSTEPS = [
-    { cap: "Each <b>stamp</b> has a number.", parcels: [], ms: 1500 },
-    { cap: "<b>Drag</b> across the sheet to draw a box…", parcels: [], drag: [0, 0, 1, 2], ms: 450 },
-    { cap: "<b>Drag</b> across the sheet to draw a box…", parcels: [], drag: [0, 0, 1, 3], ms: 450 },
-    { cap: "<b>Drag</b> across the sheet to draw a box…", parcels: [], drag: [0, 0, 1, 4], ok: true, ms: 1000 },
-    { cap: "…with <b>one stamp</b> inside, as big as its <b>number</b>. 1&nbsp;×&nbsp;4&nbsp;=&nbsp;4!", parcels: [0], ms: 1700 },
-    { cap: "Two stamps in one parcel? <b>No:</b> one stamp each.", parcels: [0], wrong: [1, 0, 2, 3], ms: 1900 },
-    { cap: "<b>Tap</b> a parcel to unwrap it.", parcels: [0], wrongPlaced: true, tap: [2, 1], ms: 1500 },
-    { cap: "Every stamp gets its own parcel.", parcels: [0, 1, 2], ms: 1500 },
-    { cap: "Wrap <b>every square</b> to finish!", parcels: [0, 1, 2, 3, 4], bows: true, ms: 2400 },
+    { cap: "Each square with a <b>number</b> belongs to one slice.", parcels: [], ms: 1500 },
+    { cap: "<b>Drag</b> across the tart to cut a slice…", parcels: [], drag: [0, 0, 1, 2], ms: 450 },
+    { cap: "<b>Drag</b> across the tart to cut a slice…", parcels: [], drag: [0, 0, 1, 3], ms: 450 },
+    { cap: "<b>Drag</b> across the tart to cut a slice…", parcels: [], drag: [0, 0, 1, 4], ok: true, ms: 1000 },
+    { cap: "…with <b>one number</b> inside, as big as the <b>number</b>. 1&nbsp;×&nbsp;4&nbsp;=&nbsp;4!", parcels: [0], ms: 1700 },
+    { cap: "Two numbers in one slice? <b>No:</b> one number each.", parcels: [0], wrong: [1, 0, 2, 3], ms: 1900 },
+    { cap: "<b>Tap</b> a slice to lift it off.", parcels: [0], wrongPlaced: true, tap: [2, 1], ms: 1500 },
+    { cap: "Every number gets its own slice.", parcels: [0, 1, 2], ms: 1500 },
+    { cap: "Fill <b>every square</b> to finish the tart!", parcels: [0, 1, 2, 3, 4], ms: 2400 },
   ];
   let demoT = 0, demoI = 0;
   function demoDraw() {
-    const st = DSTEPS[demoI], C = 50, P = 8, N = 4;
-    const ps = st.parcels.map(i => { const [r, c, h, w] = DEMO.sol[i]; return { r, c, h, w, k: [1, 0, 2, 3, 5][i] }; });
-    const extra = { clues: DEMO.clues, parcels: ps, bows: st.bows ? new Set(ps.map((_, i) => i)) : null };
+    const st = DSTEPS[demoI], N = 4, U = WB / N;
+    const ps = st.parcels.map(i => { const [r, c, h, w] = DEMO.sol[i]; return { r, c, h, w, k: [0, 3, 2, 5, 1][i] }; });
+    const extra = { clues: DEMO.clues, parcels: ps };
     if (st.wrong || st.wrongPlaced) {
       const [r, c, h, w] = st.wrong || [1, 0, 2, 3];
-      ps.push({ r, c, h, w, k: 0 });
+      ps.push({ r, c, h, w, k: 6 });
       extra.bad = new Set([ps.length - 1]); extra.badStamp = new Set([1, 3]);
     }
     if (st.drag) { const [r, c, h, w] = st.drag; extra.drag = { r, c, h, w, ok: !!st.ok, n: 1 }; }
-    let { svg, W } = sheetSVG(N, C, P, extra, { id: "dpl" });
+    const L = sheetSVG(N, extra, { id: "dpl" });
+    let svg = L.shell + L.slices + L.top;
+    const hand = `<path d="M0,0 L0,24 L6,18 L11,29 L15,27 L10,16 L18,16 Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/>`;
     if (st.drag) {
       const [r, c, h, w] = st.drag;
-      const x = P + (c + w) * C - C * 0.45, y = P + (r + h) * C - C * 0.5;
-      svg += `<g transform="translate(${x},${y})"><path d="M0,0 L0,24 L6,18 L11,29 L15,27 L10,16 L18,16 Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
-      svg += `<g transform="translate(${Math.min(P + (c + w - 0.5) * C, W - 42)},${P + r * C + 4})"><rect x="-38" y="-2" width="76" height="24" rx="12" fill="${st.ok ? "#c9ecd9" : "#fffaf3"}" stroke="${st.ok ? "#3f9e62" : O}" stroke-width="2.2"/><text x="0" y="15" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="14" fill="${st.ok ? "#2f7a4b" : "#5a4636"}">${h} × ${w} = ${h * w}</text></g>`;
+      const x = GX + (c + w) * U - U * 0.45, y = GX + (r + h) * U - U * 0.5;
+      svg += `<g transform="translate(${x},${y}) scale(1.5)">${hand}</g>`;
+      svg += `<g transform="translate(${Math.min(GX + (c + w - 0.5) * U, 352 - 62)},${GX + r * U + 6}) scale(1.5)"><rect x="-38" y="-2" width="76" height="24" rx="12" fill="${st.ok ? "#c9ecd9" : "#fffaf3"}" stroke="${st.ok ? "#3f9e62" : O}" stroke-width="2.2"/><text x="0" y="15" text-anchor="middle" font-family="Fredoka" font-weight="600" font-size="14" fill="${st.ok ? "#2f7a4b" : "#5a4636"}">${h} × ${w} = ${h * w}</text></g>`;
     }
     if (st.tap) {
-      const [r, c] = st.tap, x = P + c * C + C * 0.5, y = P + r * C + C * 0.5;
-      svg += `<g transform="translate(${x},${y})"><circle r="14" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="3 4"/><path d="M0,0 L0,24 L6,18 L11,29 L15,27 L10,16 L18,16 Z" fill="#fff" stroke="${O}" stroke-width="2.2" stroke-linejoin="round"/></g>`;
+      const [r, c] = st.tap, x = GX + c * U + U * 0.5, y = GX + r * U + U * 0.5;
+      svg += `<g transform="translate(${x},${y}) scale(1.5)"><circle r="14" fill="none" stroke="${O}" stroke-width="2" stroke-dasharray="3 4"/>${hand}</g>`;
     }
     const d = $("demo");
-    d.setAttribute("viewBox", `0 0 ${W} ${W + 4}`);
+    d.setAttribute("viewBox", "0 0 352 356");
     d.innerHTML = svg;
     $("demo-cap").innerHTML = st.cap;
   }

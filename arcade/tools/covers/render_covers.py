@@ -25,6 +25,9 @@ LANDSCAPE = {"juice-junction": (844, 390)}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Tartlet (2027-01-02, the Parcel Post reskin): a fresh 5x5 tart with all but two fruit slices cut, the patchwork showing
+    "parcel-post": ("parcel-post/", """(() => { document.getElementById('help').hidden = true; __pp.solveIt(2); return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
     # Pyrotechnics (2027-01-01): a Medium small board (seed 5) half loaded, in chain order: the gold outlines are the mortars the
     # chain reaches so far, the big match lit up at the start
     "pyrotechnics": ("pyrotechnics/?nohelp&seed=5&size=small&diff=medium", """(() => { __pyro.demoMid(); return true; })()""",

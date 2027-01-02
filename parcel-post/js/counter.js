@@ -1,9 +1,9 @@
-/* The post office counter under the game on phones (phone glow-up, 2026-12-31). It replaces the plain counter strip
-   (css body::after, which iPads held upright still use) with a panelled oak counter filling the space under Camel:
-   a rubber stamp rack and an open ink pad, a stack of parcels tied with twine, a dial parcel scale with a parcel on
-   its pan, a sheet of postage stamps and a slumped mail sack. Below the top, the counter front with label drawers,
-   one left open with a letter peeking out. Flat fills and the one house outline. The P.O. box wall stays as it was.
-   Counter.fit() gives it the height left under Camel (none on a short phone). */
+/* Tartlet's patisserie counter under the game on upright screens (2027-01-02, the Tartlet reskin; it replaces the post
+   office counter). A pale marble counter top with soft veins and a panelled oak front with brass pulls; on it, left to
+   right: a cake stand under a glass dome with a little raspberry tartlet, a stack of fluted tart tins, a rolling pin by a
+   bowl of raspberries, a teacup whose steam drifts up (the gentle movement), and a jar of vanilla pods with the
+   P & Co. card. Flat fills and the one house outline, no gleam streaks. Counter.fit() gives it the height left under
+   Camel (none on a short screen). */
 (function () {
   "use strict";
   const el = document.getElementById("counter");
@@ -11,88 +11,89 @@
   const O = "#7a4e32";
   const S = (w) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const W = 390, H = 190, T = 80;   // T: the counter top's front edge
+  const top = T - 7;                 // where things stand
+  const sh = (x, rx) => `<ellipse cx="${x}" cy="${top + 1}" rx="${rx}" ry="3.2" fill="#5a3420" opacity=".16"/>`;
   let s = "";
 
-  // ---- the counter: an oak top with a lit front edge, then the panelled front with a row of label drawers ----
+  // ---- the counter: marble top with soft veins, a lit front edge, then the oak front with panels and brass pulls ----
   s += `<path d="M-10 ${T + 8} H${W + 10} V${H + 10} H-10Z" fill="#c48e58" ${S(2.4)}/>`;
-  s += `<path d="M-10 ${T - 6} H${W + 10} V${T + 8} H-10Z" fill="#e0b27a" ${S(2.4)}/><path d="M-10 ${T - 3} H${W + 10}" stroke="#f0cf9e" stroke-width="2"/>`;
+  s += `<path d="M-10 ${T - 9} H${W + 10} V${T + 8} H-10Z" fill="#f4ece2" ${S(2.4)}/>`;
+  s += `<path d="M20 ${T - 6} q30 6 62 2 t70 3 M180 ${T - 2} q24 -5 50 -1 t60 1 M300 ${T - 7} q20 4 44 3" fill="none" stroke="#e2d2c6" stroke-width="1.3" stroke-linecap="round"/>`;
+  s += `<path d="M120 ${T - 7} q8 5 20 4 M256 ${T + 1} q10 -3 22 0" fill="none" stroke="#d9c4ba" stroke-width="1" stroke-linecap="round"/>`;
+  s += `<path d="M-10 ${T + 4} H${W + 10}" stroke="#e6d8ca" stroke-width="2.4"/>`;
   s += `<path d="M-10 ${T + 11} H${W + 10}" stroke="#a8743f" stroke-width="2"/>`;
-  // drawers: brass label frames and pulls; the third one stands open with a letter in it
-  const dw = 70, dy = T + 18, dh = 30;
-  for (let i = 0; i < 6; i++) {
-    const x = -22 + i * (dw + 6);
-    if (i === 3) {
-      s += `<path d="M${x} ${dy} h${dw} v${dh} h${-dw}Z" fill="#74482d" ${S(1.8)}/>`;
-      s += `<path d="M${x + 8} ${dy + 6} l26 -8 l4 14 l-26 8Z" fill="#fffdf7" ${S(1.4)}/><path d="M${x + 9} ${dy + 7} l14 5 l11 -13" fill="none" ${S(1)}/><path d="M${x + 30} ${dy - 1} h5 v6 h-5Z" fill="#8fbdf0" ${S(0.8)}/>`;
-      s += `<path d="M${x - 4} ${dy + 8} h${dw + 8} v${dh} h${-dw - 8}Z" fill="#d6a46c" ${S(1.8)}/><path d="M${x - 2} ${dy + 11} h${dw + 4}" stroke="#e8c08a" stroke-width="1.6"/>`;
-      s += `<path d="M${x + dw / 2 - 12} ${dy + 15} h24 v9 h-24Z" fill="#fffaf3" stroke="#c9a050" stroke-width="1.8"/><path d="M${x + dw / 2 - 7} ${dy + 19.5} h14" stroke="#c9b8a4" stroke-width="1.2" stroke-linecap="round"/>`;
-      s += `<path d="M${x + dw / 2 - 6} ${dy + 31} h12" ${S(3.6)}/><path d="M${x + dw / 2 - 6} ${dy + 31} h12" stroke="#e0bd72" stroke-width="1.8" stroke-linecap="round"/>`;
-      continue;
-    }
-    s += `<path d="M${x} ${dy} h${dw} v${dh} h${-dw}Z" fill="#d6a46c" ${S(1.8)}/><path d="M${x + 2} ${dy + 3} h${dw - 4}" stroke="#e8c08a" stroke-width="1.6"/><path d="M${x + 2} ${dy + dh - 2} h${dw - 4}" stroke="#b47e4a" stroke-width="1.4"/>`;
-    s += `<path d="M${x + dw / 2 - 12} ${dy + 6} h24 v9 h-24Z" fill="#fffaf3" stroke="#c9a050" stroke-width="1.8"/><path d="M${x + dw / 2 - 7} ${dy + 10.5} h${8 + (i % 3) * 3}" stroke="#c9b8a4" stroke-width="1.2" stroke-linecap="round"/>`;
-    s += `<path d="M${x + dw / 2 - 6} ${dy + 22} h12" ${S(3.6)}/><path d="M${x + dw / 2 - 6} ${dy + 22} h12" stroke="#e0bd72" stroke-width="1.8" stroke-linecap="round"/>`;
+  const pw = 86;
+  for (let i = 0; i < 5; i++) {
+    const x = -30 + i * (pw + 8), y = T + 22;
+    s += `<rect x="${x}" y="${y}" width="${pw}" height="62" rx="6" fill="#b98250" ${S(1.8)}/>`;
+    s += `<rect x="${x + 7}" y="${y + 7}" width="${pw - 14}" height="48" rx="4" fill="#cc9a66" stroke="#a8743f" stroke-width="1.4"/>`;
+    s += `<path d="M${x + 10} ${y + 10} h${pw - 24}" stroke="#ddb07e" stroke-width="1.6" stroke-linecap="round"/>`;
+    s += `<circle cx="${x + pw / 2}" cy="${y + 31}" r="3.4" fill="#e0bd72" ${S(1.4)}/>`;
   }
-  // a lower rail and the second panel row, running on off the bottom of the screen
-  s += `<path d="M-10 ${dy + dh + 8} H${W + 10}" stroke="#a8743f" stroke-width="2"/>`;
-  for (let i = 0; i < 4; i++) { const x = -14 + i * 104; s += `<path d="M${x} ${dy + dh + 16} h92 v60 h-92Z" fill="#cf9a62" ${S(1.6)}/><path d="M${x + 6} ${dy + dh + 22} h80 v48 h-80Z" fill="none" stroke="#b47e4a" stroke-width="1.4"/>`; }
 
-  // ---- on the counter (each standing on the top's back line, y = T - 6, with a small flat shadow) ----
-  const top = T - 6, sh = (x, rx) => `<ellipse cx="${x}" cy="${top + 1}" rx="${rx}" ry="2.6" fill="#a8743f" opacity=".45"/>`;
+  // ---- a cake stand under a glass dome, a little raspberry tartlet on it ----
+  const cx = 58;
+  s += sh(cx, 30);
+  s += `<path d="M${cx - 12} ${top} h24 l-4 -6 h-16Z" fill="#fbf6ee" ${S(1.6)}/><rect x="${cx - 4}" y="${top - 20}" width="8" height="15" rx="2" fill="#fbf6ee" ${S(1.6)}/>`;
+  s += `<ellipse cx="${cx}" cy="${top - 21}" rx="32" ry="5" fill="#fbf6ee" ${S(1.8)}/>`;
+  // the tartlet: golden fluted rim, custard, raspberries
+  s += `<path d="M${cx - 20} ${top - 24} q0 -9 20 -9 q20 0 20 9 q-20 5 -40 0Z" fill="#dc9a3e" ${S(1.5)}/>`;
+  s += `<ellipse cx="${cx}" cy="${top - 30}" rx="16" ry="3.6" fill="#fbe6a4" stroke="#ad621c" stroke-width="1"/>`;
+  [[-9, -31], [-3, -33], [4, -32], [10, -30.5], [0, -29.5], [-6, -29], [7, -28.6]].forEach(([dx, dy]) => { s += `<circle cx="${cx + dx}" cy="${top + dy}" r="3" fill="#d8304e" stroke="${O}" stroke-width="1"/>`; });
+  for (let i = 0; i < 7; i++) s += `<path d="M${cx - 17 + i * 5.6} ${top - 27} v4" stroke="#ad621c" stroke-width="1" stroke-linecap="round"/>`;
+  // the dome: a clear bell with a soft tint and its round knob (no glare streaks)
+  s += `<path d="M${cx - 29} ${top - 22} C${cx - 30} ${top - 62} ${cx + 30} ${top - 62} ${cx + 29} ${top - 22}Z" fill="#e6f2f0" opacity=".45"/>`;
+  s += `<path d="M${cx - 29} ${top - 22} C${cx - 30} ${top - 62} ${cx + 30} ${top - 62} ${cx + 29} ${top - 22}" fill="none" ${S(1.8)}/>`;
+  s += `<circle cx="${cx}" cy="${top - 55}" r="4" fill="#fbf6ee" ${S(1.6)}/>`;
 
-  // the rubber stamp rack: a base, two posts and a rail, three stamps hanging by their handles
-  const kx = 40;
-  s += sh(kx, 30);
-  s += `<path d="M${kx - 28} ${top} h56 v-6 h-56Z" fill="#a8743f" ${S(1.8)}/><path d="M${kx - 24} ${top - 6} V${top - 44} M${kx + 24} ${top - 6} V${top - 44}" ${S(5)}/><path d="M${kx - 24} ${top - 6} V${top - 44} M${kx + 24} ${top - 6} V${top - 44}" stroke="#c48e58" stroke-width="2.6"/>`;
-  s += `<path d="M${kx - 28} ${top - 44} h56" ${S(6)}/><path d="M${kx - 28} ${top - 44} h56" stroke="#d6a46c" stroke-width="3"/>`;
-  [["#e8687f", -12], ["#6f9fd6", 0], ["#3f9e62", 12]].forEach(([c, dx]) => {
-    const x = kx + dx;
-    s += `<circle cx="${x}" cy="${top - 38}" r="3.6" fill="#c98d52" ${S(1.4)}/><path d="M${x - 1.6} ${top - 35} h3.2 v9 h-3.2Z" fill="#dfa86d" ${S(1.2)}/><path d="M${x - 5} ${top - 26} h10 v4 h-10Z" fill="#c48e58" ${S(1.2)}/><path d="M${x - 4.4} ${top - 22} h8.8 v3 h-8.8Z" fill="${c}" ${S(1.1)}/>`;
+  // ---- a stack of fluted tart tins ----
+  const tx = 138;
+  s += sh(tx, 26);
+  for (let i = 0; i < 3; i++) {
+    const y = top - 4 - i * 8, rx = 24 - i * 3;
+    s += `<path d="M${tx - rx} ${y - 6} L${tx - rx + 3} ${y} H${tx + rx - 3} L${tx + rx} ${y - 6}Z" fill="${i === 1 ? "#c9c2b8" : "#d8d2c8"}" ${S(1.5)}/>`;
+    for (let k = 1; k < 8; k++) s += `<path d="M${tx - rx + 3 + k * (2 * rx - 6) / 8} ${y - 5.5} v5" stroke="#a9a196" stroke-width="1" stroke-linecap="round"/>`;
+    s += `<ellipse cx="${tx}" cy="${y - 6}" rx="${rx}" ry="2.6" fill="#ece7df" ${S(1.4)}/>`;
+  }
+
+  // ---- a rolling pin, and a little bowl of raspberries ----
+  s += `<ellipse cx="206" cy="${top + 1}" rx="40" ry="3" fill="#5a3420" opacity=".14"/>`;
+  s += `<rect x="168" y="${top - 10}" width="9" height="6" rx="3" fill="#b98250" ${S(1.4)}/><rect x="235" y="${top - 10}" width="9" height="6" rx="3" fill="#b98250" ${S(1.4)}/>`;
+  s += `<rect x="176" y="${top - 13}" width="60" height="12" rx="5.5" fill="#e6c08c" ${S(1.6)}/><path d="M181 ${top - 10} h48" stroke="#f2d6ac" stroke-width="1.8" stroke-linecap="round"/>`;
+  const bx = 256;
+  s += sh(bx, 16);
+  [[-8, -15], [-2, -18], [5, -16], [10, -13], [0, -13]].forEach(([dx, dy]) => { s += `<circle cx="${bx + dx}" cy="${top + dy}" r="4" fill="#d8304e" stroke="${O}" stroke-width="1.1"/><circle cx="${bx + dx - 1.2}" cy="${top + dy - 1.2}" r="1" fill="#f07a8a"/>`; });
+  s += `<path d="M${bx - 15} ${top - 12} q15 16 30 0Z" fill="#a9c8d8" ${S(1.6)}/><path d="M${bx - 15} ${top - 12} h30" ${S(1.6)}/>`;
+
+  // ---- a teacup on its saucer, the steam drifting up ----
+  const ux = 304;
+  s += sh(ux, 20);
+  s += `<ellipse cx="${ux}" cy="${top - 2}" rx="20" ry="3.6" fill="#fbf6ee" ${S(1.6)}/>`;
+  s += `<path d="M${ux - 13} ${top - 20} h26 q-1 14 -13 16 q-12 -2 -13 -16Z" fill="#f6c3cd" ${S(1.7)}/>`;
+  s += `<path d="M${ux + 12} ${top - 16} q8 0 6 6 q-2 4 -8 3" fill="none" ${S(1.6)}/>`;
+  s += `<ellipse cx="${ux}" cy="${top - 20}" rx="13" ry="2.6" fill="#b5703a" ${S(1.3)}/>`;
+  s += `<path d="M${ux - 7} ${top - 13} q7 3 14 0" fill="none" stroke="#fbe6ec" stroke-width="1.6" stroke-linecap="round"/>`;
+  [[-4, 0], [4, 1.4]].forEach(([dx, d]) => {
+    s += `<path d="M${ux + dx} ${top - 26} c-4 -6 4 -9 0 -16" fill="none" stroke="#fffaf3" stroke-width="2.6" stroke-linecap="round" opacity="0">`
+      + `<animate attributeName="opacity" values="0;.85;0" dur="3.6s" begin="${d}s" repeatCount="indefinite"/>`
+      + `<animateTransform attributeName="transform" type="translate" values="0 4;0 -8" dur="3.6s" begin="${d}s" repeatCount="indefinite"/></path>`;
   });
-  // the open ink pad, lid tipped back
-  s += sh(88, 18);
-  s += `<path d="M74 ${top - 10} l28 0 l-3 -9 l-22 0Z" fill="#8fbdf0" ${S(1.6)}/><path d="M72 ${top} h32 v-8 h-32Z" fill="#6f9fd6" ${S(1.8)}/><path d="M75 ${top - 6} h26 v-3 h-26Z" fill="#3f5f8e"/><path d="M76 ${top - 3} h7" stroke="#a9cdf4" stroke-width="1.4" stroke-linecap="round"/>`;
 
-  // the parcel stack: two kraft boxes tied with red-and-white twine, a label with lines and a stamp, the top one smaller
-  const box = (x, y, w, h, tw) => `<path d="M${x} ${y} h${w} v${-h} h${-w}Z" fill="#e3bf8a" ${S(1.8)}/><path d="M${x + 2} ${y - h + 3} h${w - 4}" stroke="#f0d3a6" stroke-width="1.6"/><path d="M${x + w - 3} ${y - h + 3} v${h - 5}" stroke="#c99d64" stroke-width="1.6"/>` +
-    `<path d="M${x + tw} ${y} v${-h} M${x} ${y - h / 2} h${w}" stroke="#e8687f" stroke-width="2.4"/><path d="M${x + tw} ${y} v${-h} M${x} ${y - h / 2} h${w}" stroke="#fffaf3" stroke-width="0.9" stroke-dasharray="2 2"/>`;
-  s += sh(150, 30);
-  s += box(124, top, 52, 26, 20);
-  s += `<path d="M${152} ${top - 21} h18 v11 h-18Z" fill="#fffdf7" ${S(1.2)}/><path d="M155 ${top - 17} h8 M155 ${top - 13.5} h11" stroke="#c9b8a4" stroke-width="1.1" stroke-linecap="round"/><path d="M165.5 ${top - 20} h3.6 v4.2 h-3.6Z" fill="#ff8fa6" ${S(0.7)}/>`;
-  s += box(132, top - 26, 36, 18, 18);
-  s += `<path d="M150 ${top - 44} c-6 -7 -11 -3 -6 0 c-5 3 0 7 6 0 c6 7 11 3 6 0 c5 -3 0 -7 -6 0Z" fill="#ff8fa6" ${S(1.3)}/><circle cx="150" cy="${top - 44}" r="1.8" fill="#e8687f" ${S(1)}/>`;
-
-  // the parcel scale: a cast base, a pillar, the dial (numbers as ticks, a red needle) and a pan with a parcel on it
-  const sx = 238;
-  s += sh(sx, 30);
-  s += `<path d="M${sx - 28} ${top} C${sx - 28} ${top - 8} ${sx - 20} ${top - 12} ${sx} ${top - 12} C${sx + 20} ${top - 12} ${sx + 28} ${top - 8} ${sx + 28} ${top}Z" fill="#9aa7b4" ${S(1.8)}/><path d="M${sx - 18} ${top - 6} h36" stroke="#c7d0d9" stroke-width="1.6" stroke-linecap="round"/>`;
-  s += `<circle cx="${sx}" cy="${top - 30}" r="17" fill="#c7d0d9" ${S(2)}/><circle cx="${sx}" cy="${top - 30}" r="13" fill="#fffaf3" ${S(1.4)}/>`;
-  for (let i = 0; i < 9; i++) { const a = (-130 + i * 32.5) * Math.PI / 180, r0 = i % 2 ? 10.4 : 9.2; s += `<path d="M${sx + Math.sin(a) * r0} ${top - 30 - Math.cos(a) * r0} L${sx + Math.sin(a) * 12} ${top - 30 - Math.cos(a) * 12}" stroke="${O}" stroke-width="1" stroke-linecap="round"/>`; }
-  s += `<path d="M${sx} ${top - 30} L${sx + 7} ${top - 38}" stroke="#e05a6c" stroke-width="1.8" stroke-linecap="round"/><circle cx="${sx}" cy="${top - 30}" r="1.8" fill="${O}"/>`;
-  s += `<path d="M${sx - 4} ${top - 47} h8 v-3 h-8Z" fill="#9aa7b4" ${S(1.4)}/><path d="M${sx - 26} ${top - 50} h52 l-4 -4 h-44Z" fill="#c7d0d9" ${S(1.8)}/>`;
-  s += box(sx - 16, top - 54, 32, 18, 12);
-  // a sheet of postage stamps lying flat, perforated, one stamp torn away
-  s += sh(300, 22);
-  s += `<path d="M280 ${top} l42 0 l-4 -10 l-42 0Z" fill="#fffaf3" ${S(1.6)}/>`;
-  [[283, "#e8687f"], [292, "#8fbdf0"], [301, "#f3c85a"], [310, "#3f9e62"]].forEach(([x, c], i) => { if (i !== 2) s += `<path d="M${x - 1} ${top - 2} l7 0 l-2.4 -6 l-7 0Z" fill="${c}"/>`; });
-  s += `<path d="M285 ${top - 5} h34" stroke="#c9b8a4" stroke-width="1" stroke-dasharray="1.4 1.4"/>`;
-  // the mail sack, slumped, its tie loose and two letters peeking out
-  const mx = 356;
-  s += sh(mx, 26);
-  s += `<path d="M${mx - 12} ${top - 44} l-3 -5 M${mx + 2} ${top - 46} l4 -6" stroke="${O}" stroke-width="1.4" stroke-linecap="round"/>`;
-  s += `<path d="M${mx - 18} ${top - 40} l12 -10 l12 4 l-4 10Z" fill="#fffdf7" ${S(1.4)}/><path d="M${mx - 4} ${top - 44} l14 -8 l6 10 l-12 6Z" fill="#ffe0e4" ${S(1.4)}/>`;
-  s += `<path d="M${mx - 24} ${top} C${mx - 30} ${top - 22} ${mx - 20} ${top - 34} ${mx - 14} ${top - 38} L${mx + 14} ${top - 38} C${mx + 22} ${top - 32} ${mx + 30} ${top - 18} ${mx + 26} ${top}Z" fill="#c9b48a" ${S(2)}/>`;
-  s += `<path d="M${mx - 16} ${top - 36} h30" ${S(2.4)}/><path d="M${mx + 6} ${top - 36} c4 4 8 4 10 8" fill="none" stroke="${O}" stroke-width="1.6" stroke-linecap="round"/>`;
-  s += `<path d="M${mx - 20} ${top - 20} c2 -6 4 -10 7 -14" stroke="#e0cfa6" stroke-width="2" fill="none" stroke-linecap="round"/><path d="M${mx + 16} ${top - 4} c2 -6 2 -14 -1 -22" stroke="#a8946c" stroke-width="1.6" fill="none" stroke-linecap="round"/>`;
-  s += `<path d="M${mx - 9} ${top - 22} h16 v11 h-16Z" fill="#fffdf7" ${S(1.3)}/><path d="M${mx - 8.4} ${top - 21.4} l7.4 5.4 l7.4 -5.4" fill="none" ${S(1.1)}/>`;
+  // ---- a jar of vanilla pods, the P & Co. card leaning on it ----
+  const jx = 360;
+  s += sh(jx, 17);
+  [[-5, -58, -8], [0, -62, 3], [5, -56, 10]].forEach(([dx, dy, r]) => { s += `<path d="M${jx + dx} ${top - 6} L${jx + dx + Math.sin(r * Math.PI / 180) * 50} ${top + dy}" stroke="#3a2212" stroke-width="3.2" stroke-linecap="round"/>`; });
+  s += `<rect x="${jx - 14}" y="${top - 36}" width="28" height="36" rx="6" fill="#e6f2f0" opacity=".6"/><rect x="${jx - 14}" y="${top - 36}" width="28" height="36" rx="6" fill="none" ${S(1.7)}/>`;
+  s += `<rect x="${jx - 15}" y="${top - 40}" width="30" height="6" rx="2" fill="#c49a48" ${S(1.5)}/>`;
+  s += `<g transform="translate(${jx - 22} ${top - 14}) rotate(-10)"><rect x="-14" y="-9" width="28" height="16" rx="2" fill="#f6eedd" ${S(1.4)}/><text y="2.6" text-anchor="middle" font-family="Playfair Display, Georgia, serif" font-style="italic" font-weight="600" font-size="7" fill="#c49a48">P &amp; Co.</text></g>`;
 
   el.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMin slice" aria-hidden="true">${s}</svg>`;
 
-  // the counter takes the height left under Camel; a short phone has none, so only the wall shows
+  // the counter takes the height left under Camel; a short screen has none, so only the wall shows
   const foot = document.getElementById("foot");
   function fit() {
-    const phone = matchMedia("(max-width: 699px) and (orientation: portrait)").matches;
-    const left = phone && foot ? innerHeight - foot.getBoundingClientRect().bottom - 6 : 0;
+    const upright = matchMedia("(orientation: portrait)").matches;
+    const left = upright && foot ? innerHeight - foot.getBoundingClientRect().bottom - 6 : 0;
     el.style.height = (left < 70 ? 0 : Math.min(200, left)) + "px";
     document.body.classList.toggle("has-counter", left >= 70);
   }

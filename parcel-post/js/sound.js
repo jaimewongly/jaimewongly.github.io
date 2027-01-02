@@ -1,4 +1,4 @@
-// Soft paper-and-post-office sounds made with the Web Audio API (no sound files).
+// Tartlet's sounds, made with the Web Audio API (no sound files): fruity plops, spoon scoops and a bakery-bright win.
 // Everything runs through one quiet master gain and a soft low-pass filter.
 window.SND = (() => {
   let ctx = null, master = null, on = true, noiseBuf = null, lastRustle = 0, lastTick = 0;
@@ -180,8 +180,6 @@ window.SND = (() => {
   // how loud each picked sound plays, matched to the loudness of the sound it replaced
   // (loudest 100 ms, ear-weighted, measured through this game's own output chain)
   const LEVEL = { tick: 0.72, right: 0.89, unwrap: 3.8, tap: 0.745, boop: 2.25, hint: 0.66 };
-  // a crisp paper crinkle: a few quick little rustles
-  const crinkle = (v, at, vol, n) => { for (let i = 0; i < (n || 3); i++) v.noise({ at: at + i * 0.025, f: 3000 + ((i * 1700) % 2600), dur: 0.025, vol: (vol || 0.08) * (1 - i * 0.15), q: 1.6, attack: 0.002 }); };
 
   const N = { C5: 523.25, D5: 587.33, E5: 659.25, F5: 698.46, G5: 783.99, A5: 880, B5: 987.77, C6: 1046.5, D6: 1174.66, E6: 1318.5, G4: 392, C4: 261.63 };
   const SCALE = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6, N.E6];
@@ -203,7 +201,7 @@ window.SND = (() => {
     // is the sound asleep (a phone paused it)? used to show "tap anywhere for sound"
     asleep() { return on && !!ctx && (audioStale || ctx.state !== "running"); },
 
-    // the box grows a square: String Pluck, a teeny pluck of parcel string, a little higher as it grows
+    // the slice grows a square: a teeny kalimba pluck, a little higher as it grows
     tick(area = 1) {
       const c = ensure(); if (!c) return;
       // a rebuilt context's clock starts again at 0, so a time ahead of the clock must never block the sound
@@ -213,41 +211,52 @@ window.SND = (() => {
       const f = 900 + Math.min(18, area) * 45;
       lab(LEVEL.tick, (v) => v.bell({ f, vol: 0.07, parts: INST.kalimba, len: 0.12, attack: 0.002 }));
     },
-    // wrapping a parcel: a crinkly fold; when the size is right, the house Glock Pair ('ding-ding')
+    // cutting a slice: a soft fruity plop into the custard; when the size is right, the house Glock Pair ('ding-ding')
     wrap(right = false) {
       if (right) {
         lab(LEVEL.right, (v) => { v.bell({ f: N.G5, vol: 0.06, parts: INST.glock, wet: 0.3 }); v.bell({ at: 0.08, f: N.C6, vol: 0.06, parts: INST.glock, wet: 0.3 }); });
         return;
       }
-      noise({ dur: 0.09, from: 2600, to: 5200, vol: 0.09, q: 0.7 });
-      noise({ t: 0.07, dur: 0.08, from: 4200, to: 2400, vol: 0.06, q: 0.9 });
-      tone({ f0: 330, f1: 520, t: 0.02, dur: 0.1, vol: 0.18, attack: 0.004 });
+      tone({ f0: 420, f1: 240, dur: 0.11, vol: 0.2, attack: 0.004 });
+      noise({ t: 0.01, dur: 0.06, from: 1400, to: 700, vol: 0.05, q: 0.8, type: "lowpass" });
     },
-    // unwrapping: Paper Open, a soft crinkle as the paper opens
-    unwrap() { lab(LEVEL.unwrap, (v) => { crinkle(v, 0, 0.08, 4); v.noise({ at: 0.04, f: 1800, to: 900, dur: 0.1, vol: 0.06, q: 0.8, attack: 0.02 }); }); },
+    // lifting a slice off: a little spoon scoop, an airy lift going up
+    unwrap() { lab(LEVEL.unwrap, (v) => { v.noise({ f: 900, to: 2600, dur: 0.12, vol: 0.06, q: 0.9, attack: 0.015 }); v.tone({ at: 0.03, f: 380, to: 620, glide: 0.08, dur: 0.1, vol: 0.04, attack: 0.01 }); }); },
     // undo: the house Rewind Pip, a little note sliding back down
     tap() { lab(LEVEL.tap, (v) => v.tone({ f: 1100, to: 700, glide: 0.08, dur: 0.1, vol: 0.08, attack: 0.008, wet: 0.2 })); },
     // a rule is broken: the house Soft Boop, a round little 'boop' going down
     boop() { lab(LEVEL.boop, (v) => v.tone({ f: 620, to: 470, glide: 0.12, dur: 0.16, vol: 0.12, type: "triangle", lp: 1800, attack: 0.01 })); },
-    // a hint from Mabel: Squeak of an Idea, a little mouse 'eep!' and a twinkle
+    // a hint from Camel: a little 'eep!' and a twinkle
     hint() { lab(LEVEL.hint, (v) => { v.tone({ f: 1300, to: 1700, glide: 0.06, dur: 0.08, vol: 0.05, attack: 0.008 }); v.bell({ at: 0.08, f: 1567.98, vol: 0.05, parts: INST.glock, len: 0.6, wet: 0.35 }); }); },
-    // the win, part 1: a little pop for each bow (k = which bow, climbing the scale)
-    bow(t = 0, k = 0) {
-      const f = SCALE[k % SCALE.length] * (k >= SCALE.length ? 2 : 1);
-      tone({ f0: f * 0.9, f1: f * 1.6, t, dur: 0.08, vol: 0.213, attack: 0.003 });
-      tone({ f0: f * 2, t: t + 0.02, dur: 0.12, vol: 0.0533, type: "triangle", attack: 0.002 });
+    // ---- the win, one build: the glaze sweep, toppings, the rise, the gold leaf, the P & Co. card, the finale chord ----
+    // the glaze sweeps over the tart: a soft harp run climbing over a warm held note
+    sweep() {
+      const run = [N.C5, N.D5, N.E5, N.G5, N.A5, N.C6, N.D6, N.E6];
+      run.forEach((f, i) => tone({ f0: f, t: i * 0.19, dur: 0.5, vol: 0.09, type: "triangle", attack: 0.006 }));
+      tone({ f0: N.C4, dur: 1.6, vol: 0.12, type: "sine", attack: 0.2 });
     },
-    // part 2: the postmark lands with a soft thump
-    thump(t = 0) {
-      tone({ f0: 150, f1: 70, t, dur: 0.2, vol: 0.34, attack: 0.004 });
-      noise({ t, dur: 0.1, from: 1400, to: 500, vol: 0.12, q: 0.6, type: "lowpass" });
+    // a corner topping lands: a round cream plop, a step higher each time
+    plop(k = 0) {
+      const f = [N.G4, 440, 493.88, N.C5][k % 4];
+      tone({ f0: f * 1.5, f1: f, dur: 0.12, vol: 0.2, attack: 0.003 });
+      tone({ f0: f * 2, t: 0.03, dur: 0.18, vol: 0.05, type: "triangle", attack: 0.004 });
     },
-    // part 3: a twinkly run up and down as the envelopes flutter
-    twinkle(t = 0) {
-      const run = [N.C5, N.E5, N.G5, N.C6, N.E6, N.D6, N.C6, N.G5, N.C6];
-      run.forEach((f, i) => tone({ f0: f, t: t + i * 0.085, dur: 0.3, vol: 0.127, type: "triangle", attack: 0.006 }));
-      tone({ f0: N.C4, t, dur: 0.5, vol: 0.169, type: "triangle" });
-      tone({ f0: N.G4, t: t + 0.34, dur: 0.6, vol: 0.127, type: "triangle" });
+    // the cream dome and its centrepiece rise: a soft swell up
+    rise() {
+      tone({ f0: 330, f1: 660, dur: 0.45, vol: 0.12, type: "triangle", attack: 0.08 });
+      noise({ dur: 0.4, from: 600, to: 2400, vol: 0.035, q: 0.7 });
+    },
+    // the gold leaf settles: a bright little glockenspiel shimmer
+    gold() { lab(0.8, (v) => { [N.E6, N.G5 * 2, N.C6 * 2].forEach((f, i) => v.bell({ at: i * 0.07, f, vol: 0.045, parts: INST.glock, len: 0.9, wet: 0.4 })); }); },
+    // the P & Co. card drops in: a soft card tap and a warm bell
+    cardIn() {
+      noise({ dur: 0.05, from: 2200, to: 1200, vol: 0.06, q: 1 });
+      lab(0.8, (v) => v.bell({ at: 0.04, f: N.G5, vol: 0.06, parts: INST.glock, len: 1.2, wet: 0.4 }));
+    },
+    // the finale: a warm major chord that blooms as the glow swells
+    finale(t = 0) {
+      [N.C4, N.G4, N.C5, N.E5, N.G5].forEach((f, i) => tone({ f0: f, t: t + i * 0.06, dur: 1.6, vol: [0.15, 0.1, 0.1, 0.08, 0.07][i], type: "triangle", attack: 0.05 }));
+      tone({ f0: N.C6, t: t + 0.35, dur: 1.1, vol: 0.05, type: "sine", attack: 0.02 });
     },
   };
 })();

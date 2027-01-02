@@ -4,6 +4,7 @@
  * Plain, warm words for players: no code words, no real people's names. A new update is one more line at the top. */
 window.ARCADE_WHATSNEW = [
   { date: "2027-01-02", items: [
+    "Parcel Post is Tartlet now! The same Shikaku puzzle, in a golden fluted fruit tart: cut it into slices of strawberry, blueberry, raspberry, kiwi, blackberry, mango and peach, one number each, and the finished tart turns into one fruit's showpiece, with cream, gold leaf and the P & Co. card. A new fruit every tart. Your saved tarts and best times are all still there.",
     "Beep Beep Crossing is Stampede now! The same busy crossing, out on a Western ranch: bay, palomino, spotted and paint horses gallop down the dirt trails past a saloon, a well and tall cacti. Swipe to rush a horse across, tap to stop one, and if two meet the herd spooks. A new best gets a hot-air balloon banner and a galloping herd. Your best scores are all still there.",
   ] },
   { date: "2027-01-01", items: [
