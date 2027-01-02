@@ -1,7 +1,7 @@
 /* The tide pool creatures (the reskin of Mole Pop, round 5): twelve that peek out of a pool, all in code.
    The look is Jaime's round 3, close to the museum's sea style: real shapes, gentle eyes, natural texture, no light face
    patches. Creatures are drawn in round 3's own units (656 wide, pool centre 328,500) and placed in the game's hole box
-   (viewBox 0 -20 120 170) by AT. What is under the waterline WL is cut off by the water; `over` rests on the rim. */
+   (viewBox 0 -20 120 170) by AT. What is under the waterline WL is cut off by the water; nothing rests on the rim: every part has to rise with its creature. */
 window.TIDE_ART = (() => {
   "use strict";
   const O = "#7a4e32", RING = "#f6dca8", PUPIL = "#38231c";
@@ -66,17 +66,14 @@ window.TIDE_ART = (() => {
       inside("M104 560 C100 470 128 388 176 348 C208 318 266 306 328 306 C390 306 448 318 480 348 C528 388 556 470 552 560 Z", c,
         `<path d="M150 372 C210 318 446 318 506 372 C450 346 206 346 150 372 Z" fill="${lt}"/><path d="M90 476 C200 500 456 500 566 476 V580 H90 Z" fill="${dk}"/>`) +
       eye(265, 262, f, 1.05) + eye(391, 262, f, 1.05) + blush(328, 436, "#c07f9f", 62) + smile(328, 422, f, 28) + crabClaw(0, c, dk, "#ead0e6", lt) + crabClaw(1, c, dk, "#ead0e6", lt); };
-  // the octopus: the body widens at the water into low arms that rest on the rocks (never up at shoulder height)
+  // the octopus: only the tops of the tentacles show, spreading from the body into the water, so it all rises in one piece
   const OC = "#dc6a44", OD = "#c4552f";
-  const OBODY = "M262 560 C256 520 208 480 210 410 C190 366 180 336 180 300 C182 215 245 168 328 168 C410 168 475 215 476 300 C476 336 466 366 446 410 C448 480 400 520 394 560 Z";
-  const OARMS = [[[276, 474], [190, 478], [122, 502], [76, 538], [52, 584], [74, 614], [102, 600], [94, 578]], [[380, 474], [466, 478], [532, 494], [582, 520], [614, 566], [598, 604], [568, 600], [570, 576]],
-    [[284, 490], [256, 532], [214, 562], [170, 578], [146, 604], [166, 624], [188, 610]], [[372, 490], [396, 534], [428, 580], [470, 606], [508, 600], [512, 574], [490, 568]]];
-  const octoArms = () => OARMS.map((p, i) => { const l = limb(p, i < 2 ? 58 : 54, 14), m = p[0][0] > 328 ? 1 : -1;
-    return P(l.d, OC) + [0.5, 0.59, 0.68, 0.77, 0.86].map((t, i) => { const q = l.side(t, 0.36 * m); return E(q[0], q[1], n(7 - i * 0.9), n(7 - i * 0.9), "#f8cdb4"); }).join("") + [0.24, 0.34].map((t) => { const q = l.side(t, -0.35 * m); return E(q[0], q[1], 5.5, 5.5, OD); }).join(""); }).join("") +
-`<clipPath id="toct${++uid}"><rect x="100" y="424" width="456" height="98"/></clipPath><g clip-path="url(#toct${uid})"><path transform="translate(328 0) scale(.958 1) translate(-328 0)" d="${OBODY}" fill="${OC}"/></g>`;
-  const octopus = (f) => inside(OBODY, OC,
-    [[276, 236, 9], [330, 212, 8], [382, 236, 9], [242, 286, 8], [304, 268, 7], [356, 270, 7], [414, 286, 8], [222, 332, 7], [436, 332, 7]].map(([x, y, r]) => E(x, y, r, r, "#f0946f") + E(x + 14, y + 11, 4.5, 4.5, OD)).join("") + `<path d="M150 521 H506 V590 H150 Z" fill="${OD}"/>`) +
-    blush(328, 400, "#ee8a78", 66) + eye(288, 360, f, 1.15) + eye(368, 360, f, 1.15) + smile(328, 398, f, 22);
+  const octopus = (f) => { const body = "M238 480 C224 450 216 428 208 400 C190 362 180 334 180 300 C182 212 245 160 328 160 C410 160 475 212 476 300 C476 334 466 362 448 400 C440 428 432 450 418 480 Z";
+    const arms = [[[262, 424], [196, 462], [156, 520], [142, 600]], [[394, 424], [460, 462], [500, 520], [514, 600]], [[296, 440], [262, 492], [246, 540], [240, 610]], [[360, 440], [394, 492], [410, 540], [416, 610]], [[328, 440], [328, 500], [328, 560], [328, 610]]].map((q) => limb(q, 84, 62));
+    return arms.slice(0, 2).map((l) => P(l.d, OC)).join("") + arms.slice(4).concat(arms.slice(2, 4)).map((l) => P(l.d, OC)).join("") + P(body, OC) + `<path d="M222 404 H434 C432 440 420 470 400 484 C380 470 352 484 328 484 C304 484 276 470 256 484 C236 470 224 440 222 404 Z" fill="${OC}"/>` +
+      arms.map((l, i) => [0.56, 0.7, 0.84].map((t, j) => { const v = l.side(t, i === 4 ? 0 : i % 2 ? 0.45 : -0.45); return i === 4 ? "" : E(v[0], v[1], 7.5 - j * 0.6, 7.5 - j * 0.6, "#f8cdb4"); }).join("")).join("") +
+      [[276, 228, 9], [330, 204, 8], [382, 228, 9], [242, 278, 8], [304, 260, 7], [356, 262, 7], [414, 278, 8], [222, 324, 7], [436, 324, 7]].map(([x, y, r]) => E(x, y, r, r, "#f0946f") + E(x + 14, y + 11, 4.5, 4.5, OD)).join("") +
+      blush(328, 390, "#ee8a78", 66) + eye(288, 350, f, 1.15) + eye(368, 350, f, 1.15) + smile(328, 388, f, 22); };
   const hermit = (f) => { const c = "#dd7740", dk = "#c2602f", sh = "#8c7593", sd = "#705b7b", sl = "#ab94b0";
     return inside("M372 560 C358 470 372 404 394 372 C386 344 398 318 422 306 C420 284 434 262 452 254 C454 234 470 212 494 198 C510 214 516 236 512 254 C530 266 538 288 532 308 C550 324 558 350 548 376 C574 430 564 510 530 560 Z", sh,
       L("M394 372 Q470 412 548 376", sd, 20) + L("M422 306 Q478 336 532 308", sd, 16) + L("M452 254 Q484 272 512 254", sd, 12) + L("M424 428 Q492 450 552 424 M420 470 Q492 492 560 466", sl, 8) + L("M424 344 Q476 364 530 346 M444 286 Q482 300 516 286", sl, 7)) + L("M394 372 Q470 412 548 376 M422 306 Q478 336 532 308 M452 254 Q484 272 512 254", O, 7) +
@@ -89,10 +86,10 @@ window.TIDE_ART = (() => {
   const fan = (cx, cy, r, a0, a1, k, c, ray, bow = 1.13) => { let d = `M${cx} ${cy}`; const A = (i) => a0 + (a1 - a0) * i / k, p = (a, q) => on(cx, cy, a, q).map(n).join(" "); for (let i = 0; i <= k; i++) d += i ? ` Q${p((A(i) + A(i - 1)) / 2, r * bow)} ${p(A(i), r)}` : ` L${p(A(0), r)}`;
     return inside(d + " Z", c, Array.from({ length: k - 1 }, (_, i) => L(`M${p(A(i + 1), r * 0.18)} L${p(A(i + 1), r)}`, ray, 6)).join("") + [0.74].map((q) => L(`M${Array.from({ length: 9 }, (_, i) => p(a0 + (a1 - a0) * i / 8, r * q)).join(" L")}`, ray, 9)).join("")); };
   const sculpin = (f) => { const c = "#b9694a", dk = "#964b35";
+    const fin = fan(206, 512, 118, -84, -4, 5, "#e8a872", "#c27a4e");   // in the water beside it, so the fins rise with the fish
     return inside("M252 318 C250 280 256 246 270 232 C282 246 286 262 292 276 C296 254 302 232 314 218 C326 232 328 252 334 272 C338 250 348 230 360 222 C370 236 372 256 374 276 C382 260 388 248 396 244 C406 262 408 290 404 318 Z", "#e8a872", L("M272 300 V254 M314 300 V242 M358 300 V246 M394 300 V264", "#c27a4e", 6)) +
       inside("M140 560 C132 470 148 388 196 334 C226 300 276 286 328 286 C380 286 430 300 460 334 C508 388 524 470 516 560 Z", c, E(328, 312, 34, 24, dk) + E(206, 372, 42, 32, dk) + E(450, 372, 42, 32, dk) + E(168, 462, 36, 42, dk) + E(488, 462, 36, 42, dk) + [[300, 352], [356, 352], [328, 372], [238, 430], [418, 430]].map(([x, y]) => E(x, y, 6, 5, dk)).join("") + `<path d="M130 500 C230 474 426 474 526 500 V580 H130 Z" fill="#f3dcc0"/>`) +
-      blush(328, 424, "#d98a78", 104) + eye(258, 340, f, 1.25, "#efc36e") + eye(398, 340, f, 1.25, "#efc36e") + (f === "bonk" ? smile(328, 424, f, 40) : L("M236 412 Q328 462 420 412", "#4a2a20", 9.5)); };
-  const sculpinFins = () => fan(208, 520, 128, -112, -22, 6, "#e8a872", "#c27a4e") + `<g transform="translate(656 0) scale(-1 1)">${fan(208, 520, 128, -112, -22, 6, "#e8a872", "#c27a4e")}</g>`;
+      blush(328, 424, "#d98a78", 104) + eye(258, 340, f, 1.25, "#efc36e") + eye(398, 340, f, 1.25, "#efc36e") + (f === "bonk" ? smile(328, 424, f, 40) : L("M236 412 Q328 462 420 412", "#4a2a20", 9.5)) + fin + `<g transform="translate(656 0) scale(-1 1)">${fin}</g>`; };
   const shrimp = (f) => { const c = "#e27a5c", dk = "#c95f45", st = "#f9e6d2", b = limb([[330, 236], [404, 300], [428, 390], [404, 480], [372, 570]], 150, 128);
     return P(limb([[226, 212], [150, 190], [112, 128], [150, 74], [226, 58]], 12, 7).d, "#b9502e", 7) + [0.34, 0.5, 0.66].map((t) => { const [x, y] = b.side(t, 0.86), a = [-112, -104, -98][Math.round((t - 0.34) / 0.16)]; return P(limb([[x, y], on(x, y, a, 34), on(x, y, a - 26, 62)], 34, 24).d, "#ef9a7c", 9); }).join("") +
       inside(b.d, c, [0.2, 0.33, 0.46, 0.59, 0.72, 0.85].map((t) => { const x = b.side(t, 1.2), m = b.side(t + 0.07, 0), y = b.side(t, -1.2); return L(`M${x.map(n).join(" ")} Q${m.map(n).join(" ")} ${y.map(n).join(" ")}`, st, 13) + L(`M${b.side(t + 0.045, 1.2).map(n).join(" ")} Q${b.side(t + 0.115, 0).map(n).join(" ")} ${b.side(t + 0.045, -1.2).map(n).join(" ")}`, dk, 6); }).join("")) +
@@ -119,7 +116,7 @@ window.TIDE_ART = (() => {
       `<circle cx="328" cy="364" r="82" fill="#fbf6ee" ${S(W)}/><path d="M392 322 A76 76 0 0 1 268 408 A92 92 0 0 0 392 322 Z" fill="#dcdcee"/>${E(300, 334, 20, 14, "#fff")}`; };
   const LIST = {
     star: { name: "Ochre sea star", w: 36, art: star5 }, urchin: { name: "Purple sea urchin", w: 34, art: urchin }, crab: { name: "Purple shore crab", w: 46, art: crab },
-    octopus: { name: "Giant Pacific octopus", w: 15, art: octopus, over: octoArms }, hermit: { name: "Hermit crab", w: 42, art: hermit }, sculpin: { name: "Tidepool sculpin", w: 42, art: sculpin, over: sculpinFins },
+    octopus: { name: "Giant Pacific octopus", w: 44, art: octopus }, hermit: { name: "Hermit crab", w: 42, art: hermit }, sculpin: { name: "Tidepool sculpin", w: 42, art: sculpin },
     shrimp: { name: "Coon-stripe shrimp", w: 24, art: shrimp }, anemone: { name: "Giant green anemone", w: 42, art: anemone }, sunstar: { name: "Sunflower star", w: 36, art: sunstar },
     brittle: { name: "Brittle star", w: 46, art: brittle }, fish: { name: "Gold garibaldi", w: 36, art: fish }, clam: { name: "Pearl clam", w: 38, art: clam },
   };

@@ -4,8 +4,8 @@
 #g{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}.c{background:#fffaf3;border:2.5px solid #7a4e32;border-radius:14px;padding:8px;text-align:center;font-weight:600;font-size:15px}.p{display:flex;align-items:flex-end;justify-content:space-between;gap:6px}.p div{background:#f3dcae;border-radius:10px;display:flex}
 .f{display:flex;gap:6px;background:#f3dcae;border:2.5px solid #7a4e32;border-radius:14px;padding:8px;width:max-content}</style></head><body>
 <h1>Tide pool creatures, round 5</h1><div id="g"></div><h2>At game size: tapped (happy), then half way up</h2><div class="f" id="b"></div><div class="f" id="h" style="margin-top:8px"></div>
-<script src="../js/tide-art.js"></script><script>
+<h2>Coming up out of the water, in order</h2><div class="f" id="r"></div><script src="../js/tide-art.js"></script><script>
 const A=TIDE_ART,K=Object.keys(A.LIST),sv=(w,s)=>`<svg viewBox="-8 2 136 148" width="${w}">${s}</svg>`;
 document.getElementById("g").innerHTML=K.map((k,i)=>`<div class="c"><div class="p"><div>${sv(154,A.hole(k,"up",{deco:i}))}</div><div>${sv(84,A.hole(k,"up",{deco:i}))}</div></div>${A.LIST[k].name}</div>`).join("");
 document.getElementById("b").innerHTML=K.map((k,i)=>sv(80,A.hole(k,"bonk",{deco:i}))).join("");document.getElementById("h").innerHTML=K.map((k,i)=>sv(80,A.hole(k,"up",{deco:i,k:.55}))).join("");
-</script></body></html>
+document.getElementById("r").innerHTML=["octopus","sculpin"].map((c)=>[.2,.45,.7,.88,1].map((k)=>sv(96,A.hole(c,"up",{k}))).join("")).join("");</script></body></html>
