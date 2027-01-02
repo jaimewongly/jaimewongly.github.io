@@ -192,6 +192,7 @@
     { id: "mabel", name: "Mabel", bg: "#ffd3dd" }, { id: "lion", name: "Lion", bg: "#ffe3a3" }, { id: "capy", name: "Capy", bg: "#bfe6f5" },
     { id: "snowpig", name: "Snowball", bg: "#c6ebd3" }, { id: "hazel", name: "Hazel", bg: "#ffe0c2" }, { id: "jingles", name: "Jingles", bg: "#e0d4f7" },
     { id: "cheese", name: "Cheese", bg: "#fff1b8" }, { id: "skunky", name: "Skunky", bg: "#d8eefc" },
+    { id: "typhoon", name: "Typhoon", bg: "#c9efe9" },
   ];
   // every Stuffy Sort plushie can come along (Jaime: people might want one that isn't a favourite, and be confused if it
   // wasn't there), so any friend can have their own matching plushie beside them
