@@ -348,3 +348,11 @@ body::after { display: none; }
 @media (max-width: 699px) and (orientation: portrait) {
   .board-wrap { padding: 0; background: none; border: 0; box-shadow: none; }
 }
+
+/* ---------- Tartlet's boutique (2027-01-02, second pass): Camel is gone from the scene (Jaime), and the wall, the lamps and
+   the display case are one drawing behind the page (js/counter.js), so the old tile wall and counter strip are off ---------- */
+body { background-image: none; }
+.shop { display: block; position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.shop svg { display: block; }
+.counter, body.has-counter::after { display: none; }
+#mabel, .mabel-btn, .mabel-btn::after { display: none !important; }

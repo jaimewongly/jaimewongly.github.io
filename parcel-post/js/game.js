@@ -373,7 +373,7 @@
   }
   function hideToast() { const t = $("toast"); t.classList.remove("show"); t.hidden = true; }
   // ---------- Camel's line: the hint under the sheet changes with what you do ----------
-  const HINT0 = "<b>Drag</b> to cut a slice. <b>Tap</b> one to lift it off. Stuck? Tap Camel.";
+  const HINT0 = "<b>Drag</b> to cut a slice. <b>Tap</b> one to lift it off. Stuck? Tap Hint.";
   const WIN_LINE = "<b>The tart is ready!</b> Every slice fits.";
   function say(html, kind = "") {
     const h = $("hint");
