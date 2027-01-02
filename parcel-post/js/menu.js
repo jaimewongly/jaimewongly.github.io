@@ -1,11 +1,11 @@
-/* Tartlet's menu: the seven finale tarts, drawn with the game's own baked art (js/tart-art.js), in the shared menu
+/* Tartlet's menu: the nine finale tarts, drawn with the game's own baked art (js/tart-art.js), in the shared menu
    pattern (menu.html + ?from=museum, like Pudding & Co.'s icing-on-top/menu.html). A tart counts as found once a
    puzzle has been won whose finale was that tart. The save is the game's own (parcel-post.v1): tarts = [fruit names]
    (kept by the game from 2027-01-02), plus the first min(wins, 7) fruits of the rotation (the finale fruit goes round
    the seven, tart by tart, so an older save's wins say exactly which tarts it has seen). The arcade museum
    (museum-patisserie.js) reads the same two things. */
 (function () {
-  const KEY = "parcel-post.v1", TOTAL = 9;   // nine slots: the seven tarts so far, and two still to be designed (adding one later is just data: TART.FRUITS and DESC)
+  const KEY = "parcel-post.v1", TOTAL = 9, OLD = 7;   // nine tarts (lemon and cherry joined 2027-01-02); OLD: the rotation was seven long before the save kept its own list
   const DESC = {
     strawberry: "Strawberries fanned round a tiered rosette crown of cream, with a red garden rose and a leaf of gold.",
     blueberry: "Deep blueberries ringed with cream rosettes, with little blue flowers and a fleck of gold at the heart.",
@@ -14,6 +14,8 @@
     blackberry: "Glossy blackberries with cream rosettes, a purple pansy in the middle and a flake of gold leaf.",
     mango: "Golden mango petals wound in a spiral, with a cream blossom, an amber heart and a scrap of gold leaf.",
     peach: "Blushing peach petals under a cream rosette, with two garden roses, one pale and one deep pink.",
+    lemon: "Candied lemon slices wound into a sunny rose on lemon curd, ringed with toasted meringue kisses, a golden viola and gold leaf.",
+    cherry: "Glossy black cherries, halved and whole, round a crown of cream rosettes, with a crimson dahlia and a leaf of gold.",
   };
   const esc = (s) => String(s).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
   function got() {
@@ -21,7 +23,7 @@
     try {
       const v = JSON.parse(localStorage.getItem(KEY) || "null");
       if (v && Array.isArray(v.tarts)) v.tarts.forEach((k) => { if (TART.FRUITS.includes(k)) s.add(k); });
-      if (v && v.wins > 0) TART.FRUITS.slice(0, Math.min(TART.FRUITS.length, Math.floor(v.wins))).forEach((k) => s.add(k));
+      if (v && v.wins > 0) TART.FRUITS.slice(0, Math.min(OLD, Math.floor(v.wins))).forEach((k) => s.add(k));
     } catch (e) { /* no save yet: nothing made */ }
     return s;
   }
