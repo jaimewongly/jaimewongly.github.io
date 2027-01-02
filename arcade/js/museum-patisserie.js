@@ -92,7 +92,7 @@
       .then(() => (window.ICING ? null : add("../icing-on-top/js/cake.js" + V)))
       .then(() => { const keep = window.ART; return add("../icing-on-top/js/art.js" + V).then(() => { IA = window.ART; window.ART = keep; if (keep === undefined) delete window.ART; }); })
       .then(() => (window.TART ? null : add("../parcel-post/js/tart-art.js?v=20270101lemon").catch(() => {})))
-      .then(() => (window.TARTMENU ? null : add("../parcel-post/js/menu.js?v=20270101lemonb").catch(() => {})))
+      .then(() => (window.TARTMENU ? null : add("../parcel-post/js/menu.js?v=20270101lemonc").catch(() => {})))
       .then(() => { if (window.TART) window.TART.mountDefs(); })
       .then(() => { if (!window.TART) return null; const T = window.TART;   // the tart layers as vector text, inlined (an <image> of a small bitmap would blur when zoomed)
         return Promise.all([T.shell(5)].concat(TIDS.filter((k) => T.FRUITS.includes(k)).map((k) => T.base(k))).map((u) => fetch(u).then((r) => r.text()).then((t) => { TS[u] = t.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/<defs>[\s\S]*?<\/defs>/, ""); }).catch(() => {}))); })
