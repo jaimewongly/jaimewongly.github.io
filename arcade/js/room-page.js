@@ -357,7 +357,7 @@
   // scripts: a room's own extra files (e.g. one game's art), loaded before the room is drawn. NOTE many games' art
   // files set the same global (window.ART): a room may load one such file, and should read it only inside draw().
   (Array.isArray(room.scripts) ? room.scripts : []).forEach((src) => loads.push(addScript(src)));
-  if (N.includes("plush") && !window.PLUSH) loads.push(addScript("../house/js/plushies.js?v=20270102skunky"));
+  if (N.includes("plush") && !window.PLUSH) loads.push(addScript("../house/js/plushies.js?v=20270102babaface"));
   if (N.includes("ffart") && !window.FF_STICKERS) loads.push(addScript("../double-bubble/js/stickers.js"));
   if (N.includes("pixelpals") && !window.PUZZLES) loads.push(addScript("../pixel-pals-picross/js/puzzles.js?v=20261223name"));
   if (["beetles", "fish", "cupcakes"].some((k) => N.includes(k)) && !window.MUSEUM_DATA) {
@@ -370,7 +370,7 @@
   Promise.all(loads).then(() => {
     document.body.classList.remove("rm-loading");
     const late = [];
-    if ((L.includes("cast") || N.includes("cast")) && !window.CAST) late.push(addScript("../dress-up/js/cast.js?v=20270102skunky"));
+    if ((L.includes("cast") || N.includes("cast")) && !window.CAST) late.push(addScript("../dress-up/js/cast.js?v=20270102babaface"));
     // an activity gets everything its room loads (needs, scripts and later art) before it opens
     if (act) { Promise.all(late).then(startActivity); return; }
     draw();

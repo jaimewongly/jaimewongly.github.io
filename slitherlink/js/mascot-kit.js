@@ -130,15 +130,15 @@
     let stripes = ""; for (let x = 56; x <= 146; x += 11) stripes += `<rect x="${x}" y="26" width="4.5" height="60" fill="#fffaf3"/>`;
     return {
       fur: FUR, ears: [ear(40), ear(160)], brow: [22, 100], ovalBrows: true,
-      earIn: `<circle cx="40" cy="72" r="11" fill="#cdb5b0"/><circle cx="160" cy="72" r="11" fill="#cdb5b0"/>`,
-      belly: "#918281", bellyRx: 22, bellyRy: 22,
+      earIn: `<circle cx="40" cy="72" r="11" fill="#e0a3a0"/><circle cx="160" cy="72" r="11" fill="#e0a3a0"/>`,
+      belly: "#dcb48a", bellyRx: 22, bellyRy: 22,
       headPatch: `<ellipse cx="100" cy="135" rx="27" ry="20" fill="${SNOUT}"/>`,
       // red neckerchief round the neck, knotted on his right side; the two short ends stick out sideways, so it reads
       // as tied at the side rather than a scarf (Jaime, 2026-12-21)
       neck: `<path d="M56,148 Q100,162 144,148 L142,168 Q100,186 58,168 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<path transform="rotate(90 72 172)" d="M72,174 L50,198 L62,204 Z M72,174 L70,206 L82,202 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<ellipse cx="72" cy="172" rx="9" ry="7.5" fill="#d8433b" stroke="${O}" stroke-width="3.6"/>`,
-      face: (o) => eyes({ ...o, brow: "#cdb5b0" }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + wMouth(137, o.open),
+      face: (o) => eyes({ ...o, brow: "#dcb48a" }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + wMouth(137, o.open),
       // striped conductor's cap with a darker brim, sitting between the ears
       hat: `<defs><clipPath id="${cc}"><path d="${crown}"/></clipPath></defs><path d="${crown}" fill="${CAP}"/><g clip-path="url(#${cc})">${stripes}</g>` +
         `<path d="${crown}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
