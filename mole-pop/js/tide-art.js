@@ -1,111 +1,123 @@
-/* The tide pool creatures (the reskin of Mole Pop, round 4): twelve friends that peek out of a pool, all in code.
-   One hole is 120 wide (viewBox 0 -20 120 170, the same box as the moles'). Every creature stands on one shared waterline,
-   the curve WL: what is under it is cut off by the water, and ripples run round the body where it comes out.
-   House style: flat fills, the one #7a4e32 outline at one weight, tall eyes with cream rings, one face size. */
+/* The tide pool creatures (the reskin of Mole Pop, round 5): twelve that peek out of a pool, all in code.
+   The look is Jaime's round 3, close to the museum's sea style: real shapes, gentle eyes, natural texture, no light face
+   patches. Creatures are drawn in round 3's own units (656 wide, pool centre 328,500) and placed in the game's hole box
+   (viewBox 0 -20 120 170) by AT. What is under the waterline WL is cut off by the water; `over` rests on the rim. */
 window.TIDE_ART = (() => {
   "use strict";
-  const O = "#7a4e32", CREAM = "#fff3dc", PUPIL = "#3a241b", BLUSH = "#ff9fae";
+  const O = "#7a4e32", RING = "#f6dca8", PUPIL = "#38231c";
   const n = (v) => +(+v).toFixed(2), rad = (a) => a * Math.PI / 180;
   const S = (w = 3) => `stroke="${O}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
+  const K = 0.223, AT = `translate(${n(60 - 328 * K)} ${n(119 - 500 * K)}) scale(${K})`, W = 11.5;
   let uid = 0;
-  // several shapes drawn as one: the outline goes round the whole, never between the parts
-  const union = (d, fill, w = 3) => `<g fill="${O}" stroke="${O}" stroke-width="${w * 2}" stroke-linejoin="round">${d.map((p) => `<path d="${p}"/>`).join("")}</g><g fill="${fill}">${d.map((p) => `<path d="${p}"/>`).join("")}</g>`;
-  const circ = (x, y, r, ry = r) => `M${n(x - r)} ${n(y)} A${n(r)} ${n(ry)} 0 1 0 ${n(x + r)} ${n(y)} A${n(r)} ${n(ry)} 0 1 0 ${n(x - r)} ${n(y)} Z`;
-  // a tapered arm with a round tip: from (cx, cy), a degrees clockwise from straight up, starting r0 out
-  const arm = (cx, cy, a, len, w0, w1, r0 = 0) => {
-    const c = Math.cos(rad(a)), s = Math.sin(rad(a)), P = (x, y) => `${n(cx + x * c - y * s)} ${n(cy + x * s + y * c)}`, h = w1 / 2;
-    return `M${P(-w0 / 2, -r0)} L${P(-h, -len + h)} A${h} ${h} 0 0 1 ${P(h, -len + h)} L${P(w0 / 2, -r0)} Z`;
+  const P = (d, fill, w = W) => `<path d="${d}" fill="${fill}" ${w ? S(w) : ""}/>`;
+  const L = (d, c, w) => `<path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>`;
+  const E = (x, y, rx, ry, c) => `<ellipse cx="${n(x)}" cy="${n(y)}" rx="${rx}" ry="${ry}" fill="${c}"/>`;
+  const on = (cx, cy, a, d) => [cx + Math.sin(rad(a)) * d, cy - Math.cos(rad(a)) * d];
+  // a shape with its shading kept inside it
+  const inside = (d, fill, art, w = W) => { const id = "ti" + (++uid); return `<clipPath id="${id}"><path d="${d}"/></clipPath><path d="${d}" fill="${fill}"/><g clip-path="url(#${id})">${art}</g><path d="${d}" fill="none" ${S(w)}/>`; };
+  // a tapered limb along a smooth curve through pts, round at the tip; at(t) gives a point, side(t, k) one across it
+  const limb = (pts, w0, w1) => {
+    const q = [], m = pts.length, g = (i) => pts[Math.max(0, Math.min(m - 1, i))];
+    for (let i = 0; i < m - 1; i++) for (let j = 0; j < 8; j++) { const t = j / 8, a = g(i - 1), b = g(i), c = g(i + 1), d = g(i + 2);
+      q.push([0, 1].map((k) => 0.5 * (2 * b[k] + (c[k] - a[k]) * t + (2 * a[k] - 5 * b[k] + 4 * c[k] - d[k]) * t * t + (3 * b[k] - a[k] - 3 * c[k] + d[k]) * t * t * t))); }
+    q.push(pts[m - 1]); const N = q.length - 1, l = [], r = [];
+    const nor = (i) => { const a = q[Math.max(0, i - 1)], b = q[Math.min(N, i + 1)], h = Math.hypot(b[0] - a[0], b[1] - a[1]) || 1; return [-(b[1] - a[1]) / h, (b[0] - a[0]) / h]; };
+    const hw = (i) => (w0 + (w1 - w0) * i / N) / 2;
+    q.forEach((v, i) => { const u = nor(i), h = hw(i); l.push([v[0] + u[0] * h, v[1] + u[1] * h]); r.unshift([v[0] - u[0] * h, v[1] - u[1] * h]); });
+    const s = (a) => a.map((v) => `${n(v[0])} ${n(v[1])}`).join(" L");
+    return { d: `M${s(l)} A${n(w1 / 2)} ${n(w1 / 2)} 0 0 0 ${s(r)} Z`, side: (t, k) => { const i = Math.round(t * N), u = nor(i), h = hw(i); return [q[i][0] + u[0] * h * k, q[i][1] + u[1] * h * k]; } };
   };
-  const on = (cx, cy, a, d) => [n(cx + Math.sin(rad(a)) * d), n(cy - Math.cos(rad(a)) * d)];
-  const dot = ([x, y], r, c) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${c}"/>`;
-  // a soft limb: one line drawn twice, outline then colour
-  const limb = (d, c, w, band) => `<path d="${d}" fill="none" ${S(w + 6)}/><path d="${d}" fill="none" stroke="${c}" stroke-width="${w}" stroke-linecap="round" stroke-linejoin="round"/>` +
-    (band ? `<path d="${d}" fill="none" stroke="${band}" stroke-width="${w}" stroke-dasharray="3.4 6.6" stroke-dashoffset="-5"/>` : "");
-  const sparkle = (x, y, r) => { const q = r * 0.22; return `<path d="M${x} ${y - r} Q${x + q} ${y - q} ${x + r} ${y} Q${x + q} ${y + q} ${x} ${y + r} Q${x - q} ${y + q} ${x - r} ${y} Q${x - q} ${y - q} ${x} ${y - r} Z" fill="#fff0a8" ${S(2.2)}/>`; };
+  const bands = (a, c, w, from = 0.12, to = 0.95, k = 9) => Array.from({ length: k }, (_, i) => { const t = from + (to - from) * i / (k - 1), x = a.side(t, 1.3), y = a.side(t, -1.3); return L(`M${n(x[0])} ${n(x[1])} L${n(y[0])} ${n(y[1])}`, c, w); }).join("");
+  const sparkle = (x, y, r) => { const q = r * 0.24; return P(`M${x} ${y - r} Q${x + q} ${y - q} ${x + r} ${y} Q${x + q} ${y + q} ${x} ${y + r} Q${x - q} ${y + q} ${x - r} ${y} Q${x - q} ${y - q} ${x} ${y - r} Z`, "#ffe98f", 8); };
 
-  // ---------------- the one face ----------------
-  // f: "up" (eyes open), "bonk" (happy squeezed eyes and a little o). gap = half the distance between the eyes.
-  function face(x, y, f, gap = 11, o = {}) {
-    const L = x - gap, R = x + gap, my = y + (o.mouth || 12.5), mw = o.mw || 5.5;
-    const eyes = f === "bonk" ? `<path d="M${L - 5.5} ${y + 2.5} Q${L} ${y - 6.5} ${L + 5.5} ${y + 2.5} M${R - 5.5} ${y + 2.5} Q${R} ${y - 6.5} ${R + 5.5} ${y + 2.5}" fill="none" stroke="${PUPIL}" stroke-width="3.2" stroke-linecap="round"/>`
-      : [L, R].map((e) => `<ellipse cx="${e}" cy="${y}" rx="6.9" ry="9" fill="${CREAM}" ${S(1.8)}/><ellipse cx="${e}" cy="${y + 0.8}" rx="4.4" ry="6.8" fill="${PUPIL}"/><circle cx="${e + 1.6}" cy="${y - 2.6}" r="1.8" fill="#fff"/>`).join("");
-    const cheeks = `<ellipse cx="${L - 7.5}" cy="${y + 11}" rx="5" ry="3.3" fill="${o.blush || BLUSH}"/><ellipse cx="${R + 7.5}" cy="${y + 11}" rx="5" ry="3.3" fill="${o.blush || BLUSH}"/>`;
-    const mouth = f === "bonk" ? `<path d="M${x - 6} ${my - 1.5} H${x + 6} C${x + 6} ${my + 7} ${x - 6} ${my + 7} ${x - 6} ${my - 1.5} Z" fill="#c9505c" stroke="${PUPIL}" stroke-width="2.2" stroke-linejoin="round"/>`
-      : `<path d="M${x - mw} ${my - 1} Q${x} ${my + 5.2} ${x + mw} ${my - 1}" fill="none" stroke="${PUPIL}" stroke-width="2.8" stroke-linecap="round"/>`;
-    return cheeks + eyes + mouth;
-  }
+  // ---------------- the face: gentle eyes, a soft smile, a faint blush ----------------
+  const eye = (x, y, f, k = 1, ring = RING) => f === "bonk" ? L(`M${x - 20 * k} ${y + 8} Q${x} ${y - 24 * k} ${x + 20 * k} ${y + 8}`, PUPIL, 11)
+    : `<ellipse cx="${x}" cy="${y}" rx="${22 * k}" ry="${26 * k}" fill="${ring}" ${S(7)}/>${E(x + 1, y + 1, 14.5 * k, 19.5 * k, PUPIL)}${E(x + 6 * k, y - 8 * k, 5.6 * k, 5.6 * k, "#fff")}`;
+  const smile = (x, y, f, w = 21, c = "#4a2a20") => f === "bonk" ? `<path d="M${x - w} ${y - 3} H${x + w} C${x + w} ${y + 26} ${x - w} ${y + 26} ${x - w} ${y - 3} Z" fill="#b5484f" stroke="${c}" stroke-width="7" stroke-linejoin="round"/>` : L(`M${x - w} ${y - 4} Q${x} ${y + 18} ${x + w} ${y - 4}`, c, 8.5);
+  const blush = (x, y, c, g = 56) => E(x - g, y, 17, 10.5, c) + E(x + g, y, 17, 10.5, c);
 
-  // ---------------- the creatures: { w: half width at the water, art(f), over(f): what rests on the rim } ----------------
-  const star5 = (f) => {
-    const C = [60, 78], A = [0, 72, 144, 216, 288];
-    return union([...A.map((a) => arm(...C, a, 50, 35, 17)), circ(...C, 21)], "#a866b4") +
-      A.map((a) => `<path d="${arm(...C, a, 43, 17, 6, 12)}" fill="#c48bcd"/>`).join("") +
-      A.map((a) => [26, 33.5, 40].map((d, i) => dot(on(...C, a, d), 2.6 - i * 0.5, CREAM)).join("")).join("") + `<path d="${circ(60, 82, 22, 18)}" fill="#c48bcd"/>` + face(60, 76, f, 10.5);
+  // ---------------- the stars' shading: a light ridge down each arm, a dark groove with pale beads, fine speckles ----------------
+  // arms: [angle, length]; w: the ridge's half width; col: [ridge, groove, bead]
+  const ridges = (cx, cy, arms, w, r0, col) => {
+    const at = (a, d, s) => { const [x, y] = on(cx, cy, a, d), [u, v] = on(0, 0, a + 90, s); return `${n(x + u)} ${n(y + v)}`; };
+    return arms.map(([a, l]) => `<path d="M${at(a, 0, -w)} L${at(a, r0, -w)} Q${at(a, l * 0.6, -w * 0.95)} ${at(a, l * 0.84, -w * 0.12)} L${at(a, l * 0.84, w * 0.12)} Q${at(a, l * 0.6, w * 0.95)} ${at(a, r0, w)} L${at(a, 0, w)} Z" fill="${col[0]}"/>`).join("") +
+      arms.map(([a, l]) => L(`M${at(a, l * 0.5, 0)} L${at(a, l * 0.9, 0)}`, col[1], w * 0.62) + [0.53, 0.7, 0.86].map((t, i) => { const [x, y] = on(cx, cy, a, l * t); return E(x, y, n(w * (0.27 - i * 0.045)), n(w * (0.27 - i * 0.045)), col[2]); }).join("") +
+        [[0.5, 1.02], [0.66, -1.06], [0.74, 0.92], [0.86, -0.72]].map(([t, k]) => { const [x, y] = on(cx, cy, a, l * t), [u, v] = on(0, 0, a + 90, w * k); return E(x + u, y + v, n(w * 0.13), n(w * 0.13), col[1]); }).join("")).join("");
   };
-  const urchin = (f) => {
-    const C = [60, 86]; let sp = "";
-    for (let i = -8; i <= 8; i++) { const a = i * 13.2; sp += `<path d="${arm(...C, a, 52 - (Math.abs(i) % 2) * 5, 9.5, 6, 30)}" fill="${i % 2 ? "#4c49a3" : "#7f7fd6"}" ${S(2.6)}/>`; }
-    return sp + `<path d="${circ(...C, 35)}" fill="#5d5bbb" ${S(3)}/><path d="${circ(60, 89, 26, 20)}" fill="#8d8de0"/>` +
-      [[-20, 59.5], [-10, 56], [0, 55], [10, 56], [20, 59.5], [-14, 64], [0, 62.5], [14, 64]].map(([x, y]) => dot([60 + x, y], 1.9, CREAM)).join("") + face(60, 84, f, 11);
-  };
-  const CLAW = "M-10 6 C-15 -6 -10 -20 1 -24 C-3 -17 -2 -12 2 -8 C4 -13 8 -17 13 -17 C17 -7 14 5 7 11 C1 15 -7 13 -10 6 Z";
-  const claw = (x, y, rot, k, c, tip, flip) => `<g transform="translate(${x} ${y}) rotate(${rot}) scale(${flip ? -k : k} ${k})"><path d="${CLAW}" fill="${c}" ${S(3 / k)}/><path d="M-5 -14 C-4 -18 -2 -20 0 -21 M9 -12 C10 -14 11 -15 12 -15" fill="none" stroke="${tip}" stroke-width="3.4" stroke-linecap="round"/><path d="M-4 3 C-5 -1 -4 -5 -3 -7" fill="none" stroke="${tip}" stroke-width="3" stroke-linecap="round" opacity=".6"/></g>`;
-  const crab = (f) => limb("M30 104 C20 106 14 100 15 90", "#c34b62", 7) + limb("M90 104 C100 106 106 100 105 90", "#c34b62", 7) +
-    union(["M20 106 C18 82 36 70 60 70 C84 70 102 82 100 106 C98 124 86 130 60 130 C34 130 22 124 20 106 Z", circ(47, 74, 11.5), circ(73, 74, 11.5)], "#d4596d") +
-    `<path d="M29 97 C31 87 37 82 43 80 M91 97 C89 87 83 82 77 80" fill="none" stroke="#ea8792" stroke-width="3.6" stroke-linecap="round"/><path d="${circ(60, 97, 25, 14)}" fill="#ee97a0"/>` +
-    [[31, 106], [38, 112], [89, 106], [82, 112]].map((p) => dot(p, 1.9, "#a93c52")).join("") +
-    face(60, 76, f, 13, { mouth: 19, blush: "#ffc0c6" }) + claw(14, 76, -6, 1.02, "#d4596d", "#f7c3c4", false) + claw(106, 76, 6, 1.02, "#d4596d", "#f7c3c4", true);
-  const octoArm = (m) => `<g${m ? ` transform="translate(120 0) scale(-1 1)"` : ""}>${limb("M37 113 C31 102 18 102 12 112 C8 119 9 127 15 129 C20 130 23 126 20 122", "#e8694a", 8.5)}${[[27, 107.5], [18.5, 108], [12.8, 114.5]].map((p) => dot(p, 1.9, "#ffd2b8")).join("")}</g>`;
-  const octopus = (f) => `<path d="M30 130 C36 112 40 104 35 92 C20 70 30 28 60 28 C90 28 100 70 85 92 C80 104 84 112 90 130 Z" fill="#e8694a" ${S(3)}/><path d="${circ(60, 90, 23, 16)}" fill="#f59478"/>` +
-    [[47, 44, 2.6], [60, 39, 2.2], [72, 46, 2.6], [41, 56, 2], [55, 53, 2], [79, 59, 2], [66, 58, 1.8]].map(([x, y, r]) => dot([x, y], r, "#ffc0a3")).join("") + face(60, 82, f, 11);
-  const hermit = (f) => `<path d="M40 128 C36 86 62 48 108 30 C116 62 116 104 104 128 Z" fill="#6fb0a8" ${S(3)}/><path d="M54 74 C74 72 96 82 112 98 M70 54 C86 52 102 58 113 68 M88 40 C96 39 104 42 111 46" fill="none" ${S(2.6)}/>` +
-    `<path d="M62 64 C78 61 96 68 109 80 M80 47 C90 45 101 49 110 55" fill="none" stroke="#a5d6cd" stroke-width="4" stroke-linecap="round"/>` +
-    `<path d="${circ(50, 103, 32, 31)}" fill="#fbe6cf" ${S(3)}/>` + limb("M36 70 C34 62 30 57 25 55", "#f08a4b", 2.6) + limb("M58 69 C59 60 62 55 67 52", "#f08a4b", 2.6) +
-    limb("M30 112 C24 112 18 108 16 102", "#f08a4b", 7) + `<path d="M24 130 C22 88 32 70 48 70 C64 70 74 88 72 130 Z" fill="#f08a4b" ${S(3)}/><path d="${circ(48, 97, 19, 14)}" fill="#ffb47e"/>` +
-    face(48, 88, f, 10.5) + claw(15, 90, -14, 0.92, "#f08a4b", "#ffd6b0", false);
-  const sculpin = (f) => { const c = "#bd8350", d = "#8f5733", fin = "#f2b877", ray = "#c27a45", id = "tu" + (++uid), b = "M20 130 C0 118 0 92 16 82 C30 72 52 72 68 77 C82 81 92 78 101 68 L110 82 C106 100 98 116 88 130 Z";
-    return `<path d="M98 76 C98 62 100 50 107 44 C113 40 118 45 117 51 C124 50 128 57 124 63 C130 66 130 74 124 77 C126 84 120 90 113 88 C106 87 101 84 98 76 Z" fill="${fin}" ${S(3)}/><path d="M106 70 L111 53 M109 74 L120 64 M110 79 L120 80" fill="none" stroke="${ray}" stroke-width="2.8" stroke-linecap="round"/>` +
-      `<path d="M38 82 C36 66 40 54 47 54 C51 54 53 57 54 60 C56 55 62 54 65 61 C68 58 74 59 76 65 C80 63 86 67 87 73 C88 78 86 84 82 88 Z" fill="${fin}" ${S(3)}/><path d="M47 72 V62 M58 72 L59 64 M69 75 L71 68" fill="none" stroke="${ray}" stroke-width="2.8" stroke-linecap="round"/>` +
-      `<clipPath id="${id}"><path d="${b}"/></clipPath><path d="${b}" fill="${c}"/><g clip-path="url(#${id})"><path d="M16 134 C12 120 26 114 42 114 C60 114 70 120 72 134 Z" fill="#fbe8c8"/></g>` + [[70, 86, 4.4], [81, 91, 3.4], [93, 85, 4], [95, 97, 3], [31, 79.5, 2.6], [41, 77.5, 3]].map(([x, y, r]) => dot([x, y], r, d)).join("") + `<path d="${b}" fill="none" ${S(3)}/>` +
-      `<path d="M62 108 C62 96 72 90 80 94 C85 88 94 92 93 99 C100 99 102 107 97 111 C99 118 91 123 86 119 C78 123 65 119 62 108 Z" fill="${fin}" ${S(3)}/><path d="M71 106 L82 100 M72 109 L90 106 M73 112 L86 114" fill="none" stroke="${ray}" stroke-width="2.8" stroke-linecap="round"/>` +
-      face(37, 91, f, 14, { mouth: 14, mw: 10 }); };
-  const shrimp = (f) => { const c = "#ffcdb0", r = "#d8573f", id = "ts" + (++uid), b = "M15 130 C9 104 8 72 28 56 C48 40 84 42 98 66 C106 80 106 92 102 103 L88 100 C88 92 82 88 76 92 C71 98 70 114 72 130 Z";
-    return [62, 92, 122].map((a) => `<path d="${arm(94, 101, a, 31, 7, 14)}" fill="${r}" ${S(3)}/>`).join("") +
-      `<clipPath id="${id}"><path d="${b}"/></clipPath><path d="${b}" fill="${c}"/><g clip-path="url(#${id})"><path d="M62 38 Q70 62 70 96 M80 42 Q82 66 76 96 M100 56 Q94 78 78 96 M110 84 Q98 90 86 98" fill="none" stroke="${r}" stroke-width="6.5"/><path d="M10 120 Q42 110 76 120" fill="none" stroke="${r}" stroke-width="6"/></g><path d="${b}" fill="none" ${S(3)}/>` +
-      `<path d="M24 61 C20 50 15 42 9 36 C20 38 34 42 46 48 Z" fill="${r}" ${S(3)}/>` + limb("M40 50 C48 22 78 16 104 34", r, 2.8) + limb("M33 52 C30 30 46 14 66 12", r, 2.8) + `<path d="${circ(40, 90, 22, 15)}" fill="#ffe3cf"/>` + face(40, 82, f, 11); };
-  const anemone = (f) => {
-    const t = (a, l, x, y, c) => `<path d="${arm(x, y, a, l, 11, 11)}" fill="${c}" ${S(3)}/>` + (() => { const p = on(x, y, a, l - 5.5); return `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#e6f7b8"/>`; })();
-    return [-34, -17, 0, 17, 34].map((a) => t(a, 34, 60 + a * 0.45, 66, "#8fd07c")).join("") + [-66, 66, -44, 44, -25, 25, -8, 8].map((a) => t(a, 27, 60 + a * 0.4, 72, "#a9e08c")).join("") +
-      `<path d="M28 130 C34 112 34 92 33 78 C34 66 86 66 87 78 C86 92 86 112 92 130 Z" fill="#5fae64" ${S(3)}/><path d="${circ(60, 97, 22, 16)}" fill="#8ccb83"/>` +
-      [[39, 82], [38.5, 92], [37, 102], [81, 82], [81.5, 92], [83, 102]].map((p) => dot(p, 2, "#cdeeb0")).join("") + face(60, 90, f, 11);
-  };
-  const sunstar = (f) => {
-    const C = [60, 80], N = 13, A = Array.from({ length: N }, (_, i) => i * 360 / N);
-    return union([...A.map((a) => arm(...C, a, 53, 16, 10, 14)), circ(...C, 28)], "#f79a3e") + A.map((a) => `<path d="${arm(...C, a, 48, 5, 4, 27)}" fill="#ffc071"/>` + dot(on(...C, a, 35), 1.7, CREAM) + dot(on(...C, a, 43), 1.5, CREAM)).join("") +
-      `<path d="${circ(60, 82, 26, 22)}" fill="#ffc884"/>` + face(60, 78, f, 11);
-  };
-  const brittle = (f) => { const c = "#4f95bf", b = "#dcedf0";
-    return limb("M60 66 C52 54 68 46 60 35 C55 28 60 20 67 21", c, 8, b) + limb("M42 82 C30 84 30 66 18 68 C8 70 10 56 3 55", c, 8, b) + limb("M78 82 C90 84 90 66 102 68 C112 70 110 56 117 55", c, 8, b) +
-      limb("M46 102 C34 98 28 108 20 110 C14 112 12 120 10 130", c, 8, b) + limb("M74 102 C86 98 92 108 100 110 C106 112 108 120 110 130", c, 8, b) +
-      `<path d="M60 54 C67 54 70 63 77 67 C85 71 94 73 93 81 C92 88 84 93 82 100 C80 108 80 116 73 117 C67 118 64 113 60 113 C56 113 53 118 47 117 C40 116 40 108 38 100 C36 93 28 88 27 81 C26 73 35 71 43 67 C50 63 53 54 60 54 Z" fill="${c}" ${S(3)}/><path d="${circ(60, 91, 21, 15)}" fill="#a5d3e4"/>` + dot([60, 63], 2.4, b) + dot([36, 80], 2.2, b) + dot([84, 80], 2.2, b) + face(60, 84, f, 10.5); };
-  const fish = (f) => { const c = "#ffc52e", d = "#f09a1a", r = "#ffe08a";
-    return `<path d="M84 78 C88 62 92 46 104 38 C114 34 118 44 112 56 C122 58 126 68 117 74 C106 82 96 92 88 98 Z" fill="${d}" ${S(3)}/><path d="M96 74 L106 49 M98 80 L114 66" fill="none" stroke="${r}" stroke-width="3" stroke-linecap="round"/>` +
-      `<path d="M28 62 C30 38 44 26 58 28 C74 30 84 42 88 62 Z" fill="${d}" ${S(3)}/><path d="M46 50 L44 41 M58 48 L59 37 M70 51 L75 43" fill="none" stroke="${r}" stroke-width="3" stroke-linecap="round"/>` +
-      `<path d="M26 130 C8 116 4 92 14 74 C24 56 42 48 58 49 C80 51 96 68 97 90 C98 108 90 122 80 130 Z" fill="${c}" ${S(3)}/><path d="M24 128 C20 116 30 109 44 109 C58 109 68 116 66 128 Z" fill="#ffe59a"/>` +
-      `<path d="M36 60 Q46 55 56 57" fill="none" stroke="#ffe79a" stroke-width="3.4" stroke-linecap="round"/><path d="M68 98 C74 84 88 76 95 82 C101 87 99 92 95 94 C101 98 98 105 92 105 C93 111 86 114 81 111 C75 110 70 106 68 98 Z" fill="${d}" ${S(3)}/><path d="M78 97 L88 89 M80 101 L90 100" fill="none" stroke="${r}" stroke-width="3" stroke-linecap="round"/>` +
-      face(42, 82, f, 12.5, { mouth: 14, blush: "#ff9a6a" }) + sparkle(10, 44, 10) + sparkle(92, 18, 7); };
-  const clam = () => {
-    const A = [-72, -48, -24, 0, 24, 48, 72];
-    return union([...A.map((a) => arm(60, 98, a, 60 - Math.abs(a) * 0.1, 22, 25)), "M14 92 L60 60 L106 92 V104 H14 Z"], "#f3a3a6") + `<path d="M19 100 C22 68 40 52 60 52 C80 52 98 68 101 100 Z" fill="#fff1e4"/>` +
-      [-50, -25, 0, 25, 50].map((a) => { const p = on(60, 104, a, 34), q = on(60, 104, a, 47); return `<path d="M${p[0]} ${p[1]} L${q[0]} ${q[1]}" stroke="#f6c9c4" stroke-width="3.4" stroke-linecap="round"/>`; }).join("") +
-      `<path d="M9 100 C26 92 94 92 111 100 C109 118 98 130 88 134 H32 C22 130 11 118 9 100 Z" fill="#f3a3a6" ${S(3)}/><path d="M17 102 C34 97 86 97 103 102 C92 108 28 108 17 102 Z" fill="#ffdcd2"/><path d="M34 112 L38 124 M52 113 L53 126 M68 113 L67 126 M86 112 L82 124" stroke="#dd8288" stroke-width="3" stroke-linecap="round"/>` +
-      `<circle cx="60" cy="84" r="18" fill="#fffaf0" ${S(3)}/><path d="M70 95 A15 15 0 0 1 50 95.6 A19 19 0 0 0 70 95 Z" fill="#d9dcef"/><ellipse cx="53.5" cy="76.5" rx="4.6" ry="3.2" transform="rotate(-38 53.5 76.5)" fill="#fff"/>`;
-  };
+  const star5 = (f) => inside("M313 160 C345 158 372 190 372 240 C373 258 371 270 378 278 C400 262 430 250 460 248 C495 246 508 278 500 305 C492 338 460 360 425 368 C413 372 412 377 420 386 C445 410 474 452 484 500 C490 530 480 545 450 540 C405 520 368 478 345 446 C338 436 332 437 326 447 C305 485 265 525 225 545 C195 550 186 530 192 500 C202 445 225 405 248 384 C252 378 250 376 240 374 C205 368 165 350 148 325 C138 300 155 272 185 268 C215 264 245 270 262 278 C268 280 268 272 266 262 C262 215 275 162 313 160 Z", "#8f4b82",
+    ridges(324, 335, [[-3, 172], [77, 178], [141, 215], [213, 215], [278, 176]], 33, 62, ["#ad6ca3", "#8f4b82", "#f1e0ee"]) + E(324, 340, 68, 62, "#ad6ca3")) + blush(326, 380, "#d184a6", 54) + eye(292, 344, f, 1) + eye(361, 344, f, 1) + smile(327, 377, f);
+  const sunstar = (f) => { const N = 12, C = [328, 330], A = Array.from({ length: N }, (_, i) => [i * 360 / N + 15, 246 + (i * 37 % 5) * 4]);
+    const arms = A.map(([a, l], i) => { const b = 7; return limb([on(...C, a, 60), on(...C, a + b * 0.3, l * 0.62), on(...C, a + b, l - 20)], 72, 42); });
+    const body = `M214 330 A114 114 0 1 0 442 330 A114 114 0 1 0 214 330 Z`, id = "tv" + (++uid), all = arms.map((a) => a.d).concat(body);
+    return `<g fill="${O}" stroke="${O}" stroke-width="${W * 2 - 2}" stroke-linejoin="round">${all.map((d) => `<path d="${d}"/>`).join("")}</g><clipPath id="${id}">${all.map((d) => `<path d="${d}"/>`).join("")}</clipPath><g fill="#d96a30">${all.map((d) => `<path d="${d}"/>`).join("")}</g>` +
+      `<g clip-path="url(#${id})">${ridges(...C, A.map(([a, l], i) => [a + 3.5, l]), 25, 100, ["#f2934d", "#d96a30", "#ffe6c4"])}${E(...C, 104, 104, "#f2934d")}${A.map(([a]) => { const [x, y] = on(...C, a + 15, 92); return E(x, y, 5, 5, "#d96a30"); }).join("")}</g>` +
+      blush(328, 364, "#f0876f", 60) + eye(291, 326, f, 1.05) + eye(366, 326, f, 1.05) + smile(328, 360, f); };
+  const urchin = (f) => { const C = [328, 355]; let out = "", tex = "";
+    const spine = (a, r0, r1, w, c) => P(limb([on(...C, a, r0), on(...C, a, r1)], w, w * 0.45).d, c, 8);
+    for (let i = -11; i <= 10; i++) out += spine(i * 11.4 + 5.7, 130, 212 + (Math.abs(i) * 29 % 11), 36, "#68409a");
+    for (let i = -11; i <= 11; i++) out += spine(i * 11.4, 130, 236 - (Math.abs(i) * 17 % 13), 40, i % 2 ? "#a77bd0" : "#9466c6");
+    // the shell's own pattern instead of dots: short spines lying on it, all pointing out from the middle
+    for (const [r, k, l] of [[146, 21, 26], [116, 17, 24]]) for (let i = 0; i < k; i++) { const a = i * 360 / k + (r > 120 ? 0 : 9), x = on(...C, a, r), y = on(...C, a, r + l); if (r < 120 && (x[1] > 318 && x[1] < 428)) continue; tex += L(`M${n(x[0])} ${n(x[1])} L${n(y[0])} ${n(y[1])}`, i % 2 ? "#a77bd0" : "#68409a", 11); }
+    return out + inside("M168 355 A160 158 0 1 1 488 355 A160 158 0 1 1 168 355 Z", "#7d4cab", E(328, 540, 210, 90, "#68409a") + tex) + blush(328, 394, "#c57fb5", 62) + eye(288, 356, f, 1.15) + eye(368, 356, f, 1.15) + smile(328, 392, f, 23); };
+  const crabClaw = (m, c, dk, tip, dots) => { const d = "M78 300 C66 262 84 250 104 252 C120 256 112 276 110 300 C112 322 126 330 138 322 C146 306 142 290 142 276 C146 260 172 268 184 296 C190 318 180 342 178 356 C196 392 190 428 172 440 C150 456 104 452 84 434 C72 414 76 384 86 364 C80 342 82 322 78 300 Z";
+    return `<g${m ? ` transform="translate(656 0) scale(-1 1)"` : ""}>${P(limb([[136, 410], [140, 470], [178, 530], [215, 580]], 46, 58).d, c)}${inside(d, c, `<path d="M40 404 H220 V470 H40 Z" fill="${dk}"/><path d="M60 230 H200 V306 H150 L112 304 H60 Z" fill="${tip}"/>` + (dots ? E(122, 386, 6.5, 6.5, dots) + E(146, 367, 5.5, 5.5, dots) + E(148, 394, 4.5, 4.5, dots) : ""))}</g>`; };
+  const crab = (f) => { const c = "#8d5a98", dk = "#77487f", lt = "#a575ae";
+    return [265, 391].map((x) => P(`M${x - 13} 330 L${x - 10} 262 H${x + 10} L${x + 13} 330 Z`, c)).join("") +
+      inside("M104 560 C100 470 128 388 176 348 C208 318 266 306 328 306 C390 306 448 318 480 348 C528 388 556 470 552 560 Z", c,
+        `<path d="M150 372 C210 318 446 318 506 372 C450 346 206 346 150 372 Z" fill="${lt}"/><path d="M90 476 C200 500 456 500 566 476 V580 H90 Z" fill="${dk}"/>`) +
+      eye(265, 262, f, 1.05) + eye(391, 262, f, 1.05) + blush(328, 436, "#c07f9f", 62) + smile(328, 422, f, 28) + crabClaw(0, c, dk, "#ead0e6", lt) + crabClaw(1, c, dk, "#ead0e6", lt); };
+  // the octopus: every arm grows out of the body above the water, arches up, and comes down over the rim
+  const OC = "#dc6a44", OD = "#c4552f";
+  const octoArm = (m) => { const a = limb([[262, 452], [212, 420], [150, 404], [92, 428], [62, 486], [66, 548], [104, 574], [134, 550], [118, 526]], 74, 17), sk = [0.44, 0.53, 0.62, 0.71, 0.8, 0.88];
+    return `<g${m ? ` transform="translate(656 0) scale(-1 1)"` : ""}>${P(a.d, OC)}${sk.map((t, i) => { const q = a.side(t, -0.42); return E(q[0], q[1], n(8 - i * 0.9), n(8 - i * 0.9), "#f8cdb4"); }).join("")}${[0.2, 0.3].map((t) => { const q = a.side(t, 0.3); return E(q[0], q[1], 6, 6, OD); }).join("")}<path d="M226 410 C240 420 262 400 300 410 V500 C262 506 236 500 222 462 Z" fill="${OC}"/></g>`; };
+  const octopus = (f) => inside("M196 560 C204 480 214 420 208 388 C190 352 180 332 180 300 C182 215 245 168 328 168 C410 168 475 215 476 300 C476 335 462 366 450 392 C444 424 452 480 460 560 Z", OC,
+    [[276, 236, 9], [330, 212, 8], [382, 236, 9], [242, 286, 8], [304, 268, 7], [356, 270, 7], [414, 286, 8], [222, 332, 7], [436, 332, 7]].map(([x, y, r]) => E(x, y, r, r, "#f0946f") + E(x + 14, y + 11, 4.5, 4.5, OD)).join("") + `<path d="M180 500 H480 V580 H180 Z" fill="${OD}"/>`) +
+    blush(328, 388, "#ee8a78", 66) + eye(288, 348, f, 1.15) + eye(368, 348, f, 1.15) + (f === "bonk" ? "" : "") + smile(328, 386, f, 22);
+  const hermit = (f) => { const c = "#dd7740", dk = "#c2602f", sh = "#8c7593", sd = "#705b7b", sl = "#ab94b0";
+    return inside("M372 560 C358 470 372 404 394 372 C386 344 398 318 422 306 C420 284 434 262 452 254 C454 234 470 212 494 198 C510 214 516 236 512 254 C530 266 538 288 532 308 C550 324 558 350 548 376 C574 430 564 510 530 560 Z", sh,
+      L("M394 372 Q470 412 548 376", sd, 20) + L("M422 306 Q478 336 532 308", sd, 16) + L("M452 254 Q484 272 512 254", sd, 12) + L("M424 428 Q492 450 552 424 M420 470 Q492 492 560 466", sl, 8) + L("M424 344 Q476 364 530 346 M444 286 Q482 300 516 286", sl, 7)) + L("M394 372 Q470 412 548 376 M422 306 Q478 336 532 308 M452 254 Q484 272 512 254", O, 7) +
+      P("M222 560 C206 420 260 352 326 350 C396 352 448 420 432 560 Z", "#f3e6d8") + P("M246 560 C236 440 276 378 328 376 C390 378 420 440 412 560 Z", "#54405c", 0) +
+      P(limb([[300, 392], [306, 330], [292, 270], [276, 226]], 13, 9).d, "#b9502e", 7) + P(limb([[262, 392], [238, 338], [202, 292], [168, 262]], 13, 9).d, "#b9502e", 7) +
+      [0, 1].map((i) => P(`M${i ? 352 : 264} 400 L${i ? 356 : 258} 322 H${i ? 376 : 278} L${i ? 378 : 290} 400 Z`, c)).join("") +
+      inside("M234 560 C234 440 254 378 318 376 C382 378 402 440 402 560 Z", c, `<path d="M220 486 H420 V580 H220 Z" fill="${dk}"/>` + L("M284 398 Q318 386 352 398", "#ee9a63", 9)) + eye(267, 312, f, 1.1) + eye(366, 312, f, 1.1) + blush(318, 452, "#ef8f78", 52) + smile(318, 444, f, 24) +
+      P(limb([[262, 520], [218, 524], [178, 492]], 46, 40).d, c) + inside("M196 500 C172 520 122 512 104 476 C92 444 98 408 124 388 C130 404 130 420 142 430 C150 412 168 392 192 392 C216 420 218 474 196 500 Z", c, `<path d="M84 470 C120 500 190 500 230 462 V530 H84 Z" fill="${dk}"/><path d="M90 380 H210 V402 C170 410 150 412 90 412 Z" fill="#f4b184"/>` + E(150, 458, 6, 6, "#f4b184") + E(172, 444, 5, 5, "#f4b184")); };
+  // a fin that opens like a fan: soft rounded ends to its rays, two bands across
+  const fan = (cx, cy, r, a0, a1, k, c, ray, bow = 1.13) => { let d = `M${cx} ${cy}`; const A = (i) => a0 + (a1 - a0) * i / k, p = (a, q) => on(cx, cy, a, q).map(n).join(" "); for (let i = 0; i <= k; i++) d += i ? ` Q${p((A(i) + A(i - 1)) / 2, r * bow)} ${p(A(i), r)}` : ` L${p(A(0), r)}`;
+    return inside(d + " Z", c, Array.from({ length: k - 1 }, (_, i) => L(`M${p(A(i + 1), r * 0.18)} L${p(A(i + 1), r)}`, ray, 6)).join("") + [0.74].map((q) => L(`M${Array.from({ length: 9 }, (_, i) => p(a0 + (a1 - a0) * i / 8, r * q)).join(" L")}`, ray, 9)).join("")); };
+  const sculpin = (f) => { const c = "#b9694a", dk = "#964b35";
+    return inside("M252 318 C250 280 256 246 270 232 C282 246 286 262 292 276 C296 254 302 232 314 218 C326 232 328 252 334 272 C338 250 348 230 360 222 C370 236 372 256 374 276 C382 260 388 248 396 244 C406 262 408 290 404 318 Z", "#e8a872", L("M272 300 V254 M314 300 V242 M358 300 V246 M394 300 V264", "#c27a4e", 6)) +
+      inside("M140 560 C132 470 148 388 196 334 C226 300 276 286 328 286 C380 286 430 300 460 334 C508 388 524 470 516 560 Z", c, E(328, 312, 34, 24, dk) + E(206, 372, 42, 32, dk) + E(450, 372, 42, 32, dk) + E(168, 462, 36, 42, dk) + E(488, 462, 36, 42, dk) + [[300, 352], [356, 352], [328, 372], [238, 430], [418, 430]].map(([x, y]) => E(x, y, 6, 5, dk)).join("") + `<path d="M130 500 C230 474 426 474 526 500 V580 H130 Z" fill="#f3dcc0"/>`) +
+      blush(328, 424, "#d98a78", 104) + eye(258, 340, f, 1.25, "#efc36e") + eye(398, 340, f, 1.25, "#efc36e") + (f === "bonk" ? smile(328, 424, f, 40) : L("M236 412 Q328 462 420 412", "#4a2a20", 9.5)); };
+  const sculpinFins = () => fan(208, 520, 128, -112, -22, 6, "#e8a872", "#c27a4e") + `<g transform="translate(656 0) scale(-1 1)">${fan(208, 520, 128, -112, -22, 6, "#e8a872", "#c27a4e")}</g>`;
+  const shrimp = (f) => { const c = "#e27a5c", dk = "#c95f45", st = "#f9e6d2", b = limb([[330, 236], [404, 300], [428, 390], [404, 480], [372, 570]], 150, 128);
+    return P(limb([[226, 212], [150, 190], [112, 128], [150, 74], [226, 58]], 12, 7).d, "#b9502e", 7) + [0.34, 0.5, 0.66].map((t) => { const [x, y] = b.side(t, 0.86), a = [-112, -104, -98][Math.round((t - 0.34) / 0.16)]; return P(limb([[x, y], on(x, y, a, 34), on(x, y, a - 26, 62)], 34, 24).d, "#ef9a7c", 9); }).join("") +
+      inside(b.d, c, [0.2, 0.33, 0.46, 0.59, 0.72, 0.85].map((t) => { const x = b.side(t, 1.2), m = b.side(t + 0.07, 0), y = b.side(t, -1.2); return L(`M${x.map(n).join(" ")} Q${m.map(n).join(" ")} ${y.map(n).join(" ")}`, st, 13) + L(`M${b.side(t + 0.045, 1.2).map(n).join(" ")} Q${b.side(t + 0.115, 0).map(n).join(" ")} ${b.side(t + 0.045, -1.2).map(n).join(" ")}`, dk, 6); }).join("")) +
+      P("M232 196 C196 176 160 158 120 148 C152 180 186 210 222 236 Z", dk, 9) + [254, 332].map((x) => P(`M${x - 11} 220 L${x - 8} 158 H${x + 12} L${x + 13} 220 Z`, c)).join("") +
+      inside("M196 262 C192 212 232 176 294 176 C366 178 416 230 420 300 C420 346 388 366 346 356 C276 342 200 322 196 262 Z", c, L("M360 168 C392 226 400 300 372 372", st, 12) + `<path d="M180 290 C240 330 330 350 430 330 V390 H180 Z" fill="${dk}"/>`) +
+      P(limb([[222, 244], [150, 242], [92, 198], [72, 130]], 12, 7).d, "#b9502e", 7) + eye(252, 158, f, 1.12) + eye(334, 164, f, 1.12) + blush(282, 284, "#f09a84", 48) + smile(282, 268, f, 23); };
+  const anemone = (f) => { const t = (a, x, y, l, w, c) => { const q = limb([[x, y], on(x, y, a * 0.9, l * 0.55), on(x, y, a, l)], w, w * 0.66), id = on(x, y, a, l - 5); return P(q.d, c, 9) + E(id[0], id[1], n(w * 0.25), n(w * 0.25), "#dff3bd"); }; let back = "", front = "";
+    for (const i of [6, 5, 4, 3, 2, 1, 0]) for (const s of i ? [-1, 1] : [1]) { const q = s * i / 6.4; back += t(q * 62, 328 + Math.sin(q * 1.5) * 168, 262 - Math.cos(q * 1.5) * 42, 92 - Math.abs(q) * 14, 34, i % 2 ? "#83c987" : "#97d790"); }
+    for (const i of [5, 4, 3, 2, 1, 0]) for (const s of i ? [-1, 1] : [1]) { const q = s * i / 5.4; front += t(180 - q * 70, 328 + Math.sin(q * 1.45) * 166, 270 + Math.cos(q * 1.45) * 40, 50, 30, i % 2 ? "#97d790" : "#a9e09b"); }
+    return back + inside("M140 560 C158 470 168 390 176 292 H480 C488 390 498 470 516 560 Z", "#5ea35c", `<path d="M430 270 H540 V580 H452 C446 480 440 370 430 270 Z" fill="#4f9150"/>` + L("M224 330 C218 400 208 470 196 540 M262 340 V372 M394 340 V372", "#78ba70", 9) + [[190, 392], [184, 430], [178, 468], [466, 392], [472, 430], [478, 468]].map(([x, y]) => E(x, y, 8, 7, "#9bd18a")).join("")) +
+      inside("M152 266 A176 54 0 1 1 504 266 A176 54 0 1 1 152 266 Z", "#aede94", Array.from({ length: 16 }, (_, i) => { const a = i * Math.PI / 8 + 0.2; return L(`M${n(328 + Math.cos(a) * 48)} ${n(266 + Math.sin(a) * 15)} L${n(328 + Math.cos(a) * 170)} ${n(266 + Math.sin(a) * 52)}`, "#c8ecb0", 5); }).join("")) + `<ellipse cx="328" cy="264" rx="28" ry="10" fill="#5ea35c" ${S(6)}/>` + front + blush(328, 448, "#a9b882", 58) + eye(290, 414, f, 1.1) + eye(366, 414, f, 1.1) + smile(328, 446, f, 22); };
+  const brittle = (f) => { const c = "#dc9474", a = "#c97c60", bd = "#a95f47"; const arm = (p, w = 50) => { const l = limb(p, w, 17); return inside(l.d, a, bands(l, bd, 7, 0.1, 0.94, 11)); };
+    return `<g transform="translate(0 42)">` + arm([[262, 330], [226, 270], [222, 200], [262, 148], [312, 142], [322, 172]]) + arm([[394, 330], [448, 282], [504, 246], [548, 262], [560, 306], [534, 322]]) + arm([[262, 420], [190, 388], [132, 410], [112, 470], [128, 560]], 54) + arm([[394, 420], [466, 388], [524, 410], [544, 470], [528, 560]], 54) +
+      inside("M262 282 C304 268 352 268 394 282 C414 292 424 320 438 356 C450 388 446 412 424 430 C408 444 404 480 392 530 H264 C252 480 248 444 232 430 C210 412 206 388 218 356 C232 320 242 292 262 282 Z", c,
+        [[0, 62], [72, 74], [144, 82], [216, 82], [288, 74]].map(([r, d]) => { const [x, y] = on(328, 384, r, d); return `<ellipse cx="${n(x)}" cy="${n(y)}" rx="13" ry="27" transform="rotate(${r} ${n(x)} ${n(y)})" fill="#edb594"/>`; }).join("") + [36, 108, 252, 324].map((r) => { const [x, y] = on(328, 384, r, 88); return E(x, y, 6, 6, bd); }).join("")) + blush(328, 420, "#e58c80", 56) + eye(290, 386, f, 1.05) + eye(366, 386, f, 1.05) + smile(328, 418, f) + "</g>"; };
+  const fish = (f) => { const c = "#f0b022", dk = "#d98f12", lt = "#f9cf5a"; let sc = ""; for (let r = 0; r < 12; r++) for (let i = 0; i < 12; i++) { const x = 176 + i * 32 + (r % 2) * 16, y = 268 + r * 25; sc += L(`M${x - 16} ${y} Q${x} ${y + 24} ${x + 16} ${y}`, dk, 4.5); }
+    return inside("M284 190 C238 172 192 214 168 300 C148 380 142 460 146 560 H236 Z", dk, [[236, 176, 300, 260], [176, 250, 290, 300], [150, 330, 280, 360], [138, 410, 280, 430], [130, 490, 280, 500]].map(([a, b, x, y]) => L(`M${a} ${b} L${x} ${y}`, "#f7c64c", 9)).join("")) + inside("M404 430 C452 436 478 470 480 560 H360 Z", dk, L("M420 440 L440 540 M440 450 L468 530", "#f7c64c", 8)) +
+      inside("M204 560 C178 430 200 300 270 205 C310 150 370 120 420 132 C480 150 500 220 490 290 C475 390 430 470 364 560 Z", c, `<g>${sc}</g><path d="M478 180 C500 300 440 440 330 570 H420 L520 400 Z" fill="${lt}" opacity=".55"/><path d="M180 140 H520 V274 C440 288 350 270 290 200 Z" fill="${c}"/>` + L("M292 208 Q356 284 482 278", O, 8)) +
+      fan(404, 340, 104, 176, 246, 5, "#f7c64c", dk) + (f === "bonk" ? eye(372, 196, f, 1.3) : `<g transform="rotate(14 372 196)">${eye(372, 196, f, 1.3)}</g>`) + E(404, 246, 16, 10.5, "#ec9440") + L("M495 226 Q472 244 446 228", "#4a2a20", 9) + sparkle(112, 190, 30) + sparkle(560, 262, 23); };
+  const clam = () => { const C = [328, 404], R = (a, q) => [n(328 + Math.sin(rad(a)) * 262 * q), n(404 - Math.cos(rad(a)) * 216 * q)], N = 13, A = (i) => -84 + 168 * i / N; let d = `M${R(-84, 0.98).join(" ")}`; for (let i = 1; i <= N; i++) d += ` Q${R((A(i) + A(i - 1)) / 2, 1.13).join(" ")} ${R(A(i), 0.98).join(" ")}`;
+    const ribs = (q0, q1, c, w) => Array.from({ length: N }, (_, i) => L(`M${R((A(i) + A(i + 1)) / 2, q0).join(" ")} L${R((A(i) + A(i + 1)) / 2, q1).join(" ")}`, c, w)).join("");
+    return inside(d + " L540 440 H116 Z", "#ea9a96", ribs(0.6, 1.04, "#f4bcb4", 15) + `<path d="M116 440 C110 300 200 222 328 222 C456 222 546 300 540 440 Z" fill="#fbeee4"/>` + ribs(0.5, 0.78, "#f1dcd8", 7)) +
+      inside("M104 420 C190 372 466 372 552 420 C546 480 516 530 470 570 H186 C140 530 110 480 104 420 Z", "#ea9a96", Array.from({ length: 11 }, (_, i) => L(`M${128 + i * 40} 420 L${218 + i * 22} 580`, "#f4bcb4", 13)).join("") + `<path d="M90 420 C190 364 466 364 566 420 C466 474 190 474 90 420 Z" fill="#fbeee4"/>`) + L("M104 420 C190 468 466 468 552 420", O, W) +
+      `<circle cx="328" cy="364" r="82" fill="#fbf6ee" ${S(W)}/><path d="M392 322 A76 76 0 0 1 268 408 A92 92 0 0 0 392 322 Z" fill="#dcdcee"/>${E(300, 334, 20, 14, "#fff")}`; };
   const LIST = {
-    star: { dy: 5, name: "Ochre sea star", w: 37, art: star5 }, urchin: { dy: 7, name: "Purple sea urchin", w: 32, art: urchin }, crab: { name: "Red rock crab", w: 38, art: crab },
-    octopus: { name: "Giant Pacific octopus", w: 27, art: octopus, over: () => octoArm(0) + octoArm(1) }, hermit: { name: "Hermit crab", w: 38, art: hermit }, sculpin: { s: 0.87, name: "Tidepool sculpin", w: 40, art: sculpin },
-    shrimp: { s: 0.92, name: "Coon-stripe shrimp", w: 36, art: shrimp }, anemone: { name: "Giant green anemone", w: 30, art: anemone }, sunstar: { dy: 5, name: "Sunflower star", w: 34, art: sunstar },
-    brittle: { s: 0.92, name: "Brittle star", w: 32, art: brittle }, fish: { s: 0.92, name: "Gold garibaldi", w: 38, art: fish }, clam: { name: "Pearl clam", w: 40, art: clam },
+    star: { name: "Ochre sea star", w: 36, art: star5 }, urchin: { name: "Purple sea urchin", w: 34, art: urchin }, crab: { name: "Purple shore crab", w: 46, art: crab },
+    octopus: { name: "Giant Pacific octopus", w: 30, art: octopus, over: () => octoArm(0) + octoArm(1) }, hermit: { name: "Hermit crab", w: 42, art: hermit }, sculpin: { name: "Tidepool sculpin", w: 42, art: sculpin, over: sculpinFins },
+    shrimp: { name: "Coon-stripe shrimp", w: 24, art: shrimp }, anemone: { name: "Giant green anemone", w: 42, art: anemone }, sunstar: { name: "Sunflower star", w: 36, art: sunstar },
+    brittle: { name: "Brittle star", w: 46, art: brittle }, fish: { name: "Gold garibaldi", w: 36, art: fish }, clam: { name: "Pearl clam", w: 38, art: clam },
   };
 
   // ---------------- the pool ----------------
@@ -121,11 +133,11 @@ window.TIDE_ART = (() => {
   const DECO = [[weed(6, 112, 0.72) + stone(88, 103, 9), stone(101, 141, 9, 0.8) + mussel(20, 140, 14)], [weed(112, 110, 0.72, "#e0879a") + stone(28, 104, 10), mussel(98, 141, -12) + mussel(106, 136, 10)], [stone(98, 105, 11) + weed(18, 106, 0.6), stone(18, 140, 10, 0.8)]];
   // where the body meets the water: the line, then ripples round it. Still while the creature moves.
   const arc = (w, ry, y = 116) => `M${n(60 - w)} ${n(y + ry * Math.sqrt(Math.max(0, 1 - (w / 52) ** 2)))} Q60 ${n(y + ry * 1.22)} ${n(60 + w)} ${n(y + ry * Math.sqrt(Math.max(0, 1 - (w / 52) ** 2)))}`;
-  const ripple = (id) => { const L = LIST[id]; if (!L) return ""; const w = Math.min(44, L.w + 5), y = 120;
+  const ripple = (id) => { const C = LIST[id]; if (!C) return ""; const w = Math.min(48, C.w + 4), y = 120;
     return `<path d="M${60 - w} ${y} C${60 - w + 4} ${y + 8.4} ${60 + w - 4} ${y + 8.4} ${60 + w} ${y}" fill="none" stroke="${FOAM}" stroke-width="3.6" stroke-linecap="round"/>`; };
   function hole(id, f = "up", { deco = 0, k = 1, down = 122 } = {}) {
-    const u = "tw" + (++uid), L = LIST[id], [d1, d2] = DECO[deco % DECO.length], tr = `transform="translate(0 ${n(down * (1 - k))})"`;
-    return `<defs><clipPath id="${u}"><path d="${WL}"/></clipPath></defs>${BACK}${d1}${POOL}${L ? `<g clip-path="url(#${u})"><g ${tr}><g${L.s || L.dy ? ` transform="translate(${n(60 - 60 * (L.s || 1))} ${n(119 - 119 * (L.s || 1) + (L.dy || 0))}) scale(${L.s || 1})"` : ""}>${L.art(f)}</g></g></g>${k > 0.1 ? ripple(id) : ""}` : `<path d="M38 121 Q50 125 62 121 M70 117 Q77 120 84 117" fill="none" stroke="${FOAM}" stroke-width="3" stroke-linecap="round"/>`}${LIP}${d2}${L && L.over && k > 0.85 ? L.over(f) : ""}`;
+    const u = "tw" + (++uid), C = LIST[id], [d1, d2] = DECO[deco % DECO.length], tr = `transform="translate(0 ${n(down * (1 - k))})"`;
+    return `<defs><clipPath id="${u}"><path d="${WL}"/></clipPath></defs>${BACK}${d1}${POOL}${C ? `<g clip-path="url(#${u})"><g ${tr}><g transform="${AT}">${C.art(f)}</g></g></g>${k > 0.1 ? ripple(id) : ""}` : `<path d="M38 121 Q50 125 62 121 M70 117 Q77 120 84 117" fill="none" stroke="${FOAM}" stroke-width="3" stroke-linecap="round"/>`}${LIP}${d2}${C && C.over && k > 0.85 ? `<g transform="${AT}">${C.over(f)}</g>` : ""}`;
   }
   return { LIST, hole, BACK, POOL, LIP, DECO, WL, ripple, stone, weed, mussel, S, O };
 })();
