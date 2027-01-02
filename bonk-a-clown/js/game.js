@@ -179,6 +179,7 @@
     phase = 'end';
     const mine = G.scores[0] | 0, theirs = G.scores[1] | 0, nm = nameOf(G.friend), hits = G.stats.hits;
     $('endTitle').textContent = G.duo ? 'What a game!' : G.newBest ? 'New high score!' : 'Nice work!';   // a friendly ending, no "So close!" (Jaime, 2026-12-30)
+    if (window.HOUSE_BOARD) G.duo ? HOUSE_BOARD.clear($('endSub')) : HOUSE_BOARD.button($('endSub'), 'best');   // the app's Leaderboard button (house/js/leaderboard.js)
     $('endPills').innerHTML = G.duo ? `<span class="pill">You ${mine}</span><span class="pill">${esc(nm)} ${theirs}</span>` : `<span class="pill">You scored ${mine}</span>`;
     $('endSub').textContent = G.duo ? `${mine + theirs} points between you. ${mine === theirs ? 'A perfect tie!' : 'What a team!'}`
       : G.newBest ? (G.oldBest ? `You beat your old best of ${G.oldBest}. Hooray!` : 'Your very first best. Hooray!')

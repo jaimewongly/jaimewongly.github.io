@@ -727,6 +727,7 @@
     $("endDepth").textContent = dig.depth > (dig.start || 0) * ZONE_M ? `You dug down to ${dig.depth} m, in the ${e.name}.` : `The rock reached the top at ${dig.depth} m, in the ${e.name}.`;
     $("endFinds").textContent = n ? `${n} fossil piece${n === 1 ? "" : "s"} found` : "No fossils freed this time";
     $("endScore").textContent = `Score ${dig.score.toLocaleString()}` + (isBest && best ? " · a new best!" : best ? ` · best ${best.toLocaleString()}` : "");
+    if (window.HOUSE_BOARD) HOUSE_BOARD.button($("endScore"), st.diff);   // the app's Leaderboard button (house/js/leaderboard.js)
     const one = st.deep < 1;
     $("zoneWrap").hidden = one; $("againBtn").hidden = !one; $("zoneNote").hidden = !one;
     if (!one) $("zones").innerHTML = zoneButtons();

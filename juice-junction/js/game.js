@@ -547,6 +547,7 @@
   function gameOver() {
     G.over = true; S.games++; save(); SND.music.rest(true); SND.over();
     $("over-sub").textContent = `You served ${G.cups} cup${G.cups === 1 ? "" : "s"}. Best: ${S.best}.`;
+    if (window.HOUSE_BOARD) HOUSE_BOARD.button($("over-sub"), "best");   // the app's Leaderboard button (house/js/leaderboard.js)
     setTimeout(() => { $("over").hidden = false; }, 700);
   }
   // cups, best and the grumpy marks sit on the header rail: little gopher heads, outline = still free, cocoa with a

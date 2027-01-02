@@ -2,9 +2,9 @@
  * It looks after this game's own folder, the shared house files it uses and its font. When online it always fetches
  * the newest files first and quietly refreshes the copy. */
 const PREFIX = "strata-v";
-const CACHE = PREFIX + "22";
+const CACHE = PREFIX + "23";
 const SHELL = [ "./", "index.html", "css/style.css", "js/sound.js", "js/bones.js", "js/bones-1.js", "js/bones-2.js", "js/bones-3.js", "js/bones-4.js", "js/bones-5.js", "js/bones-6.js", "js/bones-7.js", "js/bones-8.js", "js/dino-art.js", "js/bones-dinos.js", "js/creatures.js", "js/scene.js", "js/board.js", "js/win.js", "js/game.js",
-  "../house/css/house-base.css", "../house/css/house-frame.css", "../house/js/house-kit.js", "../house/js/house-icons.js" ];
+  "../house/css/house-base.css", "../house/css/house-frame.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "../house/js/leaderboard.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };

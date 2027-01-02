@@ -426,6 +426,7 @@
     const d = D(), n = S.round - 1;
     $("eInfo").textContent = `${d.name}: ${n ? `${n} layout${n === 1 ? "" : "s"} cleared, ` : ""}${fmt(S.score)} points.`;
     $("eBest").textContent = isNew && S.score > 0 ? `A new best on ${d.name}!` : `Best on ${d.name}: ${fmt(save.best[S.diff] | 0)}`;
+    if (window.HOUSE_BOARD) HOUSE_BOARD.button($("eBest"), S.diff);   // the app's Leaderboard button (house/js/leaderboard.js)
     $("ePic").src = endPic();
     $("end").hidden = false; cardAt = performance.now();
     $("againBtn").hidden = true;

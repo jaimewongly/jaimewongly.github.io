@@ -1944,6 +1944,7 @@
     $("resList").innerHTML = order.map((k, i) => `<li class="${k.isPlayer ? "me" : ""}"><b>${ORD[i]}</b><span class="mini">${FACE[k.f.id] || ""}</span><span class="nm">${k.f.name}${k.isPlayer ? " (you)" : ""}</span><span class="tm">${fmt(est(k))}</span></li>`).join("");
     const bt = best[T.id];
     $("resSweets").textContent = `${TREASURES.count(player.sweets, TRZ)} collected` + (bt ? ` · ${T.name} best: ${fmtTime(bt)}${finishRace.newBest ? " (a new best!)" : ""}` : "");
+    if (window.HOUSE_BOARD) HOUSE_BOARD.button($("resSweets"), T.id);   // the app's Leaderboard button (house/js/leaderboard.js)
     show("results");
     MUSIC.results();   // music: the podium jingle
   }

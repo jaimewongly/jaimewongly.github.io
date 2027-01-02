@@ -2,7 +2,7 @@
  * It only looks after this game's own folder (plus its font and game engine). When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "turtle-tilt-v";
-const CACHE = PREFIX + "2";
+const CACHE = PREFIX + "3";
 const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "js/jungle.js", "js/garden.js", "js/worker.js", "js/art.js", "js/app.js", "js/sound.js", "js/winsound.js", "../house/js/house-clock.js", "../house/css/house-status.css", "../house/js/house-icons.js", "../house/js/house-kit.js", "../house/js/winfx.js", "img/jg-wall.webp", "img/jg-sprites.webp", "img/jg-r-bg-n.webp", "img/jg-r-front-n.webp", "img/jg-m-bg-n.webp", "img/jg-m-front-n.webp", "img/jg-r-bg-w.webp", "img/jg-r-front-w.webp", "img/jg-m-bg-w.webp", "img/jg-m-front-w.webp" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com|cdn\.jsdelivr\.net)\//;

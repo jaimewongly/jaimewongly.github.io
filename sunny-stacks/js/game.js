@@ -842,6 +842,7 @@
     $("win-gems").textContent = gems;
     $("win-best").textContent = bestText;
     $("win-best").hidden = !bestText;
+    if (window.HOUSE_BOARD) HOUSE_BOARD.button($("win-best"), modeKey());   // the app's Leaderboard button (house/js/leaderboard.js)
     win.classList.toggle("is-best", best);
     if (!win.open) win.showModal();
     // the surprise (js/stamped.js): a big library stamp thumps "WELL SPELLED!" onto the card. The win

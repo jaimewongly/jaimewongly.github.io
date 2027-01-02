@@ -191,6 +191,7 @@
     $('endTitle').textContent = isBest ? 'New high score!' : 'So close!';
     $('endScore').textContent = 'Score ' + fmt(score);
     $('endBest').textContent = 'Best ' + fmt(save.best);
+    if (window.HOUSE_BOARD) HOUSE_BOARD.button($('endSub'), 'best');   // the app's Leaderboard button (house/js/leaderboard.js)
     $('endSub').textContent = isBest ? (old > 0 ? 'You beat your old best of ' + fmt(old) + '. Hooray!' : 'Your very first best. Hooray!')
       : 'Just ' + fmt(save.best - score + 1) + ' more for a new best. Nice playing!';
     $('endCard').hidden = false;

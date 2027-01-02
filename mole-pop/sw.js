@@ -2,8 +2,8 @@
  * It only looks after this game's own folder, the shared house files and its font. When online it
  * always fetches the newest files first and quietly refreshes the copy. */
 const PREFIX = "mole-pop-v";
-const CACHE = PREFIX + "12";
-const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "js/sound.js", "js/tide-art.js", "js/pool.js", "js/game.js" ];
+const CACHE = PREFIX + "13";
+const SHELL = [ "./", "index.html", "../house/css/house-base.css", "../house/css/house-frame.css", "css/style.css", "../house/js/house-kit.js", "../house/js/house-icons.js", "../house/js/leaderboard.js", "js/sound.js", "js/tide-art.js", "js/pool.js", "js/game.js" ];
 const OUTSIDE = ["https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600&display=swap"];
 const OUTSIDE_HOSTS = /^https:\/\/(fonts\.googleapis\.com|fonts\.gstatic\.com)\//;
 const key = (url) => { const u = new URL(url, self.registration.scope); u.search = ""; u.hash = ""; return u.href; };

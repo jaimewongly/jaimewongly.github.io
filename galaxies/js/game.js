@@ -681,6 +681,7 @@
     if (bl) sub += "<br>" + bl;
     $("r-title").textContent = TH.words.winTitle;
     $("r-sub").innerHTML = sub;
+    HOUSE_CLOCK.boardButton($("r-sub"));   // the app's Leaderboard button (house/js/leaderboard.js)
     if (instant) return;
     let lfRan = false;
     const toCard = () => { lfStop(true); stopWinShow(); placeRibbon(); $("ribbon").classList.add("show"); cardAt = performance.now(); SND.buzz("success", show || lfRan ? 0 : 2.2); /* the very end of the win show (after the stomp tune when motion is reduced) */ if (show) setTimeout(eyeRain, 150); };

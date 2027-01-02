@@ -169,10 +169,26 @@
     if (!el) return false;
     const h = bestHTML(sec, prev);
     el.innerHTML = h; el.hidden = !h; el.classList.add("hs-best-line");
+    boardButton(el, sec);
     return !!h;
+  }
+  // the app's "Leaderboard" button, on its own line under the best-time line (house/js/leaderboard.js, 2027-01-02). It shows
+  // for every win with a time, new best or not; sec null (a cleared line, a lost game) takes it away. bestLine() does this
+  // by itself; a card built with bestHTML() calls HOUSE_CLOCK.boardButton(el) on the line's element. On the website: nothing.
+  function boardButton(el, sec) {
+    const B = window.HOUSE_BOARD; if (!B || !el) return;
+    if (sec === null) B.clear(el); else B.button(el);
   }
 
   window.HOUSE_STATUS = { chip, fmt };
-  window.HOUSE_CLOCK = { make, shown, mountSwitch, fmt, KEY, bestLine, bestHTML, isNewBest,
+  window.HOUSE_CLOCK = { make, shown, mountSwitch, fmt, KEY, bestLine, bestHTML, isNewBest, boardButton,
     win: (sec, variant) => recordBest(gameId(), variant || pageVariant(), sec) };
+  // the app only: when its Game Center plugin is there, fetch the leaderboards (house/js/leaderboard.js). On the website: nothing.
+  try {
+    const P = window.Capacitor && window.Capacitor.Plugins, at = document.currentScript;
+    if (P && P.CozyGameCenter && !window.HOUSE_BOARD && !document.getElementById("house-board")) {
+      const s = document.createElement("script"); s.id = "house-board";
+      s.src = new URL("leaderboard.js?v=20270102board", at.src).href; document.head.appendChild(s);
+    }
+  } catch (e) { /* no leaderboards then */ }
 })();

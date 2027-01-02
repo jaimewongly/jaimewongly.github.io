@@ -405,6 +405,7 @@
     if (G.gold) bits.push(`${G.gold} gold`);
     if (G.bestX > 1) bits.push(`combo x${G.bestX}`);
     $("endStats").textContent = bits.map((b) => b.replace(/ /g, "\u00a0")).join(" · ");   // each bit stays on one line
+    if (window.HOUSE_BOARD) HOUSE_BOARD.button($("endSub"), "best");   // the app's Leaderboard button (house/js/leaderboard.js)
     const c = $("endCard"); c.hidden = false; c.classList.remove("pop"); void c.offsetWidth; c.classList.add("pop");
     SND.card(); hint(HINTS.idle, 0);
   }

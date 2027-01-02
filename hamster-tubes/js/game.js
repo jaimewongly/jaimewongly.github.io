@@ -665,6 +665,7 @@
     const H = puz.houses.length;
     const newBest = winBest ? HOUSE_CLOCK.bestHTML(winBest.secs, winBest.prev) : "";   // the house "New best time!" line, or ""
     $("r-sub").innerHTML = `${DIFF_NAME[diff]} ${BW}×${BH} · ${S.endless[diff]} solved<br>All ${H} hamsters made it to the bowl${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}.` + (newBest ? "<br>" + newBest : "");
+    HOUSE_CLOCK.boardButton($("r-sub"));   // the app's Leaderboard button (house/js/leaderboard.js)
     renderChrome();
 
     $("ribbon").classList.add("show");

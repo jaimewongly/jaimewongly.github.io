@@ -863,6 +863,7 @@
     if (happy) SND.buzz("success", 0.3);   // the very end of a level or daily win
     $("res-h").textContent = title;
     $("res-msg").innerHTML = msg;
+    if (window.HOUSE_BOARD) HOUSE_BOARD[S.mode === "zen" ? "button" : "clear"]($("res-msg"), "best");   // the app's Leaderboard button (house/js/leaderboard.js)
     $("res-gems").innerHTML = happy ? GEMS.KINDS.slice(0, 5).map((k) => `<img alt="" src="${GEMS.url(S.opts.set, k)}">`).join("") : "";
     $("res-gems").style.display = happy ? "" : "none";
     const box = $("res-btns"); box.innerHTML = "";

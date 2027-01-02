@@ -621,6 +621,7 @@
     $("over-score").textContent = score;
     $("over-sub").innerHTML = score === 1 ? "horse got across safely" : "horses got across safely";
     $("over-best").innerHTML = big ? `You beat your old best of ${prev}` : isBest ? `<span class="nb">${first ? "Your first round!" : "New best score!"}</span>` : `Best ${S.bests[S.layout]}`;
+    if (window.HOUSE_BOARD) HOUSE_BOARD.button($("over-best"), S.layout);   // the app's Leaderboard button (house/js/leaderboard.js)
     renderModes();
     if (isBest && !big) SND.win(0.2);   // after the show Horn Orchestra was the fanfare
     if (big) SND.buzz("success", reduced() ? 0.05 : 0);     // the new-best show lands on its card (reduced motion: the card comes with the first horn, so just after its buzz)

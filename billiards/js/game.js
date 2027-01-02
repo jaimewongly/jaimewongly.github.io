@@ -970,6 +970,7 @@
   }
   function endCard() {
     const pills = $("endPills"), btns = $("endBtns"); pills.innerHTML = ""; btns.innerHTML = "";
+    if (window.HOUSE_BOARD) G.mode === "clear" ? HOUSE_BOARD.button($("endSub"), "r" + G.rack) : HOUSE_BOARD.clear($("endSub"));   // the app's Leaderboard button (house/js/leaderboard.js)
     const pill = (t, cls = "") => { const p = document.createElement("span"); p.className = "pill " + cls; p.textContent = t; pills.appendChild(p); };
     const btn = (t, cls, fn) => { const b = document.createElement("button"); b.className = "btn " + cls; b.textContent = t; b.addEventListener("click", fn); btns.appendChild(b); };
     $("endFace").hidden = true; $("admireBtn").hidden = false;

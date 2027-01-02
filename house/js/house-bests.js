@@ -37,4 +37,12 @@
     } catch (e) { return false; }
   }
   window.HOUSE_BESTS = { KEY, record, all };
+  // the app only: when its Game Center plugin is there, fetch the leaderboards (house/js/leaderboard.js). On the website: nothing.
+  try {
+    const P = window.Capacitor && window.Capacitor.Plugins, at = document.currentScript;
+    if (P && P.CozyGameCenter && !window.HOUSE_BOARD && !document.getElementById("house-board")) {
+      const s = document.createElement("script"); s.id = "house-board";
+      s.src = new URL("leaderboard.js?v=20270102board", at.src).href; document.head.appendChild(s);
+    }
+  } catch (e) { /* no leaderboards then */ }
 })();

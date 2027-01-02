@@ -597,6 +597,7 @@
     $("r-sub").innerHTML = `${n}×${n} · ${DIFF_NAME[diff]} · Endless ${S.endless[key(n, diff)]} · ${fmt(t)}` +
       (hints ? ` · ${hints} hint${hints === 1 ? "" : "s"}` : "") +
       (newBest ? "<br>" + newBest : "");
+    HOUSE_CLOCK.boardButton($("r-sub"));   // the app's Leaderboard button (house/js/leaderboard.js)
     clock.best = S.best[gk(n, diff)] / 1000;
     HOUSE_STATUS.chip($("num"), [["Solved", S.endless[key(n, diff)] || 0]]);
     $("ribbon").classList.add("show");

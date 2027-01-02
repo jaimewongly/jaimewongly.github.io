@@ -343,6 +343,7 @@
     sound("lose");
     showOverlay(`<h2>No more moves</h2><p>You scored <b>${state.score}</b>${state.score >= settings.best && state.score > 0 ? ", a new best!" : "."}</p>`,
       [["Undo", "primary", () => { hideOverlay(); undo(); }], ["New game", "", () => { hideOverlay(); newGame(); }]]);
+    if (window.HOUSE_BOARD) HOUSE_BOARD.button(overlay.querySelector("p"), "best");   // the app's Leaderboard button (house/js/leaderboard.js)
   }
   function confetti() {
     if (window.matchMedia && matchMedia("(prefers-reduced-motion: reduce)").matches) return;

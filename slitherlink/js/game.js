@@ -561,6 +561,7 @@
     if (newBest) sub += "<br>" + newBest;
     $("r-title").textContent = TH.words.winTitle;
     $("r-sub").innerHTML = sub;
+    HOUSE_CLOCK.boardButton($("r-sub"));   // the app's Leaderboard button (house/js/leaderboard.js)
     if (instant) return;
     // the card waits so you can enjoy the ride: about one lap, at most 3 seconds after he hops on
     const cardAt = reduced() ? 0 : rideAt + 1000 * Math.min(lapSecs(edgesInOrder.length), 3);

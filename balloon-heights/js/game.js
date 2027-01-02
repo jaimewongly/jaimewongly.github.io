@@ -725,6 +725,7 @@
     $("r-art").innerHTML = ART.win();
     $("r-sub").innerHTML = `${n}×${n} ${DIFF_NAME[diff]} · Endless ${S.endless[key(n, diff)]} · ${fmt(t)}${hints ? ` · ${hints} ${hints === 1 ? "hint" : "hints"}` : ""}` +
       (bl ? "<br>" + bl : "");
+    HOUSE_CLOCK.boardButton($("r-sub"));   // the app's Leaderboard button (house/js/leaderboard.js)
     renderChrome();
     $("ribbon").classList.add("show"); cardAt = performance.now();
     SND.buzz("success");   // the very end of the win: the card comes up

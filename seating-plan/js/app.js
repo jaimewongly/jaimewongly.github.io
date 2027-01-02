@@ -460,6 +460,7 @@
   function servedCard() {
     const p = game.puzzle, b = $("served"); b.hidden = false;
     $("served-title").textContent = "Dinner is served";
+    HOUSE_CLOCK.boardButton($("served-title"));   // the app's Leaderboard button (house/js/leaderboard.js)
     const t = game.t | 0, mm = Math.floor(t / 60), ss = String(t % 60).padStart(2, "0");
     tip(game.newBest ? `New best time! ${mm}:${ss} for ${p.n} friends.` : `${p.n} friends, all happy, in ${mm}:${ss}${game.hints ? ` · ${game.hints} ${game.hints === 1 ? "hint" : "hints"}` : ""}.`, 0);
   }
