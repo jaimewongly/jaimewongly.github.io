@@ -139,11 +139,11 @@
         `<path transform="rotate(90 72 172)" d="M72,174 L50,198 L62,204 Z M72,174 L70,206 L82,202 Z" fill="${RED}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
         `<ellipse cx="72" cy="172" rx="9" ry="7.5" fill="#d8433b" stroke="${O}" stroke-width="3.6"/>`,
       face: (o) => eyes({ ...o, brow: "#dcb48a" }) + cheeks(126, 48) + `<path d="M92,122 Q100,118 108,122 Q105,129 100,130 Q95,129 92,122 Z" fill="#4a3a44" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>` + wMouth(137, o.open),
-      // striped conductor's cap with a darker brim, sitting between the ears
-      hat: `<defs><clipPath id="${cc}"><path d="${crown}"/></clipPath></defs><path d="${crown}" fill="${CAP}"/><g clip-path="url(#${cc})">${stripes}</g>` +
-        `<path d="${crown}" fill="none" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-        `<path d="M50,80 Q100,70 150,80 Q154,92 140,92 Q100,84 60,92 Q46,92 50,80 Z" fill="${CAPD}" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-        `<rect x="90" y="54" width="20" height="13" rx="3" fill="#ffd166" stroke="${O}" stroke-width="3"/>`,
+      // striped conductor's cap with a darker brim, small and set high, so his eyebrows show (Jaime, 2027-01-02)
+      hat: `<g transform="translate(100,75) scale(.74) translate(-100,-90)"><defs><clipPath id="${cc}"><path d="${crown}"/></clipPath></defs><path d="${crown}" fill="${CAP}"/><g clip-path="url(#${cc})">${stripes}</g>` +
+        `<path d="${crown}" fill="none" stroke="${O}" stroke-width="5.2" stroke-linejoin="round"/>` +
+        `<path d="M50,80 Q100,70 150,80 Q154,92 140,92 Q100,84 60,92 Q46,92 50,80 Z" fill="${CAPD}" stroke="${O}" stroke-width="5.2" stroke-linejoin="round"/>` +
+        `<rect x="90" y="54" width="20" height="13" rx="3" fill="#ffd166" stroke="${O}" stroke-width="3.9"/></g>`,
       // a little ticket in his paw
       item: `<g transform="translate(166,200) rotate(-16)"><rect x="-14" y="-10" width="28" height="20" rx="3" fill="#fff4dc" stroke="${O}" stroke-width="3.4"/><path d="M-6,-10 v20" stroke="${O}" stroke-width="2" stroke-dasharray="3 3"/><circle cx="5" cy="0" r="3.4" fill="${RED}"/></g>`,
     };

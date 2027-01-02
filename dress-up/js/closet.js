@@ -257,7 +257,12 @@
   // the chef's hat in its variants (Pepper and Skunky)
   const CHEF_OPTS = [["pink", "Chef's hat, pink flowers"], ["blue", "Chef's hat, blue flowers"], ["band", "Chef's hat, flower band"], ["ribbon", "Chef's hat, ribbon"]];
   const HEAD = {
-    tumble: { ear: [148, 60, 20] }, capy: { ear: [144, 66, 20] }, baba: { own: "Conductor's cap", ear: [150, 64, 20], skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"] },
+    tumble: { ear: [148, 60, 20] }, capy: { ear: [144, 66, 20] },
+    // Baba (Jaime, 2027-01-02): every hat sits small and high, so his tan eyebrows show under it
+    baba: { own: "Conductor's cap", ear: [150, 64, 20], at: {
+      "gift-acorn": "translate(100,76) scale(.84) translate(-100,-91)", "gift-cowboy": "translate(100,77) scale(.84) translate(-100,-92)",
+      "gift-beanie": "translate(100,76) scale(.82) translate(-100,-92)", "gift-buckethat": "translate(100,80) scale(.84) translate(-100,-95)",
+      leafhat: "translate(100,76) scale(.66) translate(-100,-91)", lily: "translate(0,-15)" }, skip: ["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"] },
     daisy: { ear: [128, 60, 10] }, pepper: { own: "Chef's hat", ear: [148, 60, 20] },
     jingles: { own: "Jester hat", ear: [150, 64, 20] }, pip: { own: "Ball", T: "translate(0,-6)", ear: [148, 64, 20] },
     leelee: { ear: [150, 64, 20] }, mabel: { ear: [148, 66, 20] }, snowball: { ear: [150, 64, 20] },
@@ -1332,9 +1337,12 @@
     if (/^flower/.test(key) || GIFT_FIT[key] === "ear") { const [x, y, r] = f.ear || [146, 66, 20]; g = `<g transform="translate(${x} ${y}) rotate(${r}) scale(1.2)">${g}</g>`; }
     // the leaf hat lets the ears through: their shapes are cut out of it, and their outline drawn again over it
     // (outside the head, where an ear's outline shows)
+    // Baba's leaf hat is a small one that sits between his ears, so nothing is cut out of it; its lines stay as thick as his
+    const small = key === "leafhat" && f.id === "baba";
+    if (small) g = g.replace(/stroke-width="([\d.]+)"/g, (_, w) => `stroke-width="${+(w * 1.4).toFixed(2)}"`);
     if (f.headAt && f.headAt[key]) g = `<g transform="${f.headAt[key]}">${g}</g>`;
     const C = (window.CAST || {})[f.id] || {};
-    if (key === "leafhat" && C.ears) {
+    if (key === "leafhat" && C.ears && !small) {
       // (Jaime, batch 12) only the part of each ear above a line inside the leaf comes through, with a little edge where
       // it does, so the ear's base stays under the leaf instead of sitting on top of it
       const R = "M-80,-80 H280 V340 H-80 Z ", LINE = "M10,114 C20,88 58,60 100,54 C142,60 180,88 190,114";
