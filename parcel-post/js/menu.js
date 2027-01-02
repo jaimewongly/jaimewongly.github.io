@@ -29,7 +29,7 @@
   }
   // one finished tart on its golden shell, as the win card draws it
   // (a tart not designed yet is just the empty shell)
-  const tart = (k) => `<svg viewBox="17 17 320 324" aria-hidden="true"><image href="${TART.shell(5)}" width="352" height="356"/>`
+  const tart = (k) => `<svg viewBox="-2 -2 356 360" aria-hidden="true"><image href="${TART.shell(5)}" width="352" height="356"/>`
     + (k ? `<image href="${TART.base(k)}" width="352" height="356"/>` + TART.tops(k).map((o) => o.svg).join("") + TART.tartCentre(k) : "") + `</svg>`;
   function render(grid) {
     TART.mountDefs();

@@ -83,6 +83,7 @@
   // Its art.js is window.ART, the name Cake Stacks' art (the café's cake dome) uses too: the patisserie keeps its own
   // copy and puts back whatever window.ART was, so the dome is never disturbed.
   let IA = null, loading = null;
+  const TS = {};   // the tart's baked layers (Tartlet's tart-art.js) as inline SVG, by blob address
   function load() {
     if (loading) return loading;
     const add = (src) => new Promise((res, rej) => { const s = document.createElement("script"); s.src = src; s.onload = res; s.onerror = rej; document.head.appendChild(s); });
@@ -93,6 +94,8 @@
       .then(() => (window.TART ? null : add("../parcel-post/js/tart-art.js?v=20270101lemon").catch(() => {})))
       .then(() => (window.TARTMENU ? null : add("../parcel-post/js/menu.js?v=20270101lemonb").catch(() => {})))
       .then(() => { if (window.TART) window.TART.mountDefs(); })
+      .then(() => { if (!window.TART) return null; const T = window.TART;   // the tart layers as vector text, inlined (an <image> of a small bitmap would blur when zoomed)
+        return Promise.all([T.shell(5)].concat(TIDS.filter((k) => T.FRUITS.includes(k)).map((k) => T.base(k))).map((u) => fetch(u).then((r) => r.text()).then((t) => { TS[u] = t.replace(/^[\s\S]*?<svg[^>]*>/, "").replace(/<\/svg>\s*$/, "").replace(/<defs>[\s\S]*?<\/defs>/, ""); }).catch(() => {}))); })
       .catch(() => { IA = null; });
     return loading;
   }
@@ -177,31 +180,34 @@
   function tslots(have) { const order = Array.from({ length: TOTAL }, (_, i) => i).sort((a, b) => (have.has("t:" + TIDS[b]) ? 1 : 0) - (have.has("t:" + TIDS[a]) ? 1 : 0) || a - b), at = [];
     order.forEach((i, k) => { at[i] = [k % 3, 2 - Math.floor(k / 3)]; }); return at; }
   // One finished tart as Tartlet's finale ends (centrepiece, corner toppings, gold leaf and the P & Co. card), laid in the
-  // cakes' gentle 3/4 view: the flat tart is turned a little and squashed to 0.6 (the cakes' own SQ), with a band of crust
+  // cakes' gentle 3/4 view: the flat tart is tipped back (squashed to 0.6, no turn) (the cakes' own SQ), with a band of crust
   // under its edge, on a SQUARE footed stand of the cakes' stand colours (ivory plate, stem, foot). Local units: the tart's
   // middle at (0, 0), the drawing inside TVB.
-  const TVB = "-216 -124 432 322", TSQ = 0.6, TROT = -8, TOL = INK;
+  const TVB = "-196 -112 392 300", TSQ = 0.6, TROT = 0, TOL = INK;
   const TSTAND = { stand: "#efe7da", standD: "#d6cbbb", lace: "#f6f0e5" };
   function tartFlat(k, found) {
-    const T = window.TART, img = (u) => `<image href="${u}" width="352" height="356"/>`;
+    const T = window.TART, img = (u) => (TS[u] ? `<g>${TS[u]}</g>` : `<image href="${u}" width="352" height="356"/>`);
     let g = img(T.shell(5)) + (k ? img(T.base(k)) : "");
-    if (found) g += T.tops(k).map((o) => o.svg).join("") + T.tartCentre(k) + T.card(T.CX + 40, T.CY - 32, -8, 1.05).replace('font-size="10.5" fill="#c49a48">', 'font-size="10" fill="#c49a48" textLength="35" lengthAdjust="spacingAndGlyphs">');
+    if (found) g += T.tops(k).map((o) => o.svg).join("") + T.tartCentre(k);
     return g;
   }
   function tartG(k, found) {
-    const T = window.TART, R = TROT * Math.PI / 180, ca = Math.cos(R), sa = Math.sin(R), half = 188, depth = 14, thick = 16, py = depth + 2;
+    const T = window.TART, R = TROT * Math.PI / 180, ca = Math.cos(R), sa = Math.sin(R), half = 184, depth = 22, thick = 16, py = depth + 2;
     const cor = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [(x * ca - y * sa) * half, (x * sa + y * ca) * half * TSQ + py]);
     const poly = (pts, dy = 0) => pts.map(([x, y]) => f1(x) + "," + f1(y + dy)).join(" ");
-    let g = `<path d="M-22,${py + 128} L-34,${py + 160} H34 L22,${py + 128} Z" fill="${TSTAND.stand}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`
-      + `<ellipse cx="0" cy="${py + 162}" rx="64" ry="11" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5"/>`
+    let g = `<path d="M-22,${py + 104} L-34,${py + 142} H34 L22,${py + 104} Z" fill="${TSTAND.stand}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`
+      + `<ellipse cx="0" cy="${py + 144}" rx="64" ry="11" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5"/>`
       + `<polygon points="${poly(cor, thick)}" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`;
     for (let i = 0; i < 4; i++) { const p = cor[i], q = cor[(i + 1) % 4]; if ((p[1] + q[1]) / 2 > py + 1) g += `<polygon points="${poly([p, q], 0)} ${poly([q, p], thick)}" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`; }
     g += `<polygon points="${poly(cor)}" fill="${TSTAND.stand}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`
       + `<polygon points="${poly(cor.map(([x, y]) => [x * .92, (y - py) * .92 + py]))}" fill="none" stroke="${TSTAND.lace}" stroke-width="6" stroke-linejoin="round"/>`;
     // the tart: its crust's edge as a band (the shell, darkened, stacked downward), then the tart itself
     const flat = (dy) => `<g transform="translate(0 ${dy}) scale(1 ${TSQ}) rotate(${TROT}) translate(${-T.CX} ${-T.CY + 2})">`;
-    let side = ""; for (let d = depth; d >= 2; d -= 3) side += `${flat(d)}<image href="${T.shell(5)}" width="352" height="356"/></g>`;
-    g += `<g filter="url(#muTartSide)">${side}</g>` + `${flat(0)}${tartFlat(k, found)}</g>`;
+    // a baked golden side: the fluted outline (TART.shellClip) stacked down in three warm golds, a thin house-brown line only on the lowest
+    let side = ""; [[depth, "#c98f3e", 2.6], [depth * .62, "#dba74f", 0], [depth * .3, "#e8b95f", 0]].forEach(([d, c, w]) => { side += `${flat(d)}<path d="${T.shellClip}" fill="${c}"${w ? ` stroke="${INK}" stroke-width="${w}" stroke-linejoin="round"` : ""}/></g>`; });
+    g += side + `${flat(0)}${tartFlat(k, found)}</g>`;
+    // the P & Co. tag: the cakes' own tag code, standing upright on the tart (drawn after the tip-back, so it is not squashed); scaled to read as large as on a cake
+    if (found) g += `<g transform="translate(52 -6) scale(1.15)">${tag(window.ICING && IA ? IA.topping(["plaque"]) : "")}</g>`;
     return g;
   }
   // tart j in the box x, y, w, h, the stand's foot on the bottom edge; one not made yet is a flat silhouette
