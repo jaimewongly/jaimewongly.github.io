@@ -145,7 +145,7 @@
     ledges.forEach((L) => { L.y += dy; });
     Object.keys(spots).forEach((id) => { const sp = spots[id], L = ledges[sp.ledge]; sp.foot = groundY(L, sp.cx) + 1.5; });
     const zl = (z) => ledges.filter((L) => L.zone === z);
-    const pondTop = dy + 40, pondH = 260, H = pondTop + pondH + BASE;
+    const pondTop = dy + 40, pondH = 260, herbTop = pondTop + pondH + BASE, H = herbTop + HERB;
     const zones = []; let below = pondTop;
     zones.push({ id: "pond", y0: pondTop - 8, y1: pondTop + pondH });
     ["floor", "under", "dry", "canopy"].forEach((z) => { const ls = zl(z); const top = ls.length ? Math.min(...ls.map((L) => L.y)) - 28 : below - 60;
@@ -185,7 +185,7 @@
     // the pond's plants
     list.forEach((it) => { if (it.zone !== "pond") return; const [bw, bh] = boxOf(it.id), [x, d] = POND[it.id] || [60 + 60 * (Object.keys(spots).length % 5), 120];
       spots[it.id] = { cx: x, foot: pondTop + d, w: bw * K * PK, h: bh * K * PK, ff: footOf(it.id) / bh, kind: "pond", zone: "pond" }; });
-    return { H, zones, ledges, spots, limbs, limbY, limbW, pondTop, pondH, groundY };
+    return { H, zones, ledges, spots, limbs, limbY, limbW, pondTop, pondH, herbTop, groundY };
   }
 
   // ---------------- the scene (one still SVG behind the plants) ----------------
@@ -228,7 +228,7 @@
     for (let i = L.length - 1; i >= 0; i--) { s += bank(L[i], M, i); if (L[i].zone === "dry" && (!L[i - 1] || L[i - 1].zone !== "dry")) s += parapet(M); }
     // the great tree up the middle, its limbs, and the leaves at their tips
     s += tree(M) + crown(M, rnd(909), false) + ladder(M);
-    s += waterfall(M) + pond(M) + pondRoots(M) + fountain(M);
+    s += waterfall(M) + pond(M) + pondRoots(M) + fountain(M) + herbarium(M);
     return `<svg class="cv-bg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" preserveAspectRatio="xMidYMin meet">${s}</svg>`;
   }
   // the glasshouse wall behind: tall bays with round-arched heads, faint white-green iron
@@ -652,7 +652,7 @@
     const lip = (x0, x1) => `<path d="M${x0},${y1 + 2} V${y1 - 14} Q${x0 + 4},${y1 - 22} ${x0 + 16},${y1 - 22} H${x1 - 16} Q${x1 - 4},${y1 - 22} ${x1},${y1 - 14} V${y1 + 2} Z" fill="#cfc6b6" ${S(2)}/><path d="M${x0 + 8},${y1 - 15} H${x1 - 10}" stroke="#e0d9cb" stroke-width="2.4" stroke-linecap="round"/>`;
     { const sp = M.spots.waterlily; if (o.lily && sp) { const k = sp.w / 368, x0 = sp.cx - sp.w / 2, yb = sp.foot - sp.h * sp.ff + sp.h, P = (px, py) => `${n1(x0 + px * k)},${n1(yb - (235 - py) * k)}`;
       s += `<path d="M${P(58, 225)} Q${P(140, 238)} ${P(250, 220)} Q${P(150, 256)} ${P(58, 225)} Z" fill="#6aa3ad"/><path d="M${P(58, 225)} Q${P(140, 238)} ${P(250, 220)}" fill="none" ${S(2)}/><path d="M${P(80, 236)} q${n1(30 * k)},-${n1(4 * k)} ${n1(60 * k)},0 M${P(190, 236)} q${n1(24 * k)},-${n1(4 * k)} ${n1(48 * k)},-${n1(2 * k)}" fill="none" stroke="#8fc2c4" stroke-width="2" stroke-linecap="round"/>`; } }
-    s += st + lip(222, 296) + lip(318, 388) + potStack(262, y1 - 18) + base(H);
+    s += st + lip(222, 296) + lip(318, 388) + potStack(262, y1 - 18) + base(M.herbTop);
     return `<svg class="cv-fg" viewBox="0 0 ${W} ${H}" xmlns="http://www.w3.org/2000/svg" font-family='${FONT}' aria-hidden="true" preserveAspectRatio="xMidYMin meet">${s}</svg>`;
   }
   // a few garden things left about (scenery, never a plant): clay pots stacked by the pond with a trowel, and a wooden
@@ -685,6 +685,163 @@
       s += `<rect x="${n1(x + 2)}" y="${n1(yy + 1)}" width="${n1(w - 4)}" height="${h - 3}" rx="5" fill="${R() < .5 ? "#e6d6b6" : "#d9c6a2"}" ${S(1.8)}/>`;
       if (R() < .4) s += `<path d="M${n1(x + w * .3)},${n1(yy + h * .4)} q${n1(w * .15)},-3 ${n1(w * .3)},1" fill="none" stroke="#c4b08c" stroke-width="1.6" stroke-linecap="round"/>`; x += w; } });
     return s + `<path d="M0,${y} H${W}" ${S(2.6)}/>`;
+  }
+
+  // ---------------- the Herbarium (2027-01-02 b): the clovers' own room, below the stone floor ----------------
+  // Jaime: "if you just scroll down a little bit more, the clovers have a dedicated section". A low glasshouse wing under
+  // the water garden's flagstones: the same glass bays and iron (a riveted beam, columns with climbers), a dressed-stone
+  // dado with moss, a flagstone floor. The Clover Cabinet stands large in the middle (MUSEUM_CLOVERS.CASE(), a button);
+  // a potting bench with a flower press, twine, a seedling, a seed crate and a watering can on the left; a botanist's
+  // desk with a brass lamp (its warm pool of light breathes softly), an open journal and a magnifying glass on the right;
+  // framed pressed clovers on the walls, ivy from the beam (one strand sways), clover pots at the cabinet's feet.
+  const HERB = 500;
+  const HP = (name, o) => (window.HOUSE_PROPS ? HOUSE_PROPS.svg(name, o) : "");
+  const HS = { glass: "#b6d3c6", glass2: "#aacbbd", mist: ["#94bca7", "#88b39d"], stone: "#cfc6b6", stone2: "#c3baa8", cope: "#e0d9cb", moss: "#7da55a", moss2: "#97bd6c", oak: "#c48e58", oak2: "#a8743f", oak3: "#d8a874", walnut: "#8a5a3a", walnut2: "#74482d", walnut3: "#9e6c48", paper: "#f6eed9", light: "#fff0c0" };
+  function herbFloorY(M) { return M.herbTop + HERB - 44; }
+  function mossClump(x, y, w, R) {
+    let d = `M${n1(x - w / 2)},${n1(y)}`; const n = Math.max(3, Math.round(w / 7));
+    for (let i = 0; i < n; i++) { const x0 = x - w / 2 + w * i / n, x1 = x - w / 2 + w * (i + 1) / n; d += ` Q${n1((x0 + x1) / 2)},${n1(y - 5 - R() * 5)} ${n1(x1)},${n1(y)}`; }
+    return `<path d="${d} Z" fill="${HS.moss}" ${S(1.6)}/><path d="M${n1(x - w * .3)},${n1(y - 3)} q${n1(w * .15)},-3 ${n1(w * .3)},0" stroke="${HS.moss2}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
+  }
+  // a pressed clover in a frame, hung from a nail on a cord: oak frame, cream mount, the specimen, a little label
+  function herbFrame(x, y, w, h, kind) {
+    const cx = x + w / 2; let s = `<path d="M${n1(cx - w * .28)},${y + 3} L${n1(cx)},${y - 14} L${n1(cx + w * .28)},${y + 3}" fill="none" stroke="${INK}" stroke-width="1.4"/><circle cx="${n1(cx)}" cy="${y - 14}" r="2.2" fill="${BRASS}" ${S(1.2)}/>`;
+    s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${HS.oak}" ${S(2.2)}/><rect x="${x + 2.5}" y="${y + 2.5}" width="${w - 5}" height="${h - 5}" rx="1" fill="none" stroke="${HS.oak3}" stroke-width="1.6"/>`;
+    s += `<rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" fill="${HS.paper}" ${S(1.4)}/>`;
+    s += `<rect x="${n1(cx - w * .22)}" y="${n1(y + h - 17)}" width="${n1(w * .44)}" height="6" rx="1" fill="#efe3c8" stroke="#b89a70" stroke-width="1"/>`;
+    const L = `M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z`, my = y + (h - 14) / 2 + 1, k = Math.min(w, h) / 46;
+    const lf = (px, py, a, sc, col) => `<path transform="translate(${n1(px)} ${n1(py)}) rotate(${a}) scale(${n1(sc)})" d="${L}" fill="${col}" stroke="${INK}" stroke-width="${n1(1.6 / sc)}"/>`;
+    const stem = (x0, y0, x1, y1) => `<path d="M${n1(x0)},${n1(y0)} Q${n1((x0 + x1) / 2 + 4)},${n1((y0 + y1) / 2)} ${n1(x1)},${n1(y1)}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+    if (kind === 0) {   // a four-leaf, pressed flat, on its stalk
+      s += stem(cx, my + 4, cx - 3 * k, my + 17 * k) + [45, 135, 225, 315].map((a) => lf(cx, my - 2 * k, a, .78 * k, "#86ad5a")).join("");
+    } else if (kind === 1) {   // a red clover: a three-leaf and its pink flower head
+      s += stem(cx - 2, my + 18 * k, cx + 6 * k, my - 8 * k) + stem(cx - 2, my + 18 * k, cx - 7 * k, my + 2 * k);
+      s += [0, 120, 240].map((a) => lf(cx - 7 * k, my + 2 * k, a - 90, .5 * k, "#7fa650")).join("");
+      for (let j = 0; j < 7; j++) { const a = j * 2 * Math.PI / 7; s += `<circle cx="${n1(cx + 6 * k + Math.cos(a) * 3.6 * k)}" cy="${n1(my - 9 * k + Math.sin(a) * 3.6 * k)}" r="${n1(2.6 * k)}" fill="#e7a3b8" ${S(1)}/>`; }
+      s += `<circle cx="${n1(cx + 6 * k)}" cy="${n1(my - 9 * k)}" r="${n1(2.6 * k)}" fill="#d98aa2" ${S(1)}/>`;
+    } else {   // a runner of white clover: three trefoils along a creeping stem
+      s += `<path d="M${n1(x + 10)},${n1(my + 8 * k)} Q${n1(cx)},${n1(my + 2 * k)} ${n1(x + w - 10)},${n1(my + 6 * k)}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
+      [[-.28, 0], [0, -1], [.28, 0]].forEach(([fx, up]) => { const px = cx + fx * w, py = my + 4 * k - 8 * k + up * 3 * k;
+        s += stem(px, my + 5 * k, px, py) + [0, 120, 240].map((a) => lf(px, py, a - 90, .36 * k, "#8fb06a")).join(""); });
+    }
+    return s;
+  }
+  function herbarium(M) {
+    const T = M.herbTop, F = herbFloorY(M), B = T + HERB, D = F - 118, R = rnd(2027); let s = "";
+    // the glass wall: pale bays with round-arched heads, soft foliage far behind (no outlines: the far layer)
+    s += `<rect x="0" y="${T}" width="${W}" height="${HERB}" fill="${HS.glass}"/>`;
+    for (let k = 0; k < 26; k++) { const x = R() * W, y = T + 50 + R() * (D - T - 30), col = HS.mist[k % 2];
+      for (let j = 0; j < 4; j++) s += backLeaf(x + (R() - .5) * 20, y + 40, -90 + (R() - .5) * 120, 34 + R() * 30, 9 + R() * 5, col); }
+    let g = ""; for (let x = 0; x <= W; x += 65) g += `M${x},${T + 10} V${D} `;
+    for (let x = 0; x < W; x += 65) g += `M${x},${T + 96} A32.5,32.5 0 0 1 ${x + 65},${T + 96} M${x + 32.5},${T + 64} V${D} `;
+    g += `M0,${T + 250} H${W} `;
+    s += `<path d="${g}" fill="none" stroke="#f4f7ec" stroke-width="4" opacity=".5"/><path d="${g}" fill="none" stroke="${IRON}" stroke-width="1.3" opacity=".3"/>`;
+    // the lamp's warm pool on the wall behind the desk (flat, soft; it breathes: .cv-hglow)
+    s += `<g class="cv-hglow"><path d="M340,${F - 121} L364,${F - 121} L384,${F - 85} L310,${F - 85} Z" fill="${HS.light}" opacity=".8"/></g>`;
+    // the dado: dressed stone in staggered courses, a coping stone along its top, moss in the joints
+    s += `<rect x="-6" y="${D}" width="${W + 12}" height="${F - D}" fill="${HS.stone}" ${S(2)}/>`;
+    for (let r = 0, y = D + 12; y < F; r++, y += 27) for (let x = -20 + (r % 2) * 30; x < W; ) { const w = 52 + R() * 14;
+      s += `<rect x="${n1(x + 1.5)}" y="${n1(y + 1.5)}" width="${n1(w - 3)}" height="${Math.min(24, F - y - 1)}" rx="4" fill="${R() < .5 ? HS.stone : HS.stone2}" ${S(1.5)}/>`; x += w; }
+    s += `<rect x="-6" y="${D - 4}" width="${W + 12}" height="14" rx="4" fill="${HS.cope}" ${S(2)}/><path d="M6,${D + 1} H${W - 6}" stroke="#eee8dc" stroke-width="2.4" stroke-linecap="round"/>`;
+    [[30, D - 3, 34], [132, D - 3, 22], [262, D - 3, 30], [360, D - 3, 26], [70, D + 38, 18], [320, D + 66, 16]].forEach(([x, y, w]) => { s += mossClump(x, y, w, R); });
+    // the floor: flagstones, a little moss between them
+    s += `<rect x="0" y="${F}" width="${W}" height="${B - F}" fill="#dccbaa"/>`;
+    [[F + 2, 20], [F + 22, 22]].forEach(([yy, h], r) => { for (let x = -14 - r * 26; x < W; ) { const w = 46 + R() * 30;
+      s += `<rect x="${n1(x + 2)}" y="${n1(yy + 1)}" width="${n1(w - 4)}" height="${h - 3}" rx="5" fill="${R() < .5 ? "#e6d6b6" : "#d9c6a2"}" ${S(1.8)}/>`; x += w; } });
+    s += `<path d="M0,${F} H${W}" ${S(2.6)}/>`;
+    // the riveted iron beam under the stone floor above, with a bracket at each bay
+    let br = ""; for (let x = 65; x < W; x += 65) br += `<path d="M${x - 14},${T + 12} Q${x},${T + 12} ${x},${T + 28} Q${x},${T + 12} ${x + 14},${T + 12} Z" fill="${IRON}" ${S(1.6)}/>`;
+    s += br + `<rect x="-4" y="${T}" width="${W + 8}" height="13" fill="${IRON}" ${S(2.4)}/>` + [0, 1, 2, 3, 4, 5, 6].map((i) => `<circle cx="${30 + i * 55}" cy="${T + 6.5}" r="2" fill="${BRASS}"/>`).join("");
+    // the iron columns at the walls, climbers round them
+    [6, W - 6].forEach((x, k) => { s += `<rect x="${x - 6}" y="${T + 12}" width="12" height="${F - T - 12}" fill="${IRON}" ${S(2.2)}/><path d="M${x - 2},${T + 16} V${F - 4}" stroke="${IRON2}" stroke-width="2" opacity=".9"/>`;
+      let v = `M${x},${F}`, lv = ""; for (let y = F, j = 0; y > T + 60; y -= 34, j++) { v += ` q${j % 2 ? 12 : -12},-17 0,-34`; if (j % 2 === 0) lv += vineLeaf(x + (k ? -7 : 7), y - 12, k ? -40 : 40); }
+      s += `<path d="${v}" fill="none" stroke="${INK}" stroke-width="4.4" stroke-linecap="round"/><path d="${v}" fill="none" stroke="#5f8a46" stroke-width="2.4" stroke-linecap="round"/>${lv}`; });
+    // the room's name: a brass plaque hung on two chains from the beam
+    { const w = 196, x0 = W / 2 - w / 2, y = T + 30, n = window.MUSEUM_CLOVERS ? MUSEUM_CLOVERS.count().got : 0;
+      s += `<path d="M${x0 + 24},${T + 13} V${y} M${x0 + w - 24},${T + 13} V${y}" stroke="${INK}" stroke-width="2.6" stroke-dasharray="3 2.4"/>`;
+      s += `<rect x="${x0}" y="${y + 2}" width="${w}" height="40" rx="7" fill="${INK}"/><rect x="${x0}" y="${y}" width="${w}" height="40" rx="7" fill="${BRASS}" ${S(2)}/><rect x="${x0 + 4}" y="${y + 4}" width="${w - 8}" height="32" rx="4.5" fill="none" stroke="#cf9f45" stroke-width="1.2"/>`;
+      s += `<text x="${W / 2}" y="${y + 18}" font-size="13.5" font-weight="900" fill="${INK}" text-anchor="middle" letter-spacing="1.6">THE HERBARIUM</text><text x="${W / 2}" y="${y + 32}" font-size="9.5" font-weight="800" fill="#8a5f1c" text-anchor="middle" letter-spacing=".4">Pressed clovers · ${n} of 20</text>`;
+      s += `<circle cx="${x0 + 10}" cy="${y + 20}" r="2" fill="${INK}"/><circle cx="${x0 + w - 10}" cy="${y + 20}" r="2" fill="${INK}"/>`; }
+    // framed pressed clovers: two on the left wall, one on the right
+    s += herbFrame(26, T + 124, 62, 78, 0) + herbFrame(32, T + 232, 50, 58, 2) + herbFrame(304, T + 122, 60, 72, 1);
+    // ---- the potting bench (left): a back board with a little shelf, the top, a lower shelf, square legs
+    { const x0 = 14, x1 = 104, top = F - 80;
+      s += `<rect x="${x0 + 4}" y="${top - 30}" width="${x1 - x0 - 8}" height="30" fill="${HS.oak2}" ${S(2)}/><path d="M${x0 + 4},${top - 15} H${x1 - 4}" stroke="#946334" stroke-width="1.4"/>`;
+      s += `<rect x="${x0 + 1}" y="${top - 34}" width="${x1 - x0 - 2}" height="6" rx="1.5" fill="${HS.oak3}" ${S(1.8)}/>`;
+      s += HP("herb-bowl", { x: 36, y: top - 33, size: 30 }) + `<g transform="translate(76 ${top - 34})"><path d="M-7,0 L-8,-10 H8 L7,0 Z" fill="#c9774f" ${S(1.6)}/><rect x="-9.5" y="-13" width="19" height="4" rx="1.2" fill="#d98a5f" ${S(1.4)}/></g>`;
+      [x0 + 6, x1 - 12].forEach((x) => { s += `<rect x="${x}" y="${top + 8}" width="8" height="${F - top - 6}" fill="${HS.oak2}" ${S(1.8)}/>`; });
+      s += `<rect x="${x0 + 3}" y="${F - 24}" width="${x1 - x0 - 6}" height="6" rx="1.5" fill="${HS.oak}" ${S(1.8)}/>`;
+      s += HP("seed-crate", { x: 40, y: F - 23, size: 42 }) + HP("watering-can", { x: 82, y: F - 23, size: 40 });
+      s += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="10" rx="2" fill="${HS.oak}" ${S(2)}/><path d="M${x0 + 4},${top + 3.5} H${x1 - 4}" stroke="${HS.oak3}" stroke-width="2" stroke-linecap="round"/>`;
+      // the flower press: two oak boards, the pressing sheets between, four brass bolts with wing nuts
+      { const px = 22, pw = 40, pt = top - 16;
+        s += `<rect x="${px}" y="${pt + 10}" width="${pw}" height="6" rx="1" fill="${HS.oak2}" ${S(1.6)}/><rect x="${px + 2}" y="${pt + 5}" width="${pw - 4}" height="5" fill="${HS.paper}" ${S(1.2)}/><path d="M${px + 4},${pt + 7.5} H${px + pw - 4}" stroke="#d8c8a4" stroke-width="1"/>`;
+        s += `<path transform="translate(${px + pw - 2} ${pt + 8}) rotate(-20)" d="M0,0 C3,-3 7,-3 8,0 C7,3 3,3 0,0Z" fill="#8fb06a" ${S(1)}/>`;
+        s += `<rect x="${px}" y="${pt}" width="${pw}" height="6" rx="1" fill="${HS.oak}" ${S(1.6)}/>`;
+        [px + 5, px + pw - 5].forEach((bx) => { s += `<path d="M${bx},${pt + 14} V${pt - 5}" stroke="${INK}" stroke-width="3.2" stroke-linecap="round"/><path d="M${bx},${pt + 13} V${pt - 4}" stroke="${BRASS}" stroke-width="1.6"/><path d="M${bx - 5},${pt - 6} q2.5,-3 5,0 q2.5,-3 5,0 l-2,3 h-6 Z" fill="${BRASS}" ${S(1.2)}/>`; }); }
+      // a ball of twine, its end trailing over the edge
+      s += `<path d="M84,${top - 2} q8,6 6,14 q-2,6 3,12" fill="none" stroke="#b89a60" stroke-width="1.6" stroke-linecap="round"/><circle cx="80" cy="${top - 8}" r="8" fill="#e2cf9c" ${S(1.6)}/><path d="M74,${top - 12} q6,4 12,0 M73,${top - 7} q7,5 14,0 M76,${top - 2} q4,-6 8,-13" fill="none" stroke="#b89a60" stroke-width="1.2"/>`;
+      s += `<path d="M96,${top} l5,-8 l2,1 l-4,7 Z" fill="#b9c3c2" ${S(1.2)}/>`; }
+    // ---- the botanist's desk (right): walnut, a drawer with a brass pull, tapered legs; the lamp, the journal, the glass
+    { const x0 = 284, x1 = 380, top = F - 84;
+      [x0 + 5, x1 - 13].forEach((x) => { s += `<path d="M${x},${top + 20} H${x + 8} L${x + 6},${F} H${x + 2} Z" fill="${HS.walnut2}" ${S(1.8)}/>`; });
+      s += `<rect x="${x0 + 3}" y="${top + 8}" width="${x1 - x0 - 6}" height="16" fill="${HS.walnut}" ${S(1.8)}/><rect x="${x0 + 14}" y="${top + 11}" width="${x1 - x0 - 28}" height="10" rx="1.5" fill="${HS.walnut3}" ${S(1.4)}/><rect x="${(x0 + x1) / 2 - 6}" y="${top + 14.5}" width="12" height="3.4" rx="1.6" fill="${BRASS}" ${S(1)}/>`;
+      s += `<rect x="${x0}" y="${top}" width="${x1 - x0}" height="9" rx="2" fill="${HS.walnut3}" ${S(2)}/><path d="M${x0 + 4},${top + 3} H${x1 - 4}" stroke="#b07e58" stroke-width="2" stroke-linecap="round"/>`;
+      // the warm pool the lamp throws on the desk top
+      s += `<ellipse class="cv-hglow" cx="330" cy="${top + 1}" rx="40" ry="3.5" fill="${HS.light}" opacity=".85"/>`;
+      // a short stack of books at the back
+      s += HP("book", { x: 297, y: top + 1, size: 32, variant: 2 });
+      // the open journal: two cream pages, lines, a pressed clover on the left page
+      s += `<path d="M308,${top} L311,${top - 9} Q322,${top - 12} 333,${top - 9} Q344,${top - 12} 355,${top - 9} L358,${top} Q345,${top - 3} 333,${top} Q321,${top - 3} 308,${top} Z" fill="${HS.paper}" ${S(1.6)}/>`;
+      s += `<path d="M333,${top - 9} V${top}" stroke="${INK}" stroke-width="1.2"/><path d="M338,${top - 7} h13 M338,${top - 4.5} h11" stroke="#b89a70" stroke-width="1"/>`;
+      s += [45, 135, 225, 315].map((a) => `<path transform="translate(320 ${top - 5.5}) rotate(${a}) scale(.26)" d="M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z" fill="#86ad5a" stroke="${INK}" stroke-width="3.6"/>`).join("");
+      // Lenteja's magnifying glass, lying on the right page: a brass ring, the pale lens, a turned wooden handle
+      s += `<path d="M352,${top - 10} L364,${top - 19}" stroke="${INK}" stroke-width="5.4" stroke-linecap="round"/><path d="M352,${top - 10} L364,${top - 19}" stroke="${HS.walnut3}" stroke-width="3.2" stroke-linecap="round"/>`;
+      s += `<circle cx="346" cy="${top - 6}" r="7" fill="#e4f0ec" stroke="${INK}" stroke-width="4.4"/><circle cx="346" cy="${top - 6}" r="7" fill="none" stroke="${BRASS}" stroke-width="2"/>`;
+      // the brass desk lamp: a round foot, a swan-neck stem, a green banker's shade
+      s += `<path d="M362,${top} C362,${top - 5} 376,${top - 5} 376,${top} Z" fill="${BRASS}" ${S(1.6)}/>`;
+      s += `<path d="M369,${top - 3} C369,${top - 26} 366,${top - 40} 356,${top - 44}" fill="none" stroke="${INK}" stroke-width="4.6" stroke-linecap="round"/><path d="M369,${top - 3} C369,${top - 26} 366,${top - 40} 356,${top - 44}" fill="none" stroke="${BRASS}" stroke-width="2.4" stroke-linecap="round"/>`;
+      s += `<path d="M338,${top - 38} Q346,${top - 52} 362,${top - 48} L366,${top - 38} Z" fill="#4f7a45" ${S(1.8)}/><path d="M342,${top - 42} Q348,${top - 49} 360,${top - 46}" stroke="#6e9a52" stroke-width="1.8" fill="none" stroke-linecap="round"/>`;
+      s += `<path d="M338,${top - 38} H366" stroke="${BRASS}" stroke-width="2.2"/><path class="cv-hglow" d="M341,${top - 37} Q352,${top - 33} 363,${top - 37} Z" fill="${HS.light}" ${S(1)}/>`;
+      // a fern in a pot under the desk
+      s += HP("fern-pot", { x: 332, y: F + 2, size: 34 }); }
+    return s;
+  }
+  // over the scene: the cabinet (a button), the clover pots at its feet and a strand of ivy that sway, the ivy on the beam
+  function herbFront(M) {
+    const T = M.herbTop, F = herbFloorY(M), CC = window.MUSEUM_CLOVERS; let s = "";
+    const pot = (x) => { const y = F + 30; let c = `<g transform="translate(${x} ${y}) scale(1.45) translate(${-x} ${-y})"><g class="cv-hsway" style="transform-origin:${x}px ${y - 18}px">`;
+      [[-11, -22, -30], [-6, -30, -12], [2, -35, 4], [9, -29, 20], [13, -21, 38], [-2, -24, -40], [5, -23, 34]].forEach(([dx, dy, a]) => { c += `<path d="M${x},${y - 18} Q${x + dx * .4},${y + dy * .5} ${x + dx},${y + dy}" fill="none" stroke="${INK}" stroke-width="1.5"/>` +
+        [0, 120, 240].map((b) => `<path transform="translate(${x + dx} ${y + dy}) rotate(${a + b - 90}) scale(.34)" d="M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z" fill="${Math.abs(dx) > 6 ? "#7fa650" : "#8fb06a"}" stroke="${INK}" stroke-width="4"/>`).join(""); });
+      [[-7, -37], [8, -39]].forEach(([dx, dy]) => { c += `<path d="M${x + dx * .5},${y - 20} Q${x + dx},${y + dy * .6} ${x + dx},${y + dy + 3}" fill="none" stroke="${INK}" stroke-width="1.3"/>`;
+        [[0, 0], [-2.4, 1.4], [2.4, 1.4], [-1.4, -1.8], [1.6, -1.6]].forEach(([u, v]) => { c += `<circle cx="${n1(x + dx + u)}" cy="${n1(y + dy + v)}" r="2.2" fill="${u || v ? "#f4efe0" : "#ead9c0"}" ${S(.9)}/>`; }); });
+      c += `</g>`;
+      return c + `<path d="M${x - 13},${y - 18} H${x + 13} L${x + 10},${y} H${x - 10} Z" fill="#c9774f" ${S(1.6)}/><rect x="${x - 15}" y="${y - 22}" width="30" height="6" rx="2" fill="#d98a5f" ${S(1.4)}/><path d="M${x - 7},${y - 13} V${y - 3}" stroke="#b5643f" stroke-width="2" stroke-linecap="round"/></g>`; };
+    // a botanist's field press on the floor: two slatted boards strapped round a thick wad of drying papers
+    const press = (x, y) => { let p = `<rect x="${x}" y="${y - 20}" width="58" height="8" rx="1.5" fill="${HS.paper}" ${S(1.4)}/><path d="M${x + 3},${y - 17} H${x + 55} M${x + 3},${y - 14.5} H${x + 55}" stroke="#d8c8a4" stroke-width="1"/>`;
+      p += `<rect x="${x - 3}" y="${y - 12}" width="64" height="9" rx="2" fill="${HS.oak2}" ${S(1.6)}/><rect x="${x - 3}" y="${y - 29}" width="64" height="9" rx="2" fill="${HS.oak}" ${S(1.6)}/><path d="M${x + 2},${y - 25} H${x + 56}" stroke="${HS.oak3}" stroke-width="1.6" stroke-linecap="round"/>`;
+      [x + 12, x + 44].forEach((sx) => { p += `<rect x="${sx - 3.5}" y="${y - 31}" width="7" height="30" rx="1" fill="#8a5a3a" ${S(1.3)}/><rect x="${sx - 4.5}" y="${y - 27}" width="9" height="6" rx="1" fill="none" stroke="${BRASS}" stroke-width="1.6"/>`; });
+      p += `<path transform="translate(${x + 58} ${y - 17}) rotate(-15)" d="M0,0 C3,-3 7,-3 8,0 C7,3 3,3 0,0Z" fill="#8fb06a" ${S(1)}/>`;
+      return `<ellipse cx="${x + 29}" cy="${y}" rx="36" ry="3" fill="#5a3e2a" opacity=".15"/>` + p; };
+    s += `<g class="cv-hsway2" style="transform-origin:46px ${T + 13}px">${HP("trailing-vine", { x: 46, y: T + 13 + 76, size: 76 })}</g>` + HP("trailing-vine", { x: 352, y: T + 13 + 60, size: 60 });
+    // two long ivy strands from the beam, down beside the cabinet's arch (one sways)
+    const strand = (x, len, k, cls) => { let v = `M${x},${T + 12}`, lv = ""; for (let y = T + 12, j = 0; y < T + 12 + len; y += 22, j++) { v += ` q${j % 2 ? 7 : -7},11 0,22`; lv += vineLeaf(x + (j % 2 ? -5 : 5) * k, y + 14, (j % 2 ? -1 : 1) * (130 + 20 * k)); }
+      return `<g class="${cls}" style="transform-origin:${x}px ${T + 12}px"><path d="${v}" fill="none" stroke="${INK}" stroke-width="3.6" stroke-linecap="round"/><path d="${v}" fill="none" stroke="#5f8a46" stroke-width="1.8" stroke-linecap="round"/>${lv}</g>`; };
+    s += strand(98, 132, 1, "cv-hsway") + strand(293, 110, -1, "");
+    // a wicker specimen basket by the desk, pressing papers standing up in it
+    const basket = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="24" ry="3" fill="#5a3e2a" opacity=".15"/><rect x="${x - 10}" y="${y - 34}" width="14" height="20" fill="${HS.paper}" ${S(1.3)} transform="rotate(-8 ${x} ${y})"/><rect x="${x - 2}" y="${y - 38}" width="14" height="22" fill="#efe3c8" ${S(1.3)} transform="rotate(7 ${x} ${y})"/>` +
+      `<path d="M${x - 20},${y - 20} H${x + 20} L${x + 16},${y} H${x - 16} Z" fill="#c9a46c" ${S(1.6)}/><path d="M${x - 18},${y - 13} H${x + 18} M${x - 17},${y - 6} H${x + 17}" stroke="#a8823a" stroke-width="1.3"/><path d="M${x - 10},${y - 19} L${x - 8},${y - 1} M${x},${y - 19} V${y - 1} M${x + 10},${y - 19} L${x + 8},${y - 1}" stroke="#a8823a" stroke-width="1.1"/><rect x="${x - 22}" y="${y - 23}" width="44" height="5" rx="2" fill="#dcbc84" ${S(1.4)}/>`;
+    s += press(24, F + 40) + basket(352, F + 40) + pot(92) + pot(298);
+    const svg = `<svg class="cv-hfg" viewBox="0 ${T} ${W} ${HERB}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="left:0;top:${pct(T, M.H)};width:100%" preserveAspectRatio="xMidYMin meet">${s}</svg>`;
+    const cab = CC && CC.CASE ? `<button type="button" class="cv-toy cv-case" data-cabinet="1" aria-label="The Clover Cabinet, ${CC.count().got} of 20 rare clovers. Open it" style="left:${pct(W / 2 - 100, W)};top:${pct(F + 8 - 371, M.H)};width:${pct(200, W)}">${CC.CASE()}</button>` : "";
+    // drawn after the cabinet: the pots stand in front of its feet
+    return cab + svg;
+  }
+  // the pond's floor has a little brass plaque set in its stones: the way down to the Herbarium
+  function herbSign(M) {
+    const y = M.pondTop + M.pondH + 20, w = 150, x = W - w - 14;
+    return `<button type="button" class="cv-toy cv-hsign" data-herb="1" aria-label="The Herbarium: the rare clovers, below. Scroll down" style="left:${pct(x, W)};top:${pct(y, M.H)};width:${pct(w, W)}"><svg viewBox="0 0 150 26" aria-hidden="true"><rect x="1" y="3" width="148" height="22" rx="6" fill="${INK}"/><rect x="1" y="1" width="148" height="22" rx="6" fill="${BRASS}" ${S(1.8)}/><rect x="4" y="4" width="142" height="16" rx="4" fill="none" stroke="#cf9f45" stroke-width="1"/>
+      <text x="67" y="16" font-family='${FONT}' font-size="10" font-weight="900" fill="${INK}" text-anchor="middle" letter-spacing=".8">CLOVERS, BELOW</text><path class="cv-hdown" d="M124,9 l6,6 l6,-6" fill="none" stroke="${INK}" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg></button>`;
   }
 
   // ---------------- the seed spots (a plant not found yet) ----------------
@@ -750,9 +907,10 @@
     <path d="M-16,8 V-14 Q0,-20 16,-14 V8 Z" fill="#7fa3a0" ${S(2.2)}/><path d="M-16,-6 Q0,-11 16,-6" fill="none" stroke="#6a8e8b" stroke-width="1.6"/><path d="M-8,-17 Q2,-30 12,-16" fill="none" ${S(3.4)}/><path d="M-8,-17 Q2,-30 12,-16" fill="none" stroke="#94b6b2" stroke-width="1.6"/><rect x="-16" y="6" width="32" height="4" rx="1.5" fill="#6a8e8b" ${S(1.6)}/></g></svg>`;
   function toys(M) {
     const x = 352, y = M.pondTop + M.pondH - 18;
-    // the Clover Cabinet (2027-01-02): Clover Journal's rare clovers, in an iron-and-brass case at the pond's left end
-    const CC = window.MUSEUM_CLOVERS, cab = CC ? `<button type="button" class="cv-toy cv-cab" data-cabinet="1" aria-label="The Clover Cabinet, ${CC.count().got} of 20 rare clovers" style="left:${pct(16, W)};top:${pct(M.pondTop - 76, M.H)};width:${pct(72, W)}">${CC.ICON}</button>` : "";
-    return cab + `<button type="button" class="cv-toy cv-can" data-cv="can" aria-label="The watering can" style="left:${pct(x - 26, W)};top:${pct(y - 30, M.H)};width:${pct(52, W)}">${CAN}</button>`;
+    // the Clover Cabinet (2027-01-02): Clover Journal's rare clovers, in the Herbarium below the pond's stone floor; a brass
+    // plaque in the floor points the way down
+    const herb = window.MUSEUM_CLOVERS ? herbSign(M) + herbFront(M) : "";
+    return herb + `<button type="button" class="cv-toy cv-can" data-cv="can" aria-label="The watering can" style="left:${pct(x - 26, W)};top:${pct(y - 30, M.H)};width:${pct(52, W)}">${CAN}</button>`;
   }
 
   function draw(sc, o) {
@@ -769,7 +927,7 @@
     // the fountain and every seed spot), and its button opens one of the plant games (a different one each day)
     if (list.length && !list.some((it) => it.found)) { const g = GAMES[Math.floor(Date.now() / 864e5) % GAMES.length], names = GAMES.map((q) => q[0]);
       html += `<div class="mu-welcome cv-welcome" style="left:${pct(22, W)};top:${pct(M.pondTop + 172, M.H)};width:${pct(290, W)}"><b>No plants here yet</b><span>Every plant you grow in ${esc(names.slice(0, -1).join(", "))} or ${esc(names[names.length - 1])} comes to live in this glasshouse.</span><a href="../${g[1]}/">Play ${esc(g[0])}${api.ICON.next}</a></div>`; }
-    if (!list.length) html += `<p class="mu-welcome cv-welcome" style="left:${pct(45, W)};top:${pct(M.H - 420, M.H)};width:${pct(300, W)}"><b>The plants are on their way</b><span>Just a moment.</span></p>`;
+    if (!list.length) html += `<p class="mu-welcome cv-welcome" style="left:${pct(45, W)};top:${pct(M.herbTop - 420, M.H)};width:${pct(300, W)}"><b>The plants are on their way</b><span>Just a moment.</span></p>`;
     sc.style.removeProperty("--ar");
     sc.style.setProperty("--cvh", M.H / W);
     sc.innerHTML = html;
@@ -783,7 +941,13 @@
     addEventListener("scroll", room.onScroll, { passive: true }); addEventListener("resize", room.onScroll);
     api.tried("conservatory", "visit");
   }
-  function home() { if (!room) return; window.scrollTo(0, document.documentElement.scrollHeight); onScroll(); }
+  // the pond's home: its stone floor at the foot of the screen, the top of the Herbarium (its beam, its name plaque) peeking below
+  const homeY = () => { const [b, k] = scale(); return Math.max(0, b.top + scrollY + (room.M.herbTop + 150) * k - innerHeight); };
+  // the Herbarium: the scene's foot (its floor) at the foot of the screen
+  const herbY = () => { const [b, k] = scale(); return Math.max(0, b.top + scrollY + room.M.H * k - innerHeight + 8); };
+  let deep = /[?&]cabinet=1/.test(location.search);   // the game's journal link: open at the Herbarium, once
+  function home() { if (!room) return; const d = deep && !!window.MUSEUM_CLOVERS; deep = false; window.scrollTo(0, d ? herbY() : homeY()); if (d) room.opened = true; onScroll(); }
+  function toHerb() { if (!room) return; window.scrollTo({ top: herbY(), behavior: calm() ? "auto" : "smooth" }); }
   function stop() {
     if (!room) return;
     room.t.forEach(clearTimeout);
@@ -796,10 +960,11 @@
   function onScroll() {
     if (!room) return;
     const chips = $("mu-chips"), top = document.querySelector(".mu-top"); chips.style.top = (top ? top.offsetHeight : 64) + "px";
-    const de = document.documentElement, atBottom = innerHeight + scrollY >= de.scrollHeight - 8;
-    if (!atBottom && room.opened && !room.api.isTried("conservatory", "climb")) { room.api.tried("conservatory", "climb"); $("mu-more").hidden = true; }
-    if (atBottom) room.opened = true;
-    if (scrollY < 60) $("mu-more").hidden = true;
+    const hy = homeY(), atHome = scrollY >= hy - 8;
+    if (scrollY < hy - 40 && room.opened && !room.api.isTried("conservatory", "climb")) { room.api.tried("conservatory", "climb"); $("mu-more").hidden = true; }
+    if (atHome) room.opened = true;
+    if (scrollY < 60 || scrollY > hy + 60) $("mu-more").hidden = true;   // "scroll up" never over the Herbarium
+    else if (!room.api.isTried("conservatory", "climb")) $("mu-more").hidden = false;
     const [b, k] = scale(), bar = chips.getBoundingClientRect().bottom, mid = (bar + innerHeight) / 2, sy = (mid - b.top) / k;
     room.sc.classList.toggle("cv-off", b.top + (room.M.pondTop - 700) * k > innerHeight);   // the water out of sight: it rests
     let on = 0; room.M.zones.forEach((z, i) => { if (sy >= z.y0 && sy < z.y1) on = i; });
@@ -811,7 +976,7 @@
   function jump(i) {
     const z = room && room.M.zones[i]; if (!z) return;
     const [b, k] = scale(), de = document.documentElement;
-    const y = i === 0 ? de.scrollHeight : i === ZONES.length - 1 ? 0 : b.top + scrollY + z.y1 * k - innerHeight + 20;
+    const y = i === 0 ? homeY() : i === ZONES.length - 1 ? 0 : b.top + scrollY + z.y1 * k - innerHeight + 20;
     window.scrollTo({ top: Math.max(0, y), behavior: calm() ? "auto" : "smooth" });
   }
   // something small laid over the scene for a moment
@@ -854,6 +1019,7 @@
     if (!room) return false;
     if (el.closest("#mu-all") || el.closest("#mu-mark") || el.closest("#mu-snd")) return false;
     if (el.closest("[data-cabinet]") && window.MUSEUM_CLOVERS) { e.preventDefault(); snd("tap"); window.MUSEUM_CLOVERS.open(); return true; }
+    if (el.closest("[data-herb]")) { snd("tap"); toHerb(); return true; }
     const sec = el.closest("[data-sec]"); if (sec) { snd("tap"); jump(+sec.dataset.sec); return true; }
     if (el.closest("#mu-more")) { snd("tap"); jump(1); room.api.tried("conservatory", "climb"); $("mu-more").hidden = true; return true; }
     if (el.closest(".bt-links a")) return false;
