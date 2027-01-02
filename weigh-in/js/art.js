@@ -62,7 +62,7 @@ window.ART = (function () {
       const sp = spots(list.length);
       list.forEach((it, j) => {
         const p = sp[j], x = e[0] + p.x, by = panY + p.y + 2, item = items[it] || {};
-        if (opts.sel === it) rings += `<ellipse cx="${f(x)}" cy="${f(by - p.s * 0.46)}" rx="${f(p.s * 0.56)}" ry="${f(p.s * 0.54)}" fill="${P.ring}" stroke="${P.ringLine}" stroke-width="2.8"/>`;
+        if (opts.sel === it) rings += P.hl ? P.hl(x, by - p.s * 0.46, p.s * 0.56, p.s * 0.54, p.s) : `<ellipse cx="${f(x)}" cy="${f(by - p.s * 0.46)}" rx="${f(p.s * 0.56)}" ry="${f(p.s * 0.54)}" fill="${P.ring}" stroke="${P.ringLine}" stroke-width="2.8"/>`;
         its += `<g class="sc-item" data-i="${it}"><rect x="${f(x - p.s / 2)}" y="${f(by - p.s)}" width="${p.s}" height="${p.s}" fill="#000" fill-opacity="0"/>` +
           (item.src ? `<image href="${item.src}" x="${f(x - p.s / 2)}" y="${f(by - p.s)}" width="${p.s}" height="${p.s}"/>` : "") + `</g>`;
       });
