@@ -48,10 +48,6 @@
   "circuit-trace/css/style.css": "80cf5061c5c2",
   "circuit-trace/js/art.js": "4d16d77866d0"
  },
- "clockwork-workshop": {
-  "clockwork-workshop/css/style.css": "8ae194218b8e",
-  "clockwork-workshop/js/art.js": "3d3404c7a32a"
- },
  "cookie-box": {
   "cookie-box/css/menu.css": "4ac52252ade4",
   "cookie-box/css/style.css": "9a594cb4299b",
@@ -153,10 +149,6 @@
   "mole-pop/js/art.js": "ff7acd2ea954"
  },
  "moss-and-pip": {},
- "music-box": {
-  "music-box/css/style.css": "4912eb3d330c",
-  "music-box/js/art.js": "433edab284fa"
- },
  "noon-and-moon": {
   "noon-and-moon/css/style.css": "755afa0926a7",
   "noon-and-moon/js/art.js": "b37d49f47c02"
@@ -164,10 +156,6 @@
  "orbit-cipher": {
   "orbit-cipher/css/style.css": "dcc168f42405",
   "orbit-cipher/js/art.js": "71b2cbc9683b"
- },
- "paper-plane-post": {
-  "paper-plane-post/css/style.css": "3843dab4e9cd",
-  "paper-plane-post/js/art.js": "3ebcfd52b1fb"
  },
  "parcel-post": {
   "parcel-post/css/style.css": "7a6994a18d52",
@@ -241,20 +229,12 @@
   "spider-solitaire/css/style.css": "c70683972360",
   "spider-solitaire/js/art.js": "5400978b6816"
  },
- "spot-of-tea": {
-  "spot-of-tea/css/style.css": "1fb058f93862",
-  "spot-of-tea/js/karts.js": "8e2d76aef658",
-  "spot-of-tea/js/place-kart.js": "eee8db972829"
- },
  "stained-glass": {
   "stained-glass/css/style.css": "f72e8d8c8d04",
   "stained-glass/js/art.js": "50a60485801b"
  },
  "strata": {
   "strata/css/style.css": "5022f7a2491b"
- },
- "stuffy-sort": {
-  "stuffy-sort/css/style.css": "4de0d93fb123"
  },
  "sunny-slice": {
   "sunny-slice-pizzeria/js/pizza-art.js": "d56494319127"
@@ -275,14 +255,6 @@
   "teeny-golf/css/style.css": "eb2aad397793",
   "teeny-golf/js/art.js": "1ed34464b1d1",
   "teeny-golf/js/kit-art.js": "cec145dc9a3e"
- },
- "the-usual": {
-  "the-usual/css/style.css": "419f9d64b04f",
-  "the-usual/js/art.js": "2217649773dc"
- },
- "tide-pools": {
-  "tide-pools/css/style.css": "e8299cf34f3f",
-  "tide-pools/js/art.js": "6cbae8922489"
  },
  "tile-garden": {
   "tile-garden/css/style.css": "1d96bbb06fa1",

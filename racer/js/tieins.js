@@ -290,7 +290,7 @@ window.TIEINS = (() => {
   // stand-in for hosts.js's one helper the book nook asks for while it sets its scene up).
   const TEA = { imgs: null, ready: null };
   async function teaSet() {
-    let src; try { src = await Promise.all(["../spot-of-tea/js/scene.js", "../spot-of-tea/js/place-books.js"].map((u) => fetch(u).then((r) => (r.ok ? r.text() : null)))); } catch (e) { return; }
+    let src; try { src = await Promise.all(["../house/js/tea-scene.js", "../house/js/tea-place-books.js"].map((u) => fetch(u).then((r) => (r.ok ? r.text() : null)))); } catch (e) { return; }
     if (!src[0] || !src[1]) return;
     const win = { TEA_HOST: { boxTop: (y) => y } }; try { new Function("window", src[0])(win); new Function("window", src[1])(win); } catch (e) { return; }
     const TS = win.TEA_SCENE; if (!TS || !TS.P || !TS.P.kettle || !TS.P.bcup || !TS.art || !TS.art.dragonPot) return;

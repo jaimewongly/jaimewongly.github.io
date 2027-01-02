@@ -399,7 +399,7 @@
     `<path d="M-4,16 H4 L5,84 H-5Z" fill="${fr.b}" ${S(1.4)}/><ellipse cx="0" cy="50" rx="8" ry="5" fill="${fr.a}" ${S(1.3)}/><rect x="-8" y="80" width="16" height="7" rx="2" fill="${fr.a}" ${S(1.3)}/>` +
     `<ellipse cx="0" cy="0" rx="50" ry="13" fill="${fr.a}" ${S(1.8)}/><path d="M-50,0 V5 C-50,22 50,22 50,5 V0" fill="${fr.b}" ${S(1.6)}/><ellipse cx="0" cy="-1" rx="40" ry="9" fill="none" stroke="${fr.c}" stroke-width="1.4"/>`;
   // ---------- what's on the table ----------
-  // The china, the chocolate fountain and the dipped strawberries are the tea shop's own drawings (spot-of-tea js/scene.js
+  // The china, the chocolate fountain and the dipped strawberries are the tea shop's own drawings (house/js/tea-scene.js
   // and js/place-chocolates.js), ported here in the room palette: porcelain (never pure white) with a gold rim and handle
   // and a little rose print. Each stands on 0,0, which sits on the table top.
   const CHINA = "#fbf6ea", GILT = "#d4a843", CHINA_S = "#e6dcc4";

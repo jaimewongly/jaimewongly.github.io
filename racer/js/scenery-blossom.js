@@ -1542,7 +1542,7 @@ window.BLOSSOM = (() => {
     if (TEA.started) return; TEA.started = true;
     (async () => {
       try {
-        const r = await fetch("../the-usual/js/art.js"); if (!r.ok) return;
+        const r = await fetch("../house/js/tea-tin-art.js"); if (!r.ok) return;
         const win = {}; new Function("window", await r.text())(win);
         const TA = win.ART; if (!TA || !TA.cup) return;
         const svg = TA.cup("x").replace(/(class="c-liq"[^>]*?)fill="#fffdf8"/, '$1fill="#e3a560"').replace(/<path class="c-leaf"[^>]*\/>/, "");

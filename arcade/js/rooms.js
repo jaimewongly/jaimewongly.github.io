@@ -123,7 +123,7 @@
   };
 
   // ---------- drawing helpers ----------
-  // a Stuffy Sort plushie, ids made unique for this copy (window.PLUSH, from stuffy-sort/js/plushies.js)
+  // a Stuffy Sort plushie, ids made unique for this copy (window.PLUSH, from house/js/plushies.js)
   // bow: a colour for Stuffy Sort's bow tie, or nothing for a plain plushie with no accessories (Jaime: "probably with
   // no accessories", the stuffy on the bed)
   function plush(id, bow) {

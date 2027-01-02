@@ -152,9 +152,9 @@
     ] },
     // (2026-12-24) Mochi, the orange cat, retired from the cast (Jaime): Luigi and Lenteja take her places. A saved
     // Mochi outfit or favourite from before is simply not read any more (see readFavs and chosen)
-    // Lenteja, the grey Persian cat (Jaime, 2026-12-24), in the place Mochi left. Her home is Spot of Tea (2026-12-25; Snowball took Bonk-a-Clown's booth). The house body
+    // Lenteja, the grey Persian cat (Jaime, 2026-12-24), in the place Mochi left. Her home was Spot of Tea, retired 2027-01-01 (she now has no home game; 2026-12-25; Snowball took Bonk-a-Clown's booth). The house body
     // with her own fluffy head, so every shared piece fits her as it fits the rest. Her party hat and ball stay in her game.
-    { id: "lenteja", name: "Lenteja", game: "Spot of Tea", pieces: [] },
+    { id: "lenteja", name: "Lenteja", game: "Rosie's tea shop", pieces: [] },
     { id: "pip", name: "Pip", game: "Big Top Meadow", pieces: [
       { id: "ball", label: "Ball", crop: "62 -8 76 64", options: [
         { id: "coral", label: "Coral", c: { ball: "#ff8070", band: "#fff4dc" } }, { id: "sky", label: "Sky", c: { ball: "#7fb6e8", band: "#fff4dc" } },
@@ -199,7 +199,7 @@
       ] },
     ] },
     // Rosie is the teapot: her Strawberry patch (her usual since 2026-12-29), her earlier colour drafts (Teacup Cryptics rounds 1 to 3) and two new designs
-    { id: "rosie", name: "Rosie", game: "Teacup Cryptics and The Usual, Please", pieces: [
+    { id: "rosie", name: "Rosie", game: "Teacup Cryptics", pieces: [
       { id: "pot", label: "Teapot", marker: "PAT", crop: "-6 30 212 220", options: [
         // (Jaime, 2026-12-29: "our best Rosie ever") the Strawberry patch is her usual look now, everywhere; the Rosebud
         // pink she started in stays as an option, and anyone who saved another pot keeps it

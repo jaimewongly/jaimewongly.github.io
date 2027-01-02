@@ -1,7 +1,7 @@
 # Teeny Golf art, world 12: Plushie Toy Shop (brief: ../world12-brief.md). Run: python toys.py
 # Writes only its own files (toys/*, ui/sign-toys.svg, the mock hole, its sheet page) and merges into manifest.json.
 # Reused town drawings (copied as they are, resized, outline kept):
-#   - the Stuffy Sort plushies, stuffy-sort/js/plushies.js (Jingles, Gator and Mochi as bumpers and on the shelves;
+#   - the Stuffy Sort plushies, house/js/plushies.js (Jingles, Gator and Mochi as bumpers and on the shelves;
 #     Snowball's head for the jack-in-the-box);
 #   - the wooden block look (rounded block, wavy grain) follows Tiki Getaway's block(), toy-box/js/art.js;
 #   - the rocking horse is Teeny Golf's own carousel horse (batch4.py) on rockers.
@@ -15,7 +15,7 @@ N0 = len(b4.MINE)
 add, bumper, BY = b4.add, b4.bumper, b4.BY
 GRP = 'toys'
 WORLD = dict(name='Plushie Toy Shop', caddie='tumble', caddiePrefix='tumble-toys', flagCloth='#6fb1e6', floor='toys-floor', wall='toys-wall',
-             prop='toy block', reused='stuffy-sort/js/plushies.js (Jingles, Gator, Mochi, Snowball); block look from toy-box/js/art.js')
+             prop='toy block', reused='house/js/plushies.js (Jingles, Gator, Mochi, Snowball); block look from toy-box/js/art.js')
 b4.WORLDS[GRP] = WORLD
 
 TOM, TOM2, TOM3 = '#ee6a5a', '#f79a8c', '#cf5446'
@@ -26,7 +26,7 @@ WOODT, WOODT2, WOODT3, CREAMT = '#e3b877', '#f2d39f', '#c79752', '#fff6e0'
 FELT, FELT2 = '#d3ecd9', '#b9dcc3'
 STEEL, STEEL2, STEEL3 = '#c9ced6', '#eef1f5', '#9aa3b0'
 
-_js = open(os.path.join(reuse.CODE, 'stuffy-sort', 'js', 'plushies.js'), encoding='utf-8').read()
+_js = open(os.path.join(reuse.CODE, 'house', 'js', 'plushies.js'), encoding='utf-8').read()
 PLUSH = json.loads(_js[_js.index('window.PLUSH = {') + 15:_js.rindex('}') + 1])
 BOWS = {'jingles': TOM, 'gator': BUT, 'mochi': SKY, 'snowball': TOM}
 WHO = {'a': 'jingles', 'b': 'gator', 'c': 'mochi'}
@@ -197,7 +197,7 @@ def felt_star(i):
     return P(star(10, 10.6, 9, 5, 0.52), BUT, T) + dash(P(star(10, 10.6, 5.4, 5, 0.52), 'none', 0.9, BUT3), '1.6 1.8')
 
 
-SRC = 'copied from Stuffy Sort (stuffy-sort/js/plushies.js, {}), resized, outline kept'
+SRC = 'copied from Stuffy Sort (house/js/plushies.js, {}), resized, outline kept'
 add(GRP, 'toys-floor', 'Felt play-mat floor (tile)', 120, 96, floor, [0, 0], 'tiles both ways; a few stitched crosses and dots')
 add(GRP, 'toys-rail-straight', 'Toy block rail, straight', 96, 18, rail_straight, [0, 9], 'four chunky blocks; butt pieces end to end')
 add(GRP, 'toys-rail-corner', 'Wooden rail, rounded corner', 44, 44, rail_corner, [0, 0], 'a quarter turn of radius 28 to the centre line')
