@@ -1,7 +1,7 @@
 """check_collect.py: can every museum collectible actually be given, and shown? Read only.
 
     python tools/check_collect.py            every collection
-    python tools/check_collect.py plants     just these collections (plants, beetles, twobytwo, deep, strata)
+    python tools/check_collect.py plants     just these collections (plants, beetles, twobytwo, deep, strata, clovers, statues)
     python tools/check_collect.py --list     also print every unobtainable item, not just the count
 
 One line per collection (PASS / WARN / FAIL plus the reasons), then a count. For each collection it checks:
@@ -11,6 +11,10 @@ FAIL  a reward or collection module declares the same top-level const/let/functi
       three `const FILES` in house/js/plant-reward.js, a SyntaxError, and plant giving silently stopped);
 FAIL  a giver's index.html doesn't load its reward script with a ?v= tag, or its sw.js SHELL doesn't list it;
 FAIL  arcade/museum.html doesn't load a giver's reader, or arcade/sw.js SHELL doesn't list it;
+FAIL  an entrance statue (the hall's wood-to-gold statues, "Pastries 21 / 38") doesn't count a collection shown in the
+      museum: every MUSEUM_DATA kind and every museum-*.js module with a count() must be in a statue's sum
+      (museum.js PART + STATUE_SUMS), each counted once (2027-01-02: the café's said "Cupcakes 11 of 11" after the
+      cakes and tarts joined it); the statue totals are printed as [pastry 11+18+9 = 38, ...];
 WARN  a museum item no game can ever give (unobtainable), a reader loaded with no ?v=, a shared file loaded with
       different ?v= tags by different givers.
 The live half (a real win gives a real item that the museum then shows) is tools/smoke/collect.py.
@@ -332,7 +336,68 @@ def clovers():
     return fails, warns, [], {"give": len(ids), "museum": len(ids)}
 
 
-COLLECTIONS = {"clovers": clovers, "plants": plants, "beetles": beetles, "twobytwo": twobytwo, "deep": deep, "strata": strata}
+def statues():
+    """The entrance statues each add up every collection shown in their room (arcade/js/museum.js STATUE_SUMS, over
+    PART's readers; museum-art.js STATUE says which sum each statue shows). A collection no statue counts is a FAIL,
+    so a new museum collection can't leave its statue out of date."""
+    fails, warns = [], []
+    ms, ma, md = src("arcade/js/museum.js"), src("arcade/js/museum-art.js"), src("arcade/js/museum-data.js")
+    parts = keys_of_const(ms, "PART")
+    sm = re.search(r"const STATUE_SUMS = \{(.*?)\};", ms)
+    sums = {k: re.findall(r'"(\w+)"', v) for k, v in re.findall(r'(\w+): \[([^\]]*)\]', sm.group(1))} if sm else {}
+    if not parts or not sums:
+        return [f"museum.js has no {'PART' if not parts else 'STATUE_SUMS'} (the statues' counts) to check"], [], [], {}
+    am = re.search(r"const STATUE = \{(.*?)\};", ma)
+    shown_by = re.findall(r'\w+: \["(\w+)"', am.group(1)) if am else []
+    for k in sums:
+        if k not in shown_by: fails.append(f"STATUE_SUMS.{k} is no statue's count (museum-art.js STATUE)")
+    for k in shown_by:
+        if k not in sums: fails.append(f"a statue shows {k!r}, which STATUE_SUMS doesn't add up (museum.js)")
+    used = [p for v in sums.values() for p in v]
+    for p in used:
+        if p not in parts: fails.append(f"STATUE_SUMS counts {p!r}, which PART can't read")
+    for p in parts:
+        if p not in used: fails.append(f"PART.{p} (a collection on show) is in no statue's sum (museum.js STATUE_SUMS)")
+    for p, k in Counter(used).items():
+        if k > 1: fails.append(f"{p!r} is counted by {k} statues")
+    # what the museum shows: MUSEUM_DATA's kinds (shown(kind) branches, beetles the default) ...
+    body = md[md.find("function shown(kind)"):md.find("function creatures()")]
+    kinds = set(re.findall(r'kind === "(\w+)"', body)) | {"beetle"}
+    for k in sorted(kinds):
+        if k not in used: fails.append(f"the museum shows MUSEUM_DATA {k!r} but no entrance statue counts it (museum.js STATUE_SUMS)")
+    # ... and every other museum module that has its own count() (the cakes and tarts, the Herbarium's clovers, ...)
+    pm = re.search(r"const PART = \{(.*?)\n  \};", ms, re.S)
+    part_src = pm.group(1) if pm else ""
+    alias = {w: a for a, w in re.findall(r"\b(\w+) = window\.(MUSEUM_\w+)\b", ms)}   # const PAT = window.MUSEUM_PAT
+    for f in sorted(os.listdir(rp("arcade", "js"))):
+        if not re.fullmatch(r"museum-[\w-]+\.js", f) or f == "museum-data.js": continue
+        s = src("arcade", "js", f)
+        for m in re.finditer(r"window\.(MUSEUM_\w+)\s*=\s*\{", s):
+            if "count" in object_keys(s, m.end() - 1) and m.group(1) not in part_src and not re.search(r"\b" + alias.get(m.group(1), "\0") + r"\.count\(", part_src):
+                fails.append(f"{f} has a collection ({m.group(1)}.count()) that no entrance statue counts (museum.js PART + STATUE_SUMS)")
+    # the totals, from the sources (the live ones are counted in the page)
+    pat = src("arcade/js/museum-patisserie.js")
+    dm = re.search(r"const DATA = \[", pat)
+    ncake = len(re.findall(r'^\s{4}\["\w+",', pat[dm.end():pat.find("\n  ];", dm.end())], re.M)) if dm else 0
+    tids = re.search(r"const TIDS = \[([^\]]*)\]", pat); ntart = len(re.findall(r'"\w+"', tids.group(1))) if tids else 0
+    tot = re.search(r"TOTAL = (\d+)", pat)
+    if tot and int(tot.group(1)) != ntart: fails.append(f"museum-patisserie.js TOTAL = {tot.group(1)} but TIDS lists {ntart} tarts")
+    w = int((re.search(r"const WIN = (\d+)", md) or re.match("()", "11")).group(1) or 11)
+    nclover = len(re.findall(r'\{ id: "([\w-]+)", name:', src("clover-journal/js/rare.js")))
+    cm = re.search(r"return \{ got: n, of: (\d+) \}", src("arcade/js/museum-clovers.js"))
+    if cm and int(cm.group(1)) != nclover: fails.append(f"museum-clovers.js counts out of {cm.group(1)} but rare.js lists {nclover}")
+    mp = src("arcade/js/museum-plants.js"); mm = re.search(r"window\.MUSEUM_PLANTS = (\{.*\});?\s*$", mp, re.S)
+    try: nplant = len(json.loads(mm.group(1))["list"]) if mm else 0
+    except Exception: nplant = 0
+    known = {"fish": w, "deep": deep()[3].get("give"), "cupcake": w, "cakes": ncake, "tarts": ntart, "plant": nplant, "clovers": nclover, "beetle": 100, "fossil": 100}
+    info = {}
+    for k, ps in sums.items():
+        vals = [known.get(p) for p in ps]
+        info[k] = "+".join(str(v) if v is not None else p for v, p in zip(vals, ps)) + (f" = {sum(vals)}" if None not in vals and len(vals) > 1 else "")
+    return fails, warns, [], info
+
+
+COLLECTIONS = {"statues": statues, "clovers": clovers, "plants": plants, "beetles": beetles, "twobytwo": twobytwo, "deep": deep, "strata": strata}
 
 
 def wiring():

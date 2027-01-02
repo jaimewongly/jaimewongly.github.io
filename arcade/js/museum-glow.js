@@ -108,13 +108,15 @@ function badlands2(x, y, w, h, o = {}) {
 // the cupcake's middle swirl, the beetle's left wing case, the skull's crown), kept 2 units inside the outline and clear
 // of every carved line; the cupcake adds one dot of light on its cherry. [start, bend, end, thickness] in figure units.
 const SHINE = { plant: [[-4.6, -36.5], [-5.6, -40.6], [-2.4, -43], 1.1], fish: [[-12.8, -24.6], [-10.6, -28.2], [-4.4, -28.1], 1.8], cupcake: [[-13.6, -19.8], [-13, -22.4], [-10.6, -22.6], 1.3, [-.4, -40, .9]],
-  beetle: [[-5.8, -10], [-6.2, -15.4], [-4.6, -17.2], 1.2], skull: [[6, -22.6], [10.5, -25], [15.2, -22.8], 1.5] };
+  beetle: [[-5.8, -10], [-6.2, -15.4], [-4.6, -17.2], 1.2], skull: [[6, -22.6], [10.5, -25], [15.2, -22.8], 1.5],
+  pastry: [[-4.6, -37.6], [-4.4, -39.4], [-2.4, -40.4], 1] };
 function shineLens(k) {
+  if (!SHINE[k]) return "";
   const [[x0, y0], [cx, cy], [x1, y1], t, dot] = SHINE[k], L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L * t, ny = (x1 - x0) / L * t;
   return `<path d="M${x0},${y0} Q${r1(cx - nx)},${r1(cy - ny)} ${x1},${y1} Q${r1(cx + nx)},${r1(cy + ny)} ${x0},${y0} Z" fill="#ffffff"/>${dot ? `<circle cx="${dot[0]}" cy="${dot[1]}" r="${dot[2]}" fill="#ffffff"/>` : ""}`;
 }
 // where the sparkles twinkle: always in the open air around a figure, never on its outline or face
-const SPARK = { plant: [[-24, -42, .75], [22, -44, .7], [26, -12, .6]], fish: [[-19, -36, .8], [26, -38, .7], [-25, -12, .7]], cupcake: [[-24, -40, .8], [16, -40, .7], [24, -10, .7]],
+const SPARK = { pastry: [[-26, -40, .75], [22, -46, .7], [27, -14, .6]], plant: [[-24, -42, .75], [22, -44, .7], [26, -12, .6]], fish: [[-19, -36, .8], [26, -38, .7], [-25, -12, .7]], cupcake: [[-24, -40, .8], [16, -40, .7], [24, -10, .7]],
   beetle: [[-20, -36, .7], [21, -37, .7], [24, -8, .6]], skull: [[-22, -32, .7], [24, -34, .75], [31, -14, .6]] };
 // every statue's face, drawn once over the finished figure in ONE ink per material (Jaime: the faces were all different
 // shades, and the gold beetle had a second face): the gold fish's dark brass on gold, one dark walnut on wood. The
@@ -122,12 +124,14 @@ const SPARK = { plant: [[-24, -42, .75], [22, -44, .7], [26, -12, .6]], fish: [[
 // the skull has none (a socket, no eyeball).
 const FACE_INK = { gold: "#6e4a24", wood: "#56331d" };
 const FACE = {
+  pastry: (c) => `<circle cx="-2.4" cy="-32.4" r="1.05" fill="${c}"/><circle cx="2.4" cy="-32.4" r="1.05" fill="${c}"/><path d="M-1.3,-30.4 Q0,-29.3 1.3,-30.4" fill="none" stroke="${c}" stroke-width="1" stroke-linecap="round"/>`,
   fish: (c) => `<circle cx="-9" cy="-22.5" r="1.7" fill="${c}"/><path d="M-12.4,-17.4 Q-10.6,-15.7 -8.8,-17.2" fill="none" stroke="${c}" stroke-width="1.25" stroke-linecap="round"/>`,
   cupcake: (c) => `<circle cx="-3.6" cy="-10.6" r="1.3" fill="${c}"/><circle cx="3.6" cy="-10.6" r="1.3" fill="${c}"/><path d="M-1.6,-8.2 Q0,-6.8 1.6,-8.2" fill="none" stroke="${c}" stroke-width="1.15" stroke-linecap="round"/>`,
   beetle: (c) => `<ellipse cx="-1.39" cy="-24.97" rx=".72" ry="1" fill="${c}"/><ellipse cx="1.39" cy="-24.97" rx=".72" ry="1" fill="${c}"/><path d="M-.62,-24.12 Q0,-23.35 .62,-24.12" fill="none" stroke="${c}" stroke-width=".55" stroke-linecap="round"/>`,
 };
 const SPARK_D = "M0,-4 Q.5,-.5 4,0 Q.5,.5 0,4 Q-.5,.5 -4,0 Q-.5,-.5 0,-4 Z";
 const CARVE = {
+  pastry: { grain: [], lit: "M-22,-10 C-22,-18 -16,-26 -8,-30 L-6,-20 L-14,-12 Z", dark: "M8,-12 L22,-12 L20,-6 L8,-6 Z" },
   plant: { grain: ["M0,-18 L0,-42", "M-4,-18 C-10,-22 -16,-26 -22,-28", "M4,-18 C10,-21 16,-24 22,-26"],
     lit: "M-24,-30 C-20,-36 -12,-38 -6,-36 L-8,-24 L-16,-20 Z", dark: "M6,-22 C12,-20 18,-22 24,-28 L22,-18 L8,-14 Z" },
   fish: { grain: ["M-18,-18 C-10,-28 6,-28 12,-18", "M-20,-12 C-10,-22 6,-22 14,-12", "M-20,-6 C-10,-14 6,-14 14,-6", "M14,-20 C20,-24 24,-26 26,-30", "M14,-10 C20,-8 24,-4 26,0"],
@@ -193,10 +197,50 @@ function woodPlant(gold) {
     <rect x="-13" y="-18.5" width="26" height="5" rx="2" fill="${M}" ${S(1.7)}/><path d="M-10.5,-16.8 H2" stroke="${L1}" stroke-width="1.3" stroke-linecap="round"/>
   </g>`;
 }
+// the café's statue (2027-01-02): all the café's pastries, the cupcakes, Pudding & Co.'s cakes and Tartlet's tarts.
+// Carved clean like the cupcake before it, feet at 0,0, about 48 tall, flat walnut tones, the house outline.
+// A two-tier cake stand: a cupcake (with the old statue's carved face) on top, a cake slice and a tart on the lower
+// plate (picked of two options, 2027-01-02: the hub's NOTES/statue-pastries-options.png). Gold shine: see SHINE.pastry (Jaime: gold statues are the exception).
+function woodPastry(gold) {
+  const [L1, M, D, DK] = gold ? ["#fff4d8", "#efd49e", "#a8743c", "#6e4428"] : ["#e2b27a", "#c48e58", "#a06a3c", "#6e4428"];
+  const tier = (x0, x1, y0, y1, col) => `<path d="M${x0},${y1} C${x0 - 1.6},${r1(y1 - (y1 - y0) * .9)} ${x0 + 2.4},${y0} ${(x0 + x1) / 2},${y0} C${x1 - 2.4},${y0} ${x1 + 1.6},${r1(y1 - (y1 - y0) * .9)} ${x1},${y1} C${x1 - 4},${y1 + 2} ${x0 + 4},${y1 + 2} ${x0},${y1} Z" fill="${col}" ${S(1.7)}/>`;
+  // a cupcake: wrapper from y0 (bottom) up h, half-width w at the top
+  const cup = (cx, y0, w, s) => { const wt = w, wb = w * .78, yt = y0 - 9 * s; let fl = "";
+    [-.6, -.2, .2, .6].forEach((f) => { fl += `<path d="M${r1(cx + f * wt)},${r1(yt + 1)} L${r1(cx + f * wb)},${r1(y0 - 1)}" stroke="${D}" stroke-width="1.3" stroke-linecap="round"/>`; });
+    const wrap = `M${r1(cx - wt)},${r1(yt)} L${r1(cx + wt)},${r1(yt)} L${r1(cx + wb)},${y0} L${r1(cx - wb)},${y0} Z`;
+    return `<path d="${wrap}" fill="${M}"/><path d="M${r1(cx + wt * .35)},${r1(yt)} L${r1(cx + wt)},${r1(yt)} L${r1(cx + wb)},${y0} L${r1(cx + wb * .3)},${y0} Z" fill="${D}" opacity=".5"/>${fl}<path d="${wrap}" fill="none" ${S(1.7)}/>
+      ${tier(r1(cx - wt - 2.4 * s), r1(cx + wt + 2.4 * s), r1(yt - 7 * s), r1(yt + .5), M)}<path d="M${r1(cx - wt - .6 * s)},${r1(yt - 2.2 * s)} C${r1(cx - wt + 1)},${r1(yt - 4.6 * s)} ${r1(cx - wt * .4)},${r1(yt - 6 * s)} ${r1(cx - wt * .05)},${r1(yt - 6.3 * s)}" fill="none" stroke="${L1}" stroke-width="1.4" stroke-linecap="round"/>
+      ${tier(r1(cx - wt * .62), r1(cx + wt * .62), r1(yt - 12 * s), r1(yt - 6.3 * s), M)}
+      <circle cx="${r1(cx + .6)}" cy="${r1(yt - 14 * s)}" r="${r1(2.6 * s)}" fill="${D}" ${S(1.5)}/><path d="M${r1(cx + .9)},${r1(yt - 16.4 * s)} C${r1(cx + 1.3)},${r1(yt - 19 * s)} ${r1(cx + 2.8)},${r1(yt - 20 * s)} ${r1(cx + 4.4)},${r1(yt - 20.3 * s)}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`; };
+  // a cake slice, side on: its point to the right at tip, three sponge layers and a cream top with a berry
+  const slice = (x0, x1, y0, h, back) => { const yt = y0 - h, yp = y0 - h * .78;
+    const body = back ? `M${x1},${y0} V${yt} L${x0},${r1(yp)} V${y0} Z` : `M${x0},${y0} V${yt} L${x1},${r1(yp)} V${y0} Z`;
+    const shade = back ? `M${x1},${y0} V${yt} L${r1(x1 - 3)},${r1(yt + .5)} V${y0} Z` : `M${r1(x1 - 3)},${y0} V${r1(yp + .6)} L${x1},${r1(yp)} V${y0} Z`;
+    const mid = (f) => `M${x0},${r1(y0 - h * f * (back ? .78 : 1))} L${x1},${r1(y0 - h * f * (back ? 1 : .78))}`;
+    const bx = back ? r1(x1 - 3.2) : r1(x0 + 3.2);
+    return `<path d="${body}" fill="${M}"/><path d="${shade}" fill="${D}" opacity=".5"/><path d="${mid(.36)} ${mid(.68)}" fill="none" stroke="${D}" stroke-width="1.5" stroke-linecap="round"/>
+      <path d="${mid(.38)}" fill="none" stroke="${L1}" stroke-width=".8" stroke-linecap="round" transform="translate(0 1.2)"/><path d="${body}" fill="none" ${S(1.7)}/>
+      <circle cx="${bx}" cy="${r1(yt - 1.8)}" r="2.3" fill="${D}" ${S(1.4)}/>`; };
+  // a tart, side on: a fluted shell and a mound of fruit
+  const tart = (x0, x1, y0, h) => { const yt = y0 - h; let fl = "";
+    for (let f = .2; f < .9; f += .2) fl += `<path d="M${r1(x0 + (x1 - x0) * f)},${r1(yt + 1)} V${r1(y0 - 1)}" stroke="${D}" stroke-width="1.2" stroke-linecap="round"/>`;
+    const shell = `M${x0},${yt} H${x1} L${r1(x1 - 1.6)},${y0} H${r1(x0 + 1.6)} Z`, w = (x1 - x0) / 6;
+    const fruit = [1, 3, 5].map((i, j) => `<circle cx="${r1(x0 + w * i)}" cy="${r1(yt - 1.6 - (j === 1 ? .8 : 0))}" r="${r1(w * 1.05)}" fill="${j === 1 ? D : M}" ${S(1.4)}/>`).join("");
+    return `${fruit}<path d="${shell}" fill="${M}"/><path d="M${r1(x1 - (x1 - x0) * .3)},${yt} H${x1} L${r1(x1 - 1.6)},${y0} H${r1(x1 - (x1 - x0) * .3)} Z" fill="${D}" opacity=".5"/>${fl}<path d="${shell}" fill="none" ${S(1.7)}/>
+      <path d="M${r1(x0 + 1)},${r1(yt + 1.2)} H${r1(x0 + (x1 - x0) * .55)}" stroke="${L1}" stroke-width="1" stroke-linecap="round"/>`; };
+  return `<g transform="translate(0 -1)">
+    <path d="M-9,0 C-9,-3.4 9,-3.4 9,0 Z" fill="${D}" ${S(1.6)}/>
+    <rect x="-1.9" y="-27" width="3.8" height="25" fill="${M}" ${S(1.5)}/>
+    <rect x="-23" y="-10.4" width="46" height="3.2" rx="1.6" fill="${M}" ${S(1.7)}/><path d="M-20,-9.1 H8" stroke="${L1}" stroke-width="1" stroke-linecap="round"/>
+    ${slice(-21, -6, -10.4, 13)}${tart(6, 21, -10.4, 5.4)}
+    <rect x="-12" y="-27.6" width="24" height="3" rx="1.5" fill="${M}" ${S(1.6)}/>
+    ${cup(0, -27.6, 6.4, .86)}
+  </g>`;
+}
 function statue(x, y, figKey, fig, done, name, got, of, k = 1) {
   // the fish and the cupcake are carvings of their own (drawn in wood tones; gold: the same drawing, paler, cast in brass)
-  const id = uid("mk"), mine = figKey === "cupcake" || figKey === "fish" || figKey === "plant", own = mine && !done;
-  if (mine) fig = (figKey === "fish" ? woodFish : figKey === "plant" ? woodPlant : woodCupcake)(done);
+  const id = uid("mk"), mine = figKey === "cupcake" || figKey === "fish" || figKey === "plant" || figKey === "pastry", own = mine && !done;
+  if (mine) fig = (figKey === "fish" ? woodFish : figKey === "plant" ? woodPlant : figKey === "pastry" ? woodPastry : woodCupcake)(done);
   const cv = CARVE[figKey];
   // the carving's own little base, so it sits ON the plinth
   const base = done ? `<path d="M-17,0 C-17,-6 17,-6 17,0 V3 H-17 Z" fill="#c9a050" ${S(1.8)}/>`
@@ -216,9 +260,10 @@ function statue(x, y, figKey, fig, done, name, got, of, k = 1) {
     <rect x="-21" y="-43" width="42" height="27" rx="3.5" fill="${INK}"/><rect x="-21" y="-44.5" width="42" height="27" rx="3.5" fill="${BRASS}" ${S(1.6)}/>
     <rect x="-18.6" y="-42" width="37.2" height="22" rx="2" fill="none" stroke="${BRASS2}" stroke-width="1"/>
     ${T(0, -33.4, name, name.length > 7 ? 8.4 : 9)}${T(0, -22, got == null ? String(of) : `${got} / ${of}`, 10)}
-    <g transform="translate(0 -56)">${base}<ellipse cx="0" cy="-4.4" rx="14" ry="2.2" fill="#5a3e2a" opacity=".2"/><g transform="translate(0 ${({ fish: -4, cupcake: -4, plant: -4, beetle: 0, skull: 1 })[figKey]})">${own ? fig : `<g filter="url(#${done ? "muGold" : "muWoodKeep"})">${fig}</g>`}${carve}${FACE[figKey] ? FACE[figKey](FACE_INK[done ? "gold" : "wood"]) : ""}</g></g>${done ? star : ""}`);
+    <g transform="translate(0 -56)">${base}<ellipse cx="0" cy="-4.4" rx="14" ry="2.2" fill="#5a3e2a" opacity=".2"/><g transform="translate(0 ${({ fish: -4, cupcake: -4, plant: -4, pastry: -4, beetle: 0, skull: 1 })[figKey]})">${own ? fig : `<g filter="url(#${done ? "muGold" : "muWoodKeep"})">${fig}</g>`}${carve}${FACE[figKey] ? FACE[figKey](FACE_INK[done ? "gold" : "wood"]) : ""}</g></g>${done ? star : ""}`);
 }
 const FIG = {
+  pastry: () => woodPastry(false),
   plant: () => woodPlant(false),
   fish: () => `<svg x="-24" y="-34" width="48" height="36" viewBox="-4 -3 128 96">${MF().inner("goldfish")}</svg>`,
   beetle: () => `<image href="${BEETLE}golden.svg" x="-19" y="-38" width="38" height="38"/>`,

@@ -211,7 +211,7 @@
     2: { arches: (() => { const ws = [69, 69, 94, 69, 69]; let x = 4; return [["aquarium", "Aquarium"], ["cafe", "Café"], ["dinohall", "Dinosaur Hall"], ["bugzoo", "Bug Zoo"], ["lounge", "Lounge"]].map(([k, n], i) => { const a = [k, n, x + 5, x + ws[i] - 5]; x += ws[i] + 2.5; return a; }); })(),
       statues: [["fish", 41], ["cupcake", 118], ["beetle", 272], ["skull", 349]], ropes: [[6, 79.5, 156], [234, 310.5, 384]] },
   };
-  const STATUE = { plant: ["plant", "Plants"], fish: ["fish", "Fish"], cupcake: ["cupcake", "Cupcakes"], beetle: ["beetle", "Beetles"], skull: ["fossil", "Fossils"] };
+  const STATUE = { plant: ["plant", "Plants"], fish: ["fish", "Fish"], cupcake: ["pastry", "Pastries", "pastry"], beetle: ["beetle", "Beetles"], skull: ["fossil", "Fossils"] };
   // a flat brass filigree either side of "VERY SPECIAL THANKS": a fine rule, two leaves and a scroll curl (Jaime, 2026-12-27)
   function filigree(c) {
     const B = window.MUSEUM_GLOW.BRASS, D = "#a8823a";
@@ -224,8 +224,9 @@
   }
   // one statue, its base's middle at x, y, at size k
   function statueAt(key, x, y, k, counts, done) {
-    const GL = window.MUSEUM_GLOW, [kind, name] = STATUE[key], c = counts[kind] || [0, 0];   // c[0] null: a count with no "found" (the Conservatory's own collection)
-    return `<g class="mu-statue" data-statue="${key}">${GL.statue(x, +y.toFixed(1), key, (() => { try { return GL.FIG[key](); } catch (e) { return ""; } })(), !!done[kind], name, c[0], c[1], +k.toFixed(3))}</g>`;
+    // [kind, name, figure]: the café's spot (key "cupcake") shows the pastry statue (2027-01-02: all the café's pastries)
+    const GL = window.MUSEUM_GLOW, [kind, name, figKey = key] = STATUE[key], c = counts[kind] || [0, 0];   // c[0] null: a count with no "found" (the Conservatory's own collection)
+    return `<g class="mu-statue" data-statue="${key}">${GL.statue(x, +y.toFixed(1), figKey, (() => { try { return GL.FIG[figKey](); } catch (e) { return ""; } })(), !!done[kind], name, c[0], c[1], +k.toFixed(3))}</g>`;
   }
   // a red runner with gold edging, as a four-cornered floor shape: [x, y] top-left, top-right, bottom-right, bottom-left
   function runnerShape(q, inset) {
