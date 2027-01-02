@@ -1,5 +1,5 @@
-/* Little Constellations (a Hashi bridges puzzle): board drawing, input, timer, saving,
-   and the win moment. */
+/* Castles in the Sky (a Hashi bridges puzzle; the folder and saves keep the old name, Little Constellations):
+   board drawing, input, timer, saving, and the win moment. */
 (function () {
   'use strict';
   const SVG = 'http://www.w3.org/2000/svg';
@@ -134,11 +134,10 @@
     focus = null;
     clock.reset((game.elapsed || 0) / 1000);
     $('win-modal').hidden = true;
-    stopShow(); clearShower(); Sfx.stopWin();
+    stopShow(); endShow(); Sfx.stopWin();
     buildBoard();
-    drawPageSky();
     render();
-    if (game.solved) lightUp(false);
+    if (game.solved) nightAt(true);
     updateBest();
     persist();
     resumeTimer();
@@ -162,21 +161,10 @@
   let layers = {}, islandEls = [], bridgeEls = [];
   const cx = (i) => game.puzzle.islands[i].x + 0.5;
   const cy = (i) => game.puzzle.islands[i].y + 0.5;
-  const PAD = 0.28;
+  let VB = [0, 0, 1, 1], MODE = 'full';   // the board's viewBox and castle size (Theme.viewBox / modeFor)
+  // (the page's sunset, mountains and clouds are drawn once by js/scene.js)
+  function drawPageSky() {}
 
-  // Sparkles on the page itself, kept out from behind the header, board and buttons.
-  function drawPageSky() {
-    const svg = $('page-sky');
-    const W = innerWidth, H = innerHeight;
-    svg.setAttribute('viewBox', `0 0 ${W} ${H}`);
-    svg.innerHTML = '';
-    const pad = 10;
-    const boxes = [...document.querySelectorAll('.top, #board-wrap, .tools')]
-      .map((e) => e.getBoundingClientRect()).filter((r) => r.width)
-      .map((r) => ({ l: r.left - pad, r: r.right + pad, t: r.top - pad, b: r.bottom + pad }));
-    const covered = (x, y) => boxes.some((b) => x > b.l && x < b.r && y > b.t && y < b.b);
-    Theme.drawSky(svg, W, H, Hashi.mulberry32(20261219), covered, geo, 34, 0.36);
-  }
   // The board takes the height left once the header, hint line and buttons are in, so the
   // puzzle screen never scrolls (unless the board would be smaller than 300 px).
   function fitBoard() {
@@ -187,45 +175,59 @@
       parseFloat(cs.paddingTop) + parseFloat(cs.paddingBottom);
     wrap.style.setProperty('--fit-h', Math.floor(document.documentElement.clientHeight - other) + 'px');
   }
+  // Typhoon sits in the corner under the board, only when there is room for him there (never over the board)
+  function placeBuddy() {
+    const bud = $('buddy'), tools = document.querySelector('.tools');
+    if (!bud || !tools) return;
+    // first choice: on the cloud bank under the buttons; else in the gap between the board and the buttons
+    const b = board.getBoundingClientRect(), t = tools.getBoundingClientRect();
+    const below = innerHeight - t.bottom, gap = t.top - b.bottom;
+    let h, top;
+    if (below >= 74) { h = Math.min(96, below - 12); top = t.bottom + 6; }
+    else if (gap >= 60) { h = Math.min(92, gap - 4); top = t.top - h - 2; }
+    bud.hidden = !h;
+    if (!h) return;
+    bud.style.width = Math.round(h * 228 / 290) + 'px';
+    bud.style.top = Math.round(top + scrollY) + 'px';
+    bud.style.position = 'absolute';
+  }
   fitBoard();
   addEventListener('resize', fitBoard);
+  addEventListener('resize', placeBuddy);
+  setTimeout(placeBuddy, 0);
   let skyTimer = 0;
-  if (document.fonts) document.fonts.ready.then(() => { fitBoard(); drawPageSky(); });
+  if (document.fonts) document.fonts.ready.then(() => { fitBoard(); placeBuddy(); });
   addEventListener('resize', () => { clearTimeout(skyTimer); skyTimer = setTimeout(drawPageSky, 150); });
 
   function buildBoard() {
     const { w, h, islands } = game.puzzle;
+    MODE = Theme.modeFor(Math.max(w, h));
+    VB = Theme.viewBox(w, h, MODE);
     board.innerHTML = '';
-    board.setAttribute('viewBox', `${-PAD} ${-PAD} ${w + 2 * PAD} ${h + 2 * PAD}`);
-    board.setAttribute('aria-label', `Puzzle board, ${w} by ${h}, ${islands.length} stars`);
+    board.setAttribute('viewBox', VB.map((v) => +v.toFixed(3)).join(' '));
+    board.setAttribute('aria-label', `Puzzle board, ${w} by ${h}, ${islands.length} castles`);
     board.classList.remove('solved');
-    board.innerHTML = '<defs><radialGradient id="halo-grad"><stop offset="0" stop-color="#fff3a8" stop-opacity=".75"/>' +
-      '<stop offset=".55" stop-color="#ffe27a" stop-opacity=".3"/><stop offset="1" stop-color="#ffe27a" stop-opacity="0"/></radialGradient></defs>';
     layers = {
-      sky: el('g', { class: 'sky' }, board),
       bridges: el('g', { class: 'bridges' }, board),
+      lanterns: el('g', { class: 'lanterns' }, board),
       preview: el('g', { class: 'preview' }, board),
       islands: el('g', { class: 'islands' }, board),
     };
-    const rng = Hashi.mulberry32((game.seed || 1) ^ 0x5bd1e995);
-    const onPath = (x, y) => g.edges.some((e) => {
-      const A = islands[e.a], B = islands[e.b];
-      return e.horiz
-        ? Math.abs(y - (A.y + 0.5)) < 0.32 && x > Math.min(A.x, B.x) + 0.5 && x < Math.max(A.x, B.x) + 0.5
-        : Math.abs(x - (A.x + 0.5)) < 0.32 && y > Math.min(A.y, B.y) + 0.5 && y < Math.max(A.y, B.y) + 0.5;
-    });
-    const near = (x, y) => onPath(x, y) || islands.some((s) => Math.hypot(s.x + 0.5 - x, s.y + 0.5 - y) < 0.95);
-    Theme.drawSky(layers.sky, w, h, rng, near, geo, 1, 0.75);
     bridgeEls = g.edges.map(() => el('g', { class: 'bridge' }, layers.bridges));
-    islandEls = islands.map((s, i) => {
-      const grp = el('g', { class: 'island', 'data-i': i }, layers.islands);
-      Theme.drawIsland(grp, s.x + 0.5, s.y + 0.5, s.n, geo);
-      return grp;
-    });
+    islandEls = islands.map((s, i) => el('g', { class: 'island', 'data-i': i }, layers.islands));
+  }
+  // each island's roof colour: pink, teal, lavender or yellow, mixed across the board
+  const roofOf = (i) => { const s = game.puzzle.islands[i]; return (s.x * 3 + s.y * 5 + i) % 4; };
+  function drawIslandEl(i, st) {
+    const s = game.puzzle.islands[i], key = `${st.done ? 1 : 0}${st.over ? 1 : 0}${st.lit ? 1 : 0}`;
+    const grp = islandEls[i];
+    if (grp.dataset.k === key) return;
+    grp.dataset.k = key;
+    Theme.drawIsland(grp, s.x + 0.5, s.y + 0.5, s.n, { mode: MODE, roof: roofOf(i), ...st });
   }
 
   function drawLines(grp, e, count) {
-    Theme.drawBridge(grp, cx(e.a), cy(e.a), cx(e.b), cy(e.b), count, e.horiz, geo);
+    Theme.drawBridge(grp, cx(e.a), cy(e.a), cx(e.b), cy(e.b), count, MODE);
   }
 
   function islandSums() {
@@ -255,6 +257,7 @@
     });
     game.puzzle.islands.forEach((s, i) => {
       const cl = islandEls[i].classList;
+      drawIslandEl(i, { done: sums[i] === s.n, over: sums[i] > s.n, lit: !!(game.solved && nightLit) });
       cl.toggle('done', sums[i] === s.n);
       cl.toggle('over', sums[i] > s.n);
       cl.toggle('dim', !!inGroup && !inGroup.has(i));
@@ -327,7 +330,7 @@
     if (split && !wasSplit) {
       const main = new Set(Hashi.groupOf(g, game.counts, largestGroupStart()));
       splitGroup = new Set(game.puzzle.islands.map((s, i) => i).filter((i) => !main.has(i)));
-      toast('So close! Join every star into one group.');
+      toast('So close! Join every castle into one kingdom.');
       Sfx.hint();
       clearTimeout(splitTimer);
       splitTimer = setTimeout(() => { splitGroup = null; if (game && !game.solved) render(); }, 2600);
@@ -394,14 +397,25 @@
     pulse(eid);
     if (game.solved) return;            // the win has its own sounds
     Sfx.hint();
-    toast(fixing ? (game.counts[eid] ? 'Those two need just one line.' : 'That line didn\'t belong.')
-      : 'This line has to be there.');
+    toast(fixing ? (game.counts[eid] ? 'Those two need just one bridge.' : 'That bridge didn\'t belong.')
+      : 'This bridge has to be there.');
   }
 
-  /* ---------- the win ---------- */
-  // Light the lines one by one, spreading out from the last star touched.
-  function lightUp(animate) {
-    board.classList.add('solved');
+  /* ---------- the win: the kingdom at nightfall ----------
+     One continuous build to one finale (wins.md), about 7 s, tap to skip after the house 1.2 s grace:
+     0 s     every flag is up and the windows glow; the sunset deepens (the sun sinks, the sky warms to rose)
+     1.6 s   dusk: every window glows brighter, and lanterns light along the bridges, spreading out from the last
+             bridge placed
+     3.6 s   night: the size and difficulty pickers step aside and stars come out over the kingdom; then this
+             puzzle's own map draws itself in the sky above the board as a constellation (a nod to Little
+             Constellations, the game's old name)
+     7 s     the card. Reduced motion: straight to the night, the card soon after. */
+  let show = null;                                         // { timers, skip, chip } while the win show runs
+  let nightLit = false;                                    // the windows' night glow (a solved board)
+  const SHOW = { deep: 150, dusk: 1600, lamps: 1700, lampsFor: 1800, night: 3600, stars: 3900, lines: 4500, linesFor: 1700, card: 7000 };
+
+  // the order bridges light in: spreading out (breadth first) from the last island touched
+  function bridgeOrder() {
     const start = focus != null ? focus : 0;
     const order = [], seenE = new Set(), seenI = new Set([start]), queue = [start];
     while (queue.length) {
@@ -413,107 +427,62 @@
         if (!seenI.has(v)) { seenI.add(v); queue.push(v); }
       }
     }
-    // the lines always take the same time to light (1.4 s), however many there are
-    const step = 1400 / Math.max(1, order.length);
-    order.forEach((eid, k) => {
-      const grp = bridgeEls[eid];
-      grp.querySelectorAll('line').forEach((l) => { l.style.transitionDelay = animate ? `${Math.round(k * step)}ms` : '0ms'; });
-      grp.classList.add('lit');
+    return order;
+  }
+  // every bridge's lanterns (all dark until switched on), in lighting order
+  function hangLanterns(order) {
+    layers.lanterns.innerHTML = '';
+    return order.map((eid) => {
+      const e = g.edges[eid], grp = el('g', { class: 'lamps' }, layers.lanterns);
+      grp.innerHTML = Theme.lanterns(cx(e.a), cy(e.a), cx(e.b), cy(e.b), game.counts[eid], MODE);
+      return grp;
     });
-    return order.length * step;
   }
+  function lightWindows() { nightLit = true; board.classList.add('solved'); render(); }
 
-  /* ---------- the win show: a shooting-star shower ----------
-     After the lines light up, 30+ flat shooting stars cross the whole sky (over and around the
-     board) in about 2.5 s: a few big "hero" stars and many small ones, each a star head with a
-     tapered tail in three flat star colours. The card waits for the busiest moment. A tap or key
-     during the show skips straight to the card. Reduced motion: no shower (see win()). */
-  const SHOWER_COLS = ['#ffd3e0', '#ffe3a3', '#fff6d8'];   // tail layers, outside in (the sky-star colours)
-  const SHOWER_PEAK = 1700;                                // ms after the shower starts: most stars in the sky
-  let show = null;                                         // { timers, skip } while the win show runs
-
-  function starD(r, ri) {
-    let d = '';
-    for (let k = 0; k < 10; k++) {
-      const a = -Math.PI / 2 + k * Math.PI / 5, rr = k % 2 ? ri : r;
-      d += (k ? 'L' : 'M') + (rr * Math.cos(a)).toFixed(2) + ' ' + (rr * Math.sin(a)).toFixed(2);
-    }
-    return d + 'Z';
-  }
-  // a tapered tail pointing back along -x from a head at 0,0: round at the head, a point at the end
-  const tailD = (w, len) => `M0 ${-w / 2}A${w / 2} ${w / 2} 0 0 1 0 ${w / 2}L${-len} 0Z`;
-
-  function showerLayer() {
-    let layer = $('shower');
-    if (!layer) {
-      layer = document.createElementNS(SVG, 'svg');
-      layer.id = 'shower';
-      layer.setAttribute('aria-hidden', 'true');
-      document.body.appendChild(layer);
-    }
-    return layer;
-  }
-  function clearShower() { const l = $('shower'); if (l) l.remove(); }
-
-  // one shooting star: hero (big, outlined, slower) or small (flat, no outline, quick)
-  function launchStar(layer, o) {
-    const gEl = document.createElementNS(SVG, 'g');
-    const w = o.head * 2.3, len = o.tail;
-    const big = o.head >= 7;
-    SHOWER_COLS.forEach((c, i) => {
-      const f = [1, 0.62, 0.3][i];
-      const t = document.createElementNS(SVG, 'path');
-      t.setAttribute('d', tailD(w * f, len * [1, 0.72, 0.45][i]));
-      t.setAttribute('fill', c);
-      if (big && i === 0) { t.setAttribute('stroke', '#7a4e32'); t.setAttribute('stroke-width', '2'); t.setAttribute('stroke-linejoin', 'round'); }
-      gEl.appendChild(t);
+  // the constellation: this puzzle's islands as stars and its bridges as lines, in the sky band between the
+  // title plate and the board (where the pickers were)
+  function constellation() {
+    endConst();
+    const p = game.puzzle, plate = document.querySelector('.hf-plate'), b = board.getBoundingClientRect();
+    const top = (plate ? plate.getBoundingClientRect().bottom : 0) + 10, bottom = b.top - 6;
+    const bandH = bottom - top;
+    if (bandH < 60) return null;
+    const k = Math.min(bandH / p.h, (innerWidth - 60) / p.w, 30), ox = innerWidth / 2 - (p.w * k) / 2, oy = top + (bandH - p.h * k) / 2;
+    const X = (i) => +(ox + (p.islands[i].x + 0.5) * k).toFixed(1), Y = (i) => +(oy + (p.islands[i].y + 0.5) * k).toFixed(1);
+    const svg = document.createElementNS(SVG, 'svg');
+    svg.setAttribute('class', 'cs-const'); svg.setAttribute('aria-hidden', 'true');
+    svg.setAttribute('viewBox', `0 0 ${innerWidth} ${innerHeight}`);
+    let s = '';
+    g.edges.forEach((e, eid) => {
+      const c = game.counts[eid]; if (!c) return;
+      const len = Math.hypot(X(e.b) - X(e.a), Y(e.b) - Y(e.a)).toFixed(1), w = c === 2 ? 2.6 : 1.6;
+      s += `<path class="ln" d="M${X(e.a)},${Y(e.a)} L${X(e.b)},${Y(e.b)}" stroke="#ffe9a6" stroke-width="${w + 4}" stroke-opacity=".18" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${len}"/>` +
+        `<path class="ln" d="M${X(e.a)},${Y(e.a)} L${X(e.b)},${Y(e.b)}" stroke="#ffe9a6" stroke-width="${w}" stroke-linecap="round" stroke-dasharray="${len}" stroke-dashoffset="${len}"/>`;
     });
-    const head = document.createElementNS(SVG, 'path');
-    head.setAttribute('d', starD(o.head * 1.55, o.head * 0.7));
-    head.setAttribute('fill', o.headCol);
-    head.setAttribute('class', 'shower-head');
-    if (big) { head.setAttribute('stroke', '#7a4e32'); head.setAttribute('stroke-width', '2'); head.setAttribute('stroke-linejoin', 'round'); }
-    gEl.appendChild(head);
-    layer.appendChild(gEl);
-    const rot = `rotate(${o.ang.toFixed(1)}deg)`;
-    const a = gEl.animate([
-      { transform: `translate(${o.x0}px, ${o.y0}px) ${rot}`, opacity: 0 },
-      { opacity: 1, offset: 0.12 },
-      { opacity: 1, offset: 0.78 },
-      { transform: `translate(${o.x1}px, ${o.y1}px) ${rot}`, opacity: 0 },
-    ], { duration: o.dur, easing: 'cubic-bezier(.35,.1,.7,1)', fill: 'both' });
-    head.animate([{ transform: 'rotate(0deg)' }, { transform: `rotate(${o.spin}deg)` }], { duration: o.dur, fill: 'both' });
-    a.onfinish = () => gEl.remove();
+    const rr = Math.max(3.5, Math.min(6, k * 0.3));
+    p.islands.forEach((it, i) => { s += `<g class="st">${CASTLES.spark(X(i), Y(i), rr, '#fff3c4')}</g>`; });
+    svg.innerHTML = s;
+    document.body.appendChild(svg);
+    return svg;
   }
-
-  // the whole shower: ~36 stars, start times bunched toward the middle so the sky fills up, then thins out
-  function shootingShower(timers) {
-    const layer = showerLayer();
-    const W = innerWidth, H = innerHeight, s = Math.max(0.9, Math.min(1.5, Math.min(W, H) / 420));
-    const base = 44 + (Math.random() * 6 | 0);   // small stars
-    const heroes = [60, 350, 650, 900, 1150, 1450];  // ms: a few big hero stars spread through the shower
-    const stars = [];
-    heroes.forEach((t) => stars.push({ t: t + Math.random() * 120, hero: true }));
-    for (let k = 0; k < base; k++) stars.push({ t: (Math.random() + Math.random()) / 2 * 1900, hero: false });
-    const mainAng = 28 + Math.random() * 10;      // degrees below horizontal, falling left to right
-    for (const st of stars) {
-      const hero = st.hero, size = hero ? 10 + Math.random() * 3 : 3 + Math.random() * Math.random() * 5;
-      const ang = mainAng + (Math.random() - 0.5) * 22;
-      const rad = ang * Math.PI / 180;
-      const travel = (hero ? 0.85 : 0.4 + Math.random() * 0.4) * Math.hypot(W, H);
-      // start anywhere in the upper sky (they fade in, like real meteors) so they cross the board and the margins
-      const x0 = -0.15 * W + Math.random() * 1.05 * W;
-      const y0 = (hero ? -0.1 : -0.12 + Math.random() * 0.75) * H + (hero ? Math.random() * 0.3 * H : 0);
-      const o = {
-        head: size * s, tail: (hero ? 160 + Math.random() * 40 : 40 + size * 14 + Math.random() * 30) * s,
-        ang, x0: Math.round(x0), y0: Math.round(y0),
-        x1: Math.round(x0 + Math.cos(rad) * travel), y1: Math.round(y0 + Math.sin(rad) * travel),
-        dur: Math.round(hero ? 1300 + Math.random() * 250 : 800 + Math.random() * 450),
-        headCol: hero ? '#ffd95a' : SHOWER_COLS[2 - (Math.random() * 2 | 0)],
-        spin: (hero ? 160 : 90) * (Math.random() < 0.5 ? -1 : 1),
-      };
-      timers.push(setTimeout(() => launchStar(layer, o), Math.round(st.t)));
-    }
+  function endConst() { document.querySelectorAll('.cs-const').forEach((n) => n.remove()); }
+  // back to the plain sunset (a new puzzle, or a skip's clean-up of the show's own layers)
+  function endShow() {
+    nightLit = false;
+    if (layers.lanterns) layers.lanterns.innerHTML = '';
+    endConst();
+    document.body.classList.remove('cs-show');
+    if (window.CastleScene) CastleScene.phase('');
+  }
+  // the finished night, all at once (a skip, reduced motion, or a solved puzzle opened again)
+  function nightAt(quiet) {
+    CastleScene.phase('night');
+    lightWindows();
+    hangLanterns(bridgeOrder()).forEach((grp) => grp.querySelectorAll('.lantern').forEach((l) => l.classList.add('on')));
+    if (quiet) return;
+    const c = constellation();
+    if (c) { c.querySelectorAll('.st').forEach((n) => n.classList.add('on')); c.querySelectorAll('.ln').forEach((n) => { n.style.transition = 'none'; n.style.strokeDashoffset = '0'; }); }
   }
 
   function stopShow() {
@@ -551,38 +520,56 @@
     persist();
 
     render();
-    stopShow(); clearShower(); Sfx.stopWin();
+    stopShow(); endShow(); Sfx.stopWin();
     const anim = !reduceMotion();
-    const dur = lightUp(anim);
-    Sfx.win();   // Supernova, Jaime's Sound Lab pick
+    Sfx.win();   // "Nightfall over the kingdom" (js/winsound.js)
 
     updateBest();
     fillWinCard(entry, prev || null);
-    const toCard = () => { stopShow(); if (game.winId === entry.id) { showWinCard(); Sfx.chime(); Sfx.buzz('success'); } };   // success: the very end of the win show
-    if (!anim) {   // reduced motion: no shower, lines lit at once, the card soon after
-      setTimeout(toCard, 900);
-      return;
-    }
-    const timers = [];
-    // the house 1.2 s grace first (the line that finished it never skips the show), then the "Tap to skip" chip
+    const toCard = () => {
+      stopShow();
+      if (game.winId !== entry.id) return;
+      document.body.classList.remove('cs-show');   // the pickers come back with the card
+      document.querySelectorAll('.cs-const').forEach((n) => n.classList.add('gone'));
+      showWinCard(); Sfx.chime(); Sfx.buzz('success');   // success: the very end of the win show
+    };
+    if (!anim) { nightAt(false); setTimeout(toCard, 900); return; }
+    const timers = [], at = (ms, fn) => timers.push(setTimeout(fn, ms));
+    // the house 1.2 s grace first (the bridge that finished it never skips the show), then the "Tap to skip" chip
     const GRACE = 1200, t0 = performance.now();
     const chip = document.createElement('div'); chip.className = 'skip-chip'; chip.textContent = 'Tap to skip'; chip.hidden = true;
     document.body.appendChild(chip);
-    timers.push(setTimeout(() => { chip.hidden = false; }, GRACE));
+    at(GRACE, () => { chip.hidden = false; });
     const skip = (ev) => {
       if (ev.type === 'keydown' && !['Enter', ' ', 'Escape'].includes(ev.key)) return;
       if (performance.now() - t0 < GRACE) return;
       ev.preventDefault(); ev.stopPropagation();
-      clearShower(); lightUp(false); Sfx.stopWin();   // the card's chime comes next: no clash
+      show.timers.forEach(clearTimeout);
+      nightAt(false); Sfx.stopWin();   // the card's chime comes next: no clash
       if (ev.type === 'pointerdown' || ev.key === ' ' || ev.key === 'Enter') swallowNextClick();
       toCard();
     };
     show = { timers, skip, chip };
     document.addEventListener('pointerdown', skip, true);   // added after sound.js's listeners, so they still run first
     document.addEventListener('keydown', skip, true);
-    const start = Math.max(500, dur - 150);   // the shower starts as the last lines light
-    timers.push(setTimeout(() => shootingShower(timers), start));
-    timers.push(setTimeout(toCard, start + SHOWER_PEAK));
+
+    const order = bridgeOrder();
+    at(SHOW.deep, () => CastleScene.phase('deep'));
+    at(SHOW.dusk, () => { CastleScene.phase('dusk'); lightWindows(); });
+    at(SHOW.lamps, () => {
+      const groups = hangLanterns(order), step = SHOW.lampsFor / Math.max(1, groups.length);
+      groups.forEach((grp, k) => at(Math.round(k * step), () => grp.querySelectorAll('.lantern').forEach((l) => l.classList.add('on'))));
+    });
+    at(SHOW.night, () => { CastleScene.phase('night'); document.body.classList.add('cs-show'); });
+    at(SHOW.stars, () => {
+      const c = constellation(); if (!c) return;
+      const st = [...c.querySelectorAll('.st')], ln = [...c.querySelectorAll('.ln')];
+      const sStep = (SHOW.lines - SHOW.stars) / Math.max(1, st.length);
+      st.forEach((n, k) => at(Math.round(k * sStep), () => n.classList.add('on')));
+      const lStep = SHOW.linesFor / Math.max(1, ln.length / 2);
+      for (let k = 0; k < ln.length; k += 2) at(SHOW.lines - SHOW.stars + Math.round((k / 2) * lStep), () => { ln[k].style.strokeDashoffset = '0'; ln[k + 1].style.strokeDashoffset = '0'; });
+    });
+    at(SHOW.card, toCard);
   }
 
   // The win card. Only its own buttons close it (never a click outside).
@@ -619,7 +606,8 @@
   function toCell(ev) {
     const r = board.getBoundingClientRect();
     const { w, h } = game.puzzle;
-    return { x: (ev.clientX - r.left) / r.width * (w + 2 * PAD) - PAD, y: (ev.clientY - r.top) / r.height * (h + 2 * PAD) - PAD };
+    void w; void h;
+    return { x: (ev.clientX - r.left) / r.width * VB[2] + VB[0], y: (ev.clientY - r.top) / r.height * VB[3] + VB[1] };
   }
   function nearestIsland(p, maxD) {
     let best = -1, bd = maxD;
@@ -815,10 +803,11 @@
   document.querySelectorAll('#size-seg button').forEach((b) => { b.onclick = () => switchTo({ size: +b.dataset.size }); });
   document.querySelectorAll('#diff-seg button').forEach((b) => { b.onclick = () => switchTo({ diff: b.dataset.diff }); });
 
-  Theme.onChange = () => { if (!game) return; geo = Theme.geometry(); buildBoard(); render(); if (game.solved) lightUp(false); };
+  Theme.onChange = () => { if (!game) return; geo = Theme.geometry(); buildBoard(); render(); if (game.solved) nightAt(true); };
 
-  $('mascot').innerHTML = Theme.moon('sleepy');
-  $('win-mascot').innerHTML = Theme.moon('happy');
+  $('mascot').innerHTML = Theme.ornament();
+  $('win-mascot').innerHTML = Theme.friend();
+  $('buddy').innerHTML = Typhoon.svg('idle');
 
   // fonts change text metrics; redraw once they're in
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { if (game) Theme.onChange(); });
