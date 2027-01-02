@@ -175,7 +175,7 @@
 
     // ---- 6. the Fossils and Gems wall ----
     const wallItems = (o.list || []).filter((it) => it.group === "fossil" && it.id !== "amber");
-    s += GL.plate(195, 1226, 230, `FOSSILS &amp; GEMS${wallItems.length ? " · " + wallItems.length + " kept" : ""}`, 10);
+    s += GL.plate(195, 1226, 230, `FOSSILS &amp; GEMS · ${(o.list || []).filter((it) => it.group === "fossil" && it.found).length} of ${(o.list || []).filter((it) => it.group === "fossil").length} found`, 10);
     CASES.forEach(([name, , x0, x1, y]) => { s += glassCase(name, x0, x1, y); });
     const wing = WH ? strataWing(GL, SW0, H) : { s: "", over: "" };
     s += wing.s + GL.dado(SW0 + WH, SW0 + WH + 50) + `</g>`;

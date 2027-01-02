@@ -306,3 +306,4 @@ body.juice .board { clip-path: inset(-60px -40px 0 -40px); }
   background: #d8a874; border: 3px solid var(--outline); border-radius: 14px; box-shadow: 0 4px 0 #a8743f; padding: 4px 18px 6px; color: #4e3220; text-align: center; }
 .era-card b { font-size: 18px; font-weight: 700; white-space: nowrap; } .era-card span { font-size: 14px; font-weight: 500; white-space: nowrap; }
 @media (min-width: 700px) { .gprev { font-size: 17px; } .rowchip { height: 30px; font-size: 15px; } }
+.bk.it { cursor: default; }
