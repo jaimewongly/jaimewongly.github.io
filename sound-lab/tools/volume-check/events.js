@@ -101,33 +101,6 @@ EVENTS['hive-five'] = { setup: () => SND.set(true), events: [
   ['music', 'music', music(() => HIVE_MUSIC.set(true), 7), 2],
 ]};
 EVENTS['sunny-stacks-before'] = EVENTS['sunny-stacks'];
-// Music Box (2026-12-29): a pin going in (its note, plucked) is the sound heard most; Play and the win are the big ones.
-// The plans copy app.js (PASS 6 s, GAP 2 empty beats); the tunes are a medium 8-beat tune and a hard 10-beat one
-// that reaches the top note (row 6) with two chords.
-(function () {
-  const PASS = 6, GAP = 2;
-  const MED = [[0], [1], [2], [4], [3], [2], [1], [0]], HARD = [[0], [2], [4, 2], [6], [5], [3], [4], [2, 0], [1], [0]];
-  const plan = (tune, K) => {
-    const beat = PASS / (tune.length + GAP), p = { sweep: 0.1, key: 1.0, pass1: 1.6, beat, tune, K };
-    p.pass2 = p.pass1 + PASS; p.gliss = p.pass2 + PASS + 0.05; p.chord = p.gliss + K * 0.07 + 0.3; p.end = p.chord + 2.4;
-    return p;
-  };
-  const play = (tune) => () => Sfx.play(tune.map((rows, c) => ({ at: 0.5 + (c + 0.5) * PASS / (tune.length + GAP), rows })));
-  EVENTS['music-box'] = { setup: () => Sfx.setEnabled(true), events: [
-    ...[0, 1, 2, 3, 4, 5, 6].map((r) => ['pin in, row ' + r, 'main', () => Sfx.pluck(r)]),
-    ['pin out, row 0', 'other', () => Sfx.remove(0)], ['pin out, row 6', 'other', () => Sfx.remove(6)],
-    ['stuck pin', 'other', () => Sfx.stuck()], ['tap', 'other', () => Sfx.tap()], ['undo', 'other', () => Sfx.undo()],
-    ['hint', 'other', () => Sfx.hint()], ['wind key', 'other', () => Sfx.wind()],
-    ['Play, medium tune', 'play', play(MED), 2],
-    ['win card chime', 'other', () => Sfx.chime()],
-    ['win show, medium', 'big', () => Sfx.win(plan(MED, 6)), 6],
-  ]};
-  // a new Play or win stops the one before (as in the game), so the hard tune gets its own page: run.html?g=music-box-hard
-  EVENTS['music-box-hard'] = { setup: () => Sfx.setEnabled(true), events: [
-    ['Play, hard tune', 'play', play(HARD), 2], ['win show, hard', 'big', () => Sfx.win(plan(HARD, 7)), 6],
-  ]};
-})();
-// the two Cottage puzzles Music Box is built on, for comparison
 // (the first slot of a page reads about 3 dB low, so each page starts with a throwaway tap)
 EVENTS['orbit-cipher'] = { setup: () => Sfx.setEnabled(true), events: [
   ['warm-up (ignore)', 'other', () => Sfx.tap()], ['pull', 'main', () => Sfx.pull()], ['tick', 'main', () => Sfx.tick(1)], ['home', 'main', () => Sfx.home(2)],
@@ -155,11 +128,6 @@ EVENTS['trench-lights'] = { setup: () => SND.set(true), events: [
   ['drop 6', 'other', () => SND.drop(6)], ['gulp', 'other', () => SND.gulp(2)], ['shoot', 'other', () => SND.shoot()], ['land', 'other', () => SND.land()], ['tap', 'other', () => SND.tap()],
 ]};
 
-// Clockwork Workshop: the place clunk (heard most) and the win show (the bell, 2026-12-29)
-EVENTS['clockwork-workshop'] = { setup: () => Sfx.setEnabled(true), events: [
-  ['warm-up (ignore)', 'other', () => Sfx.tap()], ['place', 'main', () => Sfx.place()], ['win card chime', 'other', () => Sfx.chime()],
-  ['win show', 'big', () => Sfx.win({ turn: 3.0, chime: 3.05, drop: 3.5, doors: 4.4, strikes: [4.6, 5.25, 5.9], cuckoos: [4.6, 5.25, 5.9], glints: 4.0, end: 8.0, clocks: 3 }), 3],
-]};
 // Strata (2026-12-30): the crumble is the sound heard most; the marimba win tune is the big one
 EVENTS['strata'] = { setup: () => SND.set(true), events: [
   ['warm-up (ignore)', 'other', () => SND.tap()], ['crumble (2)', 'main', () => SND.crumble(2)], ['crumble (8)', 'main', () => SND.crumble(8)],

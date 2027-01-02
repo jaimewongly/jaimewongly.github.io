@@ -55,13 +55,13 @@ window.ARCADE_ADDED = {
   "little-constellations": "2026-12-21", "lantern-festival": "2026-12-21", "parcel-post": "2026-12-21",
   "big-top-meadow": "2026-12-21", "yarn-paws": "2026-12-21", "snowfall-stars": "2026-12-21",
   "sock-drawer": "2026-12-21", "cookie-box": "2026-12-21", "circuit-trace": "2026-12-21",
-  "hamster-tubes": "2026-12-21", "carousel": "2026-12-21", "stuffy-sort": "2026-12-21", "sweet-sleuth": "2026-12-21",
+  "hamster-tubes": "2026-12-21", "carousel": "2026-12-21", "sweet-sleuth": "2026-12-21",
   "dress-up": "2026-12-21", "kakuro": "2026-12-21", "plain-crossword": "2026-12-21", "balloon-heights": "2026-12-21",
   "bath-time": "2026-12-23", "snug-lunch": "2026-12-23", "beetle-match": "2026-12-23",
   "teeny-golf": "2026-12-24", "little-pinball": "2026-12-24", "bonk-a-clown": "2026-12-24", "cake-stacks": "2026-12-21", "masyu": "2026-12-21",
   "slitherlink": "2026-12-21", "crossroads": "2026-12-21", "galaxies": "2026-12-21", "balance": "2026-12-21",
   "toy-box": "2026-12-21",
-  "spot-of-tea": "2026-12-25", "the-usual": "2026-12-25", "mole-pop": "2026-12-25",
+  "mole-pop": "2026-12-25",
   // Toot Toot Rally: at the town's Speedway since this date (town.js SPEED); on the games list too since 2026-12-28.
   // Its date stays, so the notice board doesn't announce it a second time.
   "racer": "2026-12-25",
@@ -71,18 +71,14 @@ window.ARCADE_ADDED = {
   "stained-glass": "2026-12-29",
   "jazz-jam": "2026-12-29",
   "orbit-cipher": "2026-12-29",   // MOON DIALS
-  "clockwork-workshop": "2026-12-29",   // CLOCKWORK WORKSHOP
   "shunting-yard": "2026-12-29",   // SHUNTING YARD
   "rain-garden": "2026-12-29",   // RAIN GARDEN
   "vine-weaver": "2026-12-30",   // VINE WEAVER
   "turtle-tilt": "2026-12-29",   // TURTLE TILT (was SNAIL MAIL)
-  "music-box": "2026-12-29",   // MUSIC BOX
   "raindrop-run": "2026-12-29",   // RAINDROP RUN
-  "tide-pools": "2026-12-29",   // TIDE POOLS
   "hanagrams": "2026-12-30",   // HANAGRAMS
   "juice-junction": "2026-12-31",   // JUICE JUNCTION
   "garden-strands": "2026-12-30",   // GARDEN STRANDS
-  "paper-plane-post": "2026-12-29",   // PAPER PLANE POST
   "trench-lights": "2026-12-29",   // TRENCH LIGHTS
   "strata": "2026-12-30",   // STRATA
   "just-a-splash": "2026-12-29",   // JUST A SPLASH
@@ -168,9 +164,9 @@ window.ARCADE_KIND = {
   "slitherlink": "Slitherlink", "crossroads": "Ranch crossing", "galaxies": "Galaxies", "balance": "Physics stacking",
   "toy-box": "Sliding block", "sunny-slice": "Time management", "dress-up": "Dress-up", "sweet-sleuth": "Code-breaker",
   "plain-crossword": "Crossword", "balloon-heights": "Futoshiki", "kakuro": "Kakuro", "carousel": "Rotation puzzle",
-  "bath-time": "Hide and seek boats", "stuffy-sort": "Sorting logic",
+  "bath-time": "Hide and seek boats",
   "snug-lunch": "Packing puzzle", "beetle-match": "Memory", "teeny-golf": "Mini golf", "little-pinball": "Pinball", "bonk-a-clown": "Knockdown booth",
-  "spot-of-tea": "Spot the difference", "the-usual": "Find the twin", "mole-pop": "Pop-up tapping", "billiards": "Billiards",
+  "mole-pop": "Pop-up tapping", "billiards": "Billiards",
   "racer": "Kart racing",
   "hive-five": "Guess the word",   // HIVE-FIVE
   "jazz-jam": "Rhythm game",   // JAZZ JAM
@@ -180,7 +176,6 @@ window.ARCADE_KIND = {
   "marble-run": "Marble routing",   // MARBLE MACHINE (endless 2026-12-31)
   "stained-glass": "Light and colour",   // STAINED GLASS
   "orbit-cipher": "Ring rotation",   // MOON DIALS
-  "clockwork-workshop": "Gear train logic",   // CLOCKWORK WORKSHOP
   "shunting-yard": "Train shunting",   // SHUNTING YARD
   "rain-garden": "Water flow counting",   // RAIN GARDEN
   "vine-weaver": "Vine path puzzle",   // VINE WEAVER
@@ -189,10 +184,7 @@ window.ARCADE_KIND = {
   "pyrotechnics": "Fireworks chain puzzle",   // PYROTECHNICS
   "weigh-in": "Weighing logic",   // WEIGH-IN
   "icing-on-top": "Stencil layering",   // ICING ON TOP
-  "music-box": "Melody logic",   // MUSIC BOX
   "raindrop-run": "Water routing",   // RAINDROP RUN
-  "tide-pools": "Tide route planning",   // TIDE POOLS
-  "paper-plane-post": "Paper plane flinging",   // PAPER PLANE POST
   "trench-lights": "Bubble shooter",   // TRENCH LIGHTS
   "juice-junction": "Tube routing",   // JUICE JUNCTION
   "strata": "Block crumbler",   // STRATA
@@ -223,25 +215,20 @@ window.ARCADE_PLACE = {
   "word-square": "booknook",   // WORD SQUARE GARDEN: with the other word games, beside Comfy Clues
   "marble-run": "cottage",   // MARBLE MACHINE: a toy-shelf marble machine, with the other cottage toys
   "stained-glass": "castle",   // STAINED GLASS: the castle windows (Jaime, 2026-12-29)
-  "clockwork-workshop": "castle",   // CLOCKWORK WORKSHOP: the castle's clockmaker's room, beside the windows
   "orbit-cipher": "observatory",   // MOON DIALS: the observatory's own painted ceiling
   "rain-garden": "windmill",   // RAIN GARDEN: a hillside flower garden, with the other garden games by the windmill
   "vine-weaver": "windmill",   // VINE WEAVER: a garden trellis on a brick wall, with the other garden games by the windmill
   "turtle-tilt": "windmill",   // TURTLE TILT: the turtles live in the jungle pond by the windmill
   "seating-plan": "cottage",   // SEATING PLAN: a dinner party in the cottage dining room (friends round the table at home; the Bakery is for shops and baking)
   "icing-on-top": "bakery",   // ICING ON TOP: a boutique bakery counter, sugar stencils on cakes
-  "music-box": "cottage",   // MUSIC BOX: a wind-up music box on the cottage shelf, with the other toys
   "raindrop-run": "windmill",   // RAINDROP RUN: the rain garden by the windmill
-  "tide-pools": "harbour",   // TIDE POOLS: the rock pools by the harbour
-  "paper-plane-post": "harbour",   // PAPER PLANE POST: the town's post goes out by paper plane from the harbour
   "trench-lights": "harbour",   // TRENCH LIGHTS: the deep sea trench past the harbour, where the lantern lights glow
   "weigh-in": "fair",   // BEST IN SHOW: the beetle show and the giant gourd weigh-in are fairground contests
   "jazz-jam": "fair",   // JAZZ JAM: the band plays at the Fairground (Jaime, 2026-12-29)
   "cookie-box": "bakery", "double-bubble-frosting": "bakery", "cake-stacks": "bakery", "sweet-sleuth": "bakery", "sunny-slice": "bakery",
   "snug-lunch": "bakery",
   "just-a-splash": "bakery",   // JUST A SPLASH: the tea shop counter, with Rosie's other tea games
-  "spot-of-tea": "bakery", "the-usual": "bakery",   // Rosie's tea shop sits with the other sweet shops (its chocolates are Sweet Sleuth's)
-  "hamster-tubes": "cottage", "sock-drawer": "cottage", "yarn-paws": "cottage", "stuffy-sort": "cottage", "picross": "cottage",
+  "hamster-tubes": "cottage", "sock-drawer": "cottage", "yarn-paws": "cottage", "picross": "cottage",
   "dress-up": "cottage",
   "big-top-meadow": "fair", "carousel": "fair", "balloon-heights": "fair",
   "little-pinball": "fair",   // a classic pinball table at the fair
@@ -275,8 +262,6 @@ window.ARCADE_ORDER = [
   "sunny-slice",
   "double-bubble-frosting",
   "just-a-splash",
-  "spot-of-tea",
-  "the-usual",
   "hamster-tubes",
   "trench-lights",   // Jaime, 2026-12-31: Trench Lights first in the Harbour
   "little-lagoons",
@@ -297,7 +282,6 @@ window.ARCADE_ORDER = [
   "snowfall-stars",
   "noon-and-moon",
   "orbit-cipher",   // MOON DIALS: with the other observatory puzzles
-  "paper-plane-post",   // PAPER PLANE POST: a warm peach between Moon Dials's blue and Teeny Golf's green, by the other flick games
   "teeny-golf",
   "racer",   // Toot Toot Rally (on the list 2026-12-28): next to the other action games
   "jazz-jam",   // JAZZ JAM: first at the Fairground (Jaime, 2026-12-29)
@@ -313,17 +297,13 @@ window.ARCADE_ORDER = [
   "galaxies",
   "patchwork-sums",
   "picross",
-  "music-box",   // MUSIC BOX: beside Marble Machine on the cottage shelf
   "seating-plan",   // SEATING PLAN: with the other cottage games
   "stained-glass",   // STAINED GLASS
-  "clockwork-workshop",   // CLOCKWORK WORKSHOP: beside Stained Glass, the other castle puzzle
   "turtle-tilt",   // TURTLE TILT (was SNAIL MAIL): between two blues on the shelf (Teeny Golf's green is too close)
   "little-pinball",
   "raindrop-run",   // RAINDROP RUN: a rainy blue between Little Pinball's red and Parcel Post's caramel
   "parcel-post",
   "masyu",
-  "tide-pools",   // TIDE POOLS: its warm sand between Masyu's blue and Stuffy Sort's night teal
-  "stuffy-sort",
   "balance",
   "vine-weaver",   // VINE WEAVER: the garden trellis, just before Rain Garden
   "rain-garden",   // RAIN GARDEN: first among the windmill gardens, beside Beetle Match
@@ -561,22 +541,6 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("trench-lights.save") || {}, b = d.best && typeof d.best === "object" ? d.best : {};
       const top = Math.max(0, ...["easy", "medium", "hard"].map((k) => (typeof b[k] === "number" ? b[k] : 0)));
       return { stats: [top && `Best ${top.toLocaleString("en-US")}`], cont: !!(d.run && typeof d.run === "object") }; } },
-  // PAPER PLANE POST (2026-12-29): fold a paper plane (Dart, Glider or Looper) and flick it across town to post a letter
-  // through a friend's open window. Three neighbourhoods of six deliveries. Saves in paperplane.save (v1): best[delivery id]
-  // = fewest throws (a delivery is done once it has one; no stars or par since 2026-12-30). Sound in paperplane.sound.
-  { id: "paper-plane-post", name: "Paper Plane Post", url: "/paper-plane-post/", img: "img/paper-plane-post.jpg", saves: ["paperplane."], blurb: "Pick a plane, pull back and let go. Ride the wind and post each letter through a friend's open window.", color: "#f1d1bb", tags: ["action"],
-    read: (s) => { const d = s.json("paperplane.save") || {}, b = d.best && typeof d.best === "object" ? d.best : {};
-      const n = Object.keys(b).filter((k) => typeof b[k] === "number").length;
-      return { stats: [n && `${n} of 18 delivered`], cont: n > 0 && n < 18 }; } },
-  // TIDE POOLS (2026-12-29): a crab collects every shell among the rock pools and gets back to its home rock;
-  // every step the tide rises one and low rocks go under (currents on Medium and Hard). Endless. Saves in tide-pools-v1:
-  // stats = { "<size>-<diff>": { solved, par } } (par = home in the fewest steps; no longer shown since 2026-12-30, no
-  // scoring), games = the beach in play for each
-  // size and difficulty (path = the crab's steps).
-  { id: "tide-pools", name: "Tide Pools", url: "/tide-pools/", img: "img/tide-pools.jpg", saves: ["tide-pools-"], blurb: "Every step the tide rises. Plan the crab's route to every shell and back home before the rocks go under.", color: "#e9d6b4", tags: ["puzzle"],
-    read: (s) => { const d = s.json("tide-pools-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
-      return { stats: [n && `${n} beach${n === 1 ? "" : "es"} cleared`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
   // TURTLE TILT (was SNAIL MAIL, 2026-12-29; the jungle-pond reskin and rename 2027-01-01): tilt the pond and every turtle slides at once,
   // until it bumps into something; get each one onto its own lily pool, and Camel brings a lotus for each. Endless. The folder moved to
   // /turtle-tilt/ (/snail-mail/ redirects); the save moved from snail-mail-v1 to turtle-tilt-v1 (the game copies it on the first visit,
@@ -613,20 +577,6 @@ window.ARCADE_GAMES = [
   { id: "pyrotechnics", name: "Pyrotechnics", url: "/pyrotechnics/", img: "img/pyrotechnics.jpg", saves: ["pyrotechnics-"], blurb: "Load every mortar with the right shell so one match sets off the whole sky in a single chain.", color: "#c1c4e1", tags: ["puzzle"],
     read: (s) => { const b = s.json("pyrotechnics-best") || {}, n = Object.keys(b).length, v = s.json("pyrotechnics-save");
       return { stats: [n && `${n} ${n === 1 ? "sky" : "skies"} lit`], cont: !!(v && v.puz) }; } },
-  // MUSIC BOX (2026-12-29): pin a tune to a music-box drum from arrow tags (up or down a step, a leap, the same note)
-  // and note counts; then the box plays it. Endless. Saves in music-box-v1: stats = { "<size>-<diff>": { solved } },
-  // book = the finished tunes (newest first), games = the drum in play for each size and difficulty.
-  { id: "music-box", name: "Music Box", url: "/music-box/", img: "img/music-box.jpg", saves: ["music-box-"], blurb: "Pin a tune to the drum from the arrows and the note counts, then wind the key and hear it play.", color: "#c0e1e3", tags: ["puzzle"],
-    read: (s) => { const d = s.json("music-box-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0), b = Array.isArray(d.book) ? d.book.length : 0;
-      return { stats: [n && `${n} solved`, b && `${b} in the tune book`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.hist) && g.hist.length > 0) }; } },
-  // CLOCKWORK WORKSHOP (2026-12-29): put gears from the tray on the pegboard's pegs so every clock turns at its
-  // own speed, then turn the crank to test. Endless. Saves in clockwork-workshop-v1: stats = { "<size>-<diff>": { solved } },
-  // games = the wall in play for each size and difficulty (place = the gear on each peg, hist = undo steps).
-  { id: "clockwork-workshop", name: "Clockwork Workshop", url: "/clockwork-workshop/", img: "img/clockwork-workshop.jpg", saves: ["clockwork-workshop-"], blurb: "Put the gears on the pegs so every clock turns at the right speed, then turn the crank.", color: "#e2d6c1", tags: ["puzzle"],
-    read: (s) => { const d = s.json("clockwork-workshop-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
-      const n = st.reduce((a, x) => a + (x.solved | 0), 0);
-      return { stats: [n && `${n} ${n === 1 ? "wall" : "walls"} finished`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.place) && g.place.some(Boolean)) }; } },
   // MOON DIALS (2026-12-29): pull brass levers to turn the painted rings of the observatory ceiling until every planet
   // sits in its silhouette (Jaime's idea, like an orrery puzzle). Endless. Saves in orbit-cipher-v1: stats = { "<diff>":
   // { solved, perfect } } (keyed "<size>-<diff>" before 2026-12-31), games = the orrery in play for each difficulty.
@@ -883,12 +833,6 @@ window.ARCADE_GAMES = [
       const going = !!(d && d.games && s.vals(d.games).some((g) => g && !g.done && g.hist && g.hist.length));
       return { stats: [n && `${n} solved`], cont: going };
     } },
-  // Stuffy Sort (2026-12-23): plushies onto a honey oak bookcase by the rules carved in each shelf; progress: puzzles solved
-  { id: "stuffy-sort", name: "Stuffy Sort", url: "/stuffy-sort/", img: "img/stuffy-sort.jpg", saves: ["stuffy-sort-"], blurb: "Tuck every plushie onto the right shelf, following the rules carved into each plank.", color: "#bcdee6", tags: ["puzzle", "cozy"],
-    read(s) {
-      const d = s.json("stuffy-sort-v1"), n = d && d.count ? s.vals(d.count).reduce((a, v) => a + (+v || 0), 0) : d && d.solved ? s.vals(d.solved).reduce((a, v) => a + (Array.isArray(v) ? v.length : 0), 0) : 0;   // endless count since 2026-12-27 (an unopened old save still has its solved lists)
-      return { stats: [n && `${n} solved`] };
-    } },
   // Sweet Sleuth (2026-12-23): a chocolate code-breaker at Pudding's shop; progress: boxes guessed, a game in progress
   { id: "sweet-sleuth", name: "Sweet Sleuth", url: "/sweet-sleuth/", img: "img/sweet-sleuth.jpg", saves: ["sweet-sleuth."], blurb: "Work out which chocolates the customer picked, and in what order, from the stars on each box.", color: "#e8d4ba", tags: ["puzzle", "cozy"],
     read(s) {
@@ -984,11 +928,6 @@ window.ARCADE_GAMES = [
   { id: "juice-junction", name: "Juice Junction", url: "/juice-junction/", img: "img/juice-junction.jpg", saves: ["juice-junction-"], blurb: "Turn the tubes to pour red, yellow and blue juice to thirsty gophers. Mix two for orange, green or purple, and dodge the sludge.", color: "#e3e8ba", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("juice-junction-v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
       return { stats: [b && `Best ${b} cups`] }; } },
-  // Spot of Tea (launched 2026-12-25). Rosie's tea shop after hours; Lenteja lives here, and is on the cover in her strawberry hat and flower neckerchief. Saves in spotoftea.v1: count = shops tidied, cur = the shop in progress.
-  { id: "spot-of-tea", name: "Spot of Tea", url: "/spot-of-tea/", img: "img/spot-of-tea.jpg", saves: ["spotoftea."], blurb: "Rosie's tea shop is in a muddle: spot what changed between the two pictures and tap it back into place.", color: "#d4e0b8", tags: ["puzzle", "cozy"],
-    read: (s) => { const d = s.json("spotoftea.v1"), n = d && typeof d.count === "number" && d.count > 0 ? Math.floor(d.count) : 0;
-      return { stats: [n && `${n} shop${n === 1 ? "" : "s"} tidied`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
-  // The Usual, Please (launched 2026-12-25). Rosie keeps the tea counter in her Strawberry patch, and is on the cover. Saves in theusual.v1: served = cups served, runs.shop = the eight in progress (i = cups done; endless only since 2026-12-27, older saves had runs.day / runs.slow).
   // JUST A SPLASH (2026-12-29): the classic water-jug puzzle at a tea shop counter. A friend orders an exact number of
   // cups; fill unmarked jugs from the tap, pour one into another (until it's full or the other is empty) and tip them
   // out, until one holds exactly the order (Master: two orders in two jugs). Endless, Easy/Medium/Hard/Master. Saves in
@@ -998,9 +937,6 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("just-a-splash-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.served | 0), 0);
       return { stats: [n && `${n} served`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
-  { id: "the-usual", name: "The Usual, Please", url: "/the-usual/", img: "img/the-usual.jpg", saves: ["theusual."], blurb: "Find each friend's favourite tea tin on Rosie's shelf of look-alikes, then scoop, pour and steep.", color: "#f2dea6", tags: ["puzzle", "cozy"],
-    read: (s) => { const d = s.json("theusual.v1"), n = d && typeof d.served === "number" && d.served > 0 ? Math.floor(d.served) : 0, r = d && d.runs && typeof d.runs === "object" ? d.runs : {};
-      return { stats: [n && `${n} cup${n === 1 ? "" : "s"} served`], cont: [r.shop, r.day, r.slow].some((x) => x && typeof x === "object" && x.i % 8 > 0) }; } },
   // Mole Pop (launched 2026-12-25). Moles pop up in a garden by the windmill; Daisy pops up too, with her carrot, and is the one
   // NOT to pop. No visiting friend in the game (Jaime, 2026-12-25). Cover buddy: Hazel in her own sun hat and the closet's
   // butter flower neckerchief, holding a little watering can. Saves in molepop.v1: best = top score, cur = the round in progress.

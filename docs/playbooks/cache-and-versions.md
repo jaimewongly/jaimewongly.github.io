@@ -53,7 +53,7 @@ Then check it: `python tools/check_versions.py <folder>` (below).
   `move.html` and `order.html`** (the shelf-order helper page). Change games.js, bump all five (same tag).
 - `town.js` and `whatsnew.js` are tagged in `town.html`; museum files in `museum.html`; room files in `room.html`.
 - The arcade's `SHELL` also lists files **borrowed from games** (`../strata/js/dino-art.js`,
-  `../dress-up/js/cast.js`, `../stuffy-sort/js/plushies.js` and more). Changing one of those means an arcade
+  `../dress-up/js/cast.js`, `../house/js/plushies.js` and more). Changing one of those means an arcade
   bump too.
 
 ## The house files (`house/`)

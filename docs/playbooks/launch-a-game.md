@@ -94,7 +94,7 @@ and one short line (about 4 words). Four fit a phone page (two by two), six an i
 fills the board.
 
 - **Adding one is one line** at the top of `NEWS_DATA` in `arcade/js/town.js` (newest first):
-  - a new game: `{ game: "tide-pools", date: "2026-12-29" },` (picture, title and "at the Harbour" come from games.js;
+  - a new game: `{ game: "strata", date: "2026-12-30" },` (picture, title and "at the Harbour" come from games.js;
     it stays up about 5 weeks; add `until:` to change that)
   - other news: `{ id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "...", links: [["Pick favourites", "/dress-up/"]] },`
 - A tap on a game's card plays it. Give a `note` only when there is more to say: then the tap opens a bigger paper

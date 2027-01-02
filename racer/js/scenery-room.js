@@ -35,7 +35,7 @@ window.MYROOM = (() => {
     return saved;
   }
   async function loadRoom() {
-    const urls = ["../arcade/js/rooms.js", "../stuffy-sort/js/plushies.js", "../hamster-tubes/js/art.js", "../house/js/props.js", "../arcade/js/room-cottage2.js"];
+    const urls = ["../arcade/js/rooms.js", "../house/js/plushies.js", "../hamster-tubes/js/art.js", "../house/js/props.js", "../arcade/js/room-cottage2.js"];
     let src; try { src = await Promise.all(urls.map((u) => fetch(u).then((r) => (r.ok ? r.text() : null)).catch(() => null))); } catch (e) { src = []; }
     const win = {}; win.window = win;
     const noop = () => {}, doc = { addEventListener: noop, removeEventListener: noop, hidden: false, createElement: (t) => document.createElement(t), querySelector: () => null, getElementById: () => null };

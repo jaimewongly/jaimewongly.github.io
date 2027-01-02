@@ -804,7 +804,7 @@
   //   note  only if there is more to say: then a tap opens a bigger paper with this text and its buttons.
   //   links [["Button words", "/url/", "game-id it opens"]]: the bigger paper's buttons, and where a tap goes when there
   //         is no note (default: Play <game>).
-  //   e.g.  { game: "tide-pools", date: "2026-12-29" },
+  //   e.g.  { game: "strata", date: "2026-12-30" },
   //         { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "...", links: [["Pick favourites", "/dress-up/"]] },
   // Test: town.html?board=demo&news=1 (these notices), ?board=show (every notice).
   const NEWS_DATA = [
@@ -820,17 +820,15 @@
     { id: "monsters-graveyard", date: "2026-12-31", img: "img/news-lantern-graveyard.jpg", head: "Lantern Graveyard", line: "Many Monsters' new look", note: "Many Monsters has moved to a lantern-lit graveyard by moonlight. Miss the frogs? Tap the little switch at the end of the size row to go back to Firefly Bayou whenever you like.", links: [["Play Many Monsters", "/galaxies/", "galaxies"]] },
     { id: "lantern-manor", date: "2026-12-31", img: "img/news-lantern-manor.jpg", head: "Lantern Manor", line: "a haunted parlour", note: "Lantern Festival has a spooky side: Lantern Manor, a candlelit haunted parlour with a grandfather clock and a crackling fire. Tap the little switch at the end of the button row to light candles instead of paper lanterns.", links: [["Play Lantern Manor", "/lantern-festival/", "lantern-festival"]] },
     { id: "pumpkin-patch", date: "2026-12-31", img: "img/news-pumpkin-patch.jpg", head: "Pumpkin Patch", line: "Carrot Patch by night", note: "Carrot Patch has a night look: pick pumpkins under the moon, past a scarecrow and his crow, jack-o'-lanterns and a ghost or two. Tap the little switch at the end of the size row to go back to the sunny day.", links: [["Play Carrot Patch", "/carrot-patch/", "carrot-patch"]] },
-    { id: "stuffy-attic", date: "2026-12-31", img: "img/news-attic-midnight.jpg", head: "Attic at Midnight", line: "a spooky Stuffy Sort", note: "Stuffy Sort has a spooky look: an old attic at midnight, where the plushies are stitched up with patches, sewn eyes and loose threads. Tap the little switch by Easy, Medium and Hard to go back to the bedtime bookcase.", links: [["Play Stuffy Sort", "/stuffy-sort/", "stuffy-sort"]] },
     { id: "slice-trattoria", date: "2026-12-31", img: "img/news-trattoria.jpg", head: "Trattoria makeover", line: "at Sunny Slice", note: "Sunny Slice Pizzeria is a trattoria now: brick dome ovens with real fire, a little brick breadstick oven and glasses of lemonade. Every decor look is restyled, with new floors, walls and rugs, and a new Counter colour to paint the counters walnut, cream marble, terracotta or navy.", links: [["Play Sunny Slice", "/sunny-slice-pizzeria/", "sunny-slice"]] },
     { id: "sleuth-chocolates", date: "2026-12-31", img: "img/news-sweet-sleuth.jpg", head: "New chocolates", line: "at Sweet Sleuth", note: "Every chocolate in Sweet Sleuth is redrawn, in deep fluted paper cups, and the shop has a new cocoa wall with gold fleurs. The Bakery's box of chocolates has the new ones too.", links: [["Play Sweet Sleuth", "/sweet-sleuth/", "sweet-sleuth"]] },
     { id: "cafe-cake-cabinet", date: "2026-12-31", img: "img/news-cake-cabinet.jpg", head: "A cake cabinet", line: "at the museum café", note: "The museum café has a tall Pudding & Co. cake cabinet behind the counter. Every new cake you finish in Pudding & Co. takes its place on the shelves; scroll up to see them all.", links: [["Visit the café", "museum.html#cafe"], ["Play Pudding & Co.", "/icing-on-top/", "icing-on-top"]] },
-    { id: "blueberry-plushie", date: "2026-12-31", img: "img/news-blueberry-plushie.jpg", head: "Blueberry plushie", line: "joins Stuffy Sort", note: "Blueberry is a plushie now, with his bow tie, his tag and his ink mohawk. Find him on the shelves in Stuffy Sort, in the bedtime bookcase and the attic too.", links: [["Play Stuffy Sort", "/stuffy-sort/", "stuffy-sort"]] },
     { game: "weigh-in", date: "2026-12-31" },
     { game: "icing-on-top", date: "2026-12-31" },
     { id: "blueberry-hair", date: "2026-12-30", img: "img/news-blueberry.jpg", head: "Blueberry", line: "a new hairdo", note: "Blueberry has a sleek ink mohawk and a full mane now. Visit the Closet to see his new look, hats and all." },
     { id: "sunville", date: "2026-12-30", img: "img/news-sunville.jpg", head: "Welcome to Sunville", line: "our town has a name", note: "The town has a name now, on a little sign by the mailbox. Tap the sign if you would like to give your town a name of your own.", links: [] },
     { id: "nye-fireworks", date: "2026-12-30", until: "2027-01-01", img: "img/news-fireworks.jpg", head: "New Year's Eve", line: "fireworks over town", note: "On December 31, right up to 2am, fireworks go off over town. Tap the sky to set off a few more of your own.", links: [] },
-    { id: "calmer-finishes", date: "2026-12-30", img: "img/trail-ride.jpg", head: "Calmer finishes", line: "no stars, no par", note: "No more stars or par in Turtle Tilt, Tide Pools, Paper Plane Post, Merry Rounds, Pocket Parlour trick shots, Trail Ride, Baba's Rail Yard and Sparkle Swap. Every game with a clock now shows a New best time! ribbon when you beat yours.", links: [["Play Trail Ride", "/trail-ride/", "trail-ride"]] },
+    { id: "calmer-finishes", date: "2026-12-30", img: "img/trail-ride.jpg", head: "Calmer finishes", line: "no stars, no par", note: "No more stars or par in Turtle Tilt, Merry Rounds, Pocket Parlour trick shots, Trail Ride, Baba's Rail Yard and Sparkle Swap. Every game with a clock now shows a New best time! ribbon when you beat yours.", links: [["Play Trail Ride", "/trail-ride/", "trail-ride"]] },
     { id: "evenings-town", date: "2026-12-30", img: "img/news-evening.jpg", head: "Evenings in town", line: "friends out for walks", note: "The sky and the sea now follow the time of day, from sunrise to a starry night, and friends go for little walks around town.", links: [] },
     { game: "seating-plan", date: "2026-12-30" },
     { game: "word-square", date: "2026-12-30" },
@@ -841,14 +839,10 @@
     { game: "strata", date: "2026-12-30" },
     { game: "trench-lights", date: "2026-12-29" },
     { game: "just-a-splash", date: "2026-12-29" },
-    { game: "paper-plane-post", date: "2026-12-29" },
-    { game: "tide-pools", date: "2026-12-29" },
     { game: "shunting-yard", date: "2026-12-29" },
     { game: "rain-garden", date: "2026-12-29" },
     { game: "raindrop-run", date: "2026-12-29" },
     { game: "turtle-tilt", date: "2026-12-29" },
-    { game: "clockwork-workshop", date: "2026-12-29" },
-    { game: "music-box", date: "2026-12-29" },
     { game: "orbit-cipher", date: "2026-12-29" },
     { id: "snug-lunch-foods", game: "snug-lunch", date: "2026-12-29", head: "Snug Lunch", line: "three new lunches", note: "Vietnamese, Italian and a Dessert box: 49 new foods to fit in." },
     { game: "jazz-jam", date: "2026-12-29" },

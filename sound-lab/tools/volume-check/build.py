@@ -23,10 +23,7 @@ G = {
  'cozy-kitchen': dict(repo='cozy-kitchen', files=['js/audio.js']),
  'strata': dict(repo='strata', files=['js/sound.js']),   # Strata (2026-12-30)   # the one repo (2026-12-27)
  'hive-five': dict(repo='hive-five', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js', 'js/music.js']),   # Hive Five (2026-12-27)
- 'music-box': dict(repo='music-box', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),   # Music Box (2026-12-29)
- 'music-box-hard': dict(repo='music-box', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),   # the same code: one Play and one win per page (each stops the last)
  'orbit-cipher': dict(repo='orbit-cipher', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),
- 'clockwork-workshop': dict(repo='clockwork-workshop', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),   # the bell win (2026-12-29)
  'stained-glass': dict(repo='stained-glass', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),
  'trench-lights': dict(repo='trench-lights', files=['js/sound.js']),   # Trench Lights (2026-12-29)
  'vine-weaver': dict(repo='vine-weaver', files=['../house/js/winfx.js', 'js/winsound.js', 'js/sound.js']),   # Vine Weaver (2026-12-30)

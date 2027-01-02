@@ -22,8 +22,6 @@ def hue_of(hexc):
 # id: hue, motif, wall (S, L) or dict, card (S, L)
 T = {
   "snug-lunch":      (22,  'lay("onigiri", "cherry")', (70, 86), None),
-  "spot-of-tea":     (78,  'lay("cup", "leaf")', (36, 82), (40, 80)),
-  "the-usual":       (44,  'lay("tin", "leaf")', (70, 82), (75, 80)),
   "hamster-tubes":   (198, 'lay("seed", "flower")', (60, 85), None),
   "little-lagoons":  (172, 'lay("lily", "bubble")', (44, 82), (42, 80)),
   "toy-box":         (104, 'lay("leaf", "flower")', (24, 80), (32, 80)),
@@ -53,7 +51,6 @@ T = {
   "parcel-post": (28,  'lay("stamp", "bow")', (58, 81), (56, 80)),   # kraft-paper caramel
   "cake-stacks": (51,  'lay("cake", "cherry")', (80, 85), (78, 81)),   # butter-cream, the game's own yellow (clear of Little Pinball's cherry)
   "masyu":           (228, 'lay("cloud", "blimp")', (60, 88), (52, 85)),
-  "stuffy-sort": (192, '[["sstar", 36, 40, -8, 1.1, "g"], ["cross", 100, 30, 0, .8], ["smoon", 104, 100, 0, 1.05, "g"], ["cross", 36, 106, 0, .8], ["sstar", 68, 72, 14, .7, "g"]]', {"w": "#356a78", "i": "#5d8d9a", "g": "#cdbf8f", "T": 136, "dark": 1}, (46, 82)),
   "balance": (164, 'lay("stones", "shell")', (42, 85), (40, 82)),   # Wobble Rock: its sea
   "beetle-match":    (100, 'lay("beetle", "leaf")', (42, 83), (40, 80)),
   "strata":          (20,  'lay("ammonite", "bone")', {"w": "#f2c1a1", "i": "#dc9468"}, (52, 80)),   # the dusk sky over the lantern-lit cave dig (the rock bands pop on it)
@@ -86,13 +83,9 @@ T = {
   "vine-weaver":     (30,  'lay("leaf", "sprout")', (64, 78, 13), (54, 80)),   # the greenhouse's honey timber bars, washed light, with the ivy's leaves (backdrop B, Jaime's pick 2026-12-30; its glass teal would sit 6 deg from Balance on the shelf)
   "rain-garden":     (204, 'lay("raindrop", "flower")', (56, 86), (46, 83)),   # the rain-washed sky over the garden (the green plot pops on it)
   "garden-strands":  (92,  'lay("sprout", "flower")', (44, 83), (42, 80)),   # the garden's leaf green, washed light (the oak bed and dark soil pop on it)
-  "tide-pools":      (38,  'lay("shell", "fish")', (62, 85), (55, 81)),   # the warm beach sand round the rock pools (the teal sea pops on it)
-  "paper-plane-post": (24, 'lay("plane", "cloud")', (72, 86), (66, 84)),   # the warm peach of the Fair sky and the post office's coral (the blue street pops on it)
   "trench-lights":   (214, 'lay("jelly", "spark")', (40, 84), (34, 80)),   # the trench's deep blue, washed light (the dark board and its glowing lanterns pop on it)
   "hanagrams":       (82, 'lay("blossom", "blossom")', {"w": "#c9d8a2", "i": "#eea4b6", "T": 150}, (40, 78)),   # the game's spring-grass sage with pink blossoms (reviews 12-30: warmer green, pink only on the mat and blossoms)
   "just-a-splash":   (105, 'lay("leaf", "cup")', {"w": "#4f7b47", "i": "#64935a", "g": "#8fbe7e", "T": 136, "dark": 1}, (45, 80)),   # the greenhouse theme's fern-green botanical page (Jaime's pick 2026-12-29); the cream window and the tea pop on it
-  "music-box":       (182, 'lay("note", "dot")', (40, 84), (38, 82)),   # the teal velvet wall, washed light (the walnut box and brass drum pop on it)
-  "clockwork-workshop": (38, 'lay("gear", "dot")', {"w": "#6b5530", "i": "#7f6840", "g": "#d9b467", "T": 136, "dark": 1}, (36, 82)),   # the clockmaker's deep bronze-gold damask wall (Jaime picked it 2026-12-30 over teal, blue, gold and navy)
   "sliding-vines":   (86,  'lay("leaf", "flower")', (42, 83), (40, 80)),   # the leafy green of the vines and the hedge behind the trellis (the cedar pergola and cream letters pop on it)
   "word-square":     (16,  'lay("sprout", "seed")', (64, 85), (56, 81)),
   "seating-plan":    (140, 'lay("leaf", "dot")', (26, 82), "#e3d3bb"),   # SEATING PLAN: the dining room's sage wallpaper with its sprigs, washed light (the cream cloth and the warm room pop on it); its card stays the linen that matches the Navy & Rust room (ad7125a7, 12-30)

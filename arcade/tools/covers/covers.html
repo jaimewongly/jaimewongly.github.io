@@ -20,7 +20,7 @@ img.fr{position:absolute;display:block}
 .clip{position:absolute;overflow:hidden}
 .clip img{position:absolute;display:block}
 img.board{position:absolute;display:block;border:3px solid #7a4e32;border-radius:14px;box-shadow:0 5px 0 #7a4e32;background:#fff}
-/* a board that is its own shape (Stuffy Sort's bookcase): no card frame behind it, just a soft shadow */
+/* a board that is its own shape: no card frame behind it, just a soft shadow */
 img.board.shaped{border:0;border-radius:0;box-shadow:none;background:none;filter:drop-shadow(0 5px 0 rgba(122,78,50,.35))}
 .art{position:absolute}.art svg{display:block;width:100%;height:100%;overflow:visible}
 </style></head><body>
@@ -117,7 +117,7 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   puff: (c) => `<g fill="${c}"><circle cx="-5" cy="2" r="5"/><circle cx="2" cy="-2" r="6"/><circle cx="7" cy="4" r="4"/></g>`,
   cupcake: (c, w) => `<path d="M-8 2 H8 L6 12 H-6 Z" fill="${c}"/><path d="M-10 2 Q-10 -6 -4 -6 Q-3 -12 3 -11 Q8 -10 7 -6 Q11 -5 10 2 Z" fill="${c}"/><path d="M-8 2.5 H8 M-3 4 L-2 11 M3 4 L2 11" stroke="${w}" stroke-width="1.5"/>`,
   four: (c) => `<g fill="${c}"><circle cx="-5" cy="-5" r="4"/><circle cx="5" cy="-5" r="4"/><circle cx="-5" cy="5" r="4"/><circle cx="5" cy="5" r="4"/></g>`,
-  // Stuffy Sort's stitched bedtime shapes (its own wallpaper, now one motif set) and the retired bowling game's party-carpet confetti, one tone
+  // The stitched bedtime shapes and the party-carpet confetti (from two retired games), one tone
   sstar: (c) => `<path d="M0 -12 L3.5 -4 L12 -3.5 L5.5 2 L7.5 10.5 L0 6 L-7.5 10.5 L-5.5 2 L-12 -3.5 L-3.5 -4 Z" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="5 3.5" stroke-linejoin="round"/>`,
   smoon: (c) => `<path d="M3 -12 A12 12 0 1 0 3 12 A9.5 9.5 0 1 1 3 -12 Z" fill="none" stroke="${c}" stroke-width="2.6" stroke-dasharray="5 3.5" stroke-linejoin="round"/>`,
   cross: (c) => `<path d="M-4.5 -4.5 L4.5 4.5 M4.5 -4.5 L-4.5 4.5" stroke="${c}" stroke-width="2.4" stroke-linecap="round"/>`,
@@ -153,8 +153,6 @@ const lay = (a, b, acc = "dot", k = 1.15) => [[a, 32, 34, -10, k], [b, 99, 31, 1
 // THEME-TABLE-BEGIN (written by themes.py)
 const CTHEME = {
   "snug-lunch": { w: "#f4d5c2", i: "#f2b897", m: lay("onigiri", "cherry") },   // card #e8cec0
-  "spot-of-tea": { w: "#d8e2c1", i: "#c6d89c", m: lay("cup", "leaf") },   // card #d4e0b8
-  "the-usual": { w: "#f1e0b1", i: "#f0d384", m: lay("tin", "leaf") },   // card #f2dea6
   "hamster-tubes": { w: "#c2e2f0", i: "#98d2eb", m: lay("seed", "flower") },   // card #c0dce8
   "little-lagoons": { w: "#bde5e0", i: "#96ded4", m: lay("lily", "bubble") },   // card #b7e1dc
   "toy-box": { w: "#c6d8c0", i: "#aacd9d", m: lay("leaf", "flower") },   // card #c4dcbc
@@ -184,7 +182,6 @@ const CTHEME = {
   "parcel-post": { w: "#ebcdb2", i: "#e7b488", m: lay("stamp", "bow") },   // card #e9caaf
   "cake-stacks": { w: "#f7eeba", i: "#f8e78c", m: lay("cake", "cherry") },   // card #f4e9a9
   "masyu": { w: "#ced5f3", i: "#a5b4ee", m: lay("cloud", "blimp") },   // card #c5cded
-  "stuffy-sort": { w: "#356a78", i: "#5d8d9a", g: "#cdbf8f", T: 136, m: [["sstar", 36, 40, -8, 1.1, "g"], ["cross", 100, 30, 0, .8], ["smoon", 104, 100, 0, 1.05, "g"], ["cross", 36, 106, 0, .8], ["sstar", 68, 72, 14, .7, "g"]] },   // card #bcdee6  DARK
   "balance": { w: "#c9e9e0", i: "#a3e0d0", m: lay("stones", "shell") },   // card #bfe3da
   "beetle-match": { w: "#cee6c1", i: "#b2de9c", m: lay("beetle", "leaf") },   // card #c5e0b8
   "strata": { w: "#f2c1a1", i: "#dc9468", m: lay("ammonite", "bone") },   // card #e7c3b1
@@ -216,13 +213,9 @@ const CTHEME = {
   "vine-weaver": { w: "#ebc7a3", i: "#e6a665", m: lay("leaf", "sprout") },   // card #e8ccb0
   "rain-garden": { w: "#c7dfef", i: "#9fccea", m: lay("raindrop", "flower") },   // card #c0d8e8
   "garden-strands": { w: "#d2e7c1", i: "#badf9a", m: lay("sprout", "flower") },   // card #cbe1b7
-  "tide-pools": { w: "#f0dfc1", i: "#edcd97", m: lay("shell", "fish") },   // card #e9d6b4
-  "paper-plane-post": { w: "#f5d6c2", i: "#f3bb95", m: lay("plane", "cloud") },   // card #f1d1bb
   "trench-lights": { w: "#c6d4e7", i: "#a1bbde", m: lay("jelly", "spark") },   // card #bbcadd
   "hanagrams": { w: "#c9d8a2", i: "#eea4b6", T: 150, m: lay("blossom", "blossom") },   // card #cdddb0
   "just-a-splash": { w: "#4f7b47", i: "#64935a", g: "#8fbe7e", T: 136, m: lay("leaf", "cup") },   // card #c1e3b5  DARK
-  "music-box": { w: "#c6e5e7", i: "#a1dcde", m: lay("note", "dot") },   // card #c0e1e3
-  "clockwork-workshop": { w: "#6b5530", i: "#7f6840", g: "#d9b467", T: 136, m: lay("gear", "dot") },   // card #e2d6c1  DARK
   "sliding-vines": { w: "#d6e6c1", i: "#c1de9c", m: lay("leaf", "flower") },   // card #cfe0b8
   "word-square": { w: "#f1cdc0", i: "#eead96", m: lay("sprout", "seed") },   // card #eac2b3
   "seating-plan": { w: "#c5ddcd", i: "#a3d2b2", m: lay("leaf", "dot") },   // card #e3d3bb
@@ -425,8 +418,6 @@ if (B5[C]) {
 const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x, y, w, friend x, y, w]; friends exported from newfriends.html at its scale x1.06
   "fish-tanks": ["#d8eff8", 128, 24, 330, 4, 259, 129],   /* Capy with a goldfish bowl on his head (Jaime) */
   "double-bubble": ["#d8f2fa", 128, 24, 327, 4, 275, 157]   /* Sea Friends, the default since the rework (2026-12-23); was the cupcake style */,
-  "spot-of-tea": ["#dfe7c9", 128, 24, 330, 4, 275, 157]   /* Spot of Tea (launched 2026-12-25): a Medium shop four of seven tidied, "How it was" over "Now" with the green rings, cropped inside their frames; the wall is the game's sage, pale; Lenteja in her tea-shop best (the closet's Strawberry hat and red flower neckerchief), from friends2.html */,
-  "the-usual": ["#f5e3b0", 128, 24, 330, 4, 275, 157]   /* The Usual, Please (launched 2026-12-25): the tin cabinet and the counter mid-order (day 6, cup 5: the tin on the tray, waiting for the kettle), cut above the brewing steps; an antique-gold wall, pale; Rosie in her Strawberry patch from friends2.html, standing where she stands at the counter (the board is captured without her, so she isn't there twice) */,
   "billiards": ["#e9d6c0", 128, 24, 330, 4, 275, 157],
   "racer": ["#fde3d3", 128, 24, 330, 4, 275, 157],   /* Toot Toot Rally (on the games list 2026-12-28): a real mid-race frame on Dessert Mountain, Skunky's Cookie Tin between Capy and Pickle; Skunky waving a chequered flag, from friends2.html */   /* Pocket Parlour (billiards, not launched yet): the table mid-game from above, the cue lined up behind the cue ball and the guide putting the 3 in the corner; a warm parlour-walnut wall, pale; Pepper with a cue held upright, from friends2.html */
   "mole-pop": ["#fde4d6", 128, 24, 330, 4, 275, 157],   /* Mole Pop (launched 2026-12-25): the garden mid-round, five moles up (one bonked, one gold, one in a flowerpot hat) and Daisy with her carrot, the windmill behind; a pale coral wall from the windmill cap; Hazel the gardener in her own sun hat with a watering can, from friends2.html */
@@ -456,7 +447,6 @@ const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x
   "little-lagoons": ["#dcf2ee", 132, 24, 326, 4, 300, 129],    // Capy standing by the board, no water (Jaime)
   "balance": ["#dcf2f1", 128, 24, 330, 4, 261, 128],           // a square of the real game, Pip with his stones
   "kakuro": ["#e6efcf", 128, 24, 330, 6, 295, 132],            // Dim Sums: Leelee with her dumpling (hub launch, 2026-12-22)
-  "stuffy-sort": ["#4a5582", 122, 40, 296, 2, 264, 156],         // Stuffy Sort: a medium bookcase part-sorted, with plush Lion (the game's own plushie art, red bow) sitting on the shelf (hub launch, 2026-12-23); the wall is the game's Bedtime navy with its stitched stars and moon (Jaime)
   "sweet-sleuth": ["#f7e8d8", 150, 30, 320, 6, 240, 142],          // Sweet Sleuth: four boxes served, stars and all, the fifth half filled, and the tray of chocolates with their faces (Jaime); Pudding runs the chocolate shop, in an apron and chef's hat, no scarf (Jaime)
   "dress-up": ["#f8efdc", 128, 24, 330, 4, 266, 145],
   "sunny-slice": ["#ffe8d2", 128, 24, 330, 4, 266, 150],       // Sunny Slice Pizzeria: the live kitchen mid-rush (ovens, Lion at the peel, the topping trays), with Lion the chef in his whites from the game's own PIZZA_CAST.chef("happy") (hub launch, 2026-12-23)          // Dress-Up Closet: Tumble's hat tiles with "No hat" picked, and Tumble beside them in his usual look, from the closet's own drawFriend (Jaime: the buddy matches the board)
@@ -466,7 +456,7 @@ const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
   "little-lagoons": [151.3, 223.7], "little-constellations": [184.5, 219.75], "toy-box": [156.0, 223.7], "fish-tanks": [151.3, 248.3],
   "noon-and-moon": [160.7, 244.0], "big-top-meadow": [166.0, 273.7], "sparkle-swap": [221.7, 266.7], "spider-solitaire": [184.3, 210.0],
   "cake-stacks": [182.7, 239.3], "patchwork-sums": [166.0, 210.0], "carousel": [189.3, 232.3], "dress-up": [182.3, 221.0], "fours-company": [183.7, 207.0], "sunny-slice": [189.3, 253.0],
-  "parcel-post": [151.0, 229.8], "double-bubble": [179.2, 216.0], "snug-lunch": [184.0, 243.0, -6.4], "beetle-match": [177.25, 241.75], "teeny-golf": [173.5, 224.0], "little-pinball": [314.5, 226.0], "bonk-a-clown": [179.75, 249.0], "spot-of-tea": [183.5, 218.0], "the-usual": [201.0, 201.25], "mole-pop": [245.0, 245.0], "billiards": [169.67, 233.67], "racer": [280.67, 243.33], "masyu": [192.0, 227.0],   // Two by Two: Pickle, bare (Jaime, 2026-12-23), friends2.html   // Camel, the delivery camel, takes over from Mabel (Jaime, 2026-12-23): ART.camel("idle") from parcel-post/js/art.js, postal cap and satchel
+  "parcel-post": [151.0, 229.8], "double-bubble": [179.2, 216.0], "snug-lunch": [184.0, 243.0, -6.4], "beetle-match": [177.25, 241.75], "teeny-golf": [173.5, 224.0], "little-pinball": [314.5, 226.0], "bonk-a-clown": [179.75, 249.0], "mole-pop": [245.0, 245.0], "billiards": [169.67, 233.67], "racer": [280.67, 243.33], "masyu": [192.0, 227.0],   // Two by Two: Pickle, bare (Jaime, 2026-12-23), friends2.html   // Camel, the delivery camel, takes over from Mabel (Jaime, 2026-12-23): ART.camel("idle") from parcel-post/js/art.js, postal cap and satchel
 };
 const PEEK = { "tile-garden": 1, "little-lagoons": 1 };   // friends drawn from their arcade peeker
 if (B6[C]) {
@@ -626,14 +616,11 @@ if (C === "hive-five") {
 //   turtle-tilt    boards/turtle-tilt.png: from turtle-tilt/tools/cover-board.html (a small Medium pond garden two tilts from home), 318 square at x 287
 //   orbit-cipher   boards/orbit-cipher.png: from orbit-cipher/tools/cover-board.html (a 4-ring Medium ceiling two presses from solved), 318 round at x 280
 //   shunting-yard  boards/shunting-yard.png: from shunting-yard/tools/cover-board.html (a Medium 6-car yard part way), 330 high at x 292
-//   music-box      boards/music-box.png: from music-box/tools/cover-board.html (an 8-beat Medium tune two thirds pinned, lid open), 330 high at x 292
 //   rain-garden    boards/rain-garden.png: from rain-garden/tools/cover-board.html (a Medium 6x7 garden one can from solved), 330 high at x 285
 //   sliding-vines  boards/sliding-vines.png: from sliding-vines/tools/cover-board.html (a Medium trellis with two rows reading words), 330 high at x 292
 //   word-square    boards/word-square.png: from word-square/tools/cover-board.html (a Medium bed with two rows and a column planted), 318 high at x 292
-//   tide-pools     boards/tide-pools.png: from tide-pools/tools/cover-board.html (a small Medium beach part way, the tide coming up), 330 high at x 292
 //   garden-strands boards/garden-strands.png: from garden-strands/tools/cover-board.html (a Medium plot part way: the golden spanning word, two vines, a word being traced), 330 high at x 292
 //   trench-lights  boards/trench-lights.png: from trench-lights/tools/cover-board.html (a Medium dive part way, a coelacanth drifting past, the aim guide banking off the wall), 330 high at x 292
-//   paper-plane-post boards/paper-plane-post.png: from paper-plane-post/tools/cover-board.html (Rooftops 3, the Glider riding the warm wind up to the open window), 316 high at x 290
 //   hanagrams      boards/hanagrams.png: from hanagrams/tools/cover-board.html (a Medium flower part way, two words green, on its blossom mat), 318 high at x 287
 //   strata         boards/strata.png: a fresh Medium cliff from the game at the lantern-lit cave dig (render_covers.py GAME_BOARDS), 330 high at x 292
 //   vine-weaver    boards/vine-weaver.png: from vine-weaver/tools/cover-board.html (a Medium 5x6 trellis, the vine two thirds of the way, the bud waiting), 330 high at x 292
@@ -641,17 +628,12 @@ if (C === "hive-five") {
 //   seating-plan   boards/seating-plan.png: from seating-plan/tools/cover-board.html (a Medium long-table dinner part way, four cards seated, two waiting on the sideboard), 330 high at x 292
 //   weigh-in       boards/weigh-in.png: from arcade/tools/covers/weigh-in-board.html (the Best in Show summer fair: the show tent and two scales on the linen cloth, a Medium show part way), 330 high at x 292
 //   icing-on-top   boards/icing-on-top.png: from arcade/tools/covers/icing-on-top-board.html (Pudding & Co., the walnut-and-ivory patisserie, a finished Grand Berry & Vanilla Cream cake on its stand as the win shows it), 318 high at x 292
-//   clockwork-workshop boards/clockwork-workshop.png: from clockwork-workshop/tools/cover-board.html (a small Medium wall, two gears still to place), 318 square at x 287
 const NEWER = { "marble-run": [372, 290, 25], "pyrotechnics": [340, 300, 20], "juice-junction": [232, 232, 30], "stained-glass": [330, 270, 30, "shaped"], "jazz-jam": [392, 318, 26],
   "trail-ride": [330, 290, 25], "bath-time": [318, 287, 40, "shaped"], "orbit-cipher": [318, 280, 34, "shaped"], "turtle-tilt": [318, 287, 40, "shaped"],
-  "music-box": [330, 292, 24, "shaped"],
   "rain-garden": [330, 285, 28],
   "shunting-yard": [330, 292, 26],
   "raindrop-run": [330, 292, 26],
-  "tide-pools": [330, 292, 26],
   "garden-strands": [330, 292, 26],
-  "paper-plane-post": [316, 290, 28],
-  "clockwork-workshop": [318, 287, 34],
   "trench-lights": [330, 292, 26],
   "strata": [330, 292, 26],
   "just-a-splash": [330, 292, 26],
@@ -815,11 +797,6 @@ if (NEWER[C]) {
       await load(CODE + "shunting-yard/js/yard.js"); await load(CODE + "shunting-yard/js/themes.js"); await load(CODE + "shunting-yard/js/art.js");
       const held = `<g transform="translate(164 206) rotate(-6) scale(1.6)">${ART.sideCar(0)}</g>`;
       castArt(MASCOTS.build(MASCOTS.A.conductor, "idle", { mood: "happy", noItem: true }).replace(/<\/svg>\s*$/, held + "</svg>"));
-    } else if (C === "clockwork-workshop") {
-      // Cheese, bare, holding up one of the workshop's little brass gears in his right paw
-      await load(CODE + "clockwork-workshop/js/gears.js"); await load(CODE + "clockwork-workshop/js/art.js");
-      const held = `<g transform="translate(166 186) rotate(-12) scale(0.42)">${ART.gear("m", { sw: 6 })}</g>`;
-      castArt(CAST.cheese.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "rain-garden") {
       // Hazel holding one of the garden's watering cans in her right paw, its spout tipped to pour
       await load(CODE + "rain-garden/js/garden.js"); await load(CODE + "rain-garden/js/art.js");
@@ -830,18 +807,6 @@ if (NEWER[C]) {
       await load(CODE + "turtle-tilt/js/art.js");
       const held = `<g transform="translate(164 186) rotate(-8) scale(1.45)">${ART.envelope(0)}</g>`;
       castArt(CAST.daisy.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
-    } else if (C === "music-box") {
-      // Luigi holding a little music box of his own in the right paw: walnut, lid open, the brass drum and its key
-      const W = "#9a6440", D = "#7d4f33", B = "#d6a64e", Lt = "#f0cf7c";
-      const held = `<g transform="translate(170 172) rotate(-6) scale(1.45)" stroke="#7a4e32" stroke-linejoin="round" stroke-linecap="round">` +
-        `<rect x="-17" y="-27" width="34" height="18" rx="4" fill="${D}" stroke-width="2.6"/><rect x="-12" y="-23" width="24" height="11" rx="2" fill="#fff4e0" stroke-width="1.6"/>` +
-        `<ellipse cx="-3" cy="-15" rx="2.6" ry="2" fill="#f39a48" stroke-width="1"/><path d="M-0.6 -15.5 V-21 Q2 -20 3 -18" fill="none" stroke-width="1.3"/><ellipse cx="6" cy="-17" rx="2.6" ry="2" fill="#5d93dd" stroke-width="1"/><path d="M8.4 -17.5 V-22.5 Q11 -21.5 12 -19.5" fill="none" stroke-width="1.3"/>` +
-        `<rect x="-19" y="-11" width="38" height="25" rx="5" fill="${W}" stroke-width="2.8"/>` +
-        `<rect x="-13" y="-7" width="26" height="9" rx="3" fill="${B}" stroke-width="1.8"/>` +
-        `<circle cx="-6" cy="-2.5" r="2" fill="#e8685a" stroke-width="1.2"/><circle cx="1" cy="-4" r="2" fill="#5d93dd" stroke-width="1.2"/><circle cx="7" cy="-1.5" r="2" fill="#86c96f" stroke-width="1.2"/>` +
-        `<rect x="-9" y="5" width="18" height="5" rx="2" fill="${Lt}" stroke-width="1.8"/>` +
-        `<path d="M19 1 H23" stroke-width="2.4"/><circle cx="26" cy="1" r="3.4" fill="${Lt}" stroke-width="1.8"/></g>`;
-      castArt(CAST.luigi.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "raindrop-run") {
       // Pickle, bare, keeping dry from the cave's drips under a big leaf held up like an umbrella (its stem in his right paw, drawn behind him)
       const L = "#7cc46a", LD = "#5ea94f";
@@ -903,14 +868,6 @@ if (NEWER[C]) {
         `<path d="M-15.4 -24H15.6L16 0Q15 4 11 4H-11Q-15 4 -16 0Z" fill="#c8742c" stroke-width="3"/><path d="M-14 -24H14" stroke="#e09a52" stroke-width="3.5"/>` +
         `<path d="M-9 -42V-30" stroke="#fbfaf2" stroke-width="4"/></g>`;
       castArt(CAST.pepper.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
-    } else if (C === "paper-plane-post") {
-      // Skunky, bare, holding up a folded paper plane in his right paw, ready to throw (its nose up and out)
-      const held = `<g transform="translate(158 206) rotate(-40) scale(1.3)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
-        `<path d="M-6 2 L78 -4 L8 18 Z" fill="#e8d6bd" stroke-width="4"/>` +
-        `<path d="M-6 2 L78 -4 L4 -20 Z" fill="#fbefd9" stroke-width="4.5"/>` +
-        `<path d="M10 -10 L60 -6" stroke="#e8836b" stroke-width="3.5"/>` +
-        `<path d="M-6 2 L78 -4" stroke-width="3"/></g>`;
-      castArt(CAST.skunky.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "strata") {
       // Jingles, bare, holding up a miner's oil lantern by its bail in his right paw: a brass cap and base, a glass globe
       // round a little flame (flat fills, no glow), the kind that hangs at the game's cave dig
@@ -964,15 +921,6 @@ if (NEWER[C]) {
         `<circle cx="0" cy="-9" r="3.6" fill="#8a5a3a" stroke-width="1.8"/>` +
         `<path d="M-10 8H10M-8 13H8" stroke="#c9a06a" stroke-width="2.4"/>` + `</g>`;
       castArt(CAST.leelee.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
-    } else if (C === "tide-pools") {
-      // Cheese, bare, on the beach with a little sand bucket in her right paw (a pink shell peeking over its rim)
-      const B = "#7fcfc6", BD = "#5bb0a6";
-      const held = `<g transform="translate(168 200) rotate(-6)" stroke="${INK}" stroke-linejoin="round" stroke-linecap="round">` +
-        `<path d="M-17 -22C-17 -44 17 -44 17 -22" fill="none" stroke-width="4"/>` +
-        `<path d="M-6 -20C-8 -30 2 -36 9 -30C13 -26 11 -21 7 -20Z" fill="#f7a9b8" stroke-width="3"/>` +
-        `<path d="M-22 -22H22L17 16Q16 20 12 20H-12Q-16 20 -17 16Z" fill="${B}" stroke-width="4.5"/>` +
-        `<path d="M-20 -12H20" stroke="${BD}" stroke-width="4"/><path d="M-24 -24H24" stroke-width="5"/></g>`;
-      castArt(CAST.cheese.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "bath-time") {
       // Pip, bare, with the rubber ducky the game puts on her head
       const ducky = `<g transform="translate(100 37)"><path d="M-21,2 L-27,-6 L-16,-3 Z" fill="#ffd23f" stroke="#7a4e32" stroke-width="3.6" stroke-linejoin="round" stroke-linecap="round"/><circle cx="9" cy="-9" r="11.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="-1" cy="7" rx="21" ry="12.5" fill="#ffd23f" stroke="#7a4e32" stroke-width="4" stroke-linejoin="round" stroke-linecap="round"/><ellipse cx="6" cy="0" rx="9" ry="7" fill="#ffd23f"/><path d="M19,-11 L29,-8 L19,-4 Z" fill="#ff9a3c" stroke="#7a4e32" stroke-width="3.2" stroke-linejoin="round" stroke-linecap="round"/><circle cx="12" cy="-12" r="2" fill="#7a4e32"/><path d="M-10,6 q7,7 14,0" fill="none" stroke="#f0b21e" stroke-width="3" stroke-linecap="round"/></g>`;
@@ -995,8 +943,8 @@ if (NEWER[C]) {
 // shelf, in front of the board, at the covers' true scale (0.825px a closet unit). ?bp=0 shows a cover's old layout.
 // Friends redrawn for Jaime's cover review come from friends2.html (boards/fr2-<id>.png); &bare=<closet id> previews
 // a friend's bare closet look instead.
-if (C === "stuffy-sort" || C === "snug-lunch") document.querySelectorAll("img.board").forEach((e) => e.classList.add("shaped"));
-// Stuffy Sort's stitched stars and moons and the retired bowling game's confetti are the motif layer now (CTHEME), a full wallpaper repeat
+if (C === "snug-lunch") document.querySelectorAll("img.board").forEach((e) => e.classList.add("shaped"));
+// The stitched stars and moons and the confetti (from retired games) are the motif layer now (CTHEME), a full wallpaper repeat
 if (Q.get("bp") !== "0") {
   // a tall board shown big, like Jazz Jam's (Pocket Parlour's whole upright table, Jaime 2026-12-29): [height, centre x, top]
   const TALL = { "billiards": [392, 318, 26], "hamster-tubes": [398, 310, 16] };   /* Hamster Tubes: the cage in its room, shelf to dresser (2026-12-31) */
@@ -1022,7 +970,7 @@ if (Q.get("bp") !== "0") {
     "yarn-paws": [1, -30], "kakuro": [1.045, -15], "sock-drawer": [1.05, -26],
     "lantern-festival": [1, -26], "snowfall-stars": [1, -25], "sunny-stacks": [1, -27],
     "circuit-trace": [1, -26], "double-bubble-frosting": [1, -26], "tile-garden": [0.95, -28], "balance": [1, -25],
-    "carrot-patch": [1.2, -8], "picross": [1, -30], "crossroads": [1, -26], "chess-pals": [1, -24], "stuffy-sort": [1, -4],
+    "carrot-patch": [1.2, -8], "picross": [1, -30], "crossroads": [1, -26], "chess-pals": [1, -24],
   };
   if (FIX[C] && FRIENDS && !Q.get("nofix")) {
     const [sc, dy] = FIX[C];

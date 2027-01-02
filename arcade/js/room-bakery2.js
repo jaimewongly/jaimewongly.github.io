@@ -363,7 +363,7 @@
     { id: "peach", name: "Peach and Sage", pt: "#eec3a6", sh: "#d9a888", ld: "#a3b58e", kn: "#eec3a6", tr: "#7d8f55", band: "#a3b58e", m: "vine", mc: "#f5ecd6" },
     { id: "hearts", name: "Mint Hearts", pt: "#d4e6cc", sh: "#b8d0ae", ld: "#e0c26a", kn: "#c98478", tr: "#c9a050", band: "#f5ecd6", m: "heart", mc: "#d9928c" },
   ];
-  // The Usual's tea tins (the-usual/js/art.js), three to a set
+  // The Usual's tea tins (house/js/tea-tin-art.js), three to a set
   const TINSETS = [
     { id: "merchant", name: "Tea Merchant", body: "#f9efd9", t: [{ lid: "blue", shape: "round", motif: "leaf" }, { lid: "green", shape: "square", motif: "twin" }, { lid: "coral", shape: "scallop", motif: "flower" }] },
     { id: "rose", name: "Rose Garden", body: "#f3ddd2", t: [{ lid: "pink", shape: "scallop", motif: "heart" }, { lid: "coral", shape: "round", motif: "flower" }, { lid: "pink", shape: "square", motif: "star", bow: 1 }] },
@@ -372,7 +372,7 @@
     { id: "evening", name: "Evening Blend", body: "#d6dbe4", t: [{ lid: "blue", shape: "scallop", motif: "star", bow: 1 }, { lid: "coral", shape: "square", motif: "heart" }, { lid: "blue", shape: "round", motif: "twin" }] },
   ];
 
-  // The Usual's tin, copied from the-usual/js/art.js (tinParts and the bits it uses), so this room can draw tins
+  // The Usual's tin, copied from house/js/tea-tin-art.js (tinParts and the bits it uses), so this room can draw tins
   // without loading that game's art file 
   const tinParts = (() => {
     const O = INK;

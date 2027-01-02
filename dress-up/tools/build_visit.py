@@ -17,15 +17,15 @@ version = hashlib.sha1((cast + gifts + shoes + closet + pathlib.Path(__file__).r
 
 # each friend's home game, as the arcade names it. Big Top Meadow is home to two (Jingles and Pip): asked for by
 # its arcade id, it gives Jingles; ask for "pip" by name for Pip. Yarn Paws is Luigi's home. Mochi retired on
-# 2026-12-24 (Jaime); Lenteja, the grey Persian cat, joined the same day; her home is Spot of Tea
-# (2026-12-25; Snowball took Bonk-a-Clown's booth). Mabel's home is Beetle Match. Rosie has two homes, Teacup Cryptics and
-# The Usual, Please: the arcade id here stays her first.
+# 2026-12-24 (Jaime); Lenteja, the grey Persian cat, joined the same day; her home was Spot of Tea
+# (2026-12-25), retired 2027-01-01, so she has no arcade id here now (Snowball took Bonk-a-Clown's booth). Mabel's home is Beetle Match. Rosie's home is Teacup Cryptics (her
+# other home, The Usual, Please, retired 2027-01-01).
 ARCADE = {
     "tumble": "sock-drawer", "capy": "little-lagoons", "baba": "slitherlink", "skunky": "cookie-box", "leelee": "kakuro",
     "jingles": "big-top-meadow", "pip": "big-top-meadow", "daisy": "carrot-patch",
     "snowball": "snowfall-stars",   # the polar bear, shown as Pudding (he was Snowball until 2026-12-24; the id stays snowball so saved outfits and progress are kept)
     "hazel": "tile-garden", "lion": "chess-pals", "gator": "chess-pals", "camel": "parcel-post", "pepper": "billiards",
-    "luigi": "yarn-paws", "lenteja": "spot-of-tea", "mabel": "beetle-match", "cheese": "hamster-tubes",
+    "luigi": "yarn-paws", "mabel": "beetle-match", "cheese": "hamster-tubes",
     "snowpig": "balloon-heights",   # Snowball, the white pig (2026-12-24): Lofty's host. Never "snowball": that id is the polar bear's
     "blueberry": "trail-ride",   # Blueberry, the horse (2026-12-27): Trail Ride's pony, standing up
     "rosie": "teacup-cryptics",
