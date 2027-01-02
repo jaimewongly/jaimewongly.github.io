@@ -38,7 +38,7 @@
     capy: { note: "brown feet patches, covered" },
     baba: {}, daisy: {}, jingles: {}, pip: { note: "seal; standing lobes like the rest" },
     leelee: {},
-    mabel: {}, snowball: {}, lion: {}, gator: {}, luigi: {}, lenteja: {}, snowpig: {}, cheese: {}, pepper: {},
+    mabel: {}, snowball: {}, lion: {}, gator: {}, luigi: {}, lenteja: {}, snowpig: {}, typhoon: { note: "dragon; claws on the feet, boots and sneakers cover them" }, cheese: {}, pepper: {},
     hazel: { note: "drawn bigger (Tile Garden); same body frame, nothing extra" },
     skunky: { note: "drawn bigger (Tile Garden); same body frame, nothing extra" },
     // hooves: all one colour; boots cover the whole hoof and read right. Sneakers on a hoof don't.

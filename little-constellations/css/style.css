@@ -71,7 +71,12 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 .card.how .hs-sw { color: var(--muted); }
 
 /* ---------- board ---------- */
+/* the board sits centred in the space between the timer and the buttons (2027-01-02): the screen fills the
+   page and the board's auto margins share the spare height */
+#app { display: flex; flex-direction: column; }
+#play-screen { flex: 1 0 auto; }
 #board-wrap {
+  margin-block: auto;
   position: relative;
   /* --fit-h is the height left over once the header, hint line and buttons are in (app.js) */
   width: min(100%, 640px, var(--fit-h, calc(100dvh - 320px)));

@@ -458,6 +458,7 @@ window.ART = (() => {
     { id: "pip", name: "Pip", kart: "Beach Bopper", body: "#00b4c8", trim: "#fffaf3", tail: ["flipper", "#a9c6dc"] },
     { id: "snowpig", name: "Snowball", kart: "Ribbon Runner", body: "#2fd09a", trim: "#ff6fae", tail: ["curl", "#ffc9cf"] },
     { id: "blueberry", name: "Blueberry", kart: "Saddle Wagon", body: "#5d3f9e", trim: "#9fc8f5", tail: ["tuft", "#514c7c", "#2f2b4e"] },
+    { id: "typhoon", name: "Typhoon", kart: "Cloud Skimmer", body: "#3fb6d8", trim: "#ffe3a0", tail: ["tuft", "#c9eef8", "#5aa9c6"] },
     { id: "camel", name: "Camel", kart: "Parcel Hauler", body: "#f2a51a", trim: "#e2402c", tail: ["tuft", "#eecb92", "#b98a52"] },
     { id: "rosie", name: "Rosie", kart: "Teacup Twirler", body: "#fffaf3", trim: "#ff5fa0" },
   ];
@@ -496,6 +497,7 @@ window.ART = (() => {
     blueberry: BLUEBERRY_BACK,   // his mane, from behind (above)
     gator: { m: '<g fill="#5fae6c" stroke="#7a4e32" stroke-width="3"><ellipse cx="100" cy="62" rx="6" ry="8"/><ellipse cx="100" cy="84" rx="7" ry="9"/><ellipse cx="100" cy="108" rx="7.5" ry="10"/><ellipse cx="100" cy="134" rx="8" ry="10.5"/></g>' },
     camel: { m: '' },
+    typhoon: { m: '' },
   };
   const isOutline = (c) => !c || c === "none" || /^#7a4e32$/i.test(c);
   const fillOf = (el) => el.getAttribute("fill") || (el.parentNode && el.parentNode.getAttribute && el.parentNode.getAttribute("fill")) || "";
@@ -776,6 +778,12 @@ window.ART = (() => {
         g.beginPath(); for (let i = 0; i < 6; i++) { const x = 72 + i * 23.2; g.moveTo(x - 7, 227); g.lineTo(x, 220); g.lineTo(x + 7, 227); g.lineTo(x, 234); g.closePath(); } fs(g, "#fff1dc", 2.5);
         for (const x of [46, 214]) { circ(g, x, 238, 6); fs(g, "#ffc61a", 3); }
         plate(g, "horseshoe", 130, 252);
+      } },
+    typhoon: {   // the cloud skimmer: sea-aqua with a skirt of gold foam scallops and a little star badge
+      body(g, k) {
+        stdBody(g, k.body);
+        g.beginPath(); for (let i = 0; i < 7; i++) { const x = 52 + i * 26; g.moveTo(x - 12, 216); g.arc(x, 216, 12, Math.PI, 0); g.closePath(); } fs(g, k.trim, 3);
+        plate(g, "star", 130, 246);
       } },
     camel: {   // the parcel hauler: parcels roped on behind, a saddle blanket and red tassels
       back(g, k) { for (const [x, y, w, h] of [[178, 150, 60, 44], [188, 116, 44, 36]]) { rr(g, x, y, w, h, 5); fs(g, "#e2b072", 5); g.beginPath(); g.moveTo(x + w / 2, y); g.lineTo(x + w / 2, y + h); g.moveTo(x, y + h / 2); g.lineTo(x + w, y + h / 2); g.strokeStyle = k.trim; g.lineWidth = 3.5; g.stroke(); } },
