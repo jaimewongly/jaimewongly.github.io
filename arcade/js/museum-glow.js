@@ -108,9 +108,10 @@ function badlands2(x, y, w, h, o = {}) {
 // the cupcake's middle swirl, the beetle's left wing case, the skull's crown), kept 2 units inside the outline and clear
 // of every carved line; the cupcake adds one dot of light on its cherry. [start, bend, end, thickness] in figure units.
 const SHINE = { plant: [[-4.6, -36.5], [-5.6, -40.6], [-2.4, -43], 1.1], fish: [[-12.8, -24.6], [-10.6, -28.2], [-4.4, -28.1], 1.8], cupcake: [[-13.6, -19.8], [-13, -22.4], [-10.6, -22.6], 1.3, [-.4, -40, .9]],
-  beetle: [[-5.8, -10], [-6.2, -15.4], [-4.6, -17.2], 1.2], skull: [[6, -22.6], [10.5, -25], [15.2, -22.8], 1.5] };
+  beetle: [[-5.8, -10], [-6.2, -15.4], [-4.6, -17.2], 1.2], skull: [[6, -22.6], [10.5, -25], [15.2, -22.8], 1.5],
+  pastry: [[-4.6, -37.6], [-4.4, -39.4], [-2.4, -40.4], 1] };
 function shineLens(k) {
-  if (!SHINE[k]) return "";   // the pastry statue (2027-01-02) has no white shine: Jaime dislikes gleam strokes
+  if (!SHINE[k]) return "";
   const [[x0, y0], [cx, cy], [x1, y1], t, dot] = SHINE[k], L = Math.hypot(x1 - x0, y1 - y0), nx = -(y1 - y0) / L * t, ny = (x1 - x0) / L * t;
   return `<path d="M${x0},${y0} Q${r1(cx - nx)},${r1(cy - ny)} ${x1},${y1} Q${r1(cx + nx)},${r1(cy + ny)} ${x0},${y0} Z" fill="#ffffff"/>${dot ? `<circle cx="${dot[0]}" cy="${dot[1]}" r="${dot[2]}" fill="#ffffff"/>` : ""}`;
 }
@@ -199,7 +200,7 @@ function woodPlant(gold) {
 // the café's statue (2027-01-02): all the café's pastries, the cupcakes, Pudding & Co.'s cakes and Tartlet's tarts.
 // Carved clean like the cupcake before it, feet at 0,0, about 48 tall, flat walnut tones, the house outline.
 // A two-tier cake stand: a cupcake (with the old statue's carved face) on top, a cake slice and a tart on the lower
-// plate (picked of two options, 2027-01-02: the hub's NOTES/statue-pastries-options.png). No white shine on the gold (no-gleam rule).
+// plate (picked of two options, 2027-01-02: the hub's NOTES/statue-pastries-options.png). Gold shine: see SHINE.pastry (Jaime: gold statues are the exception).
 function woodPastry(gold) {
   const [L1, M, D, DK] = gold ? ["#fff4d8", "#efd49e", "#a8743c", "#6e4428"] : ["#e2b27a", "#c48e58", "#a06a3c", "#6e4428"];
   const tier = (x0, x1, y0, y1, col) => `<path d="M${x0},${y1} C${x0 - 1.6},${r1(y1 - (y1 - y0) * .9)} ${x0 + 2.4},${y0} ${(x0 + x1) / 2},${y0} C${x1 - 2.4},${y0} ${x1 + 1.6},${r1(y1 - (y1 - y0) * .9)} ${x1},${y1} C${x1 - 4},${y1 + 2} ${x0 + 4},${y1 + 2} ${x0},${y1} Z" fill="${col}" ${S(1.7)}/>`;
