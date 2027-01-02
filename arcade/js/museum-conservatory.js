@@ -751,7 +751,7 @@
   function toys(M) {
     const x = 352, y = M.pondTop + M.pondH - 18;
     // the Clover Cabinet (2027-01-02): Clover Journal's rare clovers, in an iron-and-brass case at the pond's left end
-    const CC = window.MUSEUM_CLOVERS, cab = CC ? `<button type="button" class="cv-toy cv-cab" data-cabinet="1" aria-label="The Clover Cabinet, ${CC.count().got} of 20 rare clovers" style="left:${pct(6, W)};top:${pct(M.pondTop - 30, M.H)};width:${pct(40, W)}">${CC.ICON}</button>` : "";
+    const CC = window.MUSEUM_CLOVERS, cab = CC ? `<button type="button" class="cv-toy cv-cab" data-cabinet="1" aria-label="The Clover Cabinet, ${CC.count().got} of 20 rare clovers" style="left:${pct(16, W)};top:${pct(M.pondTop - 76, M.H)};width:${pct(72, W)}">${CC.ICON}</button>` : "";
     return cab + `<button type="button" class="cv-toy cv-can" data-cv="can" aria-label="The watering can" style="left:${pct(x - 26, W)};top:${pct(y - 30, M.H)};width:${pct(52, W)}">${CAN}</button>`;
   }
 

@@ -42,6 +42,7 @@
     { id: "gift-globe", from: "snowpig", slot: "In paw", label: "Snow globe" },
     { id: "gift-buckethat", from: "gator", slot: "Head", label: "Bucket hat" },
     { id: "gift-parcel", from: "camel", slot: "In paw", label: "Little parcel" },
+    { id: "gift-raindrop", from: "typhoon", slot: "Neck", label: "Raindrop pendant" },
     // Jaime's idea (2026-12-30): an Italian charm bracelet, flat links each with a tiny enamel charm, in the Wrist slot
     { id: "gift-charms-gold", from: "lenteja", slot: "Wrist", label: "Charm bracelet, gold" },
     { id: "gift-charms-silver", from: "daisy", slot: "Wrist", label: "Charm bracelet, silver" },
@@ -67,6 +68,7 @@
     { id: "gift-whisk", from: "skunky", slot: "In paw", label: "Whisk", wrap: 1 },
     { id: "gift-magnifier", from: "gator", slot: "In paw", label: "Magnifying glass", wrap: 1 },
     { id: "gift-stamp", from: "camel", slot: "Neck", label: "Stamp pin", wrap: 1 },
+    { id: "gift-starjar", from: "typhoon", slot: "In paw", label: "Star jar", wrap: 1 },
   ];
   var IDS = {};
   LIST.forEach(function (g) { IDS[g.id] = g; });

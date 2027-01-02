@@ -91,7 +91,7 @@
     loading = (window.ICING_THEME ? Promise.resolve() : add("../icing-on-top/js/theme.js" + V))
       .then(() => (window.ICING ? null : add("../icing-on-top/js/cake.js" + V)))
       .then(() => { const keep = window.ART; return add("../icing-on-top/js/art.js" + V).then(() => { IA = window.ART; window.ART = keep; if (keep === undefined) delete window.ART; }); })
-      .then(() => (window.TART ? null : add("../parcel-post/js/tart-art.js?v=20270101lemon2").catch(() => {})))
+      .then(() => (window.TART ? null : add("../parcel-post/js/tart-art.js?v=20270101lemon3").catch(() => {})))
       .then(() => (window.TARTMENU ? null : add("../parcel-post/js/menu.js?v=20270101lemonc").catch(() => {})))
       .then(() => { if (window.TART) window.TART.mountDefs(); })
       .then(() => { if (!window.TART) return null; const T = window.TART;   // the tart layers as vector text, inlined (an <image> of a small bitmap would blur when zoomed)

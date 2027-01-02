@@ -1103,6 +1103,11 @@
         per(91, 170, 109, 170, 6); per(109, 170, 109, 192, 7); per(109, 192, 91, 192, 6); per(91, 192, 91, 170, 7);
         N["gift-stamp"] = `<path d="${d}Z" fill="#fbf1dc" ${ol(1.8)}/><rect x="94" y="173" width="12" height="16" rx="1" fill="#8fc7e8" ${ol(1.4)}/>` +
           `<circle cx="102.6" cy="177.4" r="2.4" fill="#f6c94c" stroke="${O}" stroke-width="1"/><path d="M94,185 C97,181.6 100.4,181.6 106,184.4 V189 H94 Z" fill="#e9b872" stroke="${O}" stroke-width="1.1" stroke-linejoin="round"/>`; }
+      // Typhoon: a raindrop pendant: a drop of aqua glass on a fine gold chain, a little gold cap at the top
+      N["gift-raindrop"] = chain("#c99a3a") + `<circle cx="100" cy="174.6" r="2.4" fill="none" stroke="${O}" stroke-width="1.6"/>` +
+        `<path d="M100,177 C104,184 110.6,188 110.6,193 A10.6,10.6 0 0 1 89.4,193 C89.4,188 96,184 100,177 Z" fill="#8fd3e3" ${ol(2.4)}/>` +
+        `<path d="M100,185 C102,188.4 105.4,190.6 105.4,194 A5.4,5.4 0 0 1 94.6,194 C94.6,190.6 98,188.4 100,185 Z" fill="#bfe8f1"/>` +
+        `<rect x="97.6" y="175.6" width="4.8" height="3.4" rx="1.2" fill="#e8bd4f" ${ol(1.4)}/>`;
     }
     if (P) {
       // Baba: a red storybook with a ribbon marker
@@ -1199,6 +1204,14 @@
         `<rect x="-4.6" y="-19" width="9.2" height="6" rx="1.4" fill="#c99a3a" ${ol(2.2)}/>` +
         `<circle cx="0" cy="-34" r="15" fill="#d6ecf5" ${ol(3)}/><circle cx="0" cy="-34" r="15" fill="none" stroke="${O}" stroke-width="7.4"/><circle cx="0" cy="-34" r="15" fill="none" stroke="#e0b04a" stroke-width="3.8"/>` +
         `<path d="M-8,-38 A9,9 0 0 1 -3,-43" fill="none" stroke="#fbf6ec" stroke-width="2.6" stroke-linecap="round"/></g></g>`);
+      // Typhoon: a star jar: a little glass jar with a cork, a few stars and a soft glow inside
+      { const st = (x, y, r) => { let d = ""; for (let i = 0; i < 10; i++) { const a = Math.PI / 5 * i - Math.PI / 2, rr = i % 2 ? r * 0.48 : r; d += (i ? "L" : "M") + (x + Math.cos(a) * rr).toFixed(1) + " " + (y + Math.sin(a) * rr).toFixed(1); }
+          return `<path d="${d}Z" fill="#f6d77a" stroke="${O}" stroke-width="1.2" stroke-linejoin="round"/>`; };
+        P["gift-starjar"] = atPaw(`<g transform="translate(168 200) scale(1.2) translate(-168 -200)"><rect x="162" y="178" width="28" height="31" rx="8" fill="#d6ecf5" ${ol(3)}/>` +
+          `<path d="M163.5,192 H188.5 V200 C188.5,205 185,207.5 181,207.5 H171 C167,207.5 163.5,205 163.5,200 Z" fill="#a9cfe6"/>` +
+          `<rect x="165" y="171" width="22" height="9" rx="2.4" fill="#d9a66b" ${ol(2.6)}/><path d="M169,175.4 H183" stroke="#b98552" stroke-width="1.4" stroke-linecap="round"/>` +
+          st(171, 196, 4.4) + st(182, 191, 3.6) + st(178, 202, 3.2) + `<circle cx="172" cy="186" r="1.1" fill="#fbecc0"/><circle cx="184" cy="200" r="1" fill="#fbecc0"/><circle cx="176" cy="184" r=".9" fill="#fbecc0"/>` +
+          `<rect x="162" y="178" width="28" height="31" rx="8" fill="none" ${ol(3)}/></g>`); }
     }
   }
   // the gift options: after the friend's own things, before the shared ones (drawTiles hides those not yet arrived)

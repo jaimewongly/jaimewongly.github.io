@@ -196,6 +196,13 @@
       t: "Delivered: nine costumes, one cape, two pairs of cardboard wings and a box of face paint, all before the trick-or-treating started. The post office has a pumpkin on every step this week. Happy Halloween." },
     { id: "card-hol-halloween-baba", f: "baba", s: "halloween", scene: "hol-halloween-baba", greet: "Happy Halloween",
       t: "Ran the 6:30 lantern special tonight, with a jack-o'-lantern on the engine's lamp and a little one in every carriage window. Back in the station by 7:15. Then cocoa, at 7:20, which is when I like it." },
+    // Typhoon (2027-01-01), the water dragon of the floating castles: scenes in card-scenes-t.js
+    { id: "card-hol-newyear-typhoon", f: "typhoon", s: "newyear", scene: "hol-newyear-typhoon", greet: "Happy New Year",
+      t: "Every castle let off its fireworks at midnight, one after another, and the sky answered with stars. I watched from the top of the keep with my wings wrapped round my knees. The first minute of the year was very quiet, and then it was very bright. Sky tonight: clear, with a great many stars." },
+    { id: "card-hol-earth-typhoon", f: "typhoon", s: "earth", scene: "hol-earth-typhoon", greet: "Happy Earth Day",
+      t: "Planted a small tree in the castle garden today, in the rain, which felt like the right weather for it. The clouds watered it for me, so I only held the stake. It is no taller than my claw, for now. Sky tonight: light rain, then clearing." },
+    { id: "card-hol-halloween-typhoon", f: "typhoon", s: "halloween", scene: "hol-halloween-typhoon", greet: "Happy Halloween",
+      t: "Lit a pumpkin on every step of the castle wall, and the low clouds drifted over to look. One of them was nearly a ghost, if you squinted, and very polite about it. I left a lantern out for anyone passing. Sky tonight: a big round moon, and a few high clouds." },
   ];
 
   // ---------- the inside covers: each holiday's colours and motifs ----------
