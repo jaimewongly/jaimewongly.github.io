@@ -55,8 +55,24 @@
     : kind === "plant" ? (CV ? CV.art(it.id, !it.big).replace("<img ", `<img class="cv-art" `) : "<svg viewBox=\"0 0 10 10\"></svg>")
     : `<img src="${esc(it.img)}" alt="" loading="lazy" decoding="async">`;
   function fossilArt(id, ghost) { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find(id, { ghost }).replace(/^<svg /, ghost ? '<svg class="mu-ghost mu-fos" ' : '<svg class="mu-fos" ') : "<svg viewBox=\"0 0 10 10\"></svg>"; } catch (e) { return "<svg viewBox=\"0 0 10 10\"></svg>"; } }
+  // ---------- the entrance statues' counts ----------
+  // Each statue adds up EVERY collection on show in its room (2027-01-02, Jaime: the café's said "Cupcakes 11 of 11" and
+  // forgot the cakes and the tarts). A new collection in a room goes in PART and in its room's STATUE_SUMS line:
+  // tools/check_collect.py FAILS a museum collection (a MUSEUM_DATA kind, or a museum-*.js module with a count()) that
+  // no statue counts.
+  const NONE = { got: 0, of: 0 };
+  const PART = {
+    fish: () => D.count("fish"), deep: () => D.count("deep"),   // the aquarium: Two by Two's sea friends and Trench Lights
+    cupcake: () => D.count("cupcake"),   // the café: Two by Two's cupcakes, Pudding & Co.'s cakes, Tartlet's tarts
+    cakes: () => patOn() ? { got: PAT.count().got, of: PAT.count().of } : NONE,
+    tarts: () => patOn() ? { got: PAT.count().tarts, of: PAT.count().tartsOf } : NONE,
+    plant: () => D.count("plant"), clovers: () => window.MUSEUM_CLOVERS ? window.MUSEUM_CLOVERS.count() : NONE,   // the Conservatory and its Herbarium
+    beetle: () => D.count("beetle"), fossil: () => D.count("fossil"),
+  };
+  const STATUE_SUMS = { fish: ["fish", "deep"], pastry: ["cupcake", "cakes", "tarts"], plant: ["plant", "clovers"], beetle: ["beetle"], fossil: ["fossil"] };
+  const statueCount = (k) => STATUE_SUMS[k].reduce((a, p) => { let c = NONE; try { c = PART[p]() || NONE; } catch (e) { /* not loaded: nothing */ } return { got: a.got + c.got, of: a.of + c.of }; }, { got: 0, of: 0 });
   const countLine = (room) => { const c = D.count(ROOMS[room].kind);
-    if (room === "conservatory") return D.collection && D.collection() ? `${c.of} plants on show` : `${c.got} of ${c.of} grown`;
+    if (room === "conservatory") { const p = statueCount("plant"); return D.collection && D.collection() ? `${c.of} plants on show` : `${p.got} of ${p.of} grown`; }
     if (room === "aquarium") { const d = D.count("deep"); if (d.of) return `${c.got + d.got} of ${c.of + d.of} sea friends`; }
     return `${c.got} of ${c.of} ${ROOMS[room].things}`; };
   // the room's whole list: the aquarium shows the Trench Lights friends under its sea friends
@@ -219,9 +235,9 @@
   // ---------- the entrance hall ----------
   function drawHall() {
     // each collection's count, for the statues (wood until complete, then gold) and the cards
-    const cnt = {}, done = {}; ["fish", "cupcake", "beetle", "fossil", "plant"].forEach((k) => { const c = D.count(k); cnt[k] = [c.got, c.of]; done[k] = c.of > 0 && c.got >= c.of; });
+    // every statue counts its whole room (STATUE_SUMS above), and turns gold only when all of it is found
+    const cnt = {}, done = {}; Object.keys(STATUE_SUMS).forEach((k) => { const c = statueCount(k); cnt[k] = [c.got, c.of]; done[k] = c.of > 0 && c.got >= c.of; });
     const coll = !!(D.collection && D.collection()); if (coll) { cnt.plant = [null, cnt.plant[1]]; done.plant = false; }   // the Conservatory's own collection: a count, not "found", and no gold
-    const dc = D.count("deep"); if (dc.of) { cnt.fish = [cnt.fish[0] + dc.got, cnt.fish[1] + dc.of]; done.fish = done.fish && dc.got >= dc.of; }   // the aquarium: its sea friends and the deep
     const fresh = !isTried("dinohall", "visit"), fc = cnt.fossil;
     // the Dinosaur Hall's wide card first, with a "New" tag until the first visit (as the Lounge's had)
     const skull = (() => { try { return window.FOSSIL_ART ? window.FOSSIL_ART.find("trex-skull") : ""; } catch (e) { return ""; } })();
@@ -233,7 +249,7 @@
       <span class="pic" style="background:${bg}">${pic}</span><span class="tx"><b>${name}</b><small>${line}</small></span>${tag || ""}</button>`;
     const roomCard = (id) => door(id, "", { aquarium: "#cfeaf7", cafe: "#ffe9c4", bugzoo: "#dcefc4" }[id],
       { aquarium: F.draw("clownfish"), cafe: cakeUrl(1) ? `<img src="${cakeUrl(1)}" alt="">` : "", bugzoo: `<img src="../beetle-match/img/beetles/golden.svg" alt="">` }[id],
-      ROOMS[id].name, id === "aquarium" ? `${cnt.fish[0]} of ${cnt.fish[1]}` : countLine(id).replace(/ of (\d+) .*/, " of $1"));
+      ROOMS[id].name, id === "aquarium" ? `${cnt.fish[0]} of ${cnt.fish[1]}` : id === "cafe" ? `${cnt.pastry[0]} of ${cnt.pastry[1]}` : countLine(id).replace(/ of (\d+) .*/, " of $1"));
     $("mu-cards").innerHTML = roomCard("aquarium") + roomCard("cafe")
       + (CV ? door("conservatory", "mu-cons-card", "#cfe5d6", CV.thumb(), "Conservatory", coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]}`,
         `Go into the Conservatory, ${coll ? `${pc[1]} plants` : `${pc[0]} of ${pc[1]} grown`}${cvNew ? ", new" : ""}`, newTag(cvNew)) : "")
