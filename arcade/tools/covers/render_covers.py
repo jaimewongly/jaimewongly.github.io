@@ -26,6 +26,9 @@ LANDSCAPE = {"juice-junction": (844, 390), "sunny-slice": (844, 390)}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Flea Market (Tile Garden until 2027-01-02): the Medium stall part cleared, fifteen pairs left (it can still be won), the
+    # bottom left sold so the friend stands on the stall's floor. Box number -> the find in it
+    "tile-garden": ("tile-garden/?layout=medium", """(() => { const m = {"3":"gnome","4":"robot","5":"rocking-horse","7":"teapot","33":"cowboy-hat","47":"fur-coat","10":"phone","13":"phone","37":"boot","55":"nesting-doll","51":"teapot","17":"pineapple","53":"typewriter","43":"snow-globe","23":"skate","27":"cuckoo","28":"flamingo","29":"cowboy-hat","8":"pineapple","39":"typewriter","42":"nesting-doll","16":"gnome","21":"boot","50":"fur-coat","14":"snow-globe","22":"skate","38":"rocking-horse","34":"robot","15":"flamingo","9":"cuckoo"}, id = Object.fromEntries(FINDS.map((f, i) => [f.id, i])), G = __tg.G; G.alive = G.alive.map((_, i) => i in m); G.kinds = G.kinds.map((_, i) => i in m ? id[m[i]] : 0); __tg.redraw(); return true; })()""", "[0, 222, 390, 418]"),
     # Tide Peekers: the beach mid-round, five creatures up, nobody in the pools the friend stands by
     "mole-pop": ("mole-pop/", """(() => { __mp.pose([[0, 'octopus'], [2, 'star'], [4, 'urchin'], [5, 'gold'], [7, 'crab']]); document.getElementById('sign').style.display = 'none'; return true; })()""",
                  "(() => { const r = document.getElementById('stage').getBoundingClientRect(); return [r.x + 3, r.y + 3, r.width - 6, r.height - 6]; })()"),
@@ -124,10 +127,12 @@ GAME_BOARDS = {
 # "", a script returning [x, y, w, h], optional save script); the rect is made square round its centre (so a tall board
 # takes in the game's own surroundings at its sides) and written to boards/sq-<id>.png. Run: render_covers.py --sq-boards <id>
 # then square/make_squares.py <id>. The covers and share pictures never use these.
-SQVIEW = {"dress-up": (1180, 1100)} | {i: (600, 844) for i in ("hive-five", "stained-glass", "hamster-tubes", "marble-run", "clover-journal", "pyrotechnics", "raindrop-run", "vine-weaver", "galaxies", "jazz-jam", "word-square")}   # a square view's phone size when it isn't 390 x 844 (a wider page lets a tall board show its own surroundings)
+SQVIEW = {"dress-up": (1180, 1100), "tile-garden": (460, 844)} | {i: (600, 844) for i in ("hive-five", "stained-glass", "hamster-tubes", "marble-run", "clover-journal", "pyrotechnics", "raindrop-run", "vine-weaver", "galaxies", "jazz-jam", "word-square")}   # a square view's phone size when it isn't 390 x 844 (a wider page lets a tall board show its own surroundings)
 def R(sel, pad=0):
     return "(() => { const r = document.querySelector('%s').getBoundingClientRect(); return [r.x - %d, r.y - %d, r.width + %d, r.height + %d]; })()" % (sel, pad, pad, 2 * pad, 2 * pad)
 SQ_BOARDS = {
+    # Flea Market: the same part-cleared stall, filling the square from the string of bulbs to the counter
+    "tile-garden": ("tile-garden/?layout=medium", GAME_BOARDS["tile-garden"][1], "[0, 204, 460, 460]"),
     # Sunny Slice: the kitchen without its own Lion (he is the card's friend, and two lions read as a mistake)
     "sunny-slice": ("sunny-slice-pizzeria/?shot=kitchen", "(() => { game.scene.getScenes(true).forEach(s => { if (s.chefC) s.chefC.setVisible(false); if (s.hands) s.hands.length = 0; }); return true; })()", "[250, 68, 320, 320]"),
     # Little Pinball: the carousel half of the table filling the square, ball in play

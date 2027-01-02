@@ -64,7 +64,7 @@ T = {
   "billiards": (174, 'lay("pool", "star")', (40, 82), (40, 80)),   # the teal felt
   "lantern-festival": (26, 'lay("lantern", "spark")', (82, 86), (72, 83)),   # lantern glow
   "big-top-meadow":  (48,  'lay("tent", "tree")', (80, 84), (82, 80)),
-  "tile-garden":     (96,  'lay("flower", "leaf")', (40, 84), (40, 80)),
+  "tile-garden":     (4,   'lay("tag", "bulb")', (62, 87), (54, 83)),   # Flea Market (2027-01-02): its red awning, washed light, with price tags and the market's bulbs
   "carousel": (222, 'lay("star", "bulb")', (56, 88), (50, 85)),   # Merry Rounds: its periwinkle sky (kept 20+ deg from Lofty's)
   "balloon-heights": (196, 'lay("balloon", "cloud")', (58, 87), (52, 84)),   # Lofty: the open sky its balloons fly in
   "carrot-patch":    (100, 'lay("carrot", "clover")', (44, 82), (42, 80)),

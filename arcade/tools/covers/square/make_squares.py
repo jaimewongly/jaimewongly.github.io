@@ -59,7 +59,6 @@ SQ = {
     "plain-crossword": {"crop": [0.0, 0.066, 1.0, 1.0]},
     "picross": {"crop": [0.105, 0.0, 1.0, 1.0]},
     "spider-solitaire": {"crop": [0.131, 0.04, 0.97, 0.955]},
-    "tile-garden": {"crop": [0.0, 0.131, 1.0, 1.0]},
     "snug-lunch": {"crop": [0.03, 0.0, 0.97, 1.0]},
     "hanagrams": {"fit": True},   # its own page colour runs to the edges, so nothing to trim
     "racer": {"crop": [0.2, 0.0, 0.7107, 0.715]},

@@ -8,7 +8,7 @@
  * plants, a wicker chair with a plushie, a little tea table, and a potting bench.
  *
  * The games, each with a nod:
- *   Tile Garden       the floor tiles (the first pick is a tile with a flower in the middle)
+ *   Garden Tiles      the floor tiles (the first pick is a tile with a flower in the middle)
  *   Carrot Patch      the potting bench: seed trays of carrot tops and seedlings, and a watering can
  *   Lantern Festival  the paper lanterns hanging from the roof (the lanterns' first pick)
  *   Beetle Match      beetles you have found visiting the leaves (read only: finds only, no counts)
@@ -45,7 +45,7 @@
     { id: "lemons", name: "Lemon Trees" },
   ];
   const TILES = [
-    { id: "garden", name: "Tile Garden", a: "#e2d4b4", b: "#a86a4c", c: "#4f6688", d: "#c9a050" },
+    { id: "garden", name: "Garden Tiles", a: "#e2d4b4", b: "#a86a4c", c: "#4f6688", d: "#c9a050" },
     { id: "terracotta", name: "Terracotta", a: "#c47a52", b: "#a8603e", c: "#d89a70", d: "#e6c49a" },
     { id: "slate", name: "Slate and Cream", a: "#e8dfca", b: "#5a6470", c: "#8a96a0", d: "#c9bfa6" },
     { id: "green", name: "Green Glaze", a: "#e6dcc0", b: "#5d8a6a", c: "#3f6a55", d: "#c9a050" },

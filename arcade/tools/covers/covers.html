@@ -107,6 +107,7 @@ const SH = {   // the shape kit: each about 30px across, centred on 0,0, in one 
   lantern: (c, w) => `<rect x="-3.5" y="-14" width="7" height="4" rx="1" fill="${c}"/><ellipse rx="10" ry="10.5" fill="${c}"/><rect x="-3.5" y="10" width="7" height="4" rx="1" fill="${c}"/><path d="M0 -10 V10 M-5 -9 Q-8.5 0 -5 9 M5 -9 Q8.5 0 5 9" stroke="${w}" stroke-width="1.5" fill="none"/>`,
   tent: (c, w) => `<path d="M-13 10 L0 -11 L13 10 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><path d="M0 -11 V-16 L6 -14 Z" fill="${c}"/><path d="M-4 10 L0 2 L4 10 Z" fill="${w}"/>`,
   tree: (c) => `<circle cy="-4" r="9" fill="${c}"/><rect x="-2" y="3" width="4" height="10" rx="1.5" fill="${c}"/>`,
+  tag: (c, w) => `<path d="M-13 0 L-6 -8 H13 V8 H-6 Z" fill="${c}" stroke="${c}" stroke-width="2" stroke-linejoin="round"/><circle cx="-6" r="2.4" fill="${w}"/><path d="M0 -2.6 H9 M0 2.8 H6" stroke="${w}" stroke-width="1.8" stroke-linecap="round"/>`,
   bulb: (c, w) => `<circle cy="-2" r="7.5" fill="${c}"/><rect x="-3.5" y="4.5" width="7" height="5" rx="1.5" fill="${c}"/><circle cx="-2.5" cy="-4.5" r="1.8" fill="${w}"/>`,
   balloon: (c, w) => `<circle cy="-4" r="10" fill="${c}"/><path d="M0 -14 Q-5 -4 0 6 M0 -14 Q5 -4 0 6" stroke="${w}" stroke-width="1.5" fill="none"/><path d="M-4 5 L-3 9 M4 5 L3 9" stroke="${c}" stroke-width="1.8"/><rect x="-4" y="9" width="8" height="5.5" rx="1.5" fill="${c}"/>`,
   carrot: (c, w) => `<path d="M-5 -6 Q0 -9 5 -6 L1 13 Q0 14 -1 13 Z" fill="${c}"/><path d="M0 -7 Q-7 -15 -9 -12 Q-5 -9 0 -7 Z M0 -7 Q1 -16 4 -15 Q3 -10 0 -7 Z M0 -7 Q7 -13 8 -10 Q4 -8 0 -7 Z" fill="${c}"/><path d="M-3 -1 H0 M-2 5 H1" stroke="${w}" stroke-width="1.4" stroke-linecap="round"/>`,
@@ -195,7 +196,7 @@ const CTHEME = {
   "billiards": { w: "#bfe3e0", i: "#99dbd5", m: lay("pool", "star") },   // card #b8e0dc
   "lantern-festival": { w: "#f9d7be", i: "#f9bd90", m: lay("lantern", "spark") },   // card #f3cfb4
   "big-top-meadow": { w: "#f7eab6", i: "#f7e187", m: lay("tent", "tree") },   // card #f6e5a2
-  "tile-garden": { w: "#d3e7c6", i: "#b9dea1", m: lay("flower", "leaf") },   // card #c8e0b8
+  "tile-garden": { w: "#f2ccc9", i: "#eea5a0", m: lay("tag", "bulb") },   // card #ebbfbc
   "carousel": { w: "#cfdaf2", i: "#a7bcec", m: lay("star", "bulb") },   // card #c6d1ec
   "balloon-heights": { w: "#cbe7f1", i: "#a2d8ec", m: lay("balloon", "cloud") },   // card #c1e0eb
   "carrot-patch": { w: "#cae5bd", i: "#aede96", m: lay("carrot", "clover") },   // card #c5e1b7
@@ -433,7 +434,7 @@ const B6 = {   // the approved friends sheet (Jaime, 2026-12-21): [wall, board x
   "sunny-stacks": ["#e2f3e8", 129, 24, 329, 4, 292, 153],
   "lantern-festival": ["#ffe4db", 128, 24, 330, 4, 291, 155],
   "spider-solitaire": ["#e8f2e3", 128, 40, 330, 4, 252, 152],
-  "tile-garden": ["#e9f5df", 171, 24, 287, 4, 279, 187],
+  "tile-garden": ["#f6d9d3", 130, 22, 326, 4, 275, 157],   /* Flea Market (Tile Garden until 2027-01-02): the stall part sold; Tumble with the lava lamp, from friends2.html */
   "sparkle-swap": ["#ebedfa", 128, 24, 330, 4, 252, 183],
   "cake-stacks": ["#ffe9df", 128, 24, 330, 4, 275, 151],
   "masyu": ["#e0eefa", 128, 24, 330, 4, 299, 137],
@@ -456,9 +457,9 @@ const FR2 = {   // closet units [width, height] of boards/fr2-<id>.png
   "little-lagoons": [151.3, 223.7], "little-constellations": [228, 290, -5.5], "toy-box": [156.0, 223.7], "fish-tanks": [151.3, 248.3],
   "noon-and-moon": [160.7, 244.0], "big-top-meadow": [166.0, 273.7], "sparkle-swap": [221.7, 266.7], "spider-solitaire": [184.3, 210.0],
   "cake-stacks": [182.7, 239.3], "patchwork-sums": [166.0, 210.0], "carousel": [189.3, 232.3], "dress-up": [182.3, 221.0], "fours-company": [183.7, 207.0], "sunny-slice": [189.3, 253.0],
-  "double-bubble": [179.2, 216.0], "snug-lunch": [184.0, 243.0, -6.4], "beetle-match": [177.25, 241.75], "teeny-golf": [173.5, 224.0], "little-pinball": [314.5, 226.0], "bonk-a-clown": [179.75, 249.0], "mole-pop": [209.7, 232.3], "billiards": [169.67, 233.67], "racer": [280.67, 243.33], "masyu": [192.0, 227.0],   // Two by Two: Pickle, bare (Jaime, 2026-12-23), friends2.html   // Camel, the delivery camel, takes over from Mabel (Jaime, 2026-12-23): ART.camel("idle") from parcel-post/js/art.js, postal cap and satchel
+  "double-bubble": [179.2, 216.0], "snug-lunch": [184.0, 243.0, -6.4], "beetle-match": [177.25, 241.75], "teeny-golf": [173.5, 224.0], "little-pinball": [314.5, 226.0], "bonk-a-clown": [179.75, 249.0], "mole-pop": [209.7, 232.3], "tile-garden": [207.3, 221.0], "billiards": [169.67, 233.67], "racer": [280.67, 243.33], "masyu": [192.0, 227.0],   // Two by Two: Pickle, bare (Jaime, 2026-12-23), friends2.html   // Camel, the delivery camel, takes over from Mabel (Jaime, 2026-12-23): ART.camel("idle") from parcel-post/js/art.js, postal cap and satchel
 };
-const PEEK = { "tile-garden": 1, "little-lagoons": 1 };   // friends drawn from their arcade peeker
+const PEEK = { "little-lagoons": 1 };   // friends drawn from their arcade peeker
 if (B6[C]) {
   const [w, bx, by, bw, fx, fy, fw] = B6[C];
   wall(Q.get("wall") ? "#" + Q.get("wall") : w);
@@ -993,7 +994,7 @@ if (Q.get("bp") !== "0") {
     "sweet-sleuth": [1, 10], "plain-crossword": [1.045, -15], "hamster-tubes": [1, -26], "cookie-box": [1, -26],
     "yarn-paws": [1, -30], "kakuro": [1.045, -15], "sock-drawer": [1.05, -26],
     "lantern-festival": [1, -26], "snowfall-stars": [1, -25], "sunny-stacks": [1, -27],
-    "circuit-trace": [1, -26], "double-bubble-frosting": [1, -26], "tile-garden": [0.95, -28], "balance": [1, -25],
+    "circuit-trace": [1, -26], "double-bubble-frosting": [1, -26], "balance": [1, -25],
     "carrot-patch": [1.2, -8], "picross": [1, -30], "crossroads": [1, -26], "chess-pals": [1, -24],
   };
   if (FIX[C] && FRIENDS && !Q.get("nofix")) {
