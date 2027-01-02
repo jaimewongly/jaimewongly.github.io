@@ -693,7 +693,7 @@
   // dado with moss, a flagstone floor. The Clover Cabinet stands large in the middle (MUSEUM_CLOVERS.CASE(), a button);
   // a potting bench with a flower press, twine, a seedling, a seed crate and a watering can on the left; a botanist's
   // desk with a brass lamp (its warm pool of light breathes softly), an open journal and a magnifying glass on the right;
-  // framed pressed clovers on the walls, ivy from the beam (one strand sways), clover pots at the cabinet's feet.
+  // framed pressed clovers (labelled) on the walls, ivy from the beam (one strand sways), a field press and a basket on the floor.
   const HERB = 500;
   const HP = (name, o) => (window.HOUSE_PROPS ? HOUSE_PROPS.svg(name, o) : "");
   const HS = { glass: "#b6d3c6", glass2: "#aacbbd", mist: ["#94bca7", "#88b39d"], stone: "#cfc6b6", stone2: "#c3baa8", cope: "#e0d9cb", moss: "#7da55a", moss2: "#97bd6c", oak: "#c48e58", oak2: "#a8743f", oak3: "#d8a874", walnut: "#8a5a3a", walnut2: "#74482d", walnut3: "#9e6c48", paper: "#f6eed9", light: "#fff0c0" };
@@ -704,18 +704,21 @@
     return `<path d="${d} Z" fill="${HS.moss}" ${S(1.6)}/><path d="M${n1(x - w * .3)},${n1(y - 3)} q${n1(w * .15)},-3 ${n1(w * .3)},0" stroke="${HS.moss2}" stroke-width="2" fill="none" stroke-linecap="round"/>`;
   }
   // a pressed clover in a frame, hung from a nail on a cord: oak frame, cream mount, the specimen, a little label
+  const HLAB = [["Trifolium repens", "four-leaf"], ["Trifolium pratense", "red clover"], ["T. repens", "white clover"]];
+  const HSERIF = `'Playfair Display', Georgia, serif`;
   function herbFrame(x, y, w, h, kind) {
     const cx = x + w / 2; let s = `<path d="M${n1(cx - w * .28)},${y + 3} L${n1(cx)},${y - 14} L${n1(cx + w * .28)},${y + 3}" fill="none" stroke="${INK}" stroke-width="1.4"/><circle cx="${n1(cx)}" cy="${y - 14}" r="2.2" fill="${BRASS}" ${S(1.2)}/>`;
     s += `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="2" fill="${HS.oak}" ${S(2.2)}/><rect x="${x + 2.5}" y="${y + 2.5}" width="${w - 5}" height="${h - 5}" rx="1" fill="none" stroke="${HS.oak3}" stroke-width="1.6"/>`;
     s += `<rect x="${x + 6}" y="${y + 6}" width="${w - 12}" height="${h - 12}" fill="${HS.paper}" ${S(1.4)}/>`;
-    s += `<rect x="${n1(cx - w * .22)}" y="${n1(y + h - 17)}" width="${n1(w * .44)}" height="6" rx="1" fill="#efe3c8" stroke="#b89a70" stroke-width="1"/>`;
+    // the label, as a botanist writes it: the Latin in italic, the common name under it
+    s += `<text x="${n1(cx)}" y="${n1(y + h - 14.5)}" font-family="${HSERIF}" font-style="italic" font-weight="600" font-size="5.4" fill="#5c3b26" text-anchor="middle">${HLAB[kind][0]}</text><text x="${n1(cx)}" y="${n1(y + h - 8.6)}" font-family="${HSERIF}" font-style="italic" font-size="4.6" fill="#8a6a4a" text-anchor="middle">${HLAB[kind][1]}</text>`;
     const L = `M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z`, my = y + (h - 14) / 2 + 1, k = Math.min(w, h) / 46;
     const lf = (px, py, a, sc, col) => `<path transform="translate(${n1(px)} ${n1(py)}) rotate(${a}) scale(${n1(sc)})" d="${L}" fill="${col}" stroke="${INK}" stroke-width="${n1(1.6 / sc)}"/>`;
     const stem = (x0, y0, x1, y1) => `<path d="M${n1(x0)},${n1(y0)} Q${n1((x0 + x1) / 2 + 4)},${n1((y0 + y1) / 2)} ${n1(x1)},${n1(y1)}" fill="none" stroke="${INK}" stroke-width="1.6" stroke-linecap="round"/>`;
     if (kind === 0) {   // a four-leaf, pressed flat, on its stalk
       s += stem(cx, my + 4, cx - 3 * k, my + 17 * k) + [45, 135, 225, 315].map((a) => lf(cx, my - 2 * k, a, .78 * k, "#86ad5a")).join("");
     } else if (kind === 1) {   // a red clover: a three-leaf and its pink flower head
-      s += stem(cx - 2, my + 18 * k, cx + 6 * k, my - 8 * k) + stem(cx - 2, my + 18 * k, cx - 7 * k, my + 2 * k);
+      s += stem(cx - 2, my + 11 * k, cx + 6 * k, my - 8 * k) + stem(cx - 2, my + 11 * k, cx - 7 * k, my + 2 * k);
       s += [0, 120, 240].map((a) => lf(cx - 7 * k, my + 2 * k, a - 90, .5 * k, "#7fa650")).join("");
       for (let j = 0; j < 7; j++) { const a = j * 2 * Math.PI / 7; s += `<circle cx="${n1(cx + 6 * k + Math.cos(a) * 3.6 * k)}" cy="${n1(my - 9 * k + Math.sin(a) * 3.6 * k)}" r="${n1(2.6 * k)}" fill="#e7a3b8" ${S(1)}/>`; }
       s += `<circle cx="${n1(cx + 6 * k)}" cy="${n1(my - 9 * k)}" r="${n1(2.6 * k)}" fill="#d98aa2" ${S(1)}/>`;
@@ -810,13 +813,6 @@
   // over the scene: the cabinet (a button), the clover pots at its feet and a strand of ivy that sway, the ivy on the beam
   function herbFront(M) {
     const T = M.herbTop, F = herbFloorY(M), CC = window.MUSEUM_CLOVERS; let s = "";
-    const pot = (x) => { const y = F + 30; let c = `<g transform="translate(${x} ${y}) scale(1.45) translate(${-x} ${-y})"><g class="cv-hsway" style="transform-origin:${x}px ${y - 18}px">`;
-      [[-11, -22, -30], [-6, -30, -12], [2, -35, 4], [9, -29, 20], [13, -21, 38], [-2, -24, -40], [5, -23, 34]].forEach(([dx, dy, a]) => { c += `<path d="M${x},${y - 18} Q${x + dx * .4},${y + dy * .5} ${x + dx},${y + dy}" fill="none" stroke="${INK}" stroke-width="1.5"/>` +
-        [0, 120, 240].map((b) => `<path transform="translate(${x + dx} ${y + dy}) rotate(${a + b - 90}) scale(.34)" d="M0 0 C2.2 -4.8 7.4 -9.6 11 -6 C12.6 -4 12 -1 10 0 C12 1 12.6 4 11 6 C7.4 9.6 2.2 4.8 0 0Z" fill="${Math.abs(dx) > 6 ? "#7fa650" : "#8fb06a"}" stroke="${INK}" stroke-width="4"/>`).join(""); });
-      [[-7, -37], [8, -39]].forEach(([dx, dy]) => { c += `<path d="M${x + dx * .5},${y - 20} Q${x + dx},${y + dy * .6} ${x + dx},${y + dy + 3}" fill="none" stroke="${INK}" stroke-width="1.3"/>`;
-        [[0, 0], [-2.4, 1.4], [2.4, 1.4], [-1.4, -1.8], [1.6, -1.6]].forEach(([u, v]) => { c += `<circle cx="${n1(x + dx + u)}" cy="${n1(y + dy + v)}" r="2.2" fill="${u || v ? "#f4efe0" : "#ead9c0"}" ${S(.9)}/>`; }); });
-      c += `</g>`;
-      return c + `<path d="M${x - 13},${y - 18} H${x + 13} L${x + 10},${y} H${x - 10} Z" fill="#c9774f" ${S(1.6)}/><rect x="${x - 15}" y="${y - 22}" width="30" height="6" rx="2" fill="#d98a5f" ${S(1.4)}/><path d="M${x - 7},${y - 13} V${y - 3}" stroke="#b5643f" stroke-width="2" stroke-linecap="round"/></g>`; };
     // a botanist's field press on the floor: two slatted boards strapped round a thick wad of drying papers
     const press = (x, y) => { let p = `<rect x="${x}" y="${y - 20}" width="58" height="8" rx="1.5" fill="${HS.paper}" ${S(1.4)}/><path d="M${x + 3},${y - 17} H${x + 55} M${x + 3},${y - 14.5} H${x + 55}" stroke="#d8c8a4" stroke-width="1"/>`;
       p += `<rect x="${x - 3}" y="${y - 12}" width="64" height="9" rx="2" fill="${HS.oak2}" ${S(1.6)}/><rect x="${x - 3}" y="${y - 29}" width="64" height="9" rx="2" fill="${HS.oak}" ${S(1.6)}/><path d="M${x + 2},${y - 25} H${x + 56}" stroke="${HS.oak3}" stroke-width="1.6" stroke-linecap="round"/>`;
@@ -831,7 +827,7 @@
     // a wicker specimen basket by the desk, pressing papers standing up in it
     const basket = (x, y) => `<ellipse cx="${x}" cy="${y}" rx="24" ry="3" fill="#5a3e2a" opacity=".15"/><rect x="${x - 10}" y="${y - 34}" width="14" height="20" fill="${HS.paper}" ${S(1.3)} transform="rotate(-8 ${x} ${y})"/><rect x="${x - 2}" y="${y - 38}" width="14" height="22" fill="#efe3c8" ${S(1.3)} transform="rotate(7 ${x} ${y})"/>` +
       `<path d="M${x - 20},${y - 20} H${x + 20} L${x + 16},${y} H${x - 16} Z" fill="#c9a46c" ${S(1.6)}/><path d="M${x - 18},${y - 13} H${x + 18} M${x - 17},${y - 6} H${x + 17}" stroke="#a8823a" stroke-width="1.3"/><path d="M${x - 10},${y - 19} L${x - 8},${y - 1} M${x},${y - 19} V${y - 1} M${x + 10},${y - 19} L${x + 8},${y - 1}" stroke="#a8823a" stroke-width="1.1"/><rect x="${x - 22}" y="${y - 23}" width="44" height="5" rx="2" fill="#dcbc84" ${S(1.4)}/>`;
-    s += press(24, F + 40) + basket(352, F + 40) + pot(92) + pot(298);
+    s += press(30, F + 40) + basket(352, F + 40);
     const svg = `<svg class="cv-hfg" viewBox="0 ${T} ${W} ${HERB}" xmlns="http://www.w3.org/2000/svg" aria-hidden="true" style="left:0;top:${pct(T, M.H)};width:100%" preserveAspectRatio="xMidYMin meet">${s}</svg>`;
     const cab = CC && CC.CASE ? `<button type="button" class="cv-toy cv-case" data-cabinet="1" aria-label="The Clover Cabinet, ${CC.count().got} of 20 rare clovers. Open it" style="left:${pct(W / 2 - 100, W)};top:${pct(F + 8 - 371, M.H)};width:${pct(200, W)}">${CC.CASE()}</button>` : "";
     // drawn after the cabinet: the pots stand in front of its feet
