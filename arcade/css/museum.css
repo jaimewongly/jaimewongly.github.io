@@ -593,3 +593,4 @@ body:not(.mu-cards-big) .mu-cards .mu-dino-card .pic, body:not(.mu-cards-big) .m
 /* the Jazz Lounge's sign into Jazz Jam, under the room */
 .mu-jzplay { text-decoration: none; color: var(--ink); margin-top: -12px; max-width: 420px; margin-left: auto; margin-right: auto; }
 .mu-jzplay[hidden] { display: none; }
+
