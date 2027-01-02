@@ -132,8 +132,8 @@ SQ_BOARDS = {
     "sunny-slice": ("sunny-slice-pizzeria/?shot=kitchen", "(() => { game.scene.getScenes(true).forEach(s => { if (s.chefC) s.chefC.setVisible(false); if (s.hands) s.hands.length = 0; }); return true; })()", "[250, 68, 320, 320]"),
     # Little Pinball: the carousel half of the table filling the square, ball in play
     "little-pinball": ("little-pinball/", """(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __pb.manual = true; __pb.place(236, 330); __pb.draw(); return true; })()""", "[34, 268, 326, 326]"),
-    # Tide Peekers: the sea and two rows of pools filling the square, nobody up in the pool the friend stands by
-    "mole-pop": ("mole-pop/", """(() => { __mp.pose([[1, 'octopus'], [2, 'star'], [4, 'urchin'], [5, 'gold']]); document.querySelector('.tp-light').style.display = 'none'; document.getElementById('sign').style.display = 'none'; return true; })()""", "[16, 246, 358, 358]"),
+    # Tide Peekers: the sea and two rows of pools filling the square, dry sand where the friend stands
+    "mole-pop": ("mole-pop/", """(() => { __mp.pose([[1, 'urchin'], [2, 'star'], [4, 'octopus'], [5, 'gold']]); document.querySelectorAll('.mp-cell').forEach((c, i) => { if (i === 0 || i === 3) c.style.display = 'none'; }); document.querySelector('.tp-light').style.display = 'none'; document.getElementById('sign').style.display = 'none'; return true; })()""", "[16, 246, 358, 358]"),
     # Jazz Jam: the band on its stage. The card's friend is Lion with his bass, so the stage's own Lion steps off, and so does
     # Luigi, who would be hidden behind him
     "jazz-jam": ("jazz-jam/?nohelp", """(() => { const s = document.querySelector('#stage svg'), q = (w) => s.querySelector('.jz-p[data-who="' + w + '"]');

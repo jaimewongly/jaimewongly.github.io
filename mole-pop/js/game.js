@@ -359,7 +359,7 @@
     ctx.lineJoin = "round"; ctx.lineCap = "round";
     // the beach sign comes up from behind the sand, with a little bounce; the score counts up on it
     const up = s.still ? 1 : clamp((t - 0.1) / 0.45, 0, 1), e = up >= 1 ? 1 : 1 + 2.4 * Math.pow(up - 1, 3) + 1.4 * Math.pow(up - 1, 2);
-    const bw = Math.min(W * 0.86, 400), bh = Math.min(bw * 0.52, Math.max(sand * 0.9, H * 0.3)), drop = (1 - e) * bh * 1.25 + (1 - out) * bh * 1.4;
+    const bw = Math.min(W * 0.86, 400), bh = Math.min(bw * 0.52, W > H * 1.4 ? sand * 0.78 : Math.max(sand * 0.9, H * 0.3)), drop = (1 - e) * bh * 1.25 + (1 - out) * bh * 1.4;
     const rest = Math.max(8, sand - bh - Math.min(10, sand * 0.05)), x0 = W / 2 - bw / 2, y0 = rest + drop;   // (on a short stage it hangs over the back row)
     const F = (w, px) => `${w} ${px.toFixed(1)}px Fredoka, "Trebuchet MS", sans-serif`;
     const foot = Math.max(sand + 2, rest + bh + 2);

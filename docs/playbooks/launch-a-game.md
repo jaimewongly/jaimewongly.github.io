@@ -46,6 +46,7 @@ Do all of these. Missing one has happened before (no notice paper, no portfolio 
 | # | Step | Where |
 |---|---|---|
 | 1 | Cover with a cast **buddy** (Jaime picks or OKs the buddy and prop) | `arcade/tools/covers/covers.html`, saved to `arcade/img/<id>.jpg` |
+| 1b | **Square card picture** (the shelf and the notice board show this one) | `render_covers.py --boards --sq-boards <id>`, `square/grab_friends.py <id>`, `square/make_squares.py <id>`: [covers-og-portfolio.md](covers-og-portfolio.md) 1b |
 | 2 | Share picture, from the cover | `python arcade/tools/og/make_og.py`, copied to `<game>/og-image.jpg` |
 | 3 | Unhide: delete the `ARCADE_HIDDEN.push` line | `arcade/js/games.js` |
 | 4 | `ARCADE_ADDED["<id>"] = "<launch day>"` (drives the "New games!" board) | `arcade/js/games.js` |
@@ -91,7 +92,7 @@ friend who is there, sent only once she has played that game. A new game gets it
 Jaime, 2026-12-29: "When you see a notice board, there's lots of things that fit at once, not gigantic ones that
 take up the whole board." Every notice is a **small pinned card**: a little picture, a short title (about 3 words)
 and one short line (about 4 words). Four fit a phone page (two by two), six an iPad page. Never a big paper that
-fills the board.
+fills the board. The picture is the game's **square card picture** (Jaime, 2027-01-02), never the old wallpaper-and-shelf cover.
 
 - **Adding one is one line** at the top of `NEWS_DATA` in `arcade/js/town.js` (newest first):
   - a new game: `{ game: "strata", date: "2026-12-30" },` (picture, title and "at the Harbour" come from games.js;

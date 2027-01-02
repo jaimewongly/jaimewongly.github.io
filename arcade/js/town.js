@@ -881,9 +881,12 @@
     { id: "favs-10", date: "2026-12-28", img: "img/dress-up.jpg", head: "10 favourites", line: "in the Closet", note: "Pick up to ten favourite friends in the Closet, and they take turns around town.", links: [["Pick favourites", "/dress-up/"]] },
   ];
   const plusDays = (d, n) => { const t = new Date(d + "T12:00"); t.setDate(t.getDate() + n); return dayStr(t); };
+  // notices show a game's square card picture too, like the sheet and the List (Jaime, 2027-01-02); the news-*.jpg pictures
+  // were drawn for their notices and stay as they are
+  const noticePic = (src) => (window.arcadeCardImg && !/^img\/news-/.test(src) ? window.arcadeCardImg({ img: src }) : src);
   const NEW_NEWS = NEWS_DATA.map((n) => {
     const g = n.game ? BY.get(n.game) : null;
-    return Object.assign({}, n, { id: n.id || n.game, until: n.until || plusDays(n.date, 38), img: n.img || (g ? g.img : ""), head: n.head || (g ? g.name : ""),
+    return Object.assign({}, n, { id: n.id || n.game, until: n.until || plusDays(n.date, 38), img: noticePic(n.img || (g ? g.img : "")), head: n.head || (g ? g.name : ""),
       line: n.line || (g ? where(g) : ""), links: n.links || (g ? [[`Play ${g.name}`, `${g.url}${g.q || ""}`, g.id]] : []),
       fresh: !!(g && ADDED[g.id] === n.date) });   // fresh: the game itself is new that day (a "New games!" card)
   });
@@ -924,7 +927,7 @@
   }
   function updsSeen() { put("arcade.updBoard", Object.keys(UPD).map(updKey)); }
   const updPaper = (g) => { const u = UPD[g.id];
-    return `<div class="bn bn-pal bn-upd" style="--tilt:-1deg;--paper:#fff1c4;--pin:#f0745c"><i class="pin"></i><img src="${g.img}" alt="" width="480" height="480" decoding="async">
+    return `<div class="bn bn-pal bn-upd" style="--tilt:-1deg;--paper:#fff1c4;--pin:#f0745c"><i class="pin"></i><img src="${noticePic(g.img)}" alt="" width="480" height="480" decoding="async">
       <div><b>${esc(u.head)}</b><small>${esc(u.note)}</small><span class="bn-go"><a href="${g.url}${g.q || ""}" data-upd="${g.id}">Play ${esc(g.name)}</a></span></div></div>`; };
   const palPaper = (p) => `<div class="bn bn-pal" style="--tilt:-1deg;--paper:#fffaf3;--pin:#ffd166"><i class="pin"></i><img src="${p.img}" alt="" width="157" height="220" decoding="async">
       <div><b>Say hello to ${esc(p.name)}!</b><small>${esc(p.hello)}</small><span class="bn-go">${p.links.map(([t, u]) => `<a href="${u}" data-pal="${p.id}">${esc(t)}</a>`).join("")}</span></div></div>`;
@@ -960,9 +963,9 @@
       return `<a class="bn bn-news" href="${u}" data-news="${x.id}"${gid ? ` data-ngame="${gid}"` : ""} style="${st}" aria-label="${esc(x.head)}, ${esc(x.line)}">${card(img(x.img), x.head, x.line)}</a>`; }
     if (n.pal) return `<button type="button" class="bn bn-friend bn-opens" data-more="${k}" style="${st}" aria-label="Say hello to ${esc(n.pal.name)}">${card(img(n.pal.img, "bn-face"), n.pal.name, "a new friend", 1)}</button>`;
     if (n.upd) { const u = UPD[n.upd.id];
-      return `<button type="button" class="bn bn-upd-card bn-opens" data-more="${k}" style="${st}" aria-label="${esc(u.head)}: read more">${card(img(n.upd.img), n.upd.name, (u.label || u.head).replace(/!$/, "").toLowerCase(), 1)}</button>`; }
+      return `<button type="button" class="bn bn-upd-card bn-opens" data-more="${k}" style="${st}" aria-label="${esc(u.head)}: read more">${card(img(noticePic(n.upd.img)), n.upd.name, (u.label || u.head).replace(/!$/, "").toLowerCase(), 1)}</button>`; }
     const g = n.g;
-    return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}">${card(g.speedway ? `<span class="bn-art">${T.icon("speedway", pick.speedway, 150, 116)}</span>` : img(g.img), g.name, where(g))}</a>`;
+    return `<a class="bn" href="${g.url}${g.q || ""}" data-bid="${g.id}" style="${st}" aria-label="Play ${esc(g.name)}, ${esc(where(g))}">${card(g.speedway ? `<span class="bn-art">${T.icon("speedway", pick.speedway, 150, 116)}</span>` : img(noticePic(g.img)), g.name, where(g))}</a>`;
   }
   let bMore = null, bTall = 0;   // the notice whose bigger paper is open, or null; the board's tallest page so far
   function drawBoard() {

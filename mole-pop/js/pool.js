@@ -25,7 +25,6 @@ window.TP_ART = (() => {
   const whelk = (x, y, k, a = 0) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${a}) scale(${k})"><path d="M-14 3 C-13 -7 -3 -10 4 -7 C10 -6 14 -3 19 0 C14 4 9 6 3 7 C-4 10 -13 10 -14 3 Z" fill="#e9c9a4" ${S(2.4)}/><path d="M-2 -8 Q2 0 -2 8 M6 -6 Q9 0 6 6" fill="none" stroke="#c48d68" stroke-width="2" stroke-linecap="round"/></g>`;
   const dollar = (x, y, k) => `<g transform="translate(${n(x)} ${n(y)}) scale(${k} ${n(k * 7) / 10})"><circle r="11" fill="#f6ead6" ${S(2.4)}/>${[0, 72, 144, 216, 288].map((a) => `<ellipse cx="0" cy="-5" rx="1.9" ry="3.6" transform="rotate(${a})" fill="#d8bc98"/>`).join("")}</g>`;
   const drift = (x, y, k, a = -6) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${a}) scale(${k})"><path d="M-34 4 C-36 -4 -28 -7 -20 -6 L-4 -7 L2 -18 L8 -17 L7 -7 C20 -7 32 -5 35 0 C36 6 28 8 18 7 L-22 8 C-29 9 -33 8 -34 4 Z" fill="#cbb095" ${S(2.6)}/><path d="M-24 1 H-6 M4 0 H22" stroke="#a98a6c" stroke-width="2.2" stroke-linecap="round"/></g>`;
-  const kelp = (x, y, k, a = 0) => `<g transform="translate(${n(x)} ${n(y)}) rotate(${a}) scale(${k})"><path d="M-26 4 C-16 -8 -8 10 4 0 C12 -7 20 2 28 -4 C26 6 16 10 8 7 C-4 14 -14 4 -26 4 Z" fill="#7d9a55" ${S(2.4)}/><circle cx="-10" cy="5" r="4" fill="#a3bb6d" ${S(2)}/><circle cx="15" cy="3" r="3.6" fill="#a3bb6d" ${S(2)}/></g>`;
   const grass = (x, y, k) => `<g transform="translate(${n(x)} ${n(y)}) scale(${k})"><path d="M-14 0 C-15 -12 -20 -20 -25 -25 C-15 -23 -10 -14 -8 -7 C-8 -19 -9 -28 -7 -37 C0 -28 0 -16 0 -7 C3 -18 8 -26 15 -31 C14 -20 10 -10 11 -5 C15 -12 20 -15 26 -17 C22 -9 18 -4 15 0 Z" fill="#9fc07a" ${S(2.5)}/></g>`;
 
   // ---------------- the beach at low tide ----------------
@@ -60,16 +59,16 @@ window.TP_ART = (() => {
       if (i % 3 === 0 && between(x, y, 14)) marks += `<path d="M${n(x - 15)} ${n(y)} q7.5 -4.5 15 0 t15 0" fill="none" stroke="#e5c78f" stroke-width="3" stroke-linecap="round"/>`;
       else marks += `<circle cx="${n(x)}" cy="${n(y)}" r="${1.5 + (i % 3) * 0.5}" fill="${i % 2 ? "#d9b87c" : "#fcecc9"}"/>`; }
     // in the gaps between the pools, one small find each; bigger ones where a wide screen leaves open sand
-    const finds = [(x, y, k) => scallop(x, y, 0.8 * k, "#f4a9a0", "#d97f78", -14), (x, y, k) => whelk(x, y, 0.8 * k, -12), (x, y, k) => dollar(x, y, 0.85 * k), (x, y, k) => scallop(x, y, 0.75 * k, "#ffd9a8", "#dba468", 16), (x, y, k) => kelp(x, y, 0.62 * k, 8), (x, y, k) => T.stone(x, y, 7 * k)];
+    const finds = [(x, y, k) => scallop(x, y, 0.8 * k, "#f4a9a0", "#d97f78", -14), (x, y, k) => whelk(x, y, 0.8 * k, -12), (x, y, k) => dollar(x, y, 0.85 * k), (x, y, k) => scallop(x, y, 0.75 * k, "#ffd9a8", "#dba468", 16), (x, y, k) => dollar(x, y, 0.8 * k), (x, y, k) => T.stone(x, y, 7 * k)];
     if (spots.length === 9) { let q = 0;
       for (let r = 0; r < 2; r++) for (let c = 0; c < 2; c++) { const a = spots[r * 3 + c], b = spots[r * 3 + c + 1], d = spots[r * 3 + c + 3]; bits += finds[(q++ * 5 + 1) % 6]((a[0] + b[0]) / 2, a[1] + (d[1] - a[1]) * 0.47, s0); }
       const side = spots[0][0] - 64 * s0;   // open sand left of the first pool, and the same on the right
       if (side > 54) { const big = Math.min(1.5, Math.max(0.8, side / 90)), ys = [0.2, 0.5, 0.82].map((t) => sand + (H - sand) * t);
         bits += grass(side * 0.4, ys[0] + 8, big) + drift(side * 0.5, ys[1], Math.min(big, side / 84)) + scallop(side * 0.34, ys[2], big, "#f4a9a0", "#d97f78", -14) + dollar(side * 0.68, ys[2] + 14, big * 0.8) +
           T.stone(W - side * 0.62, ys[0] + 10, 13 * big) + T.stone(W - side * 0.36, ys[0] + 14, 9 * big) + whelk(W - side * 0.55, ys[1], big, -14) + grass(W - side * 0.5, ys[2] + 20, big * 0.95); } }
-    const gulls = gull(W * 0.33, sea * 0.3, 0.9 * u) + gull(W * 0.4, sea * 0.44, 0.65 * u);
+    const gulls = gull(W * 0.26, sea * 0.62, 0.85 * u) + gull(W * 0.34, sea * 0.74, 0.62 * u);
     return `<svg class="tp-scene" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true"><rect width="${W}" height="${H}" fill="#cfeaf5"/><rect y="${n(sea * 0.62)}" width="${W}" height="${n(sea)}" fill="#def1f2"/>` +
-      `<circle cx="${n(W * 0.56)}" cy="${n(sea * 0.36)}" r="${n(15 * u)}" fill="#ffd45e" ${S(2.6)}/>${cloud(W * 0.17, sea * 0.44, 0.78 * u)}${cloud(W * 0.68, sea * 0.62, 0.55 * u)}${gulls}` +
+      `<circle cx="${n(W * 0.63)}" cy="${n(sea * 0.34)}" r="${n(15 * u)}" fill="#ffd45e" ${S(2.6)}/>${cloud(W * 0.45, sea * 0.34, 0.72 * u)}${cloud(W * 0.73, sea * 0.66, 0.5 * u)}${gulls}` +
       land + `<rect x="-5" y="${n(sea)}" width="${W + 10}" height="${H}" fill="#6dbcd6" ${S(2.6)}/>` + sheet(sea + band * 1.1, 3, 46, 10, "#84cbe0") + st(W * 0.25, sea + band * 0.9, 0.8 * u) + st(W * 0.315, sea + band * 1.1, 0.5 * u, 1.1) + boat + head +
       sheet(sea + band * 2.05, 3.5, 58, 24, "#a5dce8") + waves + sheet(sand - 6, 6, 92, 30, "#fffdf7", S(0.01)) + sheet(sand, 6, 92, 30, "#e6c795") + sheet(sand + 15, 5, 120, 64, "#f3dcae") + marks + bits + `</svg>`;
   }
@@ -86,7 +85,7 @@ window.TP_ART = (() => {
     const over = { 1: `<g transform="translate(14 28)"><g class="tp-how-finger"><path d="M76 58 C76 50 87 50 87 58 V80 C93 76 101 78 101 86 V104 C101 118 92 126 81 126 C70 126 63 119 61 110 L55 94 C53 88 61 84 65 90 L76 100 Z" fill="#fffaf3" ${S(3)}/></g></g>`,
       2: `<g transform="translate(18 8)"><circle r="16" fill="#fffaf3" ${S(3)}/><path d="M-8 -8 L8 8 M8 -8 L-8 8" stroke="#e8705a" stroke-width="5" stroke-linecap="round"/></g>`,
       3: `<g transform="translate(60 -4)"><rect x="-27" y="-15" width="54" height="29" rx="14.5" fill="#fffaf3" ${S(2.6)}/><text x="0" y="6.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#d9663f">+50</text></g>`,
-      4: `<g transform="translate(60 -4)"><rect x="-27" y="-15" width="54" height="29" rx="14.5" fill="#fffaf3" ${S(2.6)}/><text x="0" y="6.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#2b8580">x2</text></g>` }[k];
+      4: `<g transform="translate(60 -4)"><rect x="-37" y="-15" width="74" height="29" rx="14.5" fill="#fffaf3" ${S(2.6)}/><text x="0" y="6.5" text-anchor="middle" font-family="Fredoka, sans-serif" font-weight="600" font-size="18" fill="#2b8580">2 taps</text></g>` }[k];
     return `<svg viewBox="-4 -26 128 176" aria-hidden="true"><rect x="-10" y="-30" width="140" height="190" fill="#d9f0f6"/><rect x="-10" y="70" width="140" height="90" fill="#f3dcae"/><path d="M-10 70 H130" ${S(2.6)}/>${pool(k, critter(who, "up"), true).replace("<svg ", '<svg x="0" y="-20" width="120" height="170" overflow="visible" ')}${over}</svg>`;
   }
   const ORN = `<svg viewBox="-16 -16 32 28" aria-hidden="true"><path d="M-5 8 L-12 -2 C-12 -14 12 -14 12 -2 L5 8 Z" fill="#f4a9a0" ${S(2.6)}/><path d="M0 5 V-8 M-3 5 L-7 -5 M3 5 L7 -5" stroke="#d97f78" stroke-width="2" stroke-linecap="round"/></svg>`;

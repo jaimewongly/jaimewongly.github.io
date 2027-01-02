@@ -7,7 +7,7 @@
 html, body { margin: 0; height: 100%; }
 html { overflow-x: hidden; }
 body {
-  overflow-x: clip; background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cpath transform='translate(28 26) rotate(-14) scale(1)' d='M-5 10 L-13 -1 C-13 -14 13 -14 13 -1 L5 10 Z' fill='%23c3e2db'/%3E%3Cpath transform='translate(28 26) rotate(-14) scale(1)' d='M0 6 V-7 M-3 6 L-7 -4 M3 6 L7 -4' stroke='%23d3ebe6' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath transform='translate(96 92) rotate(14) scale(1.05)' d='M0 -12 C3 -12 4 -5 5 -4 C6 -3 13 -5 13 -2 C13 1 7 3 7 5 C7 7 11 12 8 13 C5 14 2 8 0 8 C-2 8 -5 14 -8 13 C-11 12 -7 7 -7 5 C-7 3 -13 1 -13 -2 C-13 -5 -6 -3 -5 -4 C-4 -5 -3 -12 0 -12 Z' fill='%23c3e2db'/%3E%3Cpath d='M74 28 q6 -6 12 0 t12 0 t12 0' fill='none' stroke='%23c3e2db' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M12 92 q6 -6 12 0 t12 0 t12 0' fill='none' stroke='%23c3e2db' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='62' r='5' fill='none' stroke='%23c3e2db' stroke-width='3'/%3E%3Ccircle cx='71' cy='53' r='2.6' fill='%23c3e2db'/%3E%3C/svg%3E") center top / 128px 128px; color: var(--text);
+  overflow-x: clip; background: var(--page) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='128' height='128' viewBox='0 0 128 128'%3E%3Cpath transform='translate(28 26) rotate(-14) scale(1)' d='M-5 10 L-13 -1 C-13 -14 13 -14 13 -1 L5 10 Z' fill='%23b6dcd3'/%3E%3Cpath transform='translate(28 26) rotate(-14) scale(1)' d='M0 6 V-7 M-3 6 L-7 -4 M3 6 L7 -4' stroke='%23d3ebe6' stroke-width='2.2' stroke-linecap='round'/%3E%3Cpath transform='translate(96 92) rotate(14) scale(1.05)' d='M0 -12 C3 -12 4 -5 5 -4 C6 -3 13 -5 13 -2 C13 1 7 3 7 5 C7 7 11 12 8 13 C5 14 2 8 0 8 C-2 8 -5 14 -8 13 C-11 12 -7 7 -7 5 C-7 3 -13 1 -13 -2 C-13 -5 -6 -3 -5 -4 C-4 -5 -3 -12 0 -12 Z' fill='%23b6dcd3'/%3E%3Cpath d='M74 28 q6 -6 12 0 t12 0 t12 0' fill='none' stroke='%23b6dcd3' stroke-width='4' stroke-linecap='round'/%3E%3Cpath d='M12 92 q6 -6 12 0 t12 0 t12 0' fill='none' stroke='%23b6dcd3' stroke-width='4' stroke-linecap='round'/%3E%3Ccircle cx='60' cy='62' r='5' fill='none' stroke='%23b6dcd3' stroke-width='3'/%3E%3Ccircle cx='71' cy='53' r='2.6' fill='%23b6dcd3'/%3E%3C/svg%3E") center top / 128px 128px; color: var(--text);
   font-family: Fredoka, "Trebuchet MS", system-ui, sans-serif;
   overscroll-behavior: none; -webkit-user-select: none; user-select: none; touch-action: manipulation;
 }
@@ -143,11 +143,12 @@ dialog.sheet form { text-align: center; margin-top: 14px; }
   .page { display: grid; grid-template-columns: minmax(150px, 0.8fr) minmax(300px, 2.4fr); grid-template-rows: auto auto 1fr; align-items: start; column-gap: 12px; row-gap: 10px; }
   .page > .hf { grid-column: 1; grid-row: 1; display: flex; flex-wrap: wrap; justify-content: center; gap: 8px; padding: 0; max-width: none; }
   .page > .hf .hf-plate { order: -1; width: 100%; min-width: 0; padding: 6px 8px 8px; }
-  .hf { --hf-size: clamp(15px, 2.15vw, 19px); } .hf-tag { font-size: 10.5px; white-space: normal; }
+  .hf { --hf-size: 24px; --hf-size-wide: 24px; } .hf-tag { font-size: 10.5px; white-space: normal; }
   .hf-orn { left: -9px; top: -13px; width: 28px; height: 25px; }
   .hud { grid-column: 1; grid-row: 2; flex-wrap: wrap; }
   .readout { font-size: 16px; min-width: 76px; padding: 1px 10px 1px 6px; } .readout svg { width: 18px; height: 18px; }
   .hint { grid-column: 1; grid-row: 3; align-self: start; font-size: 13.5px; }
+  .skip { left: auto; right: 8px; transform: none; }   /* clear of the middle pool */
   .screen { grid-column: 2; grid-row: 1 / span 3; max-width: none; height: 100%; }
   .card { top: 50%; padding: 8px 12px 10px; } .card-title { font-size: 22px; } .card-rule { margin: 3px auto 6px; } .card-sub { font-size: 14px; margin: 5px 0 8px; }
 }

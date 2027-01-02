@@ -1018,6 +1018,6 @@ window.ARCADE_SQ = true;
   try { if (/[?&]sq=0\b/.test(location.search) || localStorage.getItem("cozy.sqcards") === "0") on = false; if (/[?&]sq=1\b/.test(location.search)) on = true; } catch (e) {}
   window.ARCADE_SQ = on;
   if (on) document.documentElement.classList.add("sqcards");
-  // the picture a game CARD shows (town sheet tile, List tile); notice papers, favourites and chips keep g.img
+  // the picture a game CARD shows (town sheet tile, List tile, notice-board notices); favourites and chips keep g.img
   window.arcadeCardImg = (g) => (on && g.img && /^img\/[^/]+\.jpg$/.test(g.img) ? g.img.replace(/^img\//, "img/sq/") : g.img);
 })();

@@ -51,7 +51,8 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     `<path d="M-23 -9 C-22 -34 20 -34 23 -9" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M-23 -9 C-22 -34 20 -34 23 -9" fill="none" stroke="#fffaf3" stroke-width="3" stroke-linecap="round"/>` +
     `<path d="M-15 -10 C-9 -19 9 -19 15 -10 Z" fill="#f3dcae" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
     `<path d="M-23 -8 L-16 27 C-15 31 15 31 16 27 L23 -8 Z" fill="#e8705a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><path d="M-26 -13 H26 V-5 H-26 Z" fill="#f08f78" stroke="${O}" stroke-width="3.8" stroke-linejoin="round"/>` +
-    `<path transform="translate(0 11)" d="M0 -10 C2.6 -10 3.2 -4.2 4 -3.4 C5 -2.6 10.6 -4 10.6 -1.6 C10.6 0.9 5.8 2.4 5.8 4 C5.8 5.8 8.8 9.8 6.4 10.6 C4 11.4 1.6 6.6 0 6.6 C-1.6 6.6 -4 11.4 -6.4 10.6 C-8.8 9.8 -5.8 5.8 -5.8 4 C-5.8 2.4 -10.6 0.9 -10.6 -1.6 C-10.6 -4 -5 -2.6 -4 -3.4 C-3.2 -4.2 -2.6 -10 0 -10 Z" fill="#ffd9a8" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/></g>`;
+    `<path transform="translate(0 11)" d="M0 -10 C2.6 -10 3.2 -4.2 4 -3.4 C5 -2.6 10.6 -4 10.6 -1.6 C10.6 0.9 5.8 2.4 5.8 4 C5.8 5.8 8.8 9.8 6.4 10.6 C4 11.4 1.6 6.6 0 6.6 C-1.6 6.6 -4 11.4 -6.4 10.6 C-8.8 9.8 -5.8 5.8 -5.8 4 C-5.8 2.4 -10.6 0.9 -10.6 -1.6 C-10.6 -4 -5 -2.6 -4 -3.4 C-3.2 -4.2 -2.6 -10 0 -10 Z" fill="#ffd9a8" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/>` +
+    [-7, 0, 7].map((x) => `<path d="M${x - 3} -22 L${x} -14 L${x + 3} -22 Z" fill="#fff3d6" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/>`).join("") + `<path d="M-13 -30 C-13 -40 13 -40 13 -30 C13 -20 -13 -20 -13 -30 Z" fill="#62b3d1" stroke="${O}" stroke-width="4"/></g>`;   // his paw over the handle
 
   // Pocket Parlour (billiards): a cue held upright in her paw, the blue chalked tip by her ear
   const cue = `<g><path d="M177 238 L141 22" stroke="${O}" stroke-width="13" stroke-linecap="round"/>` +

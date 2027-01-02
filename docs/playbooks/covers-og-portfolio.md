@@ -1,6 +1,6 @@
 # Covers, share pictures, portfolio cards and notice papers
 
-Every game gets all four at launch, and all four are redone when its look changes (reskin, rename, new buddy,
+Every game gets all of these (the square card picture too) at launch, and they are all redone when its look changes (reskin, rename, new buddy,
 big art pass). Baked pictures go stale; Jaime has called keeping them fresh important.
 
 ## 1. Arcade cover (480 x 480): always `arcade/tools/covers/covers.html`
@@ -24,6 +24,27 @@ What every cover has (the cover system, Jaime's pick 2026-12-29; the README has 
   ([art-review.md](art-review.md)).
 
 Output: `arcade/img/<id>.jpg`. Then bump the arcade cache.
+
+## 1b. Square card picture (480 x 480): what players see on the shelf and the notice board
+
+**House rule (Jaime, 2027-01-02): every game card and every notice shows the square picture, `arcade/img/sq/<id>.jpg`.
+Never the wallpaper-and-shelf cover.** The cover of section 1 is still made: the share picture is built from it.
+
+- **The real game fills the whole square:** no wallpaper, no shelf, no tilt, no plain strip at a side. Pick the best
+  square moment and cut where nothing is sliced through (a half lighthouse, a cropped face).
+- **The buddy is small, whole and lower left**, feet tucked inside the picture, standing on ground that makes sense (dry
+  sand, not on top of a pool). Nothing important hides behind them, and a prop is visibly held.
+- **The brown rounded frame comes from the card's CSS**, never baked into the picture.
+- The buddy fits the game's world. Jaime picks or OKs them (Typhoon the water dragon for the tide pools, not Hazel).
+- It must read at about 150 px wide, its size on a phone.
+
+How: an optional `SQ_BOARDS` line in `arcade/tools/covers/render_covers.py` for a better square moment, then
+
+    python arcade/tools/covers/render_covers.py --boards --sq-boards <id>
+    python arcade/tools/covers/square/grab_friends.py <id>
+    python arcade/tools/covers/square/make_squares.py <id>
+
+Show it through `window.arcadeCardImg(g)` (games.js), never `g.img`, anywhere a game is shown as a card.
 
 ## 2. Share picture (og-image, 1200 x 630): always `make_og.py`
 
@@ -51,6 +72,10 @@ cache. **Re-run it after every cover change.** Never hand-make one, and don't us
 
 ## 4. Notice-board notice (town)
 
+**Its picture is the square card picture** (section 1b; Jaime, 2027-01-02). Write `img: "img/<id>.jpg"` as before, or leave it
+out: town.js `noticePic` swaps in `img/sq/<id>.jpg`. A picture drawn for one notice (`img/news-*.jpg`) is a full scene too,
+never a wallpaper and shelf.
+
 Every new game, every new friend and every big update gets a notice: a **small card** (picture, short title, one
 short line), four to a phone page, never a big paper filling the board (Jaime, 2026-12-29). A new game is one line in
 `NEWS_DATA` in `arcade/js/town.js`: `{ game: "<id>", date: "<day>" },`. Other news adds `img`, `head`, `line`, and a
@@ -60,5 +85,5 @@ New friends are `NEW_PALS` (their card opens their paper with a dress-up button)
 
 ## When the look changes
 
-Redo, in this order: the cover recipe, the share picture, the portfolio photo, any arcade peeker or party picture
+Redo, in this order: the cover recipe, the square card picture, the share picture, the portfolio photo, any arcade peeker or party picture
 of a changed friend, and after an arcade-wide change, the arcade's own share picture and its portfolio card.
