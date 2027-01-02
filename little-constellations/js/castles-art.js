@@ -1,6 +1,6 @@
 /* Castles in the Sky: the drawing kit for the board (islands, castles, bridges, lanterns) and soft clouds.
    Board art is drawn in CELL units (1 = one grid cell), like the game's board SVG.
-   mode "full" (7x7, 9x9): castle with a keep and two turrets.  mode "small" (11x11, 13x13): one turret on a rock,
+   mode "full" (7x7, 9x9): castle with a keep and two turrets.  mode "small" (11x11): one turret on a rock,
    bigger shield, so the number stays readable at ~27 px cells. */
 (function () {
   const O = "#7a4e32";

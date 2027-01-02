@@ -9,7 +9,7 @@ bridges touch it, and every island ends up in one connected group.
 Plain HTML, CSS and JavaScript. No build step: open `index.html` through any web server.
 
 ## Playing
-- Sizes 7×7, 9×9, 11×11, 13×13; Easy, Medium and Hard. Every puzzle is new.
+- Sizes 7×7, 9×9, 11×11; Easy, Medium and Hard. Every puzzle is new.
 - Drag from an island towards a neighbour to add a bridge (0 → 1 → 2 → 0). Tap a bridge to do the same.
 - Gold star = all its lines; pink = too many. Undo, Restart (undoable), Show group.
 - Timer, best time per size and difficulty, and progress saved in the browser for each size and difficulty.

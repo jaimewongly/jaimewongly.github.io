@@ -1,9 +1,9 @@
-"""Castles in the Sky: phone screenshots for review (7x7 and 13x13 mid-game, and the win frames).
+"""Castles in the Sky: phone screenshots for review (7x7 and 11x11 mid-game, and the win frames).
 
     python little-constellations/tools/shots.py <out-dir> [--gif]
 
 Serves the repo with tools/serve.py, opens one headless browser at iPhone size (390 x 844, 2x), and saves
-mid7.png, mid13.png and win1..win5.png (plus win.gif with --gif: 390 wide). Stops the browser and server itself."""
+mid7.png, mid11.png and win1..win5.png (plus win.gif with --gif: 390 wide). Stops the browser and server itself."""
 import base64, os, sys, time
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.dirname(os.path.dirname(HERE))
@@ -46,8 +46,8 @@ with serve(REPO) as url:
             time.sleep(0.8)
         open_size(7, 0)
         b.js(MID % (5, 0.6)); time.sleep(0.6); shot(b, "mid7.png")
-        open_size(13, 0)
-        b.js(MID % (11, 0.58)); time.sleep(0.6); shot(b, "mid13.png")
+        open_size(11, 0)
+        b.js(MID % (11, 0.58)); time.sleep(0.6); shot(b, "mid11.png")
         open_size(7, 0)
         b.js("__stars.solveIt()")
         t0 = time.time(); marks = [0.9, 2.9, 4.6, 6.4, 7.6]; frames = []

@@ -19,7 +19,7 @@
   // that can't be drawn is left out
   {
     const obj = (v) => v && typeof v === 'object' && !Array.isArray(v);
-    if (![7, 9, 11, 13].includes(store.size)) store.size = 9;
+    if (![7, 9, 11].includes(store.size)) store.size = 9;
     if (!DIFF_NAME[store.diff]) store.diff = 'easy';
     if (!obj(store.games)) store.games = {};
     if (!obj(store.best)) store.best = {};
