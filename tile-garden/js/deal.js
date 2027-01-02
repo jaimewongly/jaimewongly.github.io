@@ -5,10 +5,41 @@ window.DEAL = (() => {
   const rect = (out, x0, y0, cols, rows, z) => { for (let j = 0; j < rows; j++) for (let i = 0; i < cols; i++) out.push([x0 + i * 2, y0 + j * 2, z]); return out; };
   // rows of full-tile x positions (in tiles) for one layer
   const rows = (out, z, spec, dx = 0, dy = 0) => { spec.forEach((xs, j) => xs.forEach(x => out.push([dx + x * 2, dy + j * 2, z]))); return out; };
-  // the ids are the old garden names: they live in everyone's saves and best times, so only the names changed
+  // Flea Market's three boards (2027-01-02): six boxes across and five down, so a box stays big on a phone; the harder
+  // ones go up in layers, not out. New ids, so an old garden's best time never sits against one of these.
   const LAYOUTS = {
+    easy: {
+      name: "Easy", build() {   // 36
+        const t = [];
+        rows(t, 0, [[1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5], [0, 1, 2, 3, 4, 5], [1, 2, 3, 4]]);
+        rows(t, 1, [[], [1, 2, 3, 4], [2, 3], [1, 2, 3, 4], []]);
+        return t;
+      },
+    },
+    medium: {
+      name: "Medium", build() {   // 56
+        const t = [];
+        rect(t, 0, 0, 6, 5, 0);
+        rows(t, 1, [[2, 3], [1, 2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4], [2, 3]]);
+        rows(t, 2, [[], [2, 3], [1, 2, 3, 4], [2, 3], []]);
+        rows(t, 3, [[], [], [2, 3], [], []]);
+        return t;
+      },
+    },
+    hard: {
+      name: "Hard", build() {   // 80
+        const t = [];
+        rect(t, 0, 0, 6, 5, 0);
+        rows(t, 1, [[1, 2, 3, 4], [1, 2, 3, 4], [0, 1, 2, 3, 4, 5], [1, 2, 3, 4], [1, 2, 3, 4]]);
+        rows(t, 2, [[2, 3], [1, 2, 3, 4], [1, 2, 3, 4], [1, 2, 3, 4], [2, 3]]);
+        rows(t, 3, [[], [2, 3], [1, 2, 3, 4], [2, 3], []]);
+        rect(t, 4, 3, 2, 2, 4);
+        return t;
+      },
+    },
+    // the four old Tile Garden boards: no longer offered, kept so a half-played one still opens and can be finished
     seedling: {
-      name: "Table", hint: "Easy", build() {
+      name: "Your old board", build() {
         const t = [];
         rows(t, 0, [[0, 1, 2, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7]]);
         rect(t, 2, 2, 2, 4, 1); rect(t, 10, 2, 2, 4, 1); rect(t, 6, 4, 2, 2, 1);
@@ -16,7 +47,7 @@ window.DEAL = (() => {
       },
     },
     flowerbed: {
-      name: "Wagon", hint: "Medium", build() {
+      name: "Your old board", build() {
         const t = [];
         rows(t, 0, [[1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6]]);
         rect(t, 2, 2, 6, 5, 1);
@@ -26,7 +57,7 @@ window.DEAL = (() => {
       },
     },
     butterfly: {
-      name: "Stall", hint: "Easy+", build() {
+      name: "Your old board", build() {
         const t = [];
         rows(t, 0, [[0, 1, 6, 7], [0, 1, 2, 5, 6, 7], [0, 1, 2, 3, 4, 5, 6, 7], [1, 2, 3, 4, 5, 6], [0, 1, 2, 3, 4, 5, 6, 7], [0, 1, 2, 5, 6, 7], [0, 1, 6, 7]]);
         rows(t, 1, [[0, 6], [0, 1, 5, 6], [], [0, 1, 5, 6], [0, 6]], 1, 2);
@@ -37,7 +68,7 @@ window.DEAL = (() => {
       },
     },
     pagoda: {
-      name: "Big Tent", hint: "Hard", build() {
+      name: "Your old board", build() {
         const t = [];
         rect(t, 0, 0, 9, 8, 0);
         rect(t, 2, 2, 7, 6, 1);
@@ -48,7 +79,8 @@ window.DEAL = (() => {
       },
     },
   };
-  const ORDER = ["seedling", "butterfly", "flowerbed", "pagoda"];
+  const ORDER = ["easy", "medium", "hard"];
+  const OLD = { seedling: "easy", butterfly: "easy", flowerbed: "medium", pagoda: "hard" };   // an old board, and the level that took its place
   const built = {};
   function layout(id) {
     if (!built[id]) {
@@ -195,5 +227,5 @@ window.DEAL = (() => {
     return { ok: res.r === null ? null : false };
   }
 
-  return { LAYOUTS, ORDER, layout, neighbours, freeOf, whyBlocked, deal, reshuffle, moves, solve, rng };
+  return { LAYOUTS, ORDER, OLD, layout, neighbours, freeOf, whyBlocked, deal, reshuffle, moves, solve, rng };
 })();

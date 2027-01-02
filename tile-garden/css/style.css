@@ -12,7 +12,7 @@ html { overflow-x: hidden; overscroll-behavior: none; }
 body { overflow-x: clip; }
 body {
   font-family: "Fredoka", "Trebuchet MS", "Segoe UI", sans-serif; color: var(--ink);
-  background-color: #7187b3;   /* the table cloth; the market itself is drawn by market.js */
+  background-color: #7187b3;   /* the cloth on the stall's front; the market itself is drawn by market.js */
   min-height: 100vh; min-height: 100dvh; overflow-x: hidden;
   padding-top: env(safe-area-inset-top);   /* the header starts below the notch */
   -webkit-tap-highlight-color: transparent;
@@ -31,13 +31,13 @@ button { font: inherit; color: inherit; }
 #live svg { display: block; }
 .flags { left: 0; transform-origin: 50% 0; animation: flags 6.5s ease-in-out infinite; }
 @keyframes flags { 0%, 100% { transform: skewX(-2.5deg) scaleY(.97); } 50% { transform: skewX(2.5deg) scaleY(1.04); } }
-.lamp { transform-origin: 50% 0; animation: lamp 5.5s ease-in-out infinite; }
-@keyframes lamp { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: rotate(2.4deg); } }
-/* a pool of light on the cloth under each lamp, breathing slowly (pale blue: a yellow one goes grey on the blue cloth) */
-.pool { border-radius: 50%; background: radial-gradient(closest-side, #dfe3f6 50%, rgba(223, 227, 246, 0)); opacity: .3; animation: pool 5s ease-in-out infinite; }
-@keyframes pool { 50% { opacity: .42; } }
-.win-night .pool { animation: none; opacity: .06; transition: opacity .5s; }
-.win-lit .pool { animation: none; opacity: 0; transition: opacity .5s; }
+/* the string of bulbs under the stall's roof: it sways a little, and its light breathes slowly */
+.string { transform-origin: 50% 0; animation: string 6s ease-in-out infinite; }
+@keyframes string { 0%, 100% { transform: skewX(-1.6deg); } 50% { transform: skewX(1.6deg); } }
+.string .on { position: absolute; left: 0; top: 0; transition: opacity .5s; animation: breathe 5s ease-in-out infinite; }
+@keyframes breathe { 50% { opacity: .78; } }
+.win-night .string .on { animation: none; opacity: 0; }
+.win-lit .string .on { animation: none; opacity: 1; }
 .hf { --hf-title: #b5533c; --hf-shadow: #7b5f6c; padding-top: 26px; }   /* the title plate starts 26px below the notch (house rule, 2026-12-23) */
 @media (min-width: 700px) { .hf { padding-top: calc(18px + min(8px, env(safe-area-inset-top) * 100)); } }   /* iPad with no notch: the header's own 18px, as before */
 .hf-orn { left: -18px; right: auto; top: -16px;   /* house rule: the title ornament sits on the LEFT of the plate */ transform-origin: 50% 90%; animation: hf-sway 4.5s ease-in-out infinite; }
@@ -52,15 +52,14 @@ button { font: inherit; color: inherit; }
 .optrow[hidden] { display: none; }
 .optrow .lb { flex: 0 0 58px; font-size: 13px; font-weight: 600; color: var(--soft); }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }
-.tab { border: 2.5px solid var(--o); background: var(--cream); border-radius: 12px; padding: 2px 10px 3px; font-size: 15px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); position: relative; line-height: 1.15; }
-.tab small { display: block; font-size: 10.5px; color: var(--soft); }
+.tab { border: 2.5px solid var(--o); background: var(--cream); border-radius: 12px; padding: 3px 14px 4px; min-height: 36px; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); position: relative; line-height: 1.15; }
+.tab::after { content: ""; position: absolute; inset: -6px -3px; }   /* an easier target than it looks */
 .tab[aria-pressed="true"] { background: var(--accent); }
-.tab[aria-pressed="true"] small { color: var(--ink); }
 .tab .done { position: absolute; right: -7px; top: -8px; width: 19px; height: 19px; }
 .tab .done .ic { width: 100%; height: 100%; display: block; }
 /* New: the first thing in the picker row, a cream tab with the house plus; then the house status strip
    (house-status.css): pairs left on the left, the clock on the right (consistency pass, 2026-12-30) */
-.tab-new { flex: none; align-self: stretch; font-weight: 600; padding: 2px 10px 3px 8px; }
+.tab-new { flex: none; align-self: stretch; font-weight: 600; padding: 3px 12px 4px 10px; }
 .tab-new:active, .tab:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
 .hs-strip { --hs-ink: var(--ink); --hs-paper: var(--cream); --hs-line: var(--o); --hs-max: 440px; }
 #settings .hs-sw { align-self: flex-start; }
@@ -94,12 +93,14 @@ button { font: inherit; color: inherit; }
 @keyframes lit { from { opacity: 0; } }
 .settled .lit, .settled .bed, .settled .stem, .settled .bloom, .settled .wave { animation: none; }
 /* tile overlays: */
-.drop { fill: #33264a; opacity: .34; pointer-events: none; }
+.drop { fill: #4a2a22; opacity: .27; pointer-events: none; }
+.blocked .drop.low { display: none; }
 .tile.ghost .drop { display: none; }
-/* the four states: free = bright with a cream rim; can't move yet = no rim, the whole box faded in a dusty haze; picked = lifted in a
+/* the four states: free = bright, a cream rim, lifted off the board; can't move yet = no rim, flat, in a light shade; picked = lifted in a
    thick gold frame; hint = a pulsing red-and-cream frame, while every other box steps back */
 .tile .ov-dim, .tile .ov-sel, .tile .ov-hint, .tile .ov-free { display: none; pointer-events: none; }
-.ov-dim { fill: #665b82; opacity: .51; }   /* a dusty haze, not just darker: dark boxes (the lava lamp, the disco ball) fade too */
+.ov-dim { fill: #6d4a62; opacity: .34; }   /* thin enough that every box keeps its own colour */
+.hinting .ov-dim { opacity: .5; }
 .ov-free { fill: none; stroke: #fffaf0; stroke-width: 1.8; }
 .ov-sel rect, .ov-hint rect { fill: none; stroke-width: 4.2; }
 .ov-sel rect { stroke: #ffc21f; } .ov-sel .in { stroke: #7a4e32; stroke-width: 1.3; }
@@ -111,6 +112,7 @@ button { font: inherit; color: inherit; }
 .hinting .tile:not(.hint) .ov-dim { display: block; }
 .board .tile.sel .ov-free, .board.hinting .tile .ov-free { display: none; }
 .tile.sel .ov-sel, .tile.hint .ov-hint { display: block; }
+.tile:not(.blocked) .tf { transform: translate(-1px, -2.5px); }
 .tile.sel .tf, .tile.hint .tf { transform: translate(-3px, -6px); }
 .tf { transition: transform .12s ease-out; }
 .tile.ghost .tf { transform: none; }
@@ -127,7 +129,7 @@ button { font: inherit; color: inherit; }
 /* the house Hint sparkle twinkles a little when you press it */
 .btn:active .ic-hint, .btn.twinkle .ic-hint { animation: twinkle .5s ease-out; }
 @keyframes twinkle { 40% { transform: rotate(25deg) scale(1.3); } }
-.controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 4px; }
+.controls { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; margin-top: 16px; }   /* they hang on the stall's front, under the counter */
 .btn { white-space: nowrap; background: var(--cream); border: 2.5px solid var(--o); border-radius: 14px; padding: 6px 14px; min-height: 42px; font-size: 16px; cursor: pointer; box-shadow: 0 3px 0 var(--shadow); }
 .btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--shadow); }
 .btn.primary { background: #f2b948; color: #553520; font-weight: 600; }
@@ -138,7 +140,7 @@ button { font: inherit; color: inherit; }
 .btn:focus-visible, .tab:focus-visible { outline: 3px solid #b5533c; outline-offset: 2px; }
 
 /* ---------- the line of words: a paper label under the buttons ---------- */
-.foot { width: 100%; max-width: 560px; min-height: 52px; display: flex; align-items: flex-start; justify-content: center; padding: 2px 4px 0; }
+.foot { width: 100%; max-width: 560px; min-height: 44px; display: flex; align-items: flex-start; justify-content: center; padding: 2px 4px 0; }
 .hint { margin: 0; background: var(--cream); border: 2.5px solid var(--o); border-radius: 12px; padding: 6px 14px; box-shadow: 0 3px 0 var(--shadow); max-width: 440px; font-size: 14.5px; color: var(--ink); line-height: 1.35; text-align: center; }
 .hint b { font-weight: 600; }
 .hint.oops { background: #ffece4; } .hint.oops b { color: #b23f2c; }
@@ -196,7 +198,7 @@ button { font: inherit; color: inherit; }
 /* ---------- wide screens: the picker and the words to the left, the board big on the right ---------- */
 @media (min-width: 900px) and (min-height: 620px) and (orientation: landscape) {
   .hf { max-width: 1120px; }
-  #app { max-width: 1120px; display: grid; grid-template-columns: 320px auto; grid-template-areas: "side board" "foot board" ". ctrl"; grid-template-rows: auto 1fr auto; column-gap: 40px; row-gap: 10px; justify-content: center; align-items: start; padding-top: 30px; }
+  #app { width: 100%; max-width: 1120px; display: grid; grid-template-columns: 320px 1fr; grid-template-areas: "side board" "foot board" ". ctrl"; grid-template-rows: auto 1fr auto; column-gap: 40px; row-gap: 10px; justify-content: center; align-items: start; padding-top: 30px; }
   .side { grid-area: side; align-items: stretch; gap: 12px; background: #fff3dc; border: 2.5px solid var(--o); border-radius: 18px; box-shadow: 0 4px 0 var(--shadow); padding: 14px; }
   .side .optrow { width: 100%; }
   .side .optrow { flex-direction: column; align-items: flex-start; gap: 4px; }
@@ -204,8 +206,9 @@ button { font: inherit; color: inherit; }
   .side .hs-strip { --hs-max: 100%; flex-wrap: wrap; row-gap: 6px; }
   .side .tab-new { align-self: flex-start; }
   .side .tabs { flex-wrap: nowrap; gap: 5px; }
-  .side .tabs .tab { font-size: 15px; padding: 2px 8px 3px; white-space: nowrap; }
-  .board-wrap { grid-area: board; margin: 0; }
+  .side .tabs .tab { font-size: 16px; }
+  .controls { margin-top: 20px; }
+  .board-wrap { grid-area: board; margin: 0; justify-self: center; }
   .controls { grid-area: ctrl; }
   .foot { grid-area: foot; padding: 6px 0 0; }
   .hint { max-width: 320px; font-size: 15.5px; }
@@ -217,7 +220,6 @@ button { font: inherit; color: inherit; }
   .optrow { width: min(100%, 560px); }
   .optrow .lb { flex-basis: 70px; font-size: 15.5px; }
   .tab { font-size: 18px; padding: 3px 13px 4px; }
-  .tab small { font-size: 12.5px; }
   .hs-strip { --hs-max: 560px; }
   .controls { gap: 12px; }
   .btn { font-size: 19px; min-height: 52px; padding: 8px 18px; }
@@ -245,20 +247,19 @@ button { font: inherit; color: inherit; }
   .controls { gap: 6px; flex-wrap: nowrap; }
   .optrow .lb { flex-basis: 46px; font-size: 12.5px; }
   .tabs { gap: 5px; flex-wrap: nowrap; }
-  .tab { font-size: 13.5px; padding: 2px 7px 3px; }
   .hint { font-size: 13.5px; padding: 6px 10px; }
 }
 @media (max-width: 370px) {
   .btn { font-size: 14px; padding: 4px 7px; }
   .optrow .lb { display: none; }
   .optrow, .optrow .tabs { gap: 4px; }   /* small phones: New and all four layouts still in one row */
-  .optrow .tab { font-size: 12.5px; padding: 2px 5px 3px; }
-  .optrow .tab small { font-size: 10px; }
+  .optrow .tab { font-size: 15px; padding: 2px 10px 3px; }
   .optrow .tab-new { padding: 2px 6px 3px; }
   .controls { gap: 4px; }
   .hf { --hf-tag-tight: 9.6px; } /* the tagline still fits beside two buttons on a side */
 }
 @media (max-width: 340px) {
+  .hint { font-size: 12.5px; padding: 6px 9px; }
   .btn { font-size: 13px; padding: 4px 5px; }
   .controls { gap: 3px; }
   .controls .btn .ic { margin-right: 1px; }

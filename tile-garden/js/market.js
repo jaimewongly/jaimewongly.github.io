@@ -15,7 +15,7 @@ window.MARKET = (() => {
   // ---------- the boxes ----------
   // box face size in board units; boxes stack up by DEPTH and only a little to the left (DX) per layer, so a raised box
   // hides as little as it can of the free box beside it
-  const TW = 40, TH = 52, DEPTH = 6, DX = 3.4, R = 4.5;
+  const TW = 40, TH = 50, DEPTH = 6, DX = 3.4, R = 4.5;
   // one box, its lid's top-left at 0,0: two sides you can see (right, then a darker front), the lid in the find's own
   // colour, the find itself, and a paper price tag tied to the top edge (the strip above the find is the tag's own)
   function box(find) {
@@ -24,7 +24,7 @@ window.MARKET = (() => {
       `<path d="M2,${TH - 2} H${TW - 2} L${TW + e - 1.8},${TH + d - 1.4} Q${TW + e - 2.4},${TH + d - 1} ${TW + e - 4},${TH + d - 1} H${e + 4} Z" fill="${f}"/>` +
       `<path d="M${TW - 1.5},${TH - 1.5} L${TW + e - 1.4},${TH + d - 1.6}" ${ol(1.3)}/>` +
       `<rect width="${TW}" height="${TH}" rx="${R}" fill="${bg}" ${ol(2)}/>` +
-      `<g transform="translate(1.6,13.4) scale(.767)">${find.svg}</g>` + TAG;
+      `<g transform="translate(1.6,11.9) scale(.767)">${find.svg}</g>` + TAG;
   }
   const TAG = `<path d="M17.5,.6 C15.5,4 18,7.2 22,6.8" fill="none" ${ol(1.1)}/>` +
     `<path d="M20,6.8 L23.4,2.9 H35.6 Q36.8,2.9 36.8,4.1 V9.5 Q36.8,10.7 35.6,10.7 H23.4 Z" fill="#fff6e2" ${ol(1.3)}/>` +
@@ -36,6 +36,7 @@ window.MARKET = (() => {
     far: ["#b184a0", "#a67a99", "#c39098"],
     awn: "#c8614d", awnL: "#d67a62", awnD: "#a84c40", trim: "#f4d9a4",
     cloth: "#7187b3", clothD: "#5d719c", clothL: "#8499c2",
+    wall: "#dfa868", wallD: "#c98f52", glow1: "#edbf7f", glow2: "#f6d196",
     wood: "#a8743f", woodL: "#c48e58", woodD: "#8a5a3a",
     ground: "#c9a27e", groundD: "#b48b68", groundL: "#dbb994",
     bunt: ["#e07a66", "#f2c04e", "#7fb0cf", "#9cb86a", "#b99ad0", "#ee9f4c"],
@@ -55,10 +56,12 @@ window.MARKET = (() => {
   }
   // The whole backdrop, W x H in CSS pixels, drawn round the page's own lines (game.js measures them):
   //   sky0..awn0  the evening sky and the far stalls     awn0..awn1  our stall's canvas roof, with the pickers on it
-  //   awn1..edge  the table under the lamps              edge..H     the table's front and the finds on the ground
-  // L.things = [x0, x1, y, size]: where the bric-a-brac stands (on the table at the left on wide screens)
+  //   awn1..counter  the stall, lit warm inside: boards at the back, a cloth laid out, a wooden post at each side
+  //   counter..edge  the stall's front, draped in blue, with the buttons on it      edge..H  the ground before it
+  // L.things = [x0, x1, y, size]: where the bric-a-brac stands (on the counter at the left on wide screens)
+  const pool = (x, y, rx, ry, c) => `<path d="M${f1(x - rx)},${y} A${f1(rx)},${f1(ry)} 0 0 0 ${f1(x + rx)},${y} Z" fill="${c}"/>`;   // light falling from a line: a half ellipse
   function scene(W, H, L) {
-    const { awn0, awn1, edge, things } = L;
+    const { awn0, awn1, counter, edge, things, posts, glow } = L;
     let s = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 ${W} ${H}" width="${W}" height="${H}" aria-hidden="true">`;
     s += `<defs><linearGradient id="mk-sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${C.sky[0]}"/><stop offset=".45" stop-color="${C.sky[1]}"/><stop offset=".8" stop-color="${C.sky[2]}"/><stop offset="1" stop-color="${C.sky[3]}"/></linearGradient></defs>`;
     s += `<rect width="${W}" height="${awn0 + 12}" fill="url(#mk-sky)"/>`;
@@ -68,18 +71,31 @@ window.MARKET = (() => {
       const x = (i + 0.1) * 92 * u;
       s += i % 3 === 1 ? farTent(x, awn0 + 4, 84 * u, 62 * u, C.far[0]) : farStall(x, awn0 + 4, 62 * u, (30 + (i % 2) * 8) * u, [C.far[2], C.far[0]][i % 2]);
     }
-    // the table: one calm dusk-blue cloth, a darker band in the roof's shade
-    s += `<rect y="${awn1 - 14}" width="${W}" height="${H - awn1 + 14}" fill="${C.cloth}"/><rect y="${awn1 - 14}" width="${W}" height="${24}" fill="${C.clothD}"/>`;
-    // small stitched stars on the cloth, low contrast, in staggered rows
+    // inside the stall: warm lamplit boards (wide planks lying flat, close in tone, so the boxes stay the busy part)
+    s += `<rect y="${awn1 - 14}" width="${W}" height="${counter - awn1 + 20}" fill="${C.wall}"/>`;
+    let gaps = "", nails = ""; const ph = Math.max(44, (counter - awn1) / Math.round((counter - awn1) / 62));
+    for (let y = awn1 + ph, j = 0; y < counter - 14; y += ph, j++) { gaps += `M0,${f1(y)} H${W} `; for (const x of posts) nails += `<circle cx="${f1(x + (x > W / 2 ? -16 : 16))}" cy="${f1(y - ph / 2)}" r="1.300"/>`; }
+    s += `<path d="${gaps}" stroke="${C.wallD}" stroke-width="1.6"/><g fill="${C.wallD}">${nails}</g>`;
+    // the lamplight: two flat steps of brighter wall under the string of bulbs
+    const [g0, g1, gk] = glow, gm = (g0 + g1) / 2, gw = g1 - g0, gh = counter - awn1;
+    s += `${pool(gm, awn1 - 6, gw * 0.56, gh * 0.9, C.glow1)}${pool(gm, awn1 - 6, gw * 0.46, gh * 0.52, C.glow2)}`;
+    s += `<rect y="${awn1 - 14}" width="${W}" height="${26}" fill="${C.awnD}" opacity=".28"/>`;
+    // the posts, and the counter with its front draped in blue
+    const pw = gk > 1 ? 16 : 9;
+    for (const x of posts) s += `<rect x="${f1(x - pw / 2)}" y="${awn1 - 12}" width="${pw}" height="${counter - awn1 + 16}" fill="${C.woodL}" ${ol(1.8)}/><rect x="${f1(x + pw / 2 - pw * 0.36)}" y="${awn1 - 11}" width="${f1(pw * 0.36 - 1)}" height="${counter - awn1 + 14}" fill="${C.wood}"/>`;
+    s += `<rect y="${counter + 8}" width="${W}" height="${(edge || H) - counter}" fill="${C.cloth}"/><rect y="${counter + 12}" width="${W}" height="8" fill="${C.clothD}"/>`;
     let st = "";
-    for (let y = awn1 + 34, j = 0; y < (edge || H) - 10; y += 46, j++) for (let x = (j % 2 ? 23 : 0) + 12; x < W; x += 46) st += `M${x - 3},${y} h6 M${x},${y - 3} v6 `;
+    for (let y = counter + 40, j = 0; y < (edge || H) - 10; y += 34, j++) for (let x = (j % 2 ? 23 : 0) + 12; x < W; x += 46) st += `M${x - 3},${y} h6 M${x},${y - 3} v6 `;
     s += `<path d="${st}" stroke="${C.clothL}" stroke-width="1.5" stroke-linecap="round"/>`;
+    s += `<rect x="-4" y="${counter}" width="${W + 8}" height="13" fill="${C.woodL}" ${ol(2)}/><rect x="0" y="${counter + 8.500}" width="${W}" height="3.500" fill="${C.wood}"/>`;
+    let grain = ""; for (let x = 20, i = 0; x < W; x += 74, i++) grain += `M${x},${counter + 4 + (i % 2) * 2} h${30 + (i % 3) * 8} `;
+    s += `<path d="${grain}" stroke="${C.wood}" stroke-width="1.2" stroke-linecap="round"/>`;
     // the canvas roof: one solid colour, a light ridge, panel seams, then a scalloped edge with cream piping
     const sw = W / Math.round(W / 34), m = Math.round(W / sw);
     s += `<path d="M-4,${awn0} H${W + 4} V${awn1 - 8} H-4 Z" fill="${C.awn}" ${ol(2.2)}/><rect y="${awn0 + 1}" width="${W}" height="6" fill="${C.awnL}"/>`;
     let seams = ""; for (let i = 3; i < m; i += 3) seams += `M${f1(i * sw)},${awn0 + 8} V${awn1 - 12} `;
     s += `<path d="${seams}" stroke="${C.awnD}" stroke-width="1.3" opacity=".55"/>`;
-    s += `<path d="M0,${awn1 - 10} H${W} V${awn1 - 2} ${Array.from({ length: m }, () => `q${f1(-sw / 2)},${14} ${f1(-sw)},0`).join(" ")} Z" fill="${C.awnD}" ${ol(2)}/>`;
+    s += `<path d="M0,${awn1 - 10} H${W} V${awn1 - 2} ${Array.from({ length: m }, () => `q${f1(-sw / 2)},${17} ${f1(-sw)},0`).join(" ")} Z" fill="${C.awnD}" ${ol(2)}/>`;
     s += `<path d="M0,${awn1 - 10} H${W}" stroke="${C.trim}" stroke-width="3.4"/><path d="M0,${awn1 - 12} H${W} M0,${awn1 - 8} H${W}" stroke="${O}" stroke-width="1.2"/>`;
     if (edge) {   // the table's front: a hemmed cloth hanging over the edge, then the trodden ground
       const gy = H - Math.max(22, Math.min(40, (H - edge) * 0.26));
@@ -91,10 +107,6 @@ window.MARKET = (() => {
       s += `<rect y="${gy}" width="${W}" height="${H - gy}" fill="${C.ground}"/><path d="M0,${gy} H${W}" stroke="${O}" stroke-width="2"/>`;
       let peb = ""; for (let x = 8, i = 0; x < W; x += 21, i++) peb += `<ellipse cx="${x + (i % 3) * 4}" cy="${gy + 7 + (i * 7) % Math.max(8, H - gy - 10)}" rx="${4 + (i % 2) * 2}" ry="2" fill="${i % 2 ? C.groundD : C.groundL}"/>`;
       s += peb;
-    }
-    if (things && !edge) {   // wide screens: the bric-a-brac stands on a long wooden bench along the bottom
-      const [x0, x1, y] = things, a = x0 - 12, w = x1 - x0 + 24;
-      s += `<rect x="${a + 8}" y="${y}" width="${w - 16}" height="${H - y + 6}" fill="${C.wood}" ${ol(2.2)}/><rect x="${a}" y="${y - 5}" width="${w}" height="10" rx="3" fill="${C.woodL}" ${ol(2.2)}/><path d="M${a + 26},${y + 11} H${a + w * 0.38} M${a + w * 0.5},${y + 13} H${a + w - 40}" stroke="${C.woodD}" stroke-width="1.5" stroke-linecap="round"/>`;
     }
     if (things) s += bricabrac(...things);
     return s + `</svg>`;
@@ -166,11 +178,17 @@ window.MARKET = (() => {
     }
     return `<svg viewBox="0 0 ${W} 46" width="${W}" height="46"><path d="${cord}" fill="none" ${ol(1.6)}/>${flags}</svg>`;
   }
-  // a hanging market lamp (tin shade, warm bulb); hangs from 0,0
-  const lamp = (drop = 8) => `<path d="M0,0 V${drop}" ${ol(1.8)}/><circle cx="0" cy="${drop + 12.500}" r="5.4" fill="#ffe49a" ${ol(1.6)}/><path d="M-3.400,${drop} h6.800 l1,3.500 C9,${drop + 5} 12,${drop + 8} 12.500,${drop + 11.500} H-12.500 C-12,${drop + 8} -9,${drop + 5} -4.400,${drop + 3.500} Z" fill="#5f7f78" ${ol(1.8)}/><path d="M-9.500,${drop + 8.800} H9.500" stroke="#7d9c94" stroke-width="1.500" stroke-linecap="round"/>`;
-  const lampSvg = drop => `<svg viewBox="-16 0 32 ${drop + 20}" width="32" height="${drop + 20}">${lamp(drop)}</svg>`;
-
   // ---------- the win's pieces ----------
+  // the string of bulbs under our own stall's roof, W across, in two loops or more; lit = just the lights and their glow
+  function bulbString(W, k, lit) {
+    const loops = Math.max(2, Math.round(W / (190 * k))), span = W / loops, per = Math.max(3, Math.round(span / (44 * k))), sag = 9 * k, H = Math.round(46 * k);
+    let cord = "M0,2", b = "";
+    for (let i = 0; i < loops; i++) {
+      cord += ` Q${f1((i + 0.5) * span)},${f1(2 + sag * 2)} ${f1((i + 1) * span)},2`;
+      for (let j = 0; j < per; j++) { const t = (j + 0.5) / per; b += `<g transform="translate(${f1((i + t) * span)},${f1(2 + 4 * sag * t * (1 - t))}) scale(${f1(k * 10) / 10})">${lit ? bulbOn(["#ffc65c", "#ffd98a"][(i * per + j) % 2]) : bulbOff()}</g>`; }
+    }
+    return `<svg viewBox="0 0 ${W} ${H}" width="${W}" height="${H}">${lit ? "" : `<path d="${cord}" fill="none" ${ol(1.7)}/>`}${b}</svg>`;
+  }
   // the fairy lights along our own stall's roof, lit at the very end
   function roofBulbs(W) {
     const n = Math.round(W / 26), s = W / n;
@@ -205,5 +223,5 @@ window.MARKET = (() => {
   // the small ornament for the title plate: a price tag on its string
   const ornament = () => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M20,1 C12,4 13,10 19,13" fill="none" ${ol(1.800)}/><path d="M12,16 L19,8 L27,15 V36 Q27,38 25,38 H14 Q12,38 12,36 Z" transform="rotate(14 20 22)" fill="#f2c04e" ${ol(2.200)}/><g transform="rotate(14 20 22)"><circle cx="19.500" cy="14.500" r="2" fill="#fffaf0" ${ol(1.400)}/><path d="M16,23 H23 M16,28 H23 M16,33 H20.500" stroke="#c8614d" stroke-width="2" stroke-linecap="round"/></g></svg>`;
 
-  return { O, TW, TH, DEPTH, DX, R, C, GLOWS, shade, box, scene, bunting, lampSvg, bulbOff, bulbOn, stall, roofBulbs, lantern, spark, icon, ornament };
+  return { O, TW, TH, DEPTH, DX, R, C, GLOWS, shade, box, scene, bunting, bulbOff, bulbOn, stall, bulbString, roofBulbs, lantern, spark, icon, ornament };
 })();

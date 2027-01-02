@@ -1,6 +1,6 @@
 // Flea Market (Tile Garden until 2027-01-02): the game. The finds live in finds.js, the boxes and the market in
-// market.js, deals and the free-box rule in deal.js, sounds in sound.js. The folder, the save key and the layout ids
-// keep their old names, so nobody loses a game or a best time. The title itself is only written in index.html.
+// market.js, deals and the free-box rule in deal.js, sounds in sound.js. The folder and the save key keep their old
+// names, so nobody loses a game or a best time. The title itself is only written in index.html.
 (() => {
   const $ = id => document.getElementById(id);
   const D = window.DEAL, A = window.MARKET, FINDS = window.FINDS, SND = window.SND;
@@ -13,17 +13,19 @@
   const saved = (() => { try { const v = JSON.parse(localStorage.getItem(STORE)); return isObj(v) ? v : {}; } catch (e) { return {}; } })();
   const S = Object.assign({
     shade: true, sound: true, seenHelp: false,
-    layout: "seedling", dealNo: {}, best: {}, cleared: {}, bloomed: 0, base: (Math.random() * 1e9) | 0,
+    layout: "easy", dealNo: {}, best: {}, cleared: {}, bloomed: 0, base: (Math.random() * 1e9) | 0,
     game: null,
   }, saved);
   // a damaged save never stops the game: anything malformed goes back to its default
-  if (!D.ORDER.includes(S.layout)) S.layout = "seedling";
+  const LEVELS = D.ORDER, isOld = id => Object.prototype.hasOwnProperty.call(D.OLD, id);
+  if (isOld(S.layout)) S.layout = D.OLD[S.layout];   // an old garden opens its level now; its best time and tick stay in the save, untouched
+  if (!LEVELS.includes(S.layout)) S.layout = "easy";
   delete S.set; delete S.look;   // the old tile sets and tile colours: the finds are the only set now
   for (const k of ["dealNo", "best", "cleared"]) if (!isObj(S[k])) S[k] = {};
   const G0 = S.game;
   const kindOk = k => Number.isInteger(k) && k >= 0;
-  if (!isObj(G0) || ["kinds", "alive", "hist"].some(k => !Array.isArray(G0[k])) || (G0.start != null && !Array.isArray(G0.start)) || G0.alive.length !== G0.kinds.length || !D.ORDER.includes(G0.layout) || !G0.kinds.every(kindOk) || !(G0.start || []).every(kindOk)) S.game = null;
-  // endless only (Jaime, 2026-12-27: no daily in games that make their own puzzles): the four layouts are the only
+  if (!isObj(G0) || ["kinds", "alive", "hist"].some(k => !Array.isArray(G0[k])) || (G0.start != null && !Array.isArray(G0.start)) || G0.alive.length !== G0.kinds.length || !(LEVELS.includes(G0.layout) || isOld(G0.layout)) || G0.kinds.length !== D.layout(G0.layout).length || !G0.kinds.every(kindOk) || !(G0.start || []).every(kindOk)) S.game = null;
+  // endless only (Jaime, 2026-12-27: no daily in games that make their own puzzles): the levels are the only
   // picker and every deal is a fresh random one. An old save lets its Daily and mode go quietly: a half-played Endless
   // garden carries on as that layout's deal, a Daily one is dropped; best times, ticks and the bloomed count stay.
   if ("mode" in S || "daily" in S || "endless" in S) {
@@ -34,12 +36,13 @@
     if (g && g.mode === "daily") S.game = null;
     else if (g && g.mode === "endless") {
       if (g.won) S.game = null;
-      else { S.layout = g.layout; g.mode = "gardens"; g.key = g.layout + "-" + (S.dealNo[g.layout] || 1); }
+      else { g.mode = "gardens"; g.key = g.layout + "-" + (S.dealNo[g.layout] || 1); S.layout = D.OLD[g.layout] || g.layout; }
     }
     delete S.mode; delete S.daily; delete S.endless; delete S.best.daily;
   }
   if (!Number.isFinite(S.bloomed) || S.bloomed < 0) S.bloomed = 0;
   if (!Number.isFinite(S.base)) S.base = (Math.random() * 1e9) | 0;
+  if (S.game && S.game.won && isOld(S.game.layout)) S.game = null;   // a finished old board is done with: a new one is set out
   // a half-played game from before the finds (it had 60 kinds of garden tile): each old kind becomes a find, by its
   // rank in this deal, in the boxes, the deal as first dealt and any shuffles that Undo can go back to
   if (S.game) {
@@ -60,7 +63,7 @@
   let pos = [], nb = null, sel = -1, hintPair = null, streak = 0, busy = false;
   // the house clock (house-clock.js, consistency pass 2026-12-30): it pauses by itself while a sheet is open or the
   // tab is away, and the arcade's "Show the clock" switch can hide it; G.elapsed (seconds) is still saved with the game
-  const clock = HOUSE_CLOCK.make({ el: $("clock"), onTick: s => { if (G && !G.won) G.elapsed = s; } });
+  const clock = HOUSE_CLOCK.make({ el: $("clock"), variant: () => G && !isOld(G.layout) ? D.LAYOUTS[G.layout].name : "", onTick: s => { if (G && !G.won) G.elapsed = s; } });
 
   const hash = (...xs) => { let h = 2166136261; for (const c of xs.join("|")) { h ^= c.charCodeAt(0); h = Math.imul(h, 16777619); } return h >>> 0; };
   const fmt = s => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
@@ -74,6 +77,8 @@
     return { key: S.layout + "-" + n, mode: "gardens", layout: S.layout, seed: hash(S.layout, S.base, n) };
   }
   const bestKey = () => G.layout;
+  // a half-played old garden (one of the four boards this game had before) opens just as it was, until it is done
+  const resumed = () => S.game && isOld(S.game.layout) ? S.game : target();
 
   function newGame(t, resume) {
     pos = D.layout(t.layout); nb = D.neighbours(pos);
@@ -83,7 +88,7 @@
       G = { ...t, start: d.kinds.slice(), kinds: d.kinds, alive: pos.map(() => true), hist: [], elapsed: 0, shuffles: MAX_SHUFFLES, won: false };
     }
     sel = -1; hintPair = null; streak = 0; stopTimer(); endShow(); SND.hush(); dayAgain(); busy = false;
-    S.game = G; save();
+    S.game = G; save(); renderLayouts();
     $("win").hidden = true; $("stuck").hidden = true;
     renderAll(); layout(); updateUI();
     if (G.won) { say("This market is all lit up already. Pick another, or tap <b>New</b>.", "yay"); lightUp(false); if (G.owed) { const g = G; setTimeout(() => owedCard(g), 400); } }
@@ -110,7 +115,7 @@
       if (!G.alive[i]) continue;
       const [x, y] = sxy(i);
       // a raised tile casts a soft shadow on the layer under it, so you can see how tall the stacks are
-      const sh = pos[i][2] ? `<rect class="drop" x="-2.5" y="${A.DEPTH + 2}" width="${A.TW + A.DX + 5.5}" height="${A.TH + 2}" rx="${R + 1}"/>` : "";
+      const sh = `<rect class="drop${pos[i][2] ? "" : " low"}" x="-2.5" y="${A.DEPTH + 2}" width="${A.TW + A.DX + 5.5}" height="${A.TH + 2}" rx="${R + 1}"/>`;
       h += `<g class="tile" data-i="${i}" transform="translate(${x},${y})">${sh}<g class="tf">${baseTile(G.kinds[i])}${OV}</g></g>`;
     }
     h += `</g><g id="fx"></g>`;
@@ -141,74 +146,70 @@
   safeProbe.style.cssText = "position:fixed;top:0;left:0;width:1px;height:calc(env(safe-area-inset-top) + max(0px, env(safe-area-inset-bottom) - 14px));visibility:hidden;pointer-events:none";
   document.body.appendChild(safeProbe);
   function safeTop() { return safeProbe.getBoundingClientRect().height; }
-  const TALLEST = (() => { let m = null; for (const id of D.ORDER) { const b = bounds(D.layout(id)); if (!m || b[3] / b[2] > m[3] / m[2]) m = b; } return m; })();
+  const BIG = bounds(D.layout(LEVELS[0]));   // the three levels share one footprint, so nothing moves when you change level
   function layout() {
     const wide = matchMedia("(min-width: 900px) and (min-height: 620px) and (orientation: landscape)").matches;
     const tall = !wide && matchMedia("(min-width: 700px) and (min-height: 700px)").matches;   // an iPad standing up
     const cw = document.documentElement.clientWidth, app = $("app").style, [x, y, w, h] = bounds();
-    let W, H, cap, sky = 0, lamps = 0;
+    const side = wide ? 26 : tall ? 40 : 13;   // the stall's posts stand at each side
+    let W, H, cap, sky = 0, lamps = wide ? 50 : tall ? 54 : 30;
     if (wide) {
-      W = Math.min(cw - 320 - 40 - 50, 1000); cap = 2.3; lamps = 22;
-      H = innerHeight - (cw >= 1100 && innerHeight >= 700 ? 206 : 193) - safeTop();
+      W = Math.min(cw - 320 - 40 - 50 - side, 1000); cap = 2.5;
+      H = innerHeight - (cw >= 1100 && innerHeight >= 700 ? 250 : 236) - safeTop();
     } else {
       // everything around the board is measured, so the buttons and the line of words always stay on the screen
-      W = tall ? Math.min(cw - 48, 940) : Math.min(cw - 10, 640); cap = tall ? 2.3 : cw >= 600 ? 1.6 : 1.2;
+      W = tall ? Math.min(cw - 2 * side, 940) : Math.min(cw - 2 * side, 640); cap = tall ? 2.6 : 1.62;
       app.setProperty("--sky", "0px"); app.setProperty("--lamps", "0px");
       const above = $("board-wrap").getBoundingClientRect().top + scrollY;
-      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * parseFloat(getComputedStyle($("app")).rowGap) + parseFloat(getComputedStyle($("app")).paddingBottom) + 6;
-      H = Math.max(260, innerHeight - above - below);
-      // room left over on a tall phone goes to the market: a strip of evening sky under the title and the lamps over the
-      // table. It's worked out from the tallest layout, so the pickers stay put when you change layouts.
-      const spare = Math.max(0, H - TALLEST[3] * Math.min(W / TALLEST[2], H / TALLEST[3], cap));
-      lamps = Math.min(tall ? 54 : 34, spare * 0.4); sky = Math.min(tall ? 120 : 64, spare * 0.45);
-      if (lamps < 24) { lamps = H > 420 ? 24 : Math.min(8, spare); sky = 0; }   // a tall enough screen always has its lamps
-      if (tall) H -= 92;   // an iPad standing up keeps a strip at the bottom for the finds on the ground
-      H -= lamps + sky;
+      const below = $("controls").offsetHeight + $("foot").offsetHeight + 2 * parseFloat(getComputedStyle($("app")).rowGap) + 24 + parseFloat(getComputedStyle($("app")).paddingBottom);
+      const foot = tall ? 120 : innerHeight > 730 ? 44 : 0;   // the strip at the bottom for the finds on the ground
+      if (innerHeight < 620) lamps = 24;
+      H = Math.max(innerHeight < 500 ? 350 : 236, innerHeight - above - below - lamps - foot);
+      // room left over on a tall phone: some goes to the evening sky under the title
+      sky = Math.min(tall ? 90 : 54, Math.max(0, H - BIG[3] * Math.min(W / BIG[2], cap)) * 0.5);
+      H -= sky;
     }
     app.setProperty("--sky", Math.round(sky) + "px"); app.setProperty("--lamps", Math.round(lamps) + "px");
     const sc = Math.min(W / w, H / h, cap);
     board.setAttribute("viewBox", `${x} ${y} ${w} ${h}`);
     board.setAttribute("width", Math.round(w * sc)); board.setAttribute("height", Math.round(h * sc));
-    placeScene(wide, tall);
+    placeScene(wide, tall, side);
   }
-  // the evening market behind everything (market.js draws it): its lines follow the page's own, so the pickers sit on the
-  // stall's roof, the board on the table and, where a tall screen leaves room, the finds stand on the ground in front
+  // the stall around the board and the evening behind it (market.js draws them): the lines follow the page's own, so the
+  // pickers sit on the roof, the boxes lie on the cloth between the posts, the buttons on the stall's front, and the
+  // bric-a-brac stands on the ground before it (on the counter beside the board on wide screens)
   let sceneKey = "";
-  function placeScene(wide, tall) {
+  function placeScene(wide, tall, side) {
     const box = id => { const r = $(id).getBoundingClientRect(); return { top: r.top + scrollY, bottom: r.bottom + scrollY, left: r.left, right: r.right }; };
     const cw = document.documentElement.clientWidth;
     const head = document.querySelector(".hf").getBoundingClientRect().bottom + scrollY, strip = document.querySelector(".hs-strip"), bd = box("board");
-    const low = Math.round(Math.max(box("controls").bottom, box("foot").bottom)), k = tall ? 1.45 : 1;
+    const low = Math.round(Math.max(box("controls").bottom, $("hint").offsetHeight ? box("foot").bottom : 0));
     // a page too tall for the screen (a phone held sideways) scrolls, and then the market scrolls along with it
     const long = low + 14 > innerHeight + 12, ih = long ? low + 14 : innerHeight, mk = document.querySelector(".mk");
     mk.style.position = long ? "absolute" : ""; mk.style.height = long ? ih + "px" : "";
-    let awn0, awn1, edge = 0, things = null;
+    let awn0, awn1, edge = 0, things = null, posts = [side / 2 - 1, cw - side / 2 + 1];
+    const counter = Math.round(bd.bottom + 7);
     if (wide) {
-      awn1 = Math.round(head + 6); awn0 = Math.round(awn1 - 46);
-      const y = ih - 22, size = Math.min(1.5, (y - box("foot").bottom - 16) / 84);
-      if (size > 0.7) things = [Math.max(14, box("foot").left - 20), bd.left - 24, y, size];
+      awn1 = Math.round(head + 8); awn0 = Math.round(awn1 - 50);
+      const row = document.querySelector(".side").getBoundingClientRect(), end = Math.max(11, Math.round(row.left - 22));   // the panel's bay, then the board's
+      posts = [end, Math.round(row.right + 16), cw - end];
+      const size = Math.min(1.7, (counter - box("foot").bottom - 14) / 84);
+      if (size > 0.6) things = [end + 18, row.right - 2, counter, size];
     } else {
-      awn0 = Math.round(box("layout-row").top - 9); awn1 = Math.round(strip.getBoundingClientRect().bottom + scrollY + 16);
-      const band = ih - low - 8;
-      if (band > 62) { edge = low + 8; things = [6, cw - 6, ih - Math.round(Math.max(22, Math.min(40, (ih - edge) * 0.26)) * 0.55), Math.min(k, (ih - edge - 4) / 92)]; }
+      awn0 = Math.round(box("layout-row").top - 8); awn1 = Math.round(strip.getBoundingClientRect().bottom + scrollY + 15);
+      const band = ih - low - 4;
+      if (band > 54) { edge = low + 4; things = [6, cw - 6, ih - Math.round(Math.max(20, Math.min(40, (ih - edge) * 0.26)) * 0.5), Math.min(tall ? 1.45 : 1, (ih - edge - 2) / 88)]; }
     }
-    const key = [cw, ih, awn0, awn1, edge, Math.round(bd.left)].join();
+    const key = [cw, ih, awn0, awn1, counter, edge, Math.round(bd.left)].join();
     if (key === sceneKey) return; sceneKey = key;
-    $("scene").innerHTML = A.scene(cw, ih, { awn0, awn1, edge, things });
-    // the parts that move, each on its own small layer: flags in the sky, lamps along the roof's edge, their pools of light
-    const live = $("live"), n = Math.max(3, Math.round((wide ? bd.right - bd.left : cw) / (tall || wide ? 170 : 118)));
-    const from = wide ? bd.left : 0, to = wide ? bd.right : cw, step = (to - from) / n, gap = bd.top - awn1;
-    let h = "";
-    const flagY = Math.round(document.querySelector(".hf-plate").getBoundingClientRect().top + scrollY - 4);
-    h += `<div class="flags" style="top:${flagY}px">${A.bunting(cw)}</div>`;
-    for (let i = 0; i < n; i++) {
-      const lx = Math.round(from + (i + 0.5) * step), drop = Math.max(3, Math.min(14, gap - 16));
-      if (gap > 10) h += `<div class="pool" style="left:${lx - step * 0.48}px;top:${awn1 + drop + 4}px;width:${step * 0.96}px;height:${step * 0.72}px;animation-delay:-${(i * 1.7).toFixed(1)}s"></div>`;
-      if (gap > 10) h += `<div class="lamp" style="left:${lx - 16}px;top:${awn1 - 2}px;animation-delay:-${(i * 1.3).toFixed(1)}s">${A.lampSvg(drop)}</div>`;
-    }
-    h += `<div class="roofline" style="top:${awn1 - 13}px">${A.roofBulbs(cw)}</div>`;   // dark until the win's last string
-    if (edge) h += `<div class="roofline" style="top:${edge - 8}px">${A.roofBulbs(cw)}</div>`;
-    live.innerHTML = h;
+    const from = Math.round(posts[posts.length - 2]), to = posts[posts.length - 1], sw = to - from, bulbs = $("live");
+    $("scene").innerHTML = A.scene(cw, ih, { awn0, awn1, counter, edge, things, posts, glow: [from, to, tall || wide ? 1.7 : 1] });
+    // the parts that move, each on its own small layer: flags in the sky, and the bulbs on their string with their glow
+    const flagY = Math.round(document.querySelector(".hf-plate").getBoundingClientRect().top + scrollY - 4), k = tall || wide ? 1.35 : 1;
+    bulbs.innerHTML = `<div class="flags" style="top:${flagY}px">${A.bunting(cw)}</div>` +
+      `<div class="string" style="left:${from}px;top:${awn1 - 3}px">${A.bulbString(sw, k, false)}<div class="on">${A.bulbString(sw, k, true)}</div></div>` +
+      `<div class="roofline" style="top:${awn1 - 13}px">${A.roofBulbs(cw)}</div>` +   // dark until the win's last string
+      (edge ? `<div class="roofline" style="top:${edge - 10}px">${A.roofBulbs(cw)}</div>` : "");
   }
   addEventListener("resize", () => { layout(); placeWinCard(); });
   if (document.fonts && document.fonts.ready) document.fonts.ready.then(() => { layout(); placeWinCard(); });   // the header settles once its font is in
@@ -334,7 +335,7 @@
   function updateUI() {
     HOUSE_STATUS.chip($("pairs"), [["Pairs left", pairsLeft()]]);
     if (!clock.running) clock.reset(G.elapsed);
-    const b = S.best[bestKey()];
+    const b = isOld(G.layout) ? null : S.best[bestKey()];
     clock.best = b != null ? b : null;
     $("undo-btn").disabled = !G.hist.length || G.won;
     $("hint-btn").disabled = G.won;
@@ -441,11 +442,12 @@
   }
   function win() {
     G.won = true; stopTimer(); busy = true; sel = -1; firstTips.done(G.key);
-    const k = bestKey(), prev = S.best[k], secs = Math.floor(G.elapsed), isBest = !prev || secs < prev;
+    const k = bestKey(), prev = S.best[k], secs = Math.floor(G.elapsed), old = isOld(k), isBest = !old && (!prev || secs < prev);
     if (isBest) S.best[k] = secs;
-    if (isBest) clock.won(secs); clock.best = S.best[k];   // the chip's BEST after a win (a new one also goes to the friends' letters)
-    G.owed = { isBest, prev: prev || 0 };   // the card is owed until it shows (a reload mid-show brings it back)
-    S.cleared[G.layout] = true;
+    if (isBest) clock.won(secs);
+    if (!old) clock.best = S.best[k];   // the chip's BEST after a win (a new one also goes to the friends' letters)
+    G.owed = { isBest, prev: old ? -1 : prev || 0 };   // the card is owed until it shows (a reload mid-show brings it back)
+    if (!old) S.cleared[k] = true;
     S.bloomed++;   // read by the Arcade page
     save(); updateUI(); renderLayouts();
     say("<b>Every find is paired!</b> Look, the lamps are coming on.", "yay");
@@ -456,7 +458,7 @@
       // How to play or Settings opened during the show: the card waits until it is closed
       if (!$("help").hidden || !$("settings").hidden) { showT.push(setTimeout(card, 300)); return; }
       busy = false;
-      winCard(prev);
+      winCard(G.owed ? G.owed.prev : prev);
       SND.buzz("success");   // the very end of the show
     };
     if (still) return card(); // reduced motion: the lit market stands still and the card comes at once
@@ -497,7 +499,7 @@
       .map(p => p[1]);   // this deal's own finds go on show first, then others, so no find is out twice
     FINDS.forEach((_, i) => { if (!seen.includes(i)) seen.push(i); });
     const roof = ["#c8614d", "#e0a33e", "#7d6a9c"];
-    const first = 850, span = (cols - 1) * 120 + (rows - 1) * 90;   // the strings start and end when the old wave did
+    const first = 850, span = 1020;   // the strings start and end when the old wave did
     const spots = [];
     let h = "", waveEnd = 0;
     for (let k = 0; k < rows; k++) {
@@ -581,11 +583,11 @@
 
   // ---------- picker ----------
   function renderLayouts() {
-    $("layouts").innerHTML = D.ORDER.map(id => `<button class="tab" aria-pressed="${S.layout === id}" data-layout="${id}">${D.LAYOUTS[id].name}<small>${D.LAYOUTS[id].hint}</small>${S.cleared[id] ? `<span class="done" aria-label="cleared">${A.icon("check")}</span>` : ""}</button>`).join("");
+    $("layouts").innerHTML = D.ORDER.map(id => `<button class="tab" aria-pressed="${(G ? G.layout : S.layout) === id}" data-layout="${id}">${D.LAYOUTS[id].name}${S.cleared[id] ? `<span class="done" aria-label="cleared">${A.icon("check")}</span>` : ""}</button>`).join("");
   }
   $("layouts").addEventListener("click", e => {
     const b = e.target.closest("[data-layout]"); if (!b || busy) return;
-    if (S.layout === b.dataset.layout) return;
+    if (G.layout === b.dataset.layout) return;
     if (G.hist.length && !G.won) firstTips.done(G.key);   // only one game is kept, so this one is left unfinished
     stopTimer(); S.layout = b.dataset.layout; save(); renderLayouts(); newGame(target());
   });
@@ -661,8 +663,8 @@
   HOUSE_CLOCK.mountSwitch($("settings").querySelector(".sheet"), $("settings").querySelector("[data-close]"));   // "Show the clock", one switch for the whole arcade
   renderLayouts();
   const LOCAL = /^(localhost|127\.0\.0\.1)$/.test(location.hostname), Q = new URLSearchParams(location.search);
-  if (LOCAL && Q.has("layout") && D.ORDER.includes(Q.get("layout"))) { S.layout = Q.get("layout"); S.game = null; S.seenHelp = true; renderLayouts(); }
-  newGame(target(), S.game);
+  if (LOCAL && Q.has("layout") && LEVELS.includes(Q.get("layout"))) { S.layout = Q.get("layout"); S.game = null; S.seenHelp = true; renderLayouts(); }
+  newGame(resumed(), S.game);
   if (!S.seenHelp) openModal("help", $("help").querySelector("[data-close]"));
 
   // test hooks, only when running on this computer
