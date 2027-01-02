@@ -194,7 +194,17 @@
     { id: "cheese", name: "Cheese", bg: "#fff1b8" }, { id: "skunky", name: "Skunky", bg: "#d8eefc" },
     { id: "typhoon", name: "Typhoon", bg: "#c9efe9" },
   ];
-  // every Stuffy Sort plushie can come along (Jaime: people might want one that isn't a favourite, and be confused if it
+  // the bench takes EVERY friend in the closet (window.CAST, loaded after the room opens): the ones above first (the
+  // first is the default), then everyone else in closet order on a soft colour, so a new friend needs no edit here
+  const TRAVELLER_BGS = ["#ffd3dd", "#ffe3a3", "#bfe6f5", "#c6ebd3", "#ffe0c2", "#e0d4f7", "#fff1b8", "#d8eefc", "#c9efe9"];
+  function travellerOptions() {
+    const have = {}, nm = {};
+    TRAVELLERS.forEach((t) => { have[t.id] = 1; });
+    R.plushOptions().forEach((o) => { nm[o.id] = o.name; });
+    const rest = Object.keys(window.CAST || {}).filter((id) => !have[id]);
+    return TRAVELLERS.concat(rest.map((id, i) => ({ id, name: nm[id] || id.charAt(0).toUpperCase() + id.slice(1), bg: TRAVELLER_BGS[i % TRAVELLER_BGS.length] })));
+  }
+  // every plushie (house/js/plushies.js, automatically) can come along (Jaime: people might want one that isn't a favourite, and be confused if it
   // wasn't there), so any friend can have their own matching plushie beside them
   const PLUSHIES = [
     { id: "lion", name: "Lion" }, { id: "baba", name: "Baba" }, { id: "jingles", name: "Jingles" }, { id: "cheese", name: "Cheese" },
@@ -1493,8 +1503,8 @@
     ],
     slots: [
       { id: "train", label: "Train", options: TRAINS, tile: (o, api) => refine(trainTile(o, api)), pickTitle: "Which train is pulling in?" },
-      { id: "traveller", label: "Traveller", options: TRAVELLERS, tile: friendTile, pickTitle: "Who's off on a trip?" },
-      { id: "plush", label: "Plushie", options: PLUSHIES, tile: plushTile, pickTitle: "Which plushie came along?" },
+      { id: "traveller", label: "Traveller", get options() { return travellerOptions(); }, tile: friendTile, pickTitle: "Who's off on a trip?" },
+      { id: "plush", label: "Plushie", get options() { return R.plushOptions(PLUSHIES); }, tile: plushTile, pickTitle: "Which plushie came along?" },
       { id: "blimp", label: "Blimp", options: BLIMPS, tile: (o, api) => refine(blimpTile(o, api)), pickTitle: "Which blimp is drifting by?" },
       { id: "booth", label: "Booth", options: BOOTHS, tile: (o, api) => refine(boothTile(o, api)), pickTitle: "Paint the ticket booth" },
       R.wallSlot({ options: SWALLS, floor: SFLOORS[0], pickTitle: "Pick the waiting room walls" }),

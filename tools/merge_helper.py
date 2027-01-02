@@ -19,6 +19,8 @@ What it does, in the helper's worktree:
 3. arcade/sw.js: if the branch changes served arcade files, CACHE becomes origin/main's number + 1.
 4. `python tools/check_versions.py --base origin/main` must show 0 fail, or it stops; so must
    `python tools/check_props.py` (every page loads the house prop files it draws from).
+4b. If the branch touches cast files (the closet, visit.js, plushies.js, the letters, the room pickers...), runs
+   `tools/smoke/friends.py` and prints its findings as WARN lines (it never stops the merge), so a missing friend spot shows up.
 5. `git push origin HEAD:main`. If main moved meanwhile, it goes back to step 2 (up to 3 tries).
 6. Removes the worktree and deletes the branch (unless --keep), fast-forwards the main checkout if it is clean
    and on main, and prints the in-flight line ("... merged+pushed <sha> (arcade vNNN)").
@@ -425,6 +427,38 @@ def check_props(wt):
     return r.returncode == 0
 
 
+CAST_FILES = re.compile(r"^(dress-up/js/(closet|visit|cast|gifts|shoes)\.js|dress-up/tools/build_visit\.py|house/js/plushies\.js|"
+                        r"arcade/js/(letters-[\w-]+|rooms|room-[\w-]+|museum-lounge|outfits|town)\.js|sunny-slice-pizzeria/js/pizza-cast\.js|tools/smoke/friends\.(py|json))$")
+
+
+def check_friends(wt):
+    """WARN only: a branch that touches cast files runs tools/smoke/friends.py (every friends list, plushie picker and
+    shared visit.js), so a missing friend spot shows up before it lands. Never stops the merge."""
+    path = os.path.join(wt, "tools", "smoke", "friends.py")
+    if not os.path.exists(path):
+        return
+    base = run(wt, "merge-base", "HEAD", "origin/main", check=False).stdout.strip() or "origin/main"
+    files = run(wt, "diff", "--name-only", base, "HEAD", check=False).stdout.split()
+    hit = [f for f in files if CAST_FILES.match(f)]
+    if not hit:
+        return
+    say(f"  cast files changed ({len(hit)}), running tools/smoke/friends.py (warnings only)")
+    r = subprocess.run([sys.executable, path], cwd=wt, capture_output=True, text=True, encoding="utf-8", errors="replace")
+    sec, n = "", 0
+    for line in r.stdout.splitlines():
+        if line.startswith("## "):
+            sec = line[3:].strip()
+        elif line.startswith("| ") and not line.startswith(("| File", "| ---", "|---")):
+            cells = [c.strip() for c in line.strip("| ").split("|")]
+            # only gaps a branch can cause: missing from a list, stale copies, hand-picked plushie lists, retired in CODE
+            if sec.startswith(("Cast lists missing", "Retired friends still in the code")):
+                say("  WARN friends.py: " + sec.split(" (")[0] + ": " + " / ".join(cells)[:170]); n += 1
+        elif line.startswith("- ") and sec.startswith(("Copies", "Plushies")):
+            say("  WARN friends.py: " + line[2:][:170]); n += 1
+    if not n:
+        say("  friends.py: nothing missing")
+
+
 def main():
     ap = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     ap.add_argument("target", help="branch name or worktree path")
@@ -467,6 +501,7 @@ def main():
             say("STOP: check_props has failures: a page draws a house prop from a file it doesn't load (fix on the branch, commit, run this again)")
             REASON.append("check_props has failures")
             sys.exit(1)
+        check_friends(wt)
         if a.dry_run or a.no_push:
             say("dry run done" if a.dry_run else "checks pass; not pushed (--no-push)")
             say(f"CHECKED {branch} ({'dry run' if a.dry_run else 'not pushed'})")

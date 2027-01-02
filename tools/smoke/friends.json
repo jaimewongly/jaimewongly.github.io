@@ -1,8 +1,17 @@
 {
-  "_readme": "names: how an id is said out loud. retired: friends who must not appear any more. shared_files: the closet's files that other games keep copies of. on_purpose: files whose short cast list is meant, with the reason.",
-  "names": { "gator": "Pickle", "leelee": "Leelee", "snowball": "Pudding", "snowpig": "Snowball" },
-  "retired": ["mochi"],
-  "shared_files": ["dress-up/js/visit.js"],
+  "_readme": "names: how an id is said out loud. retired: friends who must not appear any more. shared_files: the closet's files that other games keep copies of. on_purpose: files whose short cast list is meant, with the reason. no_plushie: cast friends who have no plushie drawing.",
+  "names": {
+    "gator": "Pickle",
+    "leelee": "Leelee",
+    "snowball": "Pudding",
+    "snowpig": "Snowball"
+  },
+  "retired": [
+    "mochi"
+  ],
+  "shared_files": [
+    "dress-up/js/visit.js"
+  ],
   "on_purpose": {
     "bath-time/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 20 show); this file only names stand-ins and face frames.",
     "beetle-match/js/game.js": "The whole cast comes from the closet's own list when the game runs (checked 2026-12-24: all 20 show); this file only names stand-ins and face frames.",
@@ -13,6 +22,19 @@
     "teeny-golf/sw.js": "The caddies: one friend per golf world, a game-chosen cast.",
     "teeny-golf/js/kit-pieces.js": "The caddies: one friend per golf world, a game-chosen cast.",
     "sound-lab/js/levels.js": "Sound names only, for the games whose sounds name a friend; not a cast list.",
-    "jazz-jam/js/songs.js": "The house band's parts (Lion's bass, Leelee's piano, Pepper's drums, Luigi's sax, Snowball's trumpet...): who plays what, not a cast list."
-  }
+    "jazz-jam/js/songs.js": "The house band's parts (Lion's bass, Leelee's piano, Pepper's drums, Luigi's sax, Snowball's trumpet...): who plays what, not a cast list.",
+    "arcade/js/room-booknook2.js": "Only the FIRST few plushies in the picker (the default is the first one); the picker itself lists every plushie in house/js/plushies.js through R.plushOptions, so a new friend appears with no edit here (friends.py checks that).",
+    "arcade/js/room-castle2.js": "Only the FIRST few plushies in the picker (the default is the first one); the picker itself lists every plushie in house/js/plushies.js through R.plushOptions, so a new friend appears with no edit here (friends.py checks that).",
+    "arcade/js/room-conservatory.js": "Only the FIRST few plushies in the picker (the default is the first one); the picker itself lists every plushie in house/js/plushies.js through R.plushOptions, so a new friend appears with no edit here (friends.py checks that).",
+    "arcade/js/room-cottage.js": "Only the FIRST few plushies in the picker (the default is the first one); the picker itself lists every plushie in house/js/plushies.js through R.plushOptions, so a new friend appears with no edit here (friends.py checks that).",
+    "arcade/js/room-cottage2.js": "Only the FIRST few plushies in the picker (the default is the first one); the picker itself lists every plushie in house/js/plushies.js through R.plushOptions, so a new friend appears with no edit here (friends.py checks that).",
+    "arcade/js/room-harbour2.js": "Only the FIRST few plushies in the picker (the default is the first one); the picker itself lists every plushie in house/js/plushies.js through R.plushOptions, so a new friend appears with no edit here (friends.py checks that).",
+    "arcade/js/room-observatory2.js": "Only the FIRST few plushies in the picker (the default is the first one); the picker itself lists every plushie in house/js/plushies.js through R.plushOptions, so a new friend appears with no edit here (friends.py checks that).",
+    "arcade/js/room-speedway2.js": "Only the FIRST few plushies in the picker (the default is the first one); the picker itself lists every plushie in house/js/plushies.js through R.plushOptions, so a new friend appears with no edit here (friends.py checks that).",
+    "arcade/js/room-station2.js": "The plushie picker (R.plushOptions) and the bench (every friend in window.CAST) are both automatic; the lists here are only the lead order, i.e. who comes first.",
+    "house/js/plushies.js": "The plushie drawings. Rosie has none (no_plushie below); every other friend must have one (friends.py checks)."
+  },
+  "no_plushie": [
+    "rosie"
+  ]
 }

@@ -934,7 +934,7 @@
     id: "conservatory", title: "Conservatory", sub: "by the Windmill", building: "windmill", view: [W, H], mark: MARK, needs: ["plush", "beetles"],
     slots: [
       { id: "plants", label: "Plants", options: PLANTS, tile: plantTile, pickTitle: "Pick the plants" },
-      { id: "stuffy", label: "Stuffy", options: STUFFIES, tile: plushTile, pickTitle: "Who's sitting in the chair?" },
+      { id: "stuffy", label: "Stuffy", get options() { return R.plushOptions(STUFFIES); }, tile: plushTile, pickTitle: "Who's sitting in the chair?" },
       { id: "chair", label: "Chair", options: CHAIRS, tile: chairTile, pickTitle: "Pick your chair" },
       { id: "cushion", label: "Cushion", options: CUSHIONS, tile: cushionTile, pickTitle: "Pick the cushion" },
       { id: "setting", label: "Table", options: SETTINGS, tile: settingTile, pickTitle: "What's on the table?" },

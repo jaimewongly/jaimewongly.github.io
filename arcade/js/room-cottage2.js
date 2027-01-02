@@ -10,7 +10,7 @@
  * It sits beside the original so the two can be compared. Characters and plushies keep the house chibi art.
  *
  * The cottage's games, each with a nod:
- *   Stuffy Sort     the plushie on the quilt
+ *   plushies        the plushie on the quilt
  *   Sock Drawer     the nightstand drawer with a sock hanging out
  *   Yarn Paws       the yarn basket (the corner's first pick)
  *   Hamster Tubes   its hamster house and hamster on the shelf, a glass play tube up to the beam
@@ -847,7 +847,7 @@
     // the bed frame under the quilt's hem, its legs on the floor
     s += `<path d="M126,548 H366 L372,574 H120Z" fill="${DIM}" opacity=".1"/>` + contact(246, 572, 128, 7) + `<rect x="126" y="534" width="240" height="13" fill="${w0}" ${S(1.8)}/><path d="M128,537 H364" stroke="${w2}" stroke-width="1.4"/>` +
       `<rect x="130" y="547" width="11" height="22" fill="${w1}" ${S(1.6)}/><rect x="351" y="547" width="11" height="22" fill="${w1}" ${S(1.6)}/>`;
-    // the plushie on the quilt, by the pillows (Stuffy Sort)
+    // the plushie on the quilt, by the pillows
     s += `<ellipse cx="243" cy="468" rx="34" ry="4" fill="#5a3e2a" opacity=".16" pointer-events="none"/>`;
     s += `<g data-slot="stuffy" data-say="stuffy"><g data-hop="stuffy"><svg x="196" y="363" width="94" height="108" viewBox="-34 -50 268 306" overflow="visible">${inner(api.plush(st.id))}</svg></g></g>` +
       `<path d="M220,466 C214,469 208,469 204,467 M266,466 C272,469 278,469 282,467" fill="none" stroke="${DIM}" stroke-opacity=".3" stroke-width="1.6" stroke-linecap="round" pointer-events="none"/>`;
@@ -945,7 +945,7 @@
     needs: ["plush", "pixelpals"], scripts: ["../hamster-tubes/js/art.js?v=20261227eye1", "js/room-hamster.js?v=20261226ham1", "js/hamster-closeup.js?v=20261228hcu2", "js/room-cottage2-hamster.js?v=20261228hcu2", "../dress-up/js/visit.js"],
     slots: [
       { id: "sheets", label: "Quilt", options: SHEETS, tile: sheetTile, pickTitle: "Pick your quilt" },
-      { id: "stuffy", label: "Stuffy", options: STUFFIES, tile: plushTile, pickTitle: "Who sleeps on your bed?" },
+      { id: "stuffy", label: "Stuffy", get options() { return R.plushOptions(STUFFIES); }, tile: plushTile, pickTitle: "Who sleeps on your bed?" },
       { id: "bedsnack", label: "Snack Bowl", options: BEDSNACKS, tile: bedSnackTile, pickTitle: "What's in the bowl on your bed?" },
       { id: "hat", label: "Hat", options: HATS, tile: hatTile, pickTitle: "Which hat hangs on the bed?" },
       { id: "wall", label: "Wallpaper", options: WALLS, tile: (o, api) => swatch(o, api, 1) },

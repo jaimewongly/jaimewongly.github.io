@@ -1259,7 +1259,7 @@
     slots: [
       { id: "boat", label: "Boat", options: BOATS, tile: boatTile, pickTitle: "Which boat is out in the harbour?" },
       { id: "tank", label: "Fish Tank", tile: tankTile, pickTitle: "Who lives in the fish tank?", get options() { return fishList(); } },
-      { id: "friend", label: "Friend", options: FRIENDS, tile: friendTile, pickTitle: "Who sits on the window seat?" },
+      { id: "friend", label: "Friend", get options() { return R.plushOptions(FRIENDS); }, tile: friendTile, pickTitle: "Who sits on the window seat?" },
       { id: "blanket", label: "Blanket", options: BLANKETS, tile: blanketTile },
       { id: "shells", label: "Shells", options: SHELLS, tile: shellTile, pickTitle: "Pick your shell collection" },
       { id: "lantern", label: "Lantern", options: LANTERNS, tile: lanternTile },

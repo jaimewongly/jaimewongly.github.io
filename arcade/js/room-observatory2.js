@@ -981,7 +981,7 @@
       { id: "stars", label: "Starlight", options: STARS, tile: starTile, pickTitle: "Pick your starlight" },
       { id: "scope", label: "Telescope", options: SCOPES, tile: scopeTile, pickTitle: "Pick a telescope" },
       { id: "chair", label: "Chair", options: CHAIRS, tile: chairTile, pickTitle: "Pick a cozy chair" },
-      { id: "friend", label: "Stargazer", options: FRIENDS, tile: plushTile, pickTitle: "Who's stargazing?" },
+      { id: "friend", label: "Stargazer", get options() { return R.plushOptions(FRIENDS); }, tile: plushTile, pickTitle: "Who's stargazing?" },
       { id: "rug", label: "Rug", options: RUGS, tile: rugTile, pickTitle: "Pick a rug" },
       { id: "wall", label: "Wall", options: WALLS, tile: (o, api) => clipTile(api, wallR(o, api.uid("wt"), 0, 0, 80, 80)), pickTitle: "Pick the wall" },
       { id: "floor", label: "Floor", options: FLOORS, tile: (o, api) => clipTile(api, `<g transform="translate(0 6) scale(.62)">${floorR(o, 0, 0, 130, 120)}</g>`), pickTitle: "Pick the floor" },

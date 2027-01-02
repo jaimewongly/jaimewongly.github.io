@@ -39,7 +39,7 @@
     { id: "magic", name: "Magic Nights", bg: "#b4add7" }, { id: "home", name: "Hometown Cup", bg: "#b9d3a0" },
     { id: "daydream", name: "Daydream Cup", bg: "#a9c0dc" },
   ];
-  // the buddy riding in the kart's seat: racers who have a Stuffy Sort plushie (no accessories)
+  // the buddy riding in the kart's seat: any friend with a plushie (no accessories; the picker offers all of them)
   const BUDDIES = [
     { id: "lion", name: "Lion" }, { id: "cheese", name: "Cheese" }, { id: "daisy", name: "Daisy" },
     { id: "capy", name: "Capy" }, { id: "pepper", name: "Pepper" }, { id: "jingles", name: "Jingles" },
@@ -764,7 +764,7 @@
     slots: [
       { id: "paint", label: "Kart", options: PAINTS, tile: paintTile, pickTitle: "Pick your kart's paint" },
       { id: "poster", label: "Poster", options: POSTERS, tile: posterTile, pickTitle: "Pick a race poster" },
-      { id: "buddy", label: "Buddy", options: BUDDIES, tile: buddyTile, pickTitle: "Who rides in your kart?" },
+      { id: "buddy", label: "Buddy", get options() { return R.plushOptions(BUDDIES); }, tile: buddyTile, pickTitle: "Who rides in your kart?" },
       { id: "radio", label: "Radio", options: RADIOS, tile: radioTile, pickTitle: "Pick the workshop radio" },
       { id: "corner", label: "Corner", options: CORNERS, tile: cornerTile, pickTitle: "What stands in the corner?" },
       { id: "wall", label: "Wall", options: WALLS, pickTitle: "Pick the garage walls", tile: (o, api) => roomTile(api || { wall: R.wall }, o, FLOORS[0]) },
