@@ -836,19 +836,15 @@ if (NEWER[C]) {
       s = s.split("@rb@").join("#7fb6e8").replace(/<ellipse cx="100" cy="(?:204|199|198)" rx="\d+" ry="\d+" fill="#[0-9a-f]{6}"\/>/g, "");
       castArt(s);
     } else if (C === "parcel-post") {
-      // Tartlet (2027-01-02; Camel, the old postal buddy, is out, Jaime): Lenteja, the fluffy grey Persian, as the boutique's
-      // patissiere, all in closet pieces drawn by the closet itself (visit.js): the Patissier apron and the chef's hat with the
-      // ribbon band. She is on no other food game's cover. ?look= and ?hat= try other closet ids.
-      localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, lenteja: { outfit: Q.get("look") || "apron", head: Q.get("hat") || "chef-ribbon" } }));
+      // Tartlet (2027-01-02): the boutique is Pudding's shop (Jaime), so Pudding (closet id snowball) is the cover friend, in
+      // exactly his Pudding & Co. look: the Patissier apron, no scarf, the chef's hat with the ribbon band (drawn by the
+      // closet, visit.js). He is on the cover only, never in the game scene (Jaime).
+      // Camel (the old postal buddy) and Lenteja (kept for another game) are off this cover.
+      localStorage.setItem("cozy.wardrobe", JSON.stringify({ v: 2, snowball: { scarf: "none", outfit: "apron", head: "chef-ribbon" } }));
       localStorage.removeItem("cozy.favourites");
       await load(CODE + "dress-up/js/visit.js"); await COZY_VISIT.ready;
-      // (Pepper's chef's hats are shared the way Pudding's are: copied into HEADS before she is drawn)
-      if (window.HEADS && window.CAST && CAST.pepper && CAST.pepper.frags && CAST.pepper.frags.HAT) for (const [k, v] of Object.entries(CAST.pepper.frags.HAT)) if (k.startsWith("chef-")) HEADS[k] = v;
-      let s = COZY_VISIT.drawFriend("lenteja", { viewBox: "0 -40 200 290" });
+      const s = COZY_VISIT.drawFriend("snowball", { viewBox: "0 -40 200 290" });
       localStorage.removeItem("cozy.wardrobe");
-      // her closet has no head slot for the chef's hat, so Pepper's ribbon hat goes on over her fluff, set a touch higher
-      const hat = window.HEADS && HEADS[Q.get("hat") || "chef-ribbon"];
-      if (hat) s = s.replace(/<\/svg>\s*$/, `<g transform="translate(0 ${+(Q.get("hy") || -8)})">${hat.split("@n1@").join("#f6c3cd")}</g></svg>`);
       castArt(s);
     } else if (C === "icing-on-top") {
       // Pudding (closet id snowball), the patissier of Pudding & Co. (Jaime, 2026-12-31: the cover friend), standing proud
