@@ -13,11 +13,11 @@ Inputs:
   SQ[id] below             per-game tweaks: crop box of the board, alignment, buddy crop/flip
 
 Body size: every cover stands its buddy at the house scale (0.825 px a closet unit, a body of ~158 px feet to head top
-on the 480 cover, hats and ears not counted), so one fixed scale gives every friend the same BODY height: BODY (0.45)
+on the 480 cover, hats and ears not counted), so one fixed scale gives every friend the same BODY height: BODY (0.385)
 of the picture. The feet (the lowest solid row, not the soft ground shadow) sit FEET_GAP above the bottom edge.
 """
 import json, os, re, sys
-from PIL import Image
+from PIL import Image, ImageChops, ImageDraw, ImageFilter
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 COV = os.path.dirname(HERE)
@@ -27,7 +27,7 @@ from check_covers import games
 
 N = 960                  # composed at 2x, saved at OUT
 OUT = 480
-BODY = 0.45              # the friend's body (feet to head top, no hat/ears) as a share of the picture height
+BODY = 0.385             # the friend's body (feet to head top, no hat/ears) as a share of the picture height
 HOUSE_BODY = 158.4 * 2   # that body on the 2x friend grab: 192 closet units x 0.825 px x 2
 FEET_GAP = 0.035         # the feet's solid bottom this far above the picture's bottom edge
 LEFT_GAP = 0.025         # the friend's leftmost pixel this far from the left edge
@@ -39,14 +39,17 @@ LEFT_GAP = 0.025         # the friend's leftmost pixel this far from the left ed
 #   frcrop: [y0, y1] fraction rows of the friend grab to keep (e.g. Lofty: the basket, not the whole balloon)
 #   frscale: multiply the friend's scale (for a drawing bigger than a body, e.g. Lofty's pig in its basket)
 #   frfade: fraction of the (cropped) friend's height to fade out at its top (soft cut for ropes/strings)
+#   fr: another game's friend grab to use   solo: True keeps only the friend (drops loose bits, e.g. juggled gems)
 #   nofriend: True (no buddy on the card)
 SQ = {
-    "racer": {"crop": [0.0, 0.0, 0.7143, 1.0]},
-    "jazz-jam": {"crop": [0.0, 0.0, 1.0, 0.502]},
+    "racer": {"crop": [0.2, 0.0, 0.7107, 0.715]},
+    "hamster-tubes": {"crop": [0.05, 0.035, 0.945, 0.93]},   # clear of the cut-off toys under the board
+    "jazz-jam": {"crop": [0.355, 0.0, 1.0, 0.324]},
     "billiards": {"crop": [0.0, 0.21, 1.0, 0.7636]},
-    "bonk-a-clown": {"crop": [0.0, 0.0, 1.0, 0.6285]},
-    # Lofty: Snowball in the wicker basket only (the balloon would sit on the board at the house body size); the ropes fade out
-    "balloon-heights": {"frcrop": [0.46, 1.0], "frfade": 0.14, "frscale": 0.62},
+    "balloon-heights": {"fr": "weigh-in"},   # Lofty: Snowball standing with his pinwheel, as on Best in Show (Jaime, 2027-01-02)
+    "little-pinball": {"solo": True},        # Luigi without the loose sparks, so he stands as far left as the others
+    "sparkle-swap": {"solo": True},          # the bear without his juggled gems: they got lost on the gem board (Jaime)
+    "teacup-cryptics": {"frscale": 0.8},     # Rosie at her Hanagrams size (Jaime)
 }
 
 
@@ -77,18 +80,23 @@ def board_layer(id, g, t):
 
 
 def friend_layer(id, t):
-    p = os.path.join(HERE, "fr", id + ".png")
+    p = os.path.join(HERE, "fr", t.get("fr", id) + ".png")
     if t.get("nofriend") or not os.path.exists(p): return None, {"friend": None}
     fr = Image.open(p).convert("RGBA")
     if "frcrop" in t:
         y0, y1 = t["frcrop"]; H = fr.size[1]; keep = Image.new("RGBA", fr.size); keep.paste(fr.crop((0, round(y0 * H), fr.size[0], round(y1 * H))), (0, round(y0 * H))); fr = keep
+    if t.get("solo"):   # flood from the middle of the lowest solid row: what it reaches is the friend
+        m = fr.getchannel("A").point(lambda v: 255 if v > 200 else 0); x0, _, x1, y1 = m.getbbox()
+        sx = next(x for x in sorted(range(x0, x1), key=lambda x: abs(x - (x0 + x1) / 2)) if m.getpixel((x, y1 - 6)))
+        ImageDraw.floodfill(m, (sx, y1 - 6), 128)
+        m = m.point(lambda v: 255 if v == 128 else 0).filter(ImageFilter.MaxFilter(5))
+        fr.putalpha(ImageChops.multiply(fr.getchannel("A"), m))
     a = fr.getchannel("A"); bb = a.getbbox()
     if not bb: return None, {"friend": None}
     fr = fr.crop(bb); a = fr.getchannel("A")
     if t.get("frfade"):
         f = max(1, round(t["frfade"] * fr.size[1])); ramp = Image.new("L", fr.size, 255)
         for y in range(f): ramp.paste(round(255 * y / f), (0, y, fr.size[0], y + 1))
-        from PIL import ImageChops
         fr.putalpha(ImageChops.multiply(a, ramp)); a = fr.getchannel("A")
     # the feet: the lowest row with a solid run (the ground shadow is soft, alpha well under 200)
     solid = a.point(lambda v: 255 if v > 200 else 0)

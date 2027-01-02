@@ -121,11 +121,18 @@ GAME_BOARDS = {
 # "", a script returning [x, y, w, h], optional save script); the rect is made square round its centre (so a tall board
 # takes in the game's own surroundings at its sides) and written to boards/sq-<id>.png. Run: render_covers.py --sq-boards <id>
 # then square/make_squares.py <id>. The covers and share pictures never use these.
-SQVIEW = {i: (600, 844) for i in ("hive-five", "stained-glass", "hamster-tubes", "marble-run", "clover-journal", "pyrotechnics", "raindrop-run", "vine-weaver")}   # a square view's phone size when it isn't 390 x 844 (a wider page lets a tall board show its own surroundings)
+SQVIEW = {i: (600, 844) for i in ("hive-five", "stained-glass", "hamster-tubes", "marble-run", "clover-journal", "pyrotechnics", "raindrop-run", "vine-weaver", "galaxies")}   # a square view's phone size when it isn't 390 x 844 (a wider page lets a tall board show its own surroundings)
 def R(sel, pad=0):
     return "(() => { const r = document.querySelector('%s').getBoundingClientRect(); return [r.x - %d, r.y - %d, r.width + %d, r.height + %d]; })()" % (sel, pad, pad, 2 * pad, 2 * pad)
 SQ_BOARDS = {
-    "sunny-slice": ("sunny-slice-pizzeria/?shot=kitchen", "", "[250, 68, 320, 320]"),
+    # Sunny Slice: the kitchen without its own Lion (he is the card's friend, and two lions read as a mistake)
+    "sunny-slice": ("sunny-slice-pizzeria/?shot=kitchen", "(() => { game.scene.getScenes(true).forEach(s => { if (s.chefC) s.chefC.setVisible(false); if (s.hands) s.hands.length = 0; }); return true; })()", "[250, 68, 320, 320]"),
+    # Little Pinball: the carousel half of the table filling the square, ball in play
+    "little-pinball": ("little-pinball/", """(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __pb.manual = true; __pb.place(236, 330); __pb.draw(); return true; })()""", "[34, 268, 326, 326]"),
+    # Mole Pop: the mole holes filling the square, nobody up in the two holes behind the friend
+    "mole-pop": ("mole-pop/", """(() => { __mp.pose([[0, 'pot'], [1, 'mole', 'bonk'], [2, 'daisy'], [4, 'gold'], [5, 'mole'], [8, 'mole']]); document.getElementById('sign').style.display = 'none'; return true; })()""", "[14, 264, 362, 362]"),
+    # Many Monsters: a puzzle with orange and lawn bottom left, so the purple Grave Wraith stands out
+    "galaxies": ("arcade/tools/covers/galaxies-board.html?seed=7", "", R('#board', -11)),
     "juice-junction": ("juice-junction/?nohelp", GAME_BOARDS["juice-junction"][1] + ";document.querySelector('header.hf').style.visibility='hidden'", "[454, 0, 390, 390]"),
     "hive-five": ("hive-five/", "(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __hive.demoMid(); return true; })()", "(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x + r.width / 2 - 186, r.y + 20, 372, r.height - 20]; })()"),
     "stained-glass": ("stained-glass/?demo=mid&seed=23&diff=hard&size=large", "1", R('#board-wrap')),
@@ -152,7 +159,7 @@ SQ_BOARDS = {
     "fours-company": ("fours-company/#1", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); let q = 9; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; const hc = document.getElementById('helpClose'); if (hc) hc.click(); await w(400);
       const tap = async (ws) => { for (const x of ws) { const t = document.querySelector('.tile[data-word="' + x + '"]'); if (t) t.click(); await w(250); } };
       await tap(['ALLEY', 'TOM', 'COOL', 'FAT']); document.getElementById('submitBtn').click(); await w(2200);
-      await tap(['FIRE BREATHING', 'CLOWN']); await w(600); document.getElementById('toast').hidden = true; return true; })()""",
+      await tap(['FIRE BREATHING', 'CLOWN']); await w(600); document.getElementById('toast').hidden = true; for (const e of document.querySelectorAll('body *')) if (/^\\s*Mistakes left/i.test(e.textContent) && e.textContent.length < 60) e.style.visibility = 'hidden'; return true; })()""",
      """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x, r.y - 6, r.width, r.width]; })()""",
      """localStorage.setItem('fours-company-seen-help', '1')"""),
     # Trench Lights: the mid-dive moment (Easy, seed 7, the demo the board capture uses): the lantern-jelly field across the top,

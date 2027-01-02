@@ -24,7 +24,7 @@
     // the Grave Wraith standing: a tall 1x2 monster, finished, with its wisps hide, wisp crest and hands
     const sp = TH.species.find((s) => s.name === "Grave Wraith"), cs = 100;
     const r = TH.creature(sp, [[0, 0], [0, 1]], { x: 1, y: 2 }, cs, 0, 0, true, null, { hide: true, face: true, id: "bw" });
-    el.innerHTML = r.body + r.over;
+    el.innerHTML = (r.body + r.over).split(`stroke="${TH.outline}"`).join(`stroke="${q.get("ink") || TH.outline}"`);   // ?ink=%237a4e32: the house brown, for the square card
     const bb = el.getBBox(), m = 4;
     el.setAttribute("viewBox", `${bb.x - m} ${bb.y - m} ${bb.width + 2 * m} ${bb.height + 2 * m}`);
     el.style.width = (bb.width + 2 * m) * 2 + "px";
