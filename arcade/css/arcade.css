@@ -350,3 +350,13 @@ html.installed .back, html.app .back, html.installed .foot .made, html.app .foot
 .hometip [data-for] { display: none; }
 .hometip.ios [data-for="ios"], .hometip.android [data-for="android"] { display: revert; }
 .hometip.ios .ht-steps[data-for="ios"] { display: grid; }
+/* SQUARE CARDS (Jaime 2027-01-02; html.sq from games.js ARCADE_SQ): the List shows the same square picture as the town
+   sheet (img/sq/<id>.jpg) in a brown rounded frame on the card, all its text kept below. The photo is 100cqw - 6px (the
+   card's border) - 16px (the margin) square, its top 3px + 8px down. */
+.sq .pic { padding: 8px 8px 0; background: color-mix(in srgb, var(--c) 30%, var(--cream)); border-bottom: 0; aspect-ratio: auto; }
+.sq .pic img, .sq .pic .art { height: auto; aspect-ratio: 1 / 1; box-sizing: border-box; border: 3px solid var(--ink); border-radius: 12px; }
+.sq .body { background: color-mix(in srgb, var(--c) 30%, var(--cream)); }
+.sq .fav { right: 15px; top: calc(100cqw - 6px - 16px + 11px - 44px - 7px); }
+.sq .sticker { top: 16px; left: 16px; }
+.sq .sticker.new { left: auto; right: 16px; }
+.sq .fresh { top: 14px; right: 12px; }

@@ -808,7 +808,7 @@ if (NEWER[C]) {
     } else if (C === "turtle-tilt") {
       // Daisy, bare, holding up a pink lotus for the turtles (Turtle Tilt's own blossom, the one Camel throws) in her right paw
       await load(CODE + "turtle-tilt/js/art.js");
-      const held = `<g transform="translate(164 186) rotate(-8) scale(1.45)">${ART.envelope(0)}</g>`;
+      const held = `<g transform="translate(164 186) rotate(-8) scale(1.45)">${ART.envelope ? ART.envelope(0) : ART.bloom(0)}</g>`;
       castArt(CAST.daisy.svg.replace("@OUTFIT@", "").replace("@NECK@", "").replace("@FACE@", "").replace("@HAT@", "").replace("@ITEM@", "").replace(/<\/svg>\s*$/, held + "</svg>"));
     } else if (C === "raindrop-run") {
       // Pickle, bare, keeping dry from the cave's drips under a big leaf held up like an umbrella (its stem in his right paw, drawn behind him)

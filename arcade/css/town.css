@@ -895,3 +895,14 @@ body { background-color: var(--tw-sea, var(--wall)); background-image: var(--tw-
 .still .fw-x, .still .fw-b, .sheet-open .fw-x, .sheet-open .fw-b, .map-off .fw-x, .map-off .fw-b,
 .map-off .town-map * { animation-play-state: paused !important; }
 @media (prefers-reduced-motion: reduce) { .fw-x, .fw-b { animation: none !important; } }
+/* SQUARE CARDS (Jaime 2027-01-02, tiles mock 2 "A"; html.sq from games.js ARCADE_SQ): the game's whole square picture
+   (img/sq/<id>.jpg) inside the same cream card, in a brown rounded frame, with the title and kind line below as before.
+   100cqw is the tile's width: the photo is 100cqw - 12px square, starting 6px in. */
+.sq .t { container-type: inline-size; }
+.sq .grid .t img, .sq .grid .t .sp-art { width: calc(100% - 12px); height: auto; aspect-ratio: 1 / 1; margin: 6px 6px 0; box-sizing: border-box;
+  border: 2.5px solid var(--ink); border-radius: 10px; object-fit: cover; object-position: 50% 50%; }
+.sq .grid .t .sp-art { align-items: center; padding: 6px; }
+.sq .grid .t.room .door { height: auto; aspect-ratio: 1 / 1; margin: 6px 6px 0; }
+.sq .grid .t .h { right: 11px; top: calc(100cqw - 6px - 5px - 32px); }
+.sq .grid .t .new { left: 11px; top: 11px; }
+.sq .grid .t .fresh { top: 9px; right: 11px; }

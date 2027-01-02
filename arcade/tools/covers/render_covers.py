@@ -2,6 +2,7 @@
 
   python arcade/tools/covers/render_covers.py all             every shown game in games.js -> arcade/img/<id>.jpg
   python arcade/tools/covers/render_covers.py marble-run ...  just these
+  python arcade/tools/covers/render_covers.py --sq-boards ids    the SQUARE card views in SQ_BOARDS -> boards/sq-<id>.png
   python arcade/tools/covers/render_covers.py --boards [ids]  first re-capture the boards drawn live by a game's own
                                                               tools/cover-board.html (Trail Ride, Ducks Ahoy!) and the
                                                               ones taken from a game itself (Pocket Parlour); with ids,
@@ -115,6 +116,13 @@ GAME_BOARDS = {
      """(() => { const T = __bl.T, R = 60, cv = document.getElementById('cv').getBoundingClientRect(), a = __bl.map(-R, -R), z = __bl.map(T.W + R, T.H + R);
       return [Math.min(a[0], z[0]) + cv.left, Math.min(a[1], z[1]) + cv.top, Math.abs(z[0] - a[0]), Math.abs(z[1] - a[1])]; })()"""),
 }
+# SQUARE card views (Jaime 2027-01-02, the square cards): a square shot from the game for games whose board capture has no
+# good square (a tall or wide board, or an action game's best moment). Same fields as GAME_BOARDS (page, set-up script or
+# "", a script returning [x, y, w, h], optional save script); the rect is made square round its centre (so a tall board
+# takes in the game's own surroundings at its sides) and written to boards/sq-<id>.png. Run: render_covers.py --sq-boards <id>
+# then square/make_squares.py <id>. The covers and share pictures never use these.
+SQ_BOARDS = {
+}
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -147,6 +155,7 @@ def main():
     if "--out" in a: i = a.index("--out"); out = a[i + 1]; del a[i:i + 2]
     if "--port" in a: i = a.index("--port"); port = int(a[i + 1]); del a[i:i + 2]
     boards = "--boards" in a; a = [x for x in a if x != "--boards"]
+    sqb = "--sq-boards" in a; a = [x for x in a if x != "--sq-boards"]
     for x in a: ids += [g["id"] for g in games() if not g["hidden"]] if x == "all" else x.split(",")
     os.makedirs(out, exist_ok=True)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Quiet, directory=REPO))
@@ -180,6 +189,23 @@ def main():
                 shot = b.cmd("Page.captureScreenshot", format="png", clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3], "scale": 1})
                 open(os.path.join(HERE, "boards", id + ".png"), "wb").write(base64.b64decode(shot["data"]))
                 e = errors(b); print("board", id, "ok" if not e else e, flush=True)
+        if sqb:   # the SQUARE card views (boards/sq-<id>.png, used by square/make_squares.py instead of the board)
+            for id, (page, setup, rect, *pre) in SQ_BOARDS.items():
+                if ids and id not in ids: continue
+                vw, vh = LANDSCAPE.get(id, (390, 844))
+                b.cmd("Emulation.setDeviceMetricsOverride", width=vw, height=vh, deviceScaleFactor=3, mobile=True)
+                b.take_events(); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}")
+                time.sleep(4)
+                if pre:
+                    b.js(pre[0]); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}"); time.sleep(4)
+                if setup: b.js(setup); time.sleep(1.5)
+                x, y, w, h = b.js(rect)
+                s = max(w, h); x, y = x + w / 2 - s / 2, y + h / 2 - s / 2   # made square round the rect's centre
+                x = max(0, min(x, vw - s)); y = max(0, min(y, vh - s)); s = min(s, vw, vh)
+                shot = b.cmd("Page.captureScreenshot", format="png", clip={"x": x, "y": y, "width": s, "height": s, "scale": 1})
+                open(os.path.join(HERE, "boards", "sq-" + id + ".png"), "wb").write(base64.b64decode(shot["data"]))
+                e = errors(b); print("square view", id, "ok" if not e else e, flush=True)
+            if not boards: ids = []   # --sq-boards alone: only the square views, no covers
         if boards:   # the boards now match the games' current look: stamp them for check_covers' stale warning
             try:
                 import check_covers
