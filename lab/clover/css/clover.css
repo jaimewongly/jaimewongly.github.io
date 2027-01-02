@@ -1,0 +1,76 @@
+/* The Clover Journal (lab). Two looks: body.look-plate (a specimen plate on paper) and body.look-meadow
+   (a real meadow patch tipped into the open journal). Outline colour is the house brown #7a4e32. */
+:root {
+  --ink: #7a4e32; --ink2: #5c3b26; --paper: #f8f0dc; --paper2: #efe3c6; --bg: #dfe6c8; --bg2: #cdd8ae;
+  --accent: #4f7a3a; --accent2: #3e6430; --gold: #c49a48; --chip: #fbf5e6;
+}
+body.look-meadow { --bg: #c9dca8; --bg2: #b3cc8d; --accent: #4a7d36; --accent2: #36612a; }
+* { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); color: var(--ink); font-family: Fredoka, system-ui, sans-serif; }
+#backdrop { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 0; pointer-events: none; }
+#backdrop .sway { transform-box: fill-box; transform-origin: 50% 100%; animation: sway 7s ease-in-out infinite alternate; }
+#backdrop .sway.b { animation-duration: 9s; animation-delay: -3s; }
+#backdrop .sway.c { animation-duration: 11s; animation-delay: -6s; }
+#backdrop .drift { animation: drift 26s linear infinite alternate; }
+@keyframes sway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.4deg); } }
+@keyframes drift { from { transform: translate(0, 0); } to { transform: translate(18px, 6px); } }
+@media (prefers-reduced-motion: reduce) { #backdrop .sway, #backdrop .drift { animation: none; } }
+
+#app { position: relative; z-index: 1; height: 100%; display: flex; flex-direction: column; max-width: 560px; margin: 0 auto;
+  padding: calc(env(safe-area-inset-top) + 8px) 10px calc(env(safe-area-inset-bottom) + 8px); }
+.top { display: flex; flex-direction: column; align-items: center; gap: 7px; }
+.plate { margin: 0; display: flex; flex-direction: column; align-items: center; padding: 6px 22px 7px; background: var(--paper);
+  border: 2.5px solid var(--ink); border-radius: 14px; box-shadow: 0 3px 0 var(--ink); position: relative; }
+.plate::before { content: ""; position: absolute; inset: 3px; border: 1px solid #d9c49a; border-radius: 10px; pointer-events: none; }
+.plate .orn { position: absolute; left: -14px; top: -14px; width: 34px; height: 34px; animation: orn 6s ease-in-out infinite alternate; }
+@keyframes orn { from { transform: rotate(-8deg); } to { transform: rotate(8deg); } }
+@media (prefers-reduced-motion: reduce) { .plate .orn { animation: none; } }
+.plate .name { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 700; font-size: 25px; line-height: 1.05; color: #4f6b2e; }
+.plate .tag { font-size: 11.5px; font-weight: 500; color: #8a6a4a; letter-spacing: .02em; }
+.row { display: flex; gap: 8px; width: 100%; }
+.btn { font: 600 15px Fredoka, sans-serif; color: var(--ink); background: var(--chip); border: 2.5px solid var(--ink); border-radius: 999px;
+  padding: 8px 14px; box-shadow: 0 3px 0 var(--ink); cursor: pointer; }
+.btn:active { transform: translateY(2px); box-shadow: 0 1px 0 var(--ink); }
+.btn.primary { background: var(--accent); color: #fbf5e6; }
+.seg { flex: 1; display: flex; background: var(--chip); border: 2.5px solid var(--ink); border-radius: 999px; box-shadow: 0 3px 0 var(--ink); overflow: hidden; }
+.seg button { flex: 1; font: 600 14px Fredoka, sans-serif; color: var(--ink); background: none; border: 0; padding: 7px 2px; cursor: pointer; }
+.seg button[aria-checked="true"] { background: #e7d9a8; }
+.seg button + button { border-left: 1.5px solid #d9c49a; }
+.strip { display: flex; justify-content: space-between; width: 100%; }
+.chip { font-size: 13px; font-weight: 600; background: var(--chip); border: 2px solid #d9c49a; border-radius: 999px; padding: 2px 11px; color: var(--ink); }
+#board-wrap { position: relative; flex: 1; min-height: 0; margin: 8px 0; touch-action: none; }
+#field { position: absolute; inset: 0; width: 100%; height: 100%; display: block; touch-action: none; }
+.note { position: absolute; transform: translate(-50%, -120%); font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 14px;
+  color: var(--ink2); background: rgba(251, 245, 230, .94); border: 1.5px solid #d9c49a; border-radius: 8px; padding: 2px 9px; white-space: nowrap;
+  pointer-events: none; transition: opacity .5s; }
+.tools { display: flex; gap: 8px; justify-content: center; }
+.tools .btn { flex: 1; max-width: 160px; }
+
+.done { position: fixed; inset: 0; z-index: 5; display: flex; align-items: flex-end; justify-content: center; padding: 0 14px calc(env(safe-area-inset-bottom) + 76px); pointer-events: none; }
+.done[hidden] { display: none; }
+.done-card { pointer-events: auto; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 16px; box-shadow: 0 4px 0 var(--ink); padding: 12px 16px 14px;
+  text-align: center; max-width: 360px; width: 100%; animation: rise .5s ease-out; }
+.done-t { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 700; font-size: 22px; color: #4f6b2e; }
+.done-s { margin: 4px 0 10px; font-size: 14px; color: #8a6a4a; }
+.done-btns { display: flex; gap: 8px; justify-content: center; }
+@keyframes rise { from { transform: translateY(24px); opacity: 0; } to { transform: none; opacity: 1; } }
+
+.journal { border: 0; padding: 0; background: transparent; width: min(560px, 100vw); max-width: 100vw; height: 100%; max-height: 100%; margin: 0 auto; }
+.journal::backdrop { background: rgba(60, 70, 40, .82); }
+.jpage { position: relative; margin: calc(env(safe-area-inset-top) + 14px) 12px 10px; height: calc(100% - env(safe-area-inset-top) - env(safe-area-inset-bottom) - 90px);
+  overflow-y: auto; background: var(--paper); border: 2.5px solid var(--ink); border-radius: 6px 16px 16px 6px; box-shadow: 0 4px 0 var(--ink), inset 14px 0 0 -8px #e6d6b2;
+  padding: 16px 14px 18px 24px; }
+.jhead { display: flex; flex-direction: column; align-items: center; border-bottom: 1.5px solid #d9c49a; padding-bottom: 8px; margin-bottom: 10px; }
+.jtitle { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-weight: 700; font-size: 26px; color: #4f6b2e; }
+.jsub { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 14px; color: #8a6a4a; }
+.jgrid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 16px 8px; }
+.jcell .js { font-family: "Playfair Display", Georgia, serif; font-size: 11.5px; color: #4f6b2e; }
+.jcell { display: flex; flex-direction: column; align-items: center; text-align: center; position: relative; }
+.jcell canvas { width: 96px; height: 96px; border: 1px solid #e0cfa8; border-radius: 4px; background: #fbf5e4; margin-bottom: 4px; }
+.jcell .jn { font-family: "Playfair Display", Georgia, serif; font-weight: 600; font-size: 12.5px; color: var(--ink2); letter-spacing: .04em; }
+.jcell .jl { font-family: "Playfair Display", Georgia, serif; font-style: italic; font-size: 12px; line-height: 1.2; color: #8a6a4a; }
+.jcell.fresh canvas { animation: ink 1.4s ease-out; }
+@keyframes ink { from { opacity: 0; filter: saturate(0); } 40% { opacity: .6; } to { opacity: 1; filter: none; } }
+.jempty { text-align: center; font-style: italic; color: #8a6a4a; }
+.jclose { display: block; margin: 0 auto; min-width: 160px; }
+body.look-meadow .jpage { background: #fbf4e2; }
