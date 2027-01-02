@@ -354,7 +354,7 @@ body:not(.mu-cards-big) .mu-door-card small { font-size: 11.5px; }
 }
 .mu-card::before { content: ""; position: absolute; inset: 4px; border: 1.5px solid var(--brass2); border-radius: 15px; pointer-events: none; }
 .mu-card .art { width: calc(100% - 22px); height: 170px; flex: none; margin-top: 11px; border: 2.5px solid var(--ink); border-radius: 9px; box-shadow: 0 0 0 5px var(--gold), 0 0 0 7.5px var(--ink); display: grid; place-items: center; position: relative; overflow: hidden; }
-.mu-card .art > svg, .mu-card .art > img { width: 84%; height: 88%; object-fit: contain; display: block; }
+.mu-card .art:not(.person) > svg:not(.mu-fos), .mu-card .art > img { position: absolute; left: 6%; top: 6%; width: 88%; height: 88%; object-fit: contain; display: block; }   /* pinned inside the window (an img in a grid cell could grow taller than it and be cut off): every drawing fits whole, centred, with a margin */
 .mu-card .art.locked > svg, .mu-card .art.locked > img { filter: brightness(0); opacity: .28; }
 .mu-card .art > svg.mu-fos { position: absolute; left: 8%; top: 8%; width: 84%; height: 84%; }   /* a fossil fits whole, whatever its shape */
 .mu-card .art .mu-q { min-width: 34px; height: 34px; line-height: 29px; border-radius: 17px; font-size: 21px; border-width: 2.5px; }
