@@ -14,7 +14,7 @@
   const SIGN = { baba: "Baba", capy: "Capy", jingles: "Love, Jingles", leelee: "Leelee", rosie: "Love, Rosie", tumble: "Tumble", pepper: "Pepper",
     hazel: "Love, Hazel", cheese: "Cheese", mabel: "Mabel", lion: "Your friend, Lion", blueberry: "Blueberry",
     // the nine who joined on 2026-12-30 (ids are the closet's: "snowball" is Pudding the polar bear, "snowpig" is Snowball the pig, "gator" is Pickle)
-    pip: "Pip", snowball: "Pudding", snowpig: "Snowball", lenteja: "Lenteja", luigi: "Warmly, Luigi", daisy: "Love, Daisy", skunky: "Skunky", gator: "Pickle", camel: "Camel" };
+    pip: "Pip", snowball: "Pudding", snowpig: "Snowball", lenteja: "Lenteja", luigi: "Warmly, Luigi", daisy: "Love, Daisy", skunky: "Skunky", gator: "Pickle", camel: "Camel", typhoon: "Typhoon" };
   // the closet's colour names (dress-up/js/closet.js), as they read in a sentence
   const W = {
     baba: { p: "neck", n: { red: "red", yellow: "yellow", sky: "sky blue", forest: "forest green", dots: "polka dot" } },
@@ -571,6 +571,34 @@
     { id: "camel-joke-sack", f: "camel", k: "own", t: "Why did the postman get the sack? To carry the post in. Delivered: a rattly parcel to Cheese. I think it's a box of screws." },
     { id: "camel-joke-fan", f: "camel", k: "own", t: "What kind of mail do film stars get? Fan mail. Delivered: a long, wrapped parcel to Jingles. I think it's a new juggling club." },
 
+
+    // ---------------- Typhoon: the water dragon of the floating castles; calm, dreamy and a little shy; loves clouds, rain, sunsets and stargazing; every letter ends with a quiet "Sky tonight:" line ----------------
+    { id: "typhoon-rain-wall", f: "typhoon", k: "own", t: "It rained from noon until dark, the soft kind that doesn't need an umbrella. I sat on the castle wall with my wings folded and listened to it land on the clouds below. Sky tonight: clearing after nine." },
+    { id: "typhoon-sunset-bridge", f: "typhoon", k: "own", t: "The sun went down behind the third bridge at 5:40 and turned the whole kingdom the colour of apricots. I stayed on the tower until the last castle went grey, which was longer than I meant to. Sky tonight: clear, with a thin moon." },
+    { id: "typhoon-cloud-shapes", f: "typhoon", k: "own", t: "Spent the afternoon finding shapes in the clouds, as I do. One was a teapot, and one was very nearly Baba's evening train, smoke and all. Sky tonight: a few high clouds, then stars." },
+    { id: "typhoon-camel-telescope", f: "typhoon", k: "own", t: "Camel found his way up the long bridge this morning with a parcel for me, and waited in the doorway while I opened it. It was a small brass telescope, and I'm a little shy about how much I like it. Sky tonight: clear all over." },
+    { id: "typhoon-blanket-tower", f: "typhoon", k: "own", t: "I carried a blanket up to the highest tower and lay there until the constellations came out, one line at a time. The bridges between the castles look just like them from above, which I suppose is the idea. Sky tonight: very clear, good for the faint ones." },
+    { id: "typhoon-last-bridge", f: "typhoon", k: "own", t: "I meant to walk down to the town square today and say hello to everyone, and got as far as the last bridge. The view from there was good, though, and a friendly cloud came to keep me company. Perhaps tomorrow. Sky tonight: calm." },
+    { id: "typhoon-rosie-tea", f: "typhoon", k: "own", t: "Rosie sent up a tin of white tea, and I've been drinking it on the balcony with a blanket round my wings. It tastes a little like the way rain smells. Sky tonight: mild and hazy." },
+    { id: "typhoon-small-wings", f: "typhoon", k: "own", t: "My wings are too small to carry me anywhere useful, so I walk across the bridges and let them flutter for company. The little castles are my favourite, because the bridges to them are short and the stone stays warm. Sky tonight: stars after eight." },
+    { id: "typhoon-lanterns", f: "typhoon", k: "own", t: "Lit the lanterns along the bridges at dusk, one at a time, so that the castles look joined up even in the dark. It took an hour and I enjoyed every one. Sky tonight: clear, with a little wind from the east." },
+    { id: "typhoon-baba-train", f: "typhoon", k: "own", t: "I could hear Baba's evening train from all the way up here, very faint, like a kettle a long way off. I waved at it anyway. Sky tonight: a few clouds, then clear." },
+    { id: "typhoon-fireflies", f: "typhoon", k: "own", t: "Fireflies came up to the lowest castle this week, a few at first and then quite a few, and for an hour the bridge looked like a string of tiny stars. I held very still so they would stay. Sky tonight: warm and dark, good for both kinds of light." },
+    { id: "typhoon-caterpillar", f: "typhoon", k: "own", t: "A caterpillar has moved into the window box on the east tower, so I've been careful with the watering. He eats slowly and looks at the sky a lot, so we get along. Sky tonight: quiet." },
+    { id: "typhoon-joke-thunderwear", f: "typhoon", k: "own", t: "What do clouds wear under their raincoats? Thunderwear. Jingles told me that one, and I've been trying not to laugh about it since. Sky tonight: a little thunder, far off." },
+    { id: "typhoon-pip-raindrop", f: "typhoon", k: "own", t: "Pip wrote to say he balanced a raindrop on his nose, which I don't think can be done. I've been watching the rain closely all morning to check. Sky tonight: showers, then clear." },
+    { id: "typhoon-paper-boat", f: "typhoon", k: "own", t: "Folded a paper boat and let it go off the edge of the balcony to see where the wind would take it. It sailed out over the clouds, very straight, and out of sight. Sky tonight: light wind from the west." },
+    { id: "typhoon-bridges", f: "typhoon", k: "play", g: ["little-constellations"], t: "Somebody has been building bridges between my castles this week, every count right and not a plank out of place. I walked across all of them to say thank you, and a few of them twice. Sky tonight: clear, with the lines all joined." },
+    { id: "typhoon-constellation-night", f: "typhoon", k: "play", g: ["little-constellations"], t: "The castles turned back into constellations last night, exactly as they should. I lay on the roof and joined the dots with one claw. Thank you for the bridges. Sky tonight: clear again." },
+    { id: "typhoon-snow-cloud", f: "typhoon", k: "season", s: "winter", t: "Snow clouds came in low this morning and settled round the lowest towers like wool. I stayed in with a blanket and a hot drink and watched the flakes go past the window, sideways. Sky tonight: snow clearing, stars by midnight." },
+    { id: "typhoon-long-night", f: "typhoon", k: "season", s: "winter", t: "The nights are long now, which suits me. I can start stargazing at half past four and still have time for tea. Sky tonight: frost, and very clear." },
+    { id: "typhoon-spring-rain", f: "typhoon", k: "season", s: "spring", t: "Spring rain all week, warm and light, and the window boxes are full of green. Every bridge smells of wet stone and grass. Sky tonight: showers easing by dark." },
+    { id: "typhoon-rainbow", f: "typhoon", k: "season", s: "spring", t: "A rainbow lay across the whole kingdom this afternoon, from the tallest castle to the smallest. I stood on the bridge under the middle of it for as long as it lasted, which was a good while. Sky tonight: bright and washed clean." },
+    { id: "typhoon-thunderstorm", f: "typhoon", k: "season", s: "summer", t: "A big summer storm rolled past the castles this evening, all thunder and silver rain, and I watched it from the balcony with my tail tucked round my feet. It was gone by nine, and the stars came out very bright. Sky tonight: warm and clear." },
+    { id: "typhoon-late-sun", f: "typhoon", k: "season", s: "summer", t: "The sun sets so late now that the sunset and the first stars share the sky for a while. I don't want to miss either one, so I take a cushion up and try to watch both. Sky tonight: long light, then a clear dark." },
+    { id: "typhoon-mist", f: "typhoon", k: "season", s: "autumn", t: "Morning mist lay in every valley between the castles, so the bridges looked as if they were crossing a white sea. I walked out to the middle of one and stood there with the whole world gone soft. Sky tonight: misty, then clear." },
+    { id: "typhoon-sunset-list", f: "typhoon", k: "season", s: "autumn", t: "The sunsets are longer and redder now, and I've started keeping a list of the good ones. This week: three gold, one pink, and one the colour of a ripe plum. Sky tonight: clear, and cold after ten." },
+
     // ---------------- new bests (Jaime, 2026-12-30): any friend can write about any game. k "best": g, the game ("*": any
     // game with a clock, {game} its name); b, what kind of best (time, lap, strokes, score, event); w, which one ("ace",
     // or a prefix ending in ":"). {time} m:ss, {score} the number, {variant} the board, course or track. Sent only for a
@@ -636,6 +664,9 @@
     { id: "leelee-best-trench", f: "leelee", k: "best", g: "trench-lights", b: "score", w: "best:", t: "{score} in Trench Lights on {variant}, your best. I read about the deep sea over lunch, which was noodles.", ps: "A clue for you: what a lantern gives off (5 letters)." },
     { id: "camel-best-lap", f: "camel", k: "best", g: "racer", b: "lap", w: "race:", t: "Heard you went round {variant} in {time}, your best. I've never done anything in that time. Delivered: a box of new kart wheels to Skunky. I think he's trying to catch you." },
     { id: "blueberry-best-ace", f: "blueberry", k: "best", g: "teeny-golf", b: "event", w: "ace", t: "A hole in one on the {variant} course. I could see the flag from the trail, and the ball went right in. I stamped a hoof." },
+    { id: "typhoon-best-any", f: "typhoon", k: "best", g: "*", b: "time", t: "Somebody told me about your {game} time, {time}, a new best. I wrote it on the inside of the tower wall, in the soft chalk I use for constellations. Sky tonight: clear." },
+    { id: "typhoon-best-lap", f: "typhoon", k: "best", g: "racer", b: "lap", w: "race:", t: "{time} on {variant}, your best lap. From up here the road looks like a thin ribbon, and yours was a quick one. Sky tonight: clear, with a little wind." },
+    { id: "typhoon-best-ace", f: "typhoon", k: "best", g: "teeny-golf", b: "event", w: "ace", t: "A hole in one on the {variant} course. I watched the ball rise like a very small moon and come down in the cup, and I may have clapped, quietly. Sky tonight: calm and clear." },
   ];
   window.LETTERS_DATA = { SIGN, W, L };
 })();

@@ -3,7 +3,7 @@
  * #7a4e32 outline, flat fills, no gradients, never pure white. Original designs, not copies of any game's art.
  * The stationery round Jaime approved ("no complaints", round 2) is the reference for Baba, Rosie, Mabel, Hazel,
  * Leelee and Capy; the other six follow the same recipe (a themed ground, a scatter, a writing panel, corner stamps),
- * and so do the nine who joined on 2026-12-30 (Pip, Pudding, Snowball, Lenteja, Luigi, Daisy, Skunky, Pickle, Camel).
+ * and so do the nine who joined on 2026-12-30 (Pip, Pudding, Snowball, Lenteja, Luigi, Daisy, Skunky, Pickle, Camel), and Typhoon on 2027-01-02.
  * The letter's words are HTML laid over the paper (js/letters.js), so they stay crisp and wrap on any phone; the
  * paper is drawn at the size the words need, in a fixed 380-unit width (PW) scaled to the page.
  * window.LETTERS_ART = { FRIENDS, paper(id, wPx, hPx), envelope(id), seal(id, size), mailbox(flagUp), inset(id), giftBox(friend?), giftRibbon(friend), giftTag(px) } */
@@ -147,6 +147,14 @@
     postmark: (s = 1, c = "#9a6a48") => sc(s, `<circle r="9" fill="none" stroke="${c}" stroke-width="${1.5 / s}" opacity=".75"/><circle r="6" fill="none" stroke="${c}" stroke-width="${1 / s}" opacity=".6"/><path d="M10 -3 C14 -5 17 -1 21 -3 C25 -5 28 -1 32 -3 M10 1 C14 -1 17 3 21 1 C25 -1 28 3 32 1 M10 5 C14 3 17 7 21 5 C25 3 28 7 32 5" fill="none" stroke="${c}" stroke-width="${1.3 / s}" stroke-linecap="round" opacity=".7"/>`),
     parcel: (s = 1, f = "#d9b27a") => sc(s, `<rect x="-13" y="-9" width="26" height="18" rx="2" fill="${f}" stroke="${O}" stroke-width="${SW / s}"/><path d="M-13 0 H13 M0 -9 V9" stroke="#f3e6c8" stroke-width="${1.8 / s}"/><path d="M0 -9 C-5 -15 -9 -11 0 -9 C9 -11 5 -15 0 -9Z" fill="none" stroke="#f3e6c8" stroke-width="${1.8 / s}"/><path d="M0 -9 C-5 -15 -9 -11 0 -9 C9 -11 5 -15 0 -9Z" fill="none" stroke="${O}" stroke-width="${0.9 / s}"/>`),
   };
+
+  // Typhoon's stationery (2027-01-02): a little castle afloat on its cloud, a raindrop, a wave
+  M.castle = (s = 1, f = "#f7ecd6", r = "#7fc4d6") => sc(s, `<path d="M-18 12 Q-21 18 -13 18 Q-10 22 -4 19 Q2 23 8 19 Q16 20 17 14 Q20 12 16 12Z" fill="#fbf6ea" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/>` +
+    `<path d="M-6 12 V-10 H6 V12Z" fill="${f}" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/><path d="M-13 12 V-4 H-5 V12Z M5 12 V-4 H13 V12Z" fill="${f}" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/>` +
+    `<path d="M-14.4 -4 L-9 -14 L-3.6 -4Z M3.6 -4 L9 -14 L14.4 -4Z M-7.4 -10 L0 -22 L7.4 -10Z" fill="${r}" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/>` +
+    `<path d="M-2.4 12 V6.4 A2.4 2.4 0 0 1 2.4 6.4 V12Z" fill="#7a9fb4"/><path d="M0 -22 V-28" stroke="${O}" stroke-width="${1.3 / s}" stroke-linecap="round"/><path d="M0 -28 L6 -26 L0 -24Z" fill="#e8705e" stroke="${O}" stroke-width="${1 / s}" stroke-linejoin="round"/>`);
+  M.raindrop = (s = 1, f = "#8fd3e3") => sc(s, `<path d="M0 -8 C4 -2 6.5 1 6.5 4 A6.5 6.5 0 0 1 -6.5 4 C-6.5 1 -4 -2 0 -8Z" fill="${f}" stroke="${O}" stroke-width="${SW / s}" stroke-linejoin="round"/>`);
+  M.wave = (w = 12, c = "#5fb3c9") => `<path d="M${-w} 0 q${w / 4} ${-w / 2.4} ${w / 2} 0 t${w / 2} 0 t${w / 2} 0 t${w / 2} 0" fill="none" stroke="${c}" stroke-width="2.2" stroke-linecap="round"/>`;
 
   // ---------- the papers ----------
   // Each paper is drawn in PW units across. ins: the writing panel's edges from the paper's edge (units);
@@ -422,7 +430,23 @@
       at(b.x + b.w - 22, b.y + 20, M.stamp(1.5, "#8fc7e8", "dune"), 6) + at(b.x + b.w - 54, b.y + 24, M.postmark(1.05), -6) +
       at(b.x + b.w - 32, b.y + b.h - 18, M.parcel(1.35)) + at(b.x + 26, b.y + b.h - 22, M.stamp(1.15, "#f6d77a", "sun"), -8) };
 
-  const ORDER = ["baba", "capy", "jingles", "leelee", "rosie", "tumble", "pepper", "hazel", "cheese", "mabel", "lion", "blueberry", "pip", "snowball", "snowpig", "lenteja", "luigi", "daisy", "skunky", "gator", "camel"];
+  F.typhoon = { name: "Typhoon", line: "#a9d3e0", ins: [40, 30, 58, 30], pad: [44, 24, 46, 24], min: 1.18,
+    env: { body: "#8fcde0", flap: "#7fc0d6", liner: (r) => r() < 0.5 ? M.raindrop(0.42, "#d3f0f7") : M.twinkle(2.6 + r() * 1.6, "#fbf1c8"), seal: "sticker", col: "#d8eef5", motif: () => at(0, 0, M.castle(0.74)) },
+    bg: (W, H) => {
+      // a soft sky-blue evening: little clouds, raindrops, stars and far-off castles, and along the bottom a sea of cloud
+      const g = H - 40, row = (y, rad, fill, phase) => { const n = Math.round(W / (rad * 2)), d = (W + 8) / n; let p = `M-4 ${y}`;
+        for (let i = 0; i < n; i++) p += ` a${d / 2} ${d / 2} 0 0 1 ${d} 0`; return `<path d="${p} L${W + 4} ${H + 4} L-4 ${H + 4} Z" fill="${fill}" stroke="${O}" stroke-width="1.6" stroke-linejoin="round"/>`; };
+      return frame(W, H, "#cde6f1") + scatter(W, H, Math.round(W * H / 3300), 83, (r) => { const k = r();
+          return k < 0.3 ? M.cloud(0.55 + r() * 0.2, "#f7f1e2") : k < 0.52 ? M.raindrop(0.78 + r() * 0.2) : k < 0.72 ? M.twinkle(4 + r() * 2, "#fbf1c8") : k < 0.86 ? M.star(3.4, "#f6d77a") : k < 0.93 ? M.castle(0.5) : M.wave(9); },
+        (x, y) => (x > 22 && x < W - 22 && y > 22) || y > g - 18, 26) +
+        row(g - 6, 20, "#a9d6e6") + row(g + 6, 17, "#f7f1e2");
+    },
+    // the writing panel has a cloud's scalloped edge, with a dotted aqua line just inside
+    panel: (W, H, b) => `<path d="${scallopRect(b.x, b.y, b.w, b.h, 7)}" fill="#fbf8ee" stroke="${O}" stroke-width="2" stroke-linejoin="round"/><rect x="${b.x + 11}" y="${b.y + 11}" width="${b.w - 22}" height="${b.h - 22}" rx="10" fill="none" stroke="#8fcfe0" stroke-width="3" stroke-dasharray="0.1 8" stroke-linecap="round"/>`,
+    over: (W, H, b) => at(b.x + b.w - 24, b.y + 2, M.castle(1.3), 5) + at(b.x + 26, b.y + 16, M.star(8, "#f6d77a"), -10) + at(b.x + 50, b.y + 8, M.twinkle(4.5, "#fbf1c8")) +
+      at(b.x + 24, b.y + b.h - 16, M.raindrop(1.5), -8) + at(b.x + 46, b.y + b.h - 10, M.raindrop(1.05, "#b7e3ee"), 6) + at(b.x + b.w - 44, b.y + b.h - 14, M.wave(16)) + at(b.x + b.w - 40, b.y + b.h - 6, M.wave(11, "#8fd3e3")) };
+
+  const ORDER = ["baba", "capy", "jingles", "leelee", "rosie", "tumble", "pepper", "hazel", "cheese", "mabel", "lion", "blueberry", "pip", "snowball", "snowpig", "lenteja", "luigi", "daisy", "skunky", "gator", "camel", "typhoon"];
 
   // the paper itself, drawn to fit wPx by hPx of page: returns an <svg> sized to fill its box
   function paper(id, wPx, hPx) {
@@ -511,7 +535,7 @@
   const RED = "#e5534b", RED2 = "#c4463e", IVORY = "#fbf1dc", IVORY2 = "#efdcb8";
   const RIBBON = { baba: "#f2c94c", capy: "#ee7a5f", jingles: "#e5534b", leelee: "#d9483f", rosie: "#5fae6a", tumble: "#ebb54a",
     pepper: "#f0745c", hazel: "#c8553d", cheese: "#e0a030", mabel: "#9b6fb0", lion: "#f2c94c", blueberry: "#3fa6a0", pip: "#e8705e",
-    snowball: "#d9483f", snowpig: "#f0745c", lenteja: "#e07a8c", luigi: "#6f9fd8", daisy: "#f3934c", skunky: "#f3a6b2", gator: "#3fa6a0", camel: "#5f9fd6" };
+    snowball: "#d9483f", snowpig: "#f0745c", lenteja: "#e07a8c", luigi: "#6f9fd8", daisy: "#f3934c", skunky: "#f3a6b2", gator: "#3fa6a0", camel: "#5f9fd6", typhoon: "#f2c94c" };
   const shade = (hex, k) => "#" + [1, 3, 5].map((i) => Math.round(parseInt(hex.slice(i, i + 2), 16) * k).toString(16).padStart(2, "0")).join("");
   function giftBox(id) {
     const e = id && F[id] && RIBBON[id] ? F[id].env : null;
