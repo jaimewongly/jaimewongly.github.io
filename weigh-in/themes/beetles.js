@@ -99,43 +99,13 @@
     s += `<circle cx="${cx}" cy="${peak + 2}" r="5.5" fill="${PAL.gold}" stroke="${OL}" stroke-width="1.8"/>`;
     return s;
   }
-  // the board and the picked-beetle highlight. MOCK switches: ?board=live|tent|tint  ?hl=a|b|c|live (Jaime picks, then hard-code)
-  const QS = new URLSearchParams(location.search);
-  const BOARDS = {
-    live: { felt: "#bfe08f", dash: "#90c25f", line: "#a2cf73", shadow: "#86b45a" },
-    tent: { felt: "#4f9a5a", dash: "#3a7f48", line: "#3f8a4e", shadow: "#3b7f47" },
-    tint: { felt: "#8cc796", dash: "#6cae78", line: "#7bb986", shadow: "#68a873" },
-  };
-  const BD = BOARDS[QS.get("board")] || BOARDS.tent;
+  // the board (a light tint of the show tent's green, Jaime's pick 2027-01-01) and the picked-beetle highlight
+  // (a cream halo with a warm gold ring, tied to the same cream as the entry list slot)
+  const BD = { felt: "#8cc796", dash: "#6cae78", line: "#7bb986", shadow: "#68a873" };
   const CREAM = "#fff6dc";
-  // a ring of round scallops round an ellipse (a prize rosette's frilled edge)
-  const scallops = (x, y, rx, ry, n, r, fill) => {
-    let s = "";
-    for (let i = 0; i < n; i++) { const a = (i * 2 * Math.PI) / n; s += `<circle cx="${f(x + Math.cos(a) * rx)}" cy="${f(y + Math.sin(a) * ry)}" r="${f(r)}" fill="${fill}" stroke="${OL}" stroke-width="1.3"/>`; }
-    return s;
-  };
-  const HL = {
-    // (a) prize-ribbon rosette: a cream halo inside a frilled ribbon ring (fair blue, with a gold inner line)
-    a: (x, y, rx, ry, s) => scallops(x, y, rx + s * 0.05, ry + s * 0.05, 14, s * 0.12, "#4f86c8") +
-      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx + s * 0.05)}" ry="${f(ry + s * 0.05)}" fill="${CREAM}" stroke="${OL}" stroke-width="1.3"/>` +
-      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx - s * 0.03)}" ry="${f(ry - s * 0.03)}" fill="none" stroke="#e0ae48" stroke-width="2.6"/>`,
-    // (b) soft cream halo with a warm gold ring
-    b: (x, y, rx, ry, s) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx + s * 0.05)}" ry="${f(ry + s * 0.05)}" fill="${CREAM}" fill-opacity="0.55"/>` +
-      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${CREAM}" stroke="${OL}" stroke-width="1.3"/>` +
-      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx - 3)}" ry="${f(ry - 3)}" fill="none" stroke="#dca128" stroke-width="5"/>`,
-    // (c) the show-ring rope: a cream and gold twisted rope round a cream halo, with a little brass stake at the top
-    c: (x, y, rx, ry, s) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${CREAM}"/>` +
-      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${OL}" stroke-width="6.2"/>` +
-      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="${CREAM}" stroke-width="3.4"/>` +
-      `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="none" stroke="#e0ae48" stroke-width="3.4" stroke-dasharray="5 6" stroke-linecap="round"/>`,
-  };
-  const HLC = {
-    a: { bd: "#4f86c8", bg: "#fff6dc", ring: "#fff6dc" },
-    b: { bd: "#e7b43c", bg: "#fff6dc", ring: "#f7e4a6" },
-    c: { bd: "#e0ae48", bg: "#fff6dc", ring: "#fff6dc" },
-    live: { bd: "#cf5a54", bg: "#fbf3e4", ring: "#f6c3c3" },
-  };
-  const HLK = HL[QS.get("hl")] ? QS.get("hl") : QS.get("hl") === "live" ? "live" : "a";
+  const HLB = (x, y, rx, ry, s) => `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx + s * 0.05)}" ry="${f(ry + s * 0.05)}" fill="${CREAM}" fill-opacity="0.55"/>` +
+    `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx)}" ry="${f(ry)}" fill="${CREAM}" stroke="${OL}" stroke-width="1.3"/>` +
+    `<ellipse cx="${f(x)}" cy="${f(y)}" rx="${f(rx - 3)}" ry="${f(ry - 3)}" fill="none" stroke="#dca128" stroke-width="5"/>`;
   const horizonY = (w) => (w < 700 ? 164 : 214);
   // the page wall: sky, sun and clouds; far hills with the house trees; the meadow with daisies and clover; the tent
   // and bunting along the top; at the bottom a grassy bank with wildflowers and a caterpillar
@@ -329,7 +299,7 @@
     },
     colours: { felt: BD.felt, rail: "#c9935a", line: BD.line, wall: PAL.sky, title: "#2f7a52", shadow: "#bcd7a8", tagc: "#5e7b45", panel: "#fbf3e4",
       accent: "#f2c94c", accentLedge: "#b9902a", strip: "#3f6b3f", stripPaper: "#eef4e6", stripLine: "#86a873", cardTitle: "#2f7a52", pager: "#f2c94c", pagerLedge: "#b9902a" },
-    scale: { brass: "#e0ae48", brassD: "#b07f2a", brassL: "#f4d07e", pan: "#ecc060", panD: "#c9962e", chain: OL, shadow: BD.shadow, hl: HL[HLK],
+    scale: { brass: "#e0ae48", brassD: "#b07f2a", brassL: "#f4d07e", pan: "#ecc060", panD: "#c9962e", chain: OL, shadow: BD.shadow, hl: HLB,
       tag: "#fbf3e4", chip: "#f2c94c", chipEmpty: "#fbf3e4", ring: "#ffe7a0", ringLine: "#cf5a54" },
     css: [
       `#shelf { background-color: ${BD.felt}; background-image: url("data:image/svg+xml,${sprig(270)}"), url("data:image/svg+xml,${sprig(180)}");` +
@@ -340,7 +310,7 @@
       `.page svg.scale.sc-t { border-top: 2.5px dotted ${BD.line}; } .page svg.scale.sc-l { border-left: 2.5px dotted ${BD.line}; }`,
       `.weigh-card { position: relative; background: #fbf3e4; border: 8px solid #c9935a; outline: 2.5px solid var(--ink); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 #8a5a34; margin-top: 14px; padding-top: 4px; }`,
       `.wc-title { position: relative; z-index: 1; display: inline-block; background: #d3d6dc; color: #2f7a52; font-style: normal; font-size: 0.95rem; padding: 1px 16px 2px; line-height: 1.25; margin-top: -21px; border: 2px solid var(--ink); border-radius: 7px; box-shadow: 0 2px 0 #9aa0a8; }`,
-      `.wi.sel .slot { border: 3px solid ${HLC[HLK].bd}; background: ${HLC[HLK].bg}; box-shadow: 0 0 0 3px ${HLC[HLK].ring}; }`,
+      `.wi.sel .slot { border: 3px solid #dca128; background: #fff6dc; box-shadow: 0 0 0 3px #f7e4a6; }`,
       `.pad button.used { background: #e6dcc6; color: #ab9878; border-color: #ab9878; }`,
       `.how-pic .felt { background: ${BD.felt}; border-color: #c9935a; }`,
     ].join("\n"),
