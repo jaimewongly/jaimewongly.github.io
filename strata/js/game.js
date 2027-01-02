@@ -216,13 +216,20 @@
     $("bookN").textContent = got ? String(got) : ""; $("bookN").hidden = !got;
     $("bookBtn").setAttribute("aria-label", `The fossil book: ${got} of ${of} pieces found`);
   }
+  // the other finds under the creatures: fossils and gems, Western finds, lost and found (not found yet: a soft outline)
+  const FIND_GROUPS = [["fossil", "Fossils and gems", "Dug up in the Strata cliffs"], ["west", "Western finds", "Lost on the old trail"], ["lost", "Lost and found", "Dropped by friends"]];
+  function otherFinds() {
+    return FIND_GROUPS.map(([g, title, sub]) => { const ss = F.SPOTS.filter((s) => s.group === g); if (!ss.length) return "";
+      return `<h3>${esc(title)} <small>${esc(sub)}</small></h3><div class="book-grid">${ss.map((s) => { const ok = !!found[s.id];
+        return `<div class="bk it${ok ? " full" : " none"}" aria-label="${esc(ok ? s.name : "Not found yet")}"><span class="bk-art">${A.find(s.id, { ghost: !ok })}</span><b>${esc(ok ? s.name : "Not found yet")}</b></div>`; }).join("")}</div>`; }).join("");
+  }
   function renderBook() {
     const live = F.live(), done = live.filter((c) => c.pieces.every((p) => found[p.id])).length;
     const got = live.reduce((n, c) => n + c.pieces.filter((p) => found[p.id]).length, 0), of = live.reduce((n, c) => n + c.pieces.length, 0);
-    $("bookSum").textContent = `${got} of ${of} pieces found · ${done} of ${live.length} skeletons rebuilt`;
+    $("bookSum").textContent = `${got} of ${of} pieces found · ${done} of ${live.length} skeletons rebuilt · ${F.SPOTS.filter((s) => found[s.id]).length} of ${F.SPOTS.length} other finds`;
     $("bookList").innerHTML = F.ERAS.map((e) => { const cs = live.filter((c) => c.era === e.id); if (!cs.length) return "";
       return `<h3>${esc(e.name)} <small>${esc(e.ago)}</small></h3><div class="book-grid">${cs.map((c) => { const n = c.pieces.filter((p) => found[p.id]).length, full = n === c.pieces.length;
-        return `<button class="bk${full ? " full" : ""}${n ? "" : " none"}" data-set="${c.id}" aria-label="${esc(c.name)}: ${n} of ${c.pieces.length} pieces${full ? ", rebuilt" : ""}"><span class="bk-art">${A.skeleton(c.id, c.pieces.filter((p) => found[p.id]).map((p) => p.id), { ground: full, fade: true })}</span><b>${esc(c.name)}</b><span class="dots">${c.pieces.map((p) => `<i class="${found[p.id] ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div>`; }).join("");
+        return `<button class="bk${full ? " full" : ""}${n ? "" : " none"}" data-set="${c.id}" aria-label="${esc(c.name)}: ${n} of ${c.pieces.length} pieces${full ? ", rebuilt" : ""}"><span class="bk-art">${A.skeleton(c.id, c.pieces.filter((p) => found[p.id]).map((p) => p.id), { ground: full, fade: true })}</span><b>${esc(c.name)}</b><span class="dots">${c.pieces.map((p) => `<i class="${found[p.id] ? "on" : ""}"></i>`).join("")}</span></button>`; }).join("")}</div>`; }).join("") + otherFinds();
   }
   function openBook() { renderBook(); $("book").showModal(); $("book").scrollTop = 0; }
   const shortName = (n) => { const w = n.split(" "); const s = w[w.length - 1]; return s.length > 7 ? s.slice(0, 6) + "." : s; };
@@ -488,9 +495,8 @@
 
   // the find card: the creature's skeleton so far, with how many pieces are left
   let findT = 0;
-  function findCard(id, name, line, tease) {
-    const s = setInfo(id);
-    $("findArt").innerHTML = A.skeleton(id, s.c.pieces.filter((p) => found[p.id]).map((p) => p.id), { fade: true });
+  function findCard(id, name, line, tease, artHtml) {
+    $("findArt").innerHTML = artHtml != null ? artHtml : A.skeleton(id, setInfo(id).c.pieces.filter((p) => found[p.id]).map((p) => p.id), { fade: true });
     $("findName").textContent = name; $("findLine").textContent = line;
     const f = $("find"); f.hidden = false; f.classList.toggle("tease", !!tease);
     // below the New dig button when there is room for it, otherwise just inside the cliff top edge (never over the score)
@@ -585,11 +591,17 @@
   }
   let freeN = 0;
   async function freePiece(q) {
-    const isNew = !found[q.piece];
-    await flyToTray(q.id, q.piece);
+    // one of the other finds (ammonite, amber, gems...): a geode opens to a colour here, which is its own collection spot
+    const item = F.ITEM[q.piece], spot = item ? F.spotOf(q.piece, found) : q.piece;
+    const isNew = !found[spot];
+    await flyToTray(q.id, spot);
     SND.pop();
-    const p = F.PIECE[q.piece];
-    if (isNew) {
+    const p = F.PIECE[spot];
+    if (item) {
+      const sp = F.SPOT[spot];
+      if (isNew) { found[spot] = { at: today(), n: Date.now() + (freeN++) }; saveFound(); findCard(spot, sp.name, sp.line, false, A.find(spot)); }
+      else { dig.score += 250; findCard(spot, "A spare find", "+250 for the museum", false, A.find(spot)); }
+    } else if (isNew) {
       found[q.piece] = { at: today(), n: Date.now() + (freeN++) }; saveFound();
       const s = setInfo(p.set);
       if (s.got === s.of) winQueue.push(p.set);
@@ -858,5 +870,6 @@
     run: () => run,
     fresh() { startRun(0); drawScene(); renderAll(); persist(); clearHint(); return 1; },   // a new dig at the top of the cliff (the cover picture)
     tease() { layerTease(); return 1; },
+    freeFind(id) { return freePiece({ id: -1, piece: id }).then(() => 1); },   // test hook: free one of the other finds as if dug out
   };
 })();

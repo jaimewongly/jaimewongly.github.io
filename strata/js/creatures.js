@@ -6,6 +6,8 @@
  *   const c = STRATA_FINDS.collection();   // reads this device's save; never writes
  *   c.sets  -> [{ id, name, era, line, complete, got, of, pieces: [{ id, name, found, at }] }]   drawn creatures only
  *   c.count -> { found, total }   (pieces)
+ *   c.items -> [{ id, name, group, line, from, found, at }]   the other finds (Hoodoo Digs' fossils, gems, geodes, amber,
+ *              Western and lost finds), one per collection spot (the geode is its four colours); c.itemCount -> { found, total }
  * Save key "strata.found": { found: { pieceId: { at: "YYYY-MM-DD" } } }. A damaged save reads as an empty collection.
  *
  * Adding a creature (toward 100): one line in LIST (id with no "-", name, era, a short true fact, its pieces), then its
@@ -135,6 +137,55 @@ window.STRATA_FINDS = (() => {
   ];
   const BY = Object.fromEntries(LIST.map((c) => [c.id, c]));
   const PIECE = {}; LIST.forEach((c) => c.pieces.forEach((p) => { PIECE[p.id] = Object.assign({ set: c.id }, p); }));
+
+  // ---------- the other finds (moved over from Hoodoo Digs, 2027-01-01) ----------
+  // One drawing each (FOSSIL_ART.find, dino-art.js), the same ids and names as the old game, so finds saved there still
+  // count. group: fossil = fossils and gems (the museum's Fossils & Gems wall and amber showcase), west = Western finds,
+  // lost = lost and found. eras: how likely it is to turn up in each era's layers (0 or missing: never there). Lost
+  // things and Western finds were dropped not long ago, so they lie in the top layers (the Ice Age, a little in the
+  // Cretaceous); fossils and gems sit in the eras they really come from; the geode and gold turn up anywhere.
+  const ANY = { iceage: 0.5, cretaceous: 0.5, jurassic: 0.5, triassic: 0.5, permian: 0.5 };
+  const I = (id, name, group, eras, line, extra) => Object.assign({ id, name, group, eras, line }, extra || {});
+  const TOP = { iceage: 1, cretaceous: 0.3 };
+  const ITEMS = [
+    I("ammonite", "Ammonite", "fossil", { cretaceous: 1, jurassic: 1, triassic: 0.5 }, "A curled-up sea shell from when the prairie was an ocean."),
+    I("trilobite", "Trilobite", "fossil", { permian: 1 }, "One of the oldest fossils of all, from the bottom of an ancient sea."),
+    I("fish", "Fossil fish", "fossil", { jurassic: 1, cretaceous: 1 }, "A little fish pressed flat in the mud of an old river, every bone still in place."),
+    I("wood", "Petrified wood", "fossil", { triassic: 1, jurassic: 0.6, cretaceous: 0.4 }, "A branch from an old forest, slowly turned to stone."),
+    I("ammolite", "Ammolite", "fossil", { cretaceous: 1 }, "A rare rainbow gem made from ammonite shell. Only found in a few places.", { rare: true }),
+    I("amber", "Amber beetle", "fossil", { cretaceous: 1, jurassic: 0.4 }, "A tiny beetle snug inside golden amber for millions of years.", { rare: true }),
+    I("geode", "Geode", "fossil", ANY, "A plain round rock with a surprise inside."),
+    I("gold", "Gold nugget", "fossil", ANY, "A shiny lump of real gold from the riverbed."),
+    I("spur", "Old spur", "west", TOP, "Jingle, jangle. Lost off a cowboy boot long ago."),
+    I("horseshoe", "Horseshoe", "west", TOP, "A lucky horseshoe from the old trail."),
+    I("boot", "Little cowboy boot", "west", TOP, "Tooled leather and a stacked heel. Somebody's favourite pair."),
+    I("golfball", "Golf ball", "lost", TOP, "A ball that went a very long way off the course.", { from: "Teeny Golf" }),
+    I("hubcap", "Hubcap", "lost", TOP, "It came off in a race and rolled all the way out here.", { from: "Toot Toot Rally" }),
+    I("teacup", "Teacup", "lost", TOP, "Empty, but not a chip on it. Rosie will be pleased.", { from: "Spot of Tea" }),
+    I("pin", "Bowling pin", "lost", TOP, "Strike! This one flew right out of the lanes.", { from: "Roly Poly Lanes" }),
+    I("pinball", "Steel ball", "lost", TOP, "It shot clean out of the pinball table and kept on rolling.", { from: "Little Pinball" }),
+    I("pawn", "Chess pawn", "lost", TOP, "Lion has been looking everywhere for this one.", { from: "Chess Pals" }),
+  ];
+  // the geode is one find in the cliff, but opens to one of four colours, and each colour is its own collection spot
+  const GEODES = [
+    { id: "geode-amethyst", name: "Amethyst geode", line: "Cracked open: deep purple crystals inside." },
+    { id: "geode-quartz", name: "Quartz geode", line: "Cracked open: clear, glassy crystals inside." },
+    { id: "geode-citrine", name: "Citrine geode", line: "Cracked open: warm golden crystals inside." },
+    { id: "geode-agate", name: "Banded agate", line: "Cracked open: rings of rust, cream and blue-grey, like tree rings in stone." },
+  ];
+  const ITEM = Object.fromEntries(ITEMS.map((x) => [x.id, x]));
+  // every collection spot, in order (the geode becomes its four colours); group "fossil" is the museum wall
+  const SPOTS = [];
+  ITEMS.forEach((x) => { if (x.id === "geode") GEODES.forEach((g) => SPOTS.push(Object.assign({}, g, { group: "fossil", of: "geode", from: "" }))); else SPOTS.push(Object.assign({ from: "" }, x)); });
+  const SPOT = Object.fromEntries(SPOTS.map((s) => [s.id, s]));
+  // is this find still worth digging for (not found yet)? the geode: while any of its four colours is missing
+  const itemOpen = (id, found) => id === "geode" ? GEODES.some((g) => !found[g.id]) : !found[id];
+  // which collection spot a freed find becomes: a geode opens to a colour not found yet (any, once all are)
+  function spotOf(id, found, rnd) {
+    if (id !== "geode") return id;
+    const r = rnd || Math.random, open = GEODES.filter((g) => !found[g.id]), from = open.length ? open : GEODES;
+    return from[Math.floor(r() * from.length)].id;
+  }
   const drawn = (id) => !window.STRATA_ART || window.STRATA_ART.has(id);
   const live = () => LIST.filter((c) => drawn(c.id));
   const eraOf = (id) => ERAS.find((e) => e.id === id) || ERAS[0];
@@ -146,11 +197,11 @@ window.STRATA_FINDS = (() => {
     const out = {};
     try {
       const s = JSON.parse((storage || window.localStorage).getItem(KEY) || "null"), raw = isObj(s) && isObj(s.found) ? s.found : {};
-      for (const [id, v] of Object.entries(raw)) if (PIECE[id]) out[id] = { at: isObj(v) && typeof v.at === "string" && DATE.test(v.at) ? v.at : "" };
-      // Hoodoo Digs was retired 2027-01-01 and its six dinosaurs live here now with the same piece ids: every piece
-      // found there still counts (read only; the game writes them into strata.found on its next save)
+      for (const [id, v] of Object.entries(raw)) if (PIECE[id] || SPOT[id]) out[id] = { at: isObj(v) && typeof v.at === "string" && DATE.test(v.at) ? v.at : "" };
+      // Hoodoo Digs was retired 2027-01-01 and its six dinosaurs and all its other finds live here now with the same ids:
+      // everything found there still counts (read only; the game writes them into strata.found on its next save)
       const old = JSON.parse((storage || window.localStorage).getItem(LEGACY) || "null"), oldFound = isObj(old) && isObj(old.found) ? old.found : {};
-      for (const [id, v] of Object.entries(oldFound)) if (PIECE[id] && !out[id]) out[id] = { at: isObj(v) && typeof v.at === "string" && DATE.test(v.at) ? v.at : "" };
+      for (const [id, v] of Object.entries(oldFound)) if ((PIECE[id] || SPOT[id]) && !out[id]) out[id] = { at: isObj(v) && typeof v.at === "string" && DATE.test(v.at) ? v.at : "" };
     } catch (e) { /* damaged: an empty collection */ }
     return out;
   }
@@ -162,7 +213,8 @@ window.STRATA_FINDS = (() => {
       return { id: c.id, name: c.name, era: c.era, line: c.line, pose: c.pose || "stand", complete: got === pieces.length, got, of: pieces.length, pieces };
     });
     const total = sets.reduce((n, s) => n + s.of, 0), have = sets.reduce((n, s) => n + s.got, 0);
-    return { found, sets, count: { found: have, total } };
+    const items = SPOTS.map((s) => ({ id: s.id, name: s.name, group: s.group, line: s.line, from: s.from || "", found: !!found[s.id], at: found[s.id] ? found[s.id].at : "" }));
+    return { found, sets, items, count: { found: have, total }, itemCount: { found: items.filter((x) => x.found).length, total: items.length } };
   }
 
   // ---------- fair odds: which piece the next fossil block holds ----------
@@ -170,8 +222,18 @@ window.STRATA_FINDS = (() => {
   // at once, and a started one is favoured, so skeletons fill up one by one; the layer's era is favoured, but any era
   // is fine when its own are all found. Once everything is found, any piece turns up again (it adds to the score).
   // found: { pieceId: ... }, era: era id, rnd: () => 0..1, skip: piece ids already on the board
+  // one drop in five is one of the other finds (while any that lie in this era are not found yet; rare ones 3x less),
+  // so the dinosaurs still come at about four drops in five. Found ones never come again (no spares).
+  const ITEM_P = 0.2;
+  function pickItem(found, era, r, no) {
+    const w = ITEMS.map((x) => ((x.eras[era] || 0) * (x.rare ? 0.35 : 1))).map((v, i) => (v > 0 && !no.has(ITEMS[i].id) && itemOpen(ITEMS[i].id, found) ? v : 0));
+    let t = w.reduce((a, b) => a + b, 0) * r(); if (t <= 0) return null;
+    for (let i = 0; i < ITEMS.length; i++) { t -= w[i]; if (w[i] > 0 && t <= 0) return ITEMS[i].id; }
+    return null;
+  }
   function pick(found, era, rnd, skip) {
     const no = new Set(skip || []), r = rnd || Math.random;
+    if (r() < ITEM_P) { const it = pickItem(found, era, r, no); if (it) return it; }   // now and then, one of the other finds
     const sets = live();
     const open = sets.map((c) => ({ c, left: c.pieces.filter((p) => !found[p.id] && !no.has(p.id)), got: c.pieces.filter((p) => found[p.id]).length })).filter((x) => x.left.length);
     if (!open.length) { const all = sets.flatMap((c) => c.pieces).filter((p) => !no.has(p.id)); return all.length ? all[Math.floor(r() * all.length)].id : null; }
@@ -190,5 +252,5 @@ window.STRATA_FINDS = (() => {
     const x = pool[pool.length - 1]; return x.left[0].id;
   }
 
-  return { KEY, ERAS, LIST, BY, PIECE, live, eraOf, readFound, collection, pick };
+  return { KEY, ERAS, LIST, BY, PIECE, ITEMS, ITEM, GEODES, SPOTS, SPOT, itemOpen, spotOf, live, eraOf, readFound, collection, pick };
 })();

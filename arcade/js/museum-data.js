@@ -13,6 +13,8 @@
  *                      Hoodoo Digs was retired 2027-01-01: its six dinosaurs (DINO_ORDER below) are Strata creatures now,
  *                      with the same piece ids, and Strata's reader also counts pieces saved under the old key
  *                      hoodoodigs.v1. The Dinosaur Hall's main room shows those six (drawn by FOSSIL_ART, strata/js/dino-art.js).
+ *                      Hoodoo's other finds moved to Strata too (STRATA_FINDS.collection().items): the Fossils & Gems wall and
+ *                      the amber showcase fill from them (every spot shown, found or not, out of 11).
  *   plants.found       The plant book (2026-12-30): { v: 1, found: [plant ids], at: { id: day }, from: { id: game id } },
  *                      ONE shared collection the five plant games fill (Hanagrams, Vine Weaver, Garden Strands, Hedge
  *                      Slide, Word Square Garden), read through ../house/js/plant-reward.js PLANT_REWARD.collection(), which
@@ -113,9 +115,12 @@
       out.push({ id: p.id, name: p.name, set: s.id, group: "dino", found: p.found, secret: false, fact: s.line,
         from: p.found ? `Found in Strata${when(p.at) ? ", " + when(p.at) : ""}` : "Strata",
         how: `Dig for it in Strata.${eraName(s.era) ? ` It lies in the ${eraName(s.era)} layers.` : ""}` }); }));
-    // the fossils and gems dug up in the retired dig game stay on the hall's wall as keepsakes (found ones only, read only)
-    try { const F = window.FOSSIL_FINDS; if (F && typeof F.collection === "function") F.collection().items.filter((it) => it.group === "fossil" && it.found).forEach((it) => {
-      out.push({ id: it.id, name: it.name, group: "fossil", found: true, secret: false, fact: it.line, from: `Dug up${when(it.at) ? ", " + when(it.at) : ""}`, how: "" }); }); } catch (e) { /* no old save: no keepsakes */ }
+    // the Fossils & Gems wall and the amber showcase: every fossil, gem and geode colour, found or not, dug up in Strata
+    // (moved over from Hoodoo Digs 2027-01-01; finds saved there still count). The Western and lost finds are Strata-only.
+    try { const S = window.STRATA_FINDS; if (S && typeof S.collection === "function") S.collection().items.filter((it) => it.group === "fossil").forEach((it) => {
+      const base = S.ITEM[it.id] || S.ITEM[(S.SPOT[it.id] || {}).of] || {}, ers = Object.keys(base.eras || {}).filter((e) => base.eras[e] >= 0.5 && Object.keys(base.eras).length < 5).map(eraName).filter(Boolean);
+      out.push({ id: it.id, name: it.name, group: "fossil", found: it.found, secret: false, fact: it.line, from: it.found ? `Found in Strata${when(it.at) ? ", " + when(it.at) : ""}` : "Strata",
+        how: `Dig for it in Strata.${ers.length ? ` It lies in the ${ers.join(" and ")} layers.` : ""}` }); }); } catch (e) { /* no Strata: no wall */ }
     return out;
   }
   // ---- the deep-sea friends (Trench Lights): the aquarium's deeper zones ----
