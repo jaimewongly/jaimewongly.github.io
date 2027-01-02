@@ -163,12 +163,15 @@ window.THEME = (() => {
   }
 
   // a speech bubble over a horse: "stopped" (two bars), "waiting" (getting impatient) or a queue of dots
-  function bubble(ctx, x, y, kind, t) {
+  // tail: "d" (default, points down), "l" (points left) or "r" (points right)
+  function bubble(ctx, x, y, kind, t, tail) {
     ctx.save();
     ctx.translate(x, y);
     if (kind === "waiting") ctx.rotate(Math.sin(t * 30) * 0.12);
     ctx.beginPath(); ctx.arc(0, 0, 9, 0, Math.PI * 2);
-    ctx.moveTo(-3, 7.5); ctx.lineTo(0, 13); ctx.lineTo(3, 7.5);
+    if (tail === "r") { ctx.moveTo(7.5, -3); ctx.lineTo(13, 0); ctx.lineTo(7.5, 3); }
+    else if (tail === "l") { ctx.moveTo(-7.5, -3); ctx.lineTo(-13, 0); ctx.lineTo(-7.5, 3); }
+    else { ctx.moveTo(-3, 7.5); ctx.lineTo(0, 13); ctx.lineTo(3, 7.5); }
     ctx.fillStyle = kind === "waiting" ? PAL.wait : PAL.bubble; ctx.fill();
     ctx.lineWidth = 2; ctx.strokeStyle = O; ctx.lineJoin = "round"; ctx.stroke();
     ctx.beginPath(); ctx.arc(0, 0, 8, 0, Math.PI * 2); ctx.fillStyle = kind === "waiting" ? PAL.wait : PAL.bubble; ctx.fill();
@@ -181,6 +184,18 @@ window.THEME = (() => {
       ctx.fillStyle = O; rr(ctx, -1.4, -5.5, 2.8, 7, 1.4); ctx.fill(); dot(ctx, 0, 4, 1.6, O);
     }
     ctx.restore();
+  }
+  // where a horse's bubble goes, pointing at its HEAD (the front of its run): centred over the head when it runs
+  // left or right, to the left of the head (tail pointing right) going down, to the right (tail pointing left) going up
+  function bubbleAt(v, W, H) {
+    const kd = KINDS[v.kind], hl = (v.L || kd.L) / 2, hwid = kd.W / 2;
+    let x, y, tail;
+    if (v.axis === "h") { x = v.x + v.dir * hl * 0.62; y = v.y - hwid - 22; tail = "d"; }
+    else {
+      y = v.y + v.dir * hl * 0.6;
+      if (v.dir > 0) { x = v.x - hwid - 16; tail = "r"; } else { x = v.x + hwid + 16; tail = "l"; }
+    }
+    return { x: Math.max(16, Math.min(W - 16, x)), y: Math.max(BAND + 16, Math.min(H - 16, y)), tail };
   }
   function star(ctx, x, y, r, rot, fill) {
     ctx.save(); ctx.translate(x, y); ctx.rotate(rot);
@@ -267,5 +282,5 @@ window.THEME = (() => {
   const ornament = () => `<span class="orn-car">${hatSvg}</span>`;
   const favicon = () => "data:image/svg+xml," + encodeURIComponent(hatSvg);
 
-  return { NAME, TAGLINE, PAL, KINDS, BAND, colourFor, dress, topOf, lengthOn, vehicle, bubble, bonk, star, scenery, sceneryLots, gate, clouds, ornament, favicon, rr, shape, stampHorse, horseSprite };
+  return { NAME, TAGLINE, PAL, KINDS, BAND, colourFor, dress, topOf, lengthOn, vehicle, bubble, bubbleAt, bonk, star, scenery, sceneryLots, gate, clouds, ornament, favicon, rr, shape, stampHorse, horseSprite };
 })();
