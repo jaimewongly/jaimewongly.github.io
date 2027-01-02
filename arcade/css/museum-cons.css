@@ -91,3 +91,17 @@ svg.cv-bg .cv-bob { transform-origin: 50% 100%; animation: cv-bob 1.8s ease-in-o
 }
 /* the plant plaques keep their picture and name at one height as you page through them (the fact gets room for 4 lines) */
 .mu-card:has(img.cv-art) .fact { min-height: 5.1em; }
+/* the Herbarium (2027-01-02 b), the clovers' room below the pond's floor: the cabinet is a button; the ivy and the clover
+   pots sway a little, the lamp's pool of light breathes. Paused while the page is hidden, still for reduced motion */
+.cv-hfg { position: absolute; display: block; height: auto; pointer-events: none; overflow: visible; }
+.cv-case > svg, .cv-hsign > svg { overflow: visible; }
+.cv-case:active { transform: translateY(2px); }
+svg.cv-bg .cv-hglow { animation: cv-hglow 5.5s ease-in-out infinite alternate; }
+@keyframes cv-hglow { from { opacity: .5; } to { opacity: .95; } }
+.cv-case .cc-lamp { animation: cv-lamp 5.5s ease-in-out infinite alternate; }
+@keyframes cv-lamp { from { fill: #fbeab4; } to { fill: #fff4cf; } }
+.cv-hfg .cv-hsway { animation: cv-hsway 6s ease-in-out infinite alternate; }
+.cv-hfg .cv-hsway2 { animation: cv-hsway 7.5s ease-in-out infinite alternate-reverse; }
+@keyframes cv-hsway { from { transform: rotate(-2.2deg); } to { transform: rotate(2.2deg); } }
+.mu-still svg.cv-bg .cv-hglow, .mu-still .cv-case .cc-lamp, .mu-still .cv-hfg .cv-hsway, .mu-still .cv-hfg .cv-hsway2 { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) { svg.cv-bg .cv-hglow, .cv-case .cc-lamp, .cv-hfg .cv-hsway, .cv-hfg .cv-hsway2 { animation: none !important; } .cv-case:active { transform: none; } }
