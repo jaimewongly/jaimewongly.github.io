@@ -63,16 +63,16 @@ window.TIDE_ART = (() => {
     `<path d="${circ(50, 103, 32, 31)}" fill="#fbe6cf" ${S(3)}/>` + limb("M36 70 C34 62 30 57 25 55", "#f08a4b", 2.6) + limb("M58 69 C59 60 62 55 67 52", "#f08a4b", 2.6) +
     limb("M30 112 C24 112 18 108 16 102", "#f08a4b", 7) + `<path d="M24 130 C22 88 32 70 48 70 C64 70 74 88 72 130 Z" fill="#f08a4b" ${S(3)}/><path d="${circ(48, 97, 19, 14)}" fill="#ffb47e"/>` +
     face(48, 88, f, 10.5) + claw(15, 90, -14, 0.92, "#f08a4b", "#ffd6b0", false);
-  const sculpin = (f) => { const c = "#bd8350", d = "#8f5733", fin = "#f5d09a", bar = "#b96f3d", id = "tu" + (++uid), b = "M24 130 C4 118 2 88 20 74 C34 62 56 62 72 69 C84 73 92 69 99 60 L110 73 C108 94 100 114 90 130 Z";
-    return `<path d="M95 68 C90 54 94 38 106 32 C120 36 128 52 123 66 C120 75 111 79 104 77 Z" fill="${fin}" ${S(3)}/><path d="M98 52 Q109 46 121 52 M99 62 Q110 57 122 63" fill="none" stroke="${bar}" stroke-width="3.6" stroke-linecap="round"/>` +
-      `<path d="M26 76 C27 58 32 46 38 42 Q43 48 46 55 Q50 44 57 42 Q61 50 63 57 Q69 50 75 51 C80 58 82 68 82 78 Z" fill="${fin}" ${S(3)}/><path d="M36 62 L38 52 M52 60 L55 51 M68 63 L72 58" fill="none" stroke="${bar}" stroke-width="3.2" stroke-linecap="round"/>` +
-      `<clipPath id="${id}"><path d="${b}"/></clipPath><path d="${b}" fill="${c}"/><g clip-path="url(#${id})"><path d="M36 60 C36 74 54 76 58 60 Z M70 64 C70 84 84 88 90 66 Z M98 84 C90 88 90 100 102 104 Z" fill="${d}"/><path d="M22 134 C18 120 30 114 44 114 C60 114 70 120 70 134 Z" fill="#fbe8c8"/></g><path d="${b}" fill="none" ${S(3)}/>` +
-      `<path d="M64 108 C66 92 80 82 92 88 C97 90 97 95 101 98 C105 101 103 106 104 110 C105 116 100 118 96 120 C84 124 70 120 64 108 Z" fill="${fin}" ${S(3)}/><path d="M76 98 Q83 106 79 115 M87 93 Q96 105 90 116" fill="none" stroke="${bar}" stroke-width="3.6" stroke-linecap="round"/>` +
-      face(41, 86, f, 13, { mouth: 15, mw: 9 }); };
+  const sculpin = (f) => { const c = "#bd8350", d = "#8f5733", fin = "#f2b877", ray = "#c27a45", id = "tu" + (++uid), b = "M20 130 C0 118 0 92 16 82 C30 72 52 72 68 77 C82 81 92 78 101 68 L110 82 C106 100 98 116 88 130 Z";
+    return `<path d="M98 76 C98 62 100 50 107 44 C113 40 118 45 117 51 C124 50 128 57 124 63 C130 66 130 74 124 77 C126 84 120 90 113 88 C106 87 101 84 98 76 Z" fill="${fin}" ${S(3)}/><path d="M106 70 L111 53 M109 74 L120 64 M110 79 L120 80" fill="none" stroke="${ray}" stroke-width="2.8" stroke-linecap="round"/>` +
+      `<path d="M38 82 C36 66 40 54 47 54 C51 54 53 57 54 60 C56 55 62 54 65 61 C68 58 74 59 76 65 C80 63 86 67 87 73 C88 78 86 84 82 88 Z" fill="${fin}" ${S(3)}/><path d="M47 72 V62 M58 72 L59 64 M69 75 L71 68" fill="none" stroke="${ray}" stroke-width="2.8" stroke-linecap="round"/>` +
+      `<clipPath id="${id}"><path d="${b}"/></clipPath><path d="${b}" fill="${c}"/><g clip-path="url(#${id})"><path d="M16 134 C12 120 26 114 42 114 C60 114 70 120 72 134 Z" fill="#fbe8c8"/></g>` + [[70, 86, 4.4], [81, 91, 3.4], [93, 85, 4], [95, 97, 3], [31, 79.5, 2.6], [41, 77.5, 3]].map(([x, y, r]) => dot([x, y], r, d)).join("") + `<path d="${b}" fill="none" ${S(3)}/>` +
+      `<path d="M62 108 C62 96 72 90 80 94 C85 88 94 92 93 99 C100 99 102 107 97 111 C99 118 91 123 86 119 C78 123 65 119 62 108 Z" fill="${fin}" ${S(3)}/><path d="M71 106 L82 100 M72 109 L90 106 M73 112 L86 114" fill="none" stroke="${ray}" stroke-width="2.8" stroke-linecap="round"/>` +
+      face(37, 91, f, 14, { mouth: 14, mw: 10 }); };
   const shrimp = (f) => { const c = "#ffcdb0", r = "#d8573f", id = "ts" + (++uid), b = "M15 130 C9 104 8 72 28 56 C48 40 84 42 98 66 C106 80 106 92 102 103 L88 100 C88 92 82 88 76 92 C71 98 70 114 72 130 Z";
     return [62, 92, 122].map((a) => `<path d="${arm(94, 101, a, 31, 7, 14)}" fill="${r}" ${S(3)}/>`).join("") +
       `<clipPath id="${id}"><path d="${b}"/></clipPath><path d="${b}" fill="${c}"/><g clip-path="url(#${id})"><path d="M62 38 Q70 62 70 96 M80 42 Q82 66 76 96 M100 56 Q94 78 78 96 M110 84 Q98 90 86 98" fill="none" stroke="${r}" stroke-width="6.5"/><path d="M10 120 Q42 110 76 120" fill="none" stroke="${r}" stroke-width="6"/></g><path d="${b}" fill="none" ${S(3)}/>` +
-      `<path d="M25 60 L12 36 L45 49 Z" fill="${r}" ${S(3)}/>` + limb("M40 50 C48 22 78 16 104 34", r, 2.8) + limb("M33 52 C30 30 46 14 66 12", r, 2.8) + `<path d="${circ(40, 90, 22, 15)}" fill="#ffe3cf"/>` + face(40, 82, f, 11); };
+      `<path d="M24 61 C20 50 15 42 9 36 C20 38 34 42 46 48 Z" fill="${r}" ${S(3)}/>` + limb("M40 50 C48 22 78 16 104 34", r, 2.8) + limb("M33 52 C30 30 46 14 66 12", r, 2.8) + `<path d="${circ(40, 90, 22, 15)}" fill="#ffe3cf"/>` + face(40, 82, f, 11); };
   const anemone = (f) => {
     const t = (a, l, x, y, c) => `<path d="${arm(x, y, a, l, 11, 11)}" fill="${c}" ${S(3)}/>` + (() => { const p = on(x, y, a, l - 5.5); return `<circle cx="${p[0]}" cy="${p[1]}" r="3.6" fill="#e6f7b8"/>`; })();
     return [-34, -17, 0, 17, 34].map((a) => t(a, 34, 60 + a * 0.45, 66, "#8fd07c")).join("") + [-66, 66, -44, 44, -25, 25, -8, 8].map((a) => t(a, 27, 60 + a * 0.4, 72, "#a9e08c")).join("") +
@@ -102,8 +102,8 @@ window.TIDE_ART = (() => {
       `<circle cx="60" cy="84" r="18" fill="#fffaf0" ${S(3)}/><path d="M70 95 A15 15 0 0 1 50 95.6 A19 19 0 0 0 70 95 Z" fill="#d9dcef"/><ellipse cx="53.5" cy="76.5" rx="4.6" ry="3.2" transform="rotate(-38 53.5 76.5)" fill="#fff"/>`;
   };
   const LIST = {
-    star: { dy: 11, name: "Ochre sea star", w: 37, art: star5 }, urchin: { dy: 12, name: "Purple sea urchin", w: 32, art: urchin }, crab: { name: "Red rock crab", w: 38, art: crab },
-    octopus: { name: "Giant Pacific octopus", w: 27, art: octopus, over: () => octoArm(0) + octoArm(1) }, hermit: { name: "Hermit crab", w: 38, art: hermit }, sculpin: { s: 0.92, name: "Tidepool sculpin", w: 40, art: sculpin },
+    star: { dy: 5, name: "Ochre sea star", w: 37, art: star5 }, urchin: { dy: 7, name: "Purple sea urchin", w: 32, art: urchin }, crab: { name: "Red rock crab", w: 38, art: crab },
+    octopus: { name: "Giant Pacific octopus", w: 27, art: octopus, over: () => octoArm(0) + octoArm(1) }, hermit: { name: "Hermit crab", w: 38, art: hermit }, sculpin: { s: 0.87, name: "Tidepool sculpin", w: 40, art: sculpin },
     shrimp: { s: 0.92, name: "Coon-stripe shrimp", w: 36, art: shrimp }, anemone: { name: "Giant green anemone", w: 30, art: anemone }, sunstar: { dy: 5, name: "Sunflower star", w: 34, art: sunstar },
     brittle: { s: 0.92, name: "Brittle star", w: 32, art: brittle }, fish: { s: 0.92, name: "Gold garibaldi", w: 38, art: fish }, clam: { name: "Pearl clam", w: 40, art: clam },
   };
