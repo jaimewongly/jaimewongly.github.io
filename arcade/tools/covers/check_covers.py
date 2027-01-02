@@ -6,6 +6,7 @@ ones, which are listed but not required) and fails loudly if a shown game lacks 
   - a theme entry in covers.html's CTHEME table (its wall colour and wallpaper),
   - a card colour (color: in games.js),
   - its cover, arcade/img/<id>.jpg,
+  - its square card picture, arcade/img/sq/<id>.jpg (480 x 480), and that card's friend, square/fr/<id>.png,
   - its share picture (the file its index.html names in og:image; variants share their game's).
 
   python arcade/tools/covers/check_covers.py                 the check (no browser needed; exit 1 on a problem)
@@ -116,6 +117,15 @@ def stale():
     return out
 
 
+def jpg_size(p):
+    """(width, height) from a jpeg's own header, so the check needs no picture library."""
+    b = open(p, "rb").read(); i = 2
+    while i + 9 < len(b) and b[i] == 0xFF:
+        if b[i + 1] in (0xC0, 0xC1, 0xC2): return (b[i + 7] << 8 | b[i + 8], b[i + 5] << 8 | b[i + 6])
+        i += 2 + (b[i + 2] << 8 | b[i + 3])
+    return None
+
+
 def check():
     html = open(os.path.join(HERE, "covers.html"), encoding="utf-8").read()
     t = re.search(r"// THEME-TABLE-BEGIN[^\n]*\n([\s\S]*?)// THEME-TABLE-END", html)
@@ -130,6 +140,10 @@ def check():
         if g["id"] not in themes: miss.append("a CTHEME entry")
         if not g["color"]: miss.append("a color:")
         if not os.path.exists(os.path.join(ARCADE, "img", g["id"] + ".jpg")): miss.append(f'arcade/img/{g["id"]}.jpg')
+        sq = os.path.join(ARCADE, "img", "sq", os.path.basename(g["img"] or g["id"] + ".jpg"))
+        if not os.path.exists(sq): miss.append(os.path.relpath(sq, REPO).replace("\\", "/") + " (square/make_squares.py)")
+        elif jpg_size(sq) != (480, 480): miss.append(f"a 480 x 480 square card (it is {jpg_size(sq)})")
+        if not os.path.exists(os.path.join(HERE, "square", "fr", g["id"] + ".png")): miss.append("its square card's friend (square/grab_friends.py)")
         if not g["of"]:
             p = og_path(g)
             if not p: miss.append("an og:image in its index.html")

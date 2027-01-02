@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<!-- Every game's SQUARE card as the town sheet draws it (the real town.css, 2 per row at phone width), for review
+     contact sheets: python arcade/tools/covers/square/shots.py sheet. ?ids=a,b only those; ?sq=0 the old covers. -->
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="../../../css/town.css">
+<style>
+  html, body { background: #fbf1e2; overflow: visible; height: auto; }
+  body { margin: 0 !important; padding: 10px 12px !important; display: block !important; width: 390px !important; box-sizing: border-box; position: static !important; }
+  #g { width: 366px; }
+  .grid { position: static; }
+  .lbl { position: absolute; left: 8px; bottom: -15px; font: 800 10px/1 sans-serif; color: #b07a55; }
+  .t { margin-bottom: 12px; }
+</style></head><body>
+<ul class="grid" id="g"></ul>
+<script src="../../../js/games.js"></script>
+<script>
+(async () => {
+  const q = new URLSearchParams(location.search), only = q.get("ids") ? q.get("ids").split(",") : null;
+  const KIND = window.ARCADE_KIND || {};
+  const esc = (t) => String(t).replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" })[c]);
+  const hidden = new Set(window.ARCADE_HIDDEN || []);
+  const gs = window.ARCADE_GAMES.filter((g) => g.img && !hidden.has(g.id) && !hidden.has(g.of) && (!only || only.includes(g.id)));
+  const heart = `<svg viewBox="0 0 24 24" width="19" height="19"><path d="M12 20 C5 15 2.5 11.5 2.5 8.3 C2.5 5.6 4.6 3.8 7 3.8 C9 3.8 10.9 5 12 6.9 C13.1 5 15 3.8 17 3.8 C19.4 3.8 21.5 5.6 21.5 8.3 C21.5 11.5 19 15 12 20Z" fill="none" stroke="#7a4e32" stroke-width="2.4" stroke-linejoin="round"/></svg>`;
+  document.getElementById("g").innerHTML = gs.map((g, i) => `<li class="t"><a href="#"><img src="../../../${window.arcadeCardImg(g)}" alt="" width="480" height="480">
+    ${i % 3 === 0 ? `<span class="new">New!</span>` : ""}<b>${esc(g.name)}</b><i>${esc(KIND[g.id] || "")}</i></a><button type="button" class="h">${heart}</button><span class="lbl">${esc(g.id)}</span></li>`).join("");
+  await Promise.all([...document.images].map((im) => im.decode().catch(() => {})));
+  document.title = "ready";
+})();
+</script></body></html>

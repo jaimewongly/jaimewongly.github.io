@@ -123,7 +123,7 @@
     const p = g.soon ? { stats: [], cont: false } : progressOf(g), isNew = !g.soon && !played(g);
     let upd = null;
     const pic = g.img
-      ? `<img src="${g.img}" alt="" loading="lazy" width="480" height="480">`
+      ? `<img src="${window.arcadeCardImg ? window.arcadeCardImg(g) : g.img}" alt="" loading="lazy" width="480" height="480">`
       : `<div class="art">${ART[g.art] || ""}</div>`;
     const sticker = g.soon ? `<span class="sticker soon">Coming soon</span>`
       : isNew ? `<span class="sticker new">${IC.sparkle}New!</span>`

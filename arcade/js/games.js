@@ -1007,3 +1007,15 @@ window.ARCADE_GAMES = [
   };
   window.ARCADE_GAMES.sort((a, b) => rank(a) - rank(b));
 })();
+// SQUARE CARDS (Jaime 2027-01-02, tiles mock 2 "A"): the town sheet and the List show the game's square picture
+// (arcade/img/sq/<id>.jpg, made by tools/covers/square/make_squares.py) in a brown frame, no wallpaper or floor.
+// The switch: window.ARCADE_SQ (true here); ?sq=0 or localStorage cozy.sqcards = "0" shows the old covers.
+window.ARCADE_SQ = true;
+(function () {
+  let on = window.ARCADE_SQ;
+  try { if (/[?&]sq=0\b/.test(location.search) || localStorage.getItem("cozy.sqcards") === "0") on = false; if (/[?&]sq=1\b/.test(location.search)) on = true; } catch (e) {}
+  window.ARCADE_SQ = on;
+  if (on) document.documentElement.classList.add("sqcards");
+  // the picture a game CARD shows (town sheet tile, List tile); notice papers, favourites and chips keep g.img
+  window.arcadeCardImg = (g) => (on && g.img && /^img\/[^/]+\.jpg$/.test(g.img) ? g.img.replace(/^img\//, "img/sq/") : g.img);
+})();

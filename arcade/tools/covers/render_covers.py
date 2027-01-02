@@ -2,6 +2,7 @@
 
   python arcade/tools/covers/render_covers.py all             every shown game in games.js -> arcade/img/<id>.jpg
   python arcade/tools/covers/render_covers.py marble-run ...  just these
+  python arcade/tools/covers/render_covers.py --sq-boards ids    the SQUARE card views in SQ_BOARDS -> boards/sq-<id>.png
   python arcade/tools/covers/render_covers.py --boards [ids]  first re-capture the boards drawn live by a game's own
                                                               tools/cover-board.html (Trail Ride, Ducks Ahoy!) and the
                                                               ones taken from a game itself (Pocket Parlour); with ids,
@@ -21,7 +22,7 @@ from check_covers import games
 
 # boards a game draws live with its own code: the page, and the element to capture
 LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "bath-time": ("bath-time/tools/cover-board.html", "#board"), "orbit-cipher": ("orbit-cipher/tools/cover-board.html", "#board"), "turtle-tilt": ("turtle-tilt/tools/cover-board.html", "#board"), "rain-garden": ("rain-garden/tools/cover-board.html", "#board"), "shunting-yard": ("shunting-yard/tools/cover-board.html", "#board"), "raindrop-run": ("raindrop-run/tools/cover-board.html", "#board"), "sliding-vines": ("sliding-vines/tools/cover-board.html", "#board"), "word-square": ("word-square/tools/cover-board.html", "#board"), "garden-strands": ("garden-strands/tools/cover-board.html", "#board"), "just-a-splash": ("just-a-splash/tools/cover-board.html", "#board"), "trench-lights": ("trench-lights/tools/cover-board.html", "#board"), "hanagrams": ("hanagrams/tools/cover-board.html", "#board"), "vine-weaver": ("vine-weaver/tools/cover-board.html", "#board"), "seating-plan": ("seating-plan/tools/cover-board.html", "#board"), "weigh-in": ("arcade/tools/covers/weigh-in-board.html", "#board"), "icing-on-top": ("arcade/tools/covers/icing-on-top-board.html", "#board"), "galaxies": ("arcade/tools/covers/galaxies-board.html", "#board")}
-LANDSCAPE = {"juice-junction": (844, 390)}
+LANDSCAPE = {"juice-junction": (844, 390), "sunny-slice": (844, 390)}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
@@ -115,6 +116,83 @@ GAME_BOARDS = {
      """(() => { const T = __bl.T, R = 60, cv = document.getElementById('cv').getBoundingClientRect(), a = __bl.map(-R, -R), z = __bl.map(T.W + R, T.H + R);
       return [Math.min(a[0], z[0]) + cv.left, Math.min(a[1], z[1]) + cv.top, Math.abs(z[0] - a[0]), Math.abs(z[1] - a[1])]; })()"""),
 }
+# SQUARE card views (Jaime 2027-01-02, the square cards): a square shot from the game for games whose board capture has no
+# good square (a tall or wide board, or an action game's best moment). Same fields as GAME_BOARDS (page, set-up script or
+# "", a script returning [x, y, w, h], optional save script); the rect is made square round its centre (so a tall board
+# takes in the game's own surroundings at its sides) and written to boards/sq-<id>.png. Run: render_covers.py --sq-boards <id>
+# then square/make_squares.py <id>. The covers and share pictures never use these.
+SQVIEW = {"dress-up": (1180, 1100)} | {i: (600, 844) for i in ("hive-five", "stained-glass", "hamster-tubes", "marble-run", "clover-journal", "pyrotechnics", "raindrop-run", "vine-weaver", "galaxies", "jazz-jam", "word-square")}   # a square view's phone size when it isn't 390 x 844 (a wider page lets a tall board show its own surroundings)
+def R(sel, pad=0):
+    return "(() => { const r = document.querySelector('%s').getBoundingClientRect(); return [r.x - %d, r.y - %d, r.width + %d, r.height + %d]; })()" % (sel, pad, pad, 2 * pad, 2 * pad)
+SQ_BOARDS = {
+    # Sunny Slice: the kitchen without its own Lion (he is the card's friend, and two lions read as a mistake)
+    "sunny-slice": ("sunny-slice-pizzeria/?shot=kitchen", "(() => { game.scene.getScenes(true).forEach(s => { if (s.chefC) s.chefC.setVisible(false); if (s.hands) s.hands.length = 0; }); return true; })()", "[250, 68, 320, 320]"),
+    # Little Pinball: the carousel half of the table filling the square, ball in play
+    "little-pinball": ("little-pinball/", """(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __pb.manual = true; __pb.place(236, 330); __pb.draw(); return true; })()""", "[34, 268, 326, 326]"),
+    # Mole Pop: the mole holes filling the square, nobody up in any hole the friend stands near
+    "mole-pop": ("mole-pop/", """(() => { __mp.pose([[1, 'pot'], [2, 'daisy'], [5, 'gold']]); document.getElementById('sign').style.display = 'none'; return true; })()""", "[14, 264, 362, 362]"),
+    # Jazz Jam: the band on its stage. The card's friend is Lion with his bass, so the stage's own Lion steps off, and so does
+    # Luigi, who would be hidden behind him
+    "jazz-jam": ("jazz-jam/?nohelp", """(() => { const s = document.querySelector('#stage svg'), q = (w) => s.querySelector('.jz-p[data-who="' + w + '"]');
+      q('lion').style.display = 'none'; q('luigi').style.display = 'none'; s.querySelectorAll('.jz-solo[data-c="lion"], .jz-solo[data-c="luigi"]').forEach((e) => { e.style.display = 'none'; }); return true; })()""", "(() => { const r = document.querySelector('#stage svg').getBoundingClientRect(), h = r.height - 6; return [r.x + r.width * 0.25, r.y + 3, h, h]; })()"),
+    # Word Square Garden: a few loose letters planted, no whole words (Jaime: "STEW / WIPE" read strangely)
+    "word-square": ("word-square/tools/cover-board.html?scatter=1", "", R('#board', -14)),
+    # Dress-Up Closet: nine different outfits from the rack, on Tumble, close up (body wear, not a wall of his own heads)
+    "dress-up": ("dress-up/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)), hit = (s, t) => { const e = [...document.querySelectorAll(s)].find(e => e.textContent.trim().endsWith(t)); if (e) e.click(); };
+      hit('button', "Let's dress up"); await w(400); hit('.tab', 'Outfit'); await w(500);
+      const want = ['Overalls, tomato', 'Sundress, butter', 'Varsity jacket, teal', 'Cardigan, coral', 'Pinafore, berry', 'Red-striped tee, denim', 'Smock dress, sky', 'Patissier apron', 'Vest, mustard'];
+      const all = [...document.querySelectorAll('.tile')], keep = want.map(t => all.find(e => e.textContent.includes(t))).filter(Boolean), box = all[0].parentElement;
+      all.forEach(e => { if (!keep.includes(e)) e.style.display = 'none'; }); keep.forEach(e => box.appendChild(e));
+      box.id = 'sqbox'; box.style.cssText += ';display:grid;grid-template-columns:repeat(3,128px);gap:10px;width:404px;max-height:none;overflow:visible';
+      keep.forEach(e => [...e.children].forEach(c => { if (!c.querySelector('svg') && c.tagName !== 'svg') c.style.display = 'none'; }));
+      scrollTo(0, 0); await w(500); return true; })()""",
+     "(() => { const b = [...document.querySelectorAll('#sqbox .tile')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()), x = Math.min(...b.map(r => r.left)), y = Math.min(...b.map(r => r.top)), X = Math.max(...b.map(r => r.right)), Y = Math.max(...b.map(r => r.bottom)); return [x - 5, y - 5, X - x + 10, Y - y + 10]; })()"),
+    # Many Monsters: a puzzle with orange and lawn bottom left, so the purple Grave Wraith stands out
+    "galaxies": ("arcade/tools/covers/galaxies-board.html?seed=7", "", R('#board', -11)),
+    "juice-junction": ("juice-junction/?nohelp", GAME_BOARDS["juice-junction"][1] + ";document.querySelector('header.hf').style.visibility='hidden'", "[454, 0, 390, 390]"),
+    "hive-five": ("hive-five/", "(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __hive.demoMid(); return true; })()", "(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x + r.width / 2 - 186, r.y + 20, 372, r.height - 20]; })()"),
+    "stained-glass": ("stained-glass/?demo=mid&seed=23&diff=hard&size=large", "1", R('#board-wrap')),
+    # Best in Show (weigh-in): both scales on the page, most beetles weighed in, two left to find
+    "weigh-in": ("weigh-in/?nohelp=1", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const hc = document.getElementById('how-close'); if (hc) hc.click(); const hm = document.getElementById('how-modal'); if (hm) hm.hidden = true; await w(400); let q = 3; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; document.getElementById('new-btn').click(); await w(900);
+      const W = __weigh, p = W.game.puzzle, ord = p.order.slice(0, p.order.length - 1); for (const i of ord) { W.pick(i); await w(60); W.setVal(p.w[i]); await w(60); }
+      W.pick(p.order[p.order.length - 1]); await w(900); return true; })()""",
+     """(() => { const r = document.getElementById('shelf').getBoundingClientRect(); return [r.x, r.y - 10, r.width, r.width]; })()"""),
+    # Merry Rounds (carousel): the rainbow with its sky and bunting, a few hint swipes in (not scrambled, not done)
+    "carousel": ("carousel/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const m = document.getElementById('help'); if (m) m.hidden = true;
+      document.querySelector('#diffs [data-diff="hard"]').click(); await w(500); document.getElementById('new-btn').click(); await w(1200);
+      for (let i = 0; i < 4; i++) { const mv = __merry.hintMove(); if (!mv) break; __merry.request(mv[0], mv[1]); await w(1100); } document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x - 14, r.y, r.width + 28, r.height]; })()"""),
+    # Lantern Festival: the festival street's lantern wall, a 7x7 Easy yard with a few lanterns hung (hints), lit squares glowing
+    "lantern-festival": ("lantern-festival/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const h = document.getElementById('how'); if (h) { h.hidden = true; h.style.display = 'none'; }
+      let q = 5; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; };
+      for (let i = 0; i < 6; i++) { document.getElementById('hintBtn').click(); await w(1300); } await w(800); const t = document.getElementById('tip'); if (t) t.hidden = true; return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x - 6, r.y - 6, r.width + 12, r.height + 12]; })()"""),
+    # Choo-Choo Circuit: a 5x5 Easy loop, track half laid (hints), the whole board on its wooden frame
+    "slitherlink": ("slitherlink/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close()); const h = document.getElementById('help'); if (h) h.hidden = true;
+      for (let i = 0; i < 13; i++) { document.getElementById('hint-btn').click(); await w(500); } await w(800); document.getElementById('hint').textContent = ''; return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x - 8, r.y - 8, r.width + 16, r.height + 16]; })()"""),
+    # Four's Company: Puzzle #1, the "___ Cat" group found (its coloured row on top), two words of the next picked
+    "fours-company": ("fours-company/#1", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); let q = 9; Math.random = () => { q = (q * 16807) % 2147483647; return q / 2147483647; }; const hc = document.getElementById('helpClose'); if (hc) hc.click(); await w(400);
+      const tap = async (ws) => { for (const x of ws) { const t = document.querySelector('.tile[data-word="' + x + '"]'); if (t) t.click(); await w(250); } };
+      await tap(['ALLEY', 'TOM', 'COOL', 'FAT']); document.getElementById('submitBtn').click(); await w(2200);
+      await tap(['FIRE BREATHING', 'CLOWN']); await w(600); document.getElementById('toast').hidden = true; for (const e of document.querySelectorAll('body *')) if (/^\\s*Mistakes left/i.test(e.textContent) && e.textContent.length < 60) e.style.visibility = 'hidden'; return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x, r.y - 6, r.width, r.width]; })()""",
+     """localStorage.setItem('fours-company-seen-help', '1')"""),
+    # Trench Lights: the mid-dive moment (Easy, seed 7, the demo the board capture uses): the lantern-jelly field across the top,
+    # the coelacanth drifting to the right of the square (the friend stands left), the aim dots rising
+    "trench-lights": ("trench-lights/?nohelp&demo=mid", """(() => { const f = __tl.S.fishBg; if (f) { f.x = 272; f.y = 535; f.s = 0.8; } return true; })()""",
+     """[0, 214, 390, 390]"""),
+    # Teeny Golf: Space hole 6 (the L-shaped course past the crater to the rocket), one stroke in, the ball out in the open room
+    # heading for the rocket's hole; the square takes the top room and its corner (the rest of the course runs off below)
+    "teeny-golf": ("teeny-golf/?nohelp", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      __tg.startWorld('space'); await w(900); document.querySelectorAll('dialog[open]').forEach(d => d.close()); __tg.loadHole(5, { x: 150, y: 118, strokes: 1 }); await w(1200); return true; })()""",
+     """(() => { const r = document.getElementById('cv').getBoundingClientRect(); return [r.x, r.y, r.width, r.width]; })()"""),
+}
+
+for _i in ("hamster-tubes", "marble-run", "clover-journal", "pyrotechnics"): SQ_BOARDS[_i] = GAME_BOARDS[_i]
+SQ_BOARDS["hamster-tubes"] = SQ_BOARDS["hamster-tubes"][:2] + (R('#board', 40),)   # the cover's own mid-game set-up; the square is taken round the board's centre on a wider page
+SQ_BOARDS["raindrop-run"] = ("raindrop-run/?demo=mid&seed=1&size=small&diff=medium&nohelp", "(() => { document.querySelectorAll('.modal, dialog').forEach(d => { d.hidden = true; if (d.open) d.close(); }); __rain.letItRain(); return true; })()", R('#board-wrap'))
+SQ_BOARDS["vine-weaver"] = ("vine-weaver/", "(() => { const h = document.getElementById('help'); if (h && h.open) h.close(); const s = __vine.state(); __vine.play(s.sol.slice(0, Math.round(s.sol.length * 0.66))); document.querySelectorAll('.say, #legend').forEach(e => { e.style.visibility = 'hidden'; }); return true; })()", R('#boardWrap'))
 
 
 class Quiet(http.server.SimpleHTTPRequestHandler):
@@ -147,6 +225,7 @@ def main():
     if "--out" in a: i = a.index("--out"); out = a[i + 1]; del a[i:i + 2]
     if "--port" in a: i = a.index("--port"); port = int(a[i + 1]); del a[i:i + 2]
     boards = "--boards" in a; a = [x for x in a if x != "--boards"]
+    sqb = "--sq-boards" in a; a = [x for x in a if x != "--sq-boards"]
     for x in a: ids += [g["id"] for g in games() if not g["hidden"]] if x == "all" else x.split(",")
     os.makedirs(out, exist_ok=True)
     srv = http.server.ThreadingHTTPServer(("127.0.0.1", port), functools.partial(Quiet, directory=REPO))
@@ -180,6 +259,24 @@ def main():
                 shot = b.cmd("Page.captureScreenshot", format="png", clip={"x": r[0], "y": r[1], "width": r[2], "height": r[3], "scale": 1})
                 open(os.path.join(HERE, "boards", id + ".png"), "wb").write(base64.b64decode(shot["data"]))
                 e = errors(b); print("board", id, "ok" if not e else e, flush=True)
+        if sqb:   # the SQUARE card views (boards/sq-<id>.png, used by square/make_squares.py instead of the board)
+            for id, (page, setup, rect, *pre) in SQ_BOARDS.items():
+                if ids and id not in ids: continue
+                vw, vh = SQVIEW.get(id) or LANDSCAPE.get(id, (390, 844))
+                b.cmd("Emulation.setDeviceMetricsOverride", width=vw, height=vh, deviceScaleFactor=3, mobile=True)
+                b.take_events(); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}")
+                time.sleep(4)
+                if pre:
+                    b.js(pre[0]); b.cmd("Page.navigate", url=f"http://127.0.0.1:{port}/{page}"); time.sleep(4)
+                if setup: b.js(setup); time.sleep(1.5)
+                x, y, w, h = b.js(rect)
+                s = max(w, h); x, y = x + w / 2 - s / 2, y + h / 2 - s / 2   # made square round the rect's centre
+                if os.environ.get('SQFREE'): x, y, s = x + (s - w) / 2, y + (s - h) / 2, None   # debug: the rect as given
+                if s: x = max(0, min(x, vw - s)); y = max(0, min(y, vh - s)); s = min(s, vw, vh)
+                shot = b.cmd("Page.captureScreenshot", format="png", clip={"x": x, "y": y, "width": s or w, "height": s or h, "scale": 1})
+                open(os.path.join(HERE, "boards", "sq-" + id + ".png"), "wb").write(base64.b64decode(shot["data"]))
+                e = errors(b); print("square view", id, "ok" if not e else e, flush=True)
+            if not boards: ids = []   # --sq-boards alone: only the square views, no covers
         if boards:   # the boards now match the games' current look: stamp them for check_covers' stale warning
             try:
                 import check_covers
