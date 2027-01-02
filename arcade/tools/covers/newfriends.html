@@ -304,7 +304,7 @@ async function kitSvg(k) {
       v = v.replace(/(<svg[^>]*>)/, '$1<g transform="translate(100 244) scale(1.16) translate(-100 -244)">').replace(/<\/svg>\s*$/, "</g></svg>");
       return v.replace('viewBox="0 0 200 250"', 'viewBox="0 -40 200 290"');
     }
-    v = v.replaceAll("#f2ad6c", "#8983aa").replaceAll("#eba062", "#8983aa").replaceAll("#fde6c8", "#fffaf2").replaceAll("#d98c52", "#8983aa").replaceAll("#f2b47a", "#fffaf2")
+    v = v.replaceAll("#f2ad6c", "#77696a").replaceAll("#eba062", "#77696a").replaceAll("#fde6c8", "#fffaf2").replaceAll("#d98c52", "#77696a").replaceAll("#f2b47a", "#fffaf2")
       .replace(/<path d="M65\.1,182\.6[^>]*\/>/, "");
     v = v.replace(/(<g transform="translate\(0,-6\)">)(<path d="M47,78)/, `$1<clipPath id="skh"><path d="M100,56 C146,56 172,78 172,114 C172,150 142,168 100,168 C58,168 28,150 28,114 C28,78 54,56 100,56 Z"/></clipPath><path clip-path="url(#skh)" d="M86,40 C88,66 92,92 94,118 L106,118 C108,92 112,66 114,40 Z" fill="#fffaf2"/>$2`);
     // Hazel's drawing runs about 14% smaller than the house body: scale her up from the feet

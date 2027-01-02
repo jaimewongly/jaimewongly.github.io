@@ -311,7 +311,7 @@ async function run() {
     const SKHAT = { none: "", flower };
     for (const v of CHEFS) SKHAT[v === "plain" ? "chef" : "chef-" + v] = onSkunky(chefHat(v));
     v = roundBelly(v);
-    v = v.replaceAll("#f2ad6c", "#8983aa").replaceAll("#eba062", "#8983aa").replaceAll("#fde6c8", "#fffaf2").replaceAll("#d98c52", "#8983aa").replaceAll("#f2b47a", "#fffaf2").replace(/<path d="M65\.1,182\.6[^>]*\/>/, "");
+    v = v.replaceAll("#f2ad6c", "#77696a").replaceAll("#eba062", "#77696a").replaceAll("#fde6c8", "#fffaf2").replaceAll("#d98c52", "#77696a").replaceAll("#f2b47a", "#fffaf2").replace(/<path d="M65\.1,182\.6[^>]*\/>/, "");
     v = v.replace(/(<g transform="translate\(0,-6\)">)(<path d="M47,78)/, `$1<clipPath id="skh"><path d="M100,56 C146,56 172,78 172,114 C172,150 142,168 100,168 C58,168 28,150 28,114 C28,78 54,56 100,56 Z"/></clipPath><path clip-path="url(#skh)" d="M86,40 C88,66 92,92 94,118 L106,118 C108,92 112,66 114,40 Z" fill="#fffaf2"/>$2`);
     // Cookie Box's own cookies: four shapes x four finishes
     delete window.ART; delete window.Art;
