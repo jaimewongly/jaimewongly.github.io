@@ -20,7 +20,7 @@
     },
     b: { // Pistache: pistachio panelling, ivory mouldings with a gold fillet, a blush case
       wall: "#a9c98f", panel: "#b7d49e", panelD: "#86aa6c", mould: "#fbf3e2", mould2: "#e0b04e", val: "#f6c3cd", valD: "#e89aaa", valTrim: "#e0ac4e",
-      base: "#f4c6cc", baseP: "#f9d7db", baseD: "#d99aa5", rail: "#d9a646", railL: "#f3d58a", menu: "#4a3a30", lamp: "#fbf3e2", pend: 2,
+      base: "#f4c6cc", baseP: "#f9d7db", baseD: "#d99aa5", rail: "#d9a646", railL: "#f3d58a", menu: "#4a3a30", lamp: "#fbf3e2", pend: 0,
     },
     c: { // Bleu de France: powder-blue panelling, ivory and gold, a raspberry awning over a walnut case
       wall: "#a9bfe3", panel: "#b9cceb", panelD: "#8098c4", mould: "#fbf3e2", mould2: "#e0b04e", val: "#fbf3e2", valD: "#e6d9c4", valTrim: "#e0ac4e",
@@ -121,13 +121,10 @@
     return s + `<circle cx="${cx}" cy="${top - 52}" r="4" fill="${P.rail}" ${S(1.5)}/>`;
   }
   function teacup(ux, top) {
-    let s = `<ellipse cx="${ux}" cy="${top - 2}" rx="19" ry="3.4" fill="#fbf6ee" ${S(1.6)}/>`;
-    s += `<path d="M${ux - 12} ${top - 19} h24 q-1 13 -12 15 q-11 -2 -12 -15Z" fill="#fbf6ee" ${S(1.7)}/>`;
-    s += `<path d="M${ux - 11} ${top - 13} h22" stroke="${P.rail}" stroke-width="1.6"/>`;
-    s += `<path d="M${ux + 11} ${top - 15} q8 0 6 6 q-2 4 -8 3" fill="none" ${S(1.6)}/>`;
-    s += `<ellipse cx="${ux}" cy="${top - 19}" rx="12" ry="2.5" fill="#b5703a" ${S(1.3)}/>`;
+    // the house teacup (house/js/props.js, the rose-sprig china), with its steam
+    let s = window.HOUSE_PROPS ? HOUSE_PROPS.svg("teacup", { x: ux, y: top, size: 40, variant: 0 }) : "";
     [[-4, 0], [4, 1.6]].forEach(([dx, d]) => {
-      s += `<path d="M${ux + dx} ${top - 25} c-4 -6 4 -9 0 -16" fill="none" stroke="#fffaf3" stroke-width="2.6" stroke-linecap="round" opacity="${still() ? .6 : 0}">`
+      s += `<path d="M${ux + dx - 2} ${top - 31} c-4 -6 4 -9 0 -16" fill="none" stroke="#fffaf3" stroke-width="2.6" stroke-linecap="round" opacity="${still() ? .6 : 0}">`
         + (still() ? "" : `<animate attributeName="opacity" values="0;.85;0" dur="3.8s" begin="${d}s" repeatCount="indefinite"/><animateTransform attributeName="transform" type="translate" values="0 4;0 -8" dur="3.8s" begin="${d}s" repeatCount="indefinite"/>`) + `</path>`;
     });
     return s;
@@ -210,17 +207,23 @@
     if (full) {
       const room = yT - rt;   // the wall showing between the buttons and the counter top
       if (P.awning) s += awning(w, Math.max(rt + 18, yT - Math.min(86, room - 4)));
-      else if (pick === "b") s += etagere(f1(w / 2), yT);
+      else if (pick === "b") s += etagere(f1(w * .36), yT);
       else if (room > 50) s += menu(w / 2, Math.max(rt + 18, yT - 62), 84, Math.min(46, yT - 10 - Math.max(rt + 18, yT - 62)));
       if (P.pend) {
         const xs = P.pend === 3 ? [w * .17, w * .5, w * .83] : [w * .18, w * .82];
         xs.forEach((x, i) => { s += pendant(f1(x), rt - 40, Math.max(rt + 2, yT - 84), i); });
       }
+      // Pudding, the patissier of Pudding & Co. (this is his shop; Jaime 2027-01-02), silent behind the case in his
+      // Pudding & Co. whites: the closet's Patissier apron and Pepper's ribbon chef's hat (baked into img/pudding.svg)
+      if (pick === "b") {
+        const k = Math.min(.46, (yT - rt - 10) / 195), pw = 200 * k;   // his chin clears the counter top, his hat stays under the buttons
+        if (k > .3) s += `<image href="img/pudding.svg" x="${f1(w * .64 - pw / 2)}" y="${f1(yT + 2 - 218 * k)}" width="${f1(pw)}" height="${f1(290 * k)}"/>`;
+      }
       s += vitrine(w, yT, G, h);
-      s += dome(f1(w * .17), yT);
-      s += teacup(f1(w * .67), yT);
-      s += pot(f1(w - 24), yT, "posy");
-      if (pick !== "a") s += menuCard(f1(w * (pick === "b" ? .33 : .4)), yT);
+      s += dome(f1(w * .14), yT);
+      s += teacup(f1(w * (pick === "b" ? .85 : .67)), yT);
+      s += pot(f1(w - 20), yT, "posy");
+      if (pick === "c") s += menuCard(f1(w * .4), yT);
     }
     s += valance(w, 14, 9, P.val, P.valD, P.valTrim);
     el.innerHTML = `<svg viewBox="0 0 ${w} ${h}" width="${w}" height="${h}" aria-hidden="true">${s}</svg>`;
