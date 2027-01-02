@@ -275,8 +275,8 @@
     // Typhoon's two horns rise from his crown and his tall fins stand out at the sides: a flower tucks in between the right
     // horn and the right fin (2027-01-02; hats and the rest are fitted on the sweep sheet)
     // ball caps sit 7 higher so the brim clears his brows and the horns show on both sides of the crown
-    typhoon: { ear: [150, 78, 20], at: Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"]
-      .map((k) => [k, "translate(0,-7)"])) },
+    typhoon: { ear: [150, 78, 20], at: Object.assign({ party: "translate(0,11) rotate(-8 100 56)", "party-mint": "translate(0,11) rotate(-8 100 56)" }, Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"]
+      .map((k) => [k, "translate(0,-7)"]))) },
     // Pickle's eyes sit up on two bumps, so his hats sit higher, between them, and a flower tucks on the right bump;
     // (Jaime, 2026-12-23) a full-size ball cap was goofy: it's small, on his middle bump; the leaf hat would hide his eyes
     // the camel (Jaime, 2026-12-23): hats smaller, sitting on his woolly head puff (as Pickle's do on his middle bump);
@@ -1226,6 +1226,9 @@
       if (fit === "cap" && f.headAt["cap-navy"]) f.headAt[g.id] = f.headAt["cap-navy"];
       if (g.id === "gift-buckethat" && f.id === "gator") f.headAt[g.id] = "translate(100,66) scale(.7) translate(-100,-90)";   // bigger than his caps
       if (fit === "top") { const T = { camel: "translate(100,46) scale(.8) translate(-100,-56)", rosie: "translate(0,-6)" }[f.id]; if (T) f.headAt[g.id] = T; }
+      // Typhoon (Jaime, 2027-01-02): the cowboy hat sits higher, between and behind the horns; the towel a touch lower;
+      // the ringmaster's top hat is drawn jaunty (rotate -9), so turn it back level here
+      if (f.id === "typhoon") { const T = { "gift-cowboy": "translate(0,-17)", "gift-towel": "translate(0,6)", "gift-tophat": "translate(0,6) rotate(9 100 56)" }[g.id]; if (T) f.headAt[g.id] = T; }
       o.head = g.id;
     } else if (marker === "FACE") o.face = g.id;
     else if (marker === "NECK") { if (!window.NECKS || !NECKS[g.id]) continue; o.neck = g.id; o.nc = {}; o.c = (p.options[0] || {}).c || {}; }

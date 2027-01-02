@@ -1,6 +1,6 @@
 /* Theme hooks for Castles in the Sky. The board is drawn in cell units (1 = one grid cell) by js/castles-art.js:
    full castles (a keep and two turrets) at 7x7 and 9x9, small castles (one turret on a rock, a bigger shield) at
-   11x11 and 13x13, so the numbers stay big on a phone. */
+   11x11, so the numbers stay big on a phone. */
 (function () {
   'use strict';
   const O = '#7a4e32';

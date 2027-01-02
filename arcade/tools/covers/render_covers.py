@@ -34,7 +34,7 @@ GAME_BOARDS = {
       if (HashiApp.game.puzzle.w !== 7) { document.querySelector('[data-size="7"]').click(); for (let i = 0; i < 40 && (HashiApp.game.puzzle.w !== 7 || !document.getElementById('loading').hidden); i++) await w(200); }
       await w(500); const A = HashiApp, gm = A.game, g = A.graph; const h = Hashi.hint(g, gm.counts.map(() => 0));
       let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; h.answer.forEach((c, k) => { gm.counts[k] = c && rnd() < .8 ? c : 0; });
-      Theme.onChange(); document.getElementById('buddy').hidden = true; return true; })()""",
+      Theme.onChange(); const bd = document.getElementById('buddy'); if (bd) bd.hidden = true; document.querySelectorAll('.typhoon, #typhoon, [id^=typhoon], [class*=typhoon]').forEach((e) => { e.hidden = true; e.style.display = 'none'; }); return true; })()""",
      """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x - 6, r.y - 10, r.width + 12, r.height + 16]; })()""",
      """localStorage.setItem('hashi-bridges.v1', JSON.stringify({size: 7, diff: 'medium', seenHow: true, games: {}, best: {}}))"""),
     # Tartlet (2027-01-02, the Parcel Post reskin): a fresh 5x5 tart with all but two fruit slices cut, the patchwork showing

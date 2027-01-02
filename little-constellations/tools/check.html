@@ -31,7 +31,7 @@ function countSolutions(g, limit = 2) {
 }
 setTimeout(() => {
   const lines = [];
-  for (const size of [7, 9, 11, 13]) for (const d of ['easy', 'medium', 'hard']) for (let k = 0; k < 4; k++) {
+  for (const size of [7, 9, 11]) for (const d of ['easy', 'medium', 'hard']) for (let k = 0; k < 4; k++) {
     const r = Hashi.generate(size, d, 1234 + k * 101 + size);
     const n = countSolutions(Hashi.buildGraph(r.puzzle));
     lines.push(`${size}x${size} ${d.padEnd(6)} #${k}: ${r.puzzle.islands.length} islands, logic level ${r.level}, built in ${r.ms}ms, ${n === 1 ? '1 answer' : n + ' answers'}`);
