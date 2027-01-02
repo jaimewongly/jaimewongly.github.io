@@ -41,12 +41,12 @@
   const X = 14, Y = 120, W = 362, HH = 326;
   s += `<rect x="${X}" y="${Y + 5}" width="${W}" height="${HH}" rx="16" fill="#8a5a34"/>`;
   s += `<rect x="${X}" y="${Y}" width="${W}" height="${HH}" rx="16" fill="#c9935a" stroke="${OL}" stroke-width="2.5"/>`;
-  s += `<rect x="${X + 8}" y="${Y + 8}" width="${W - 16}" height="${HH - 16}" rx="10" fill="#bfe08f" stroke="${OL}" stroke-width="2"/>`;
-  s += `<rect x="${X + 14}" y="${Y + 14}" width="${W - 28}" height="${HH - 28}" rx="8" fill="none" stroke="#90c25f" stroke-width="1.8" stroke-dasharray="5 4"/>`;
+  s += `<rect x="${X + 8}" y="${Y + 8}" width="${W - 16}" height="${HH - 16}" rx="10" fill="#8cc796" stroke="${OL}" stroke-width="2"/>`;
+  s += `<rect x="${X + 14}" y="${Y + 14}" width="${W - 28}" height="${HH - 28}" rx="8" fill="none" stroke="#6cae78" stroke-width="1.8" stroke-dasharray="5 4"/>`;
   const k = (W - 24) / 360;
   [0, 1].forEach((j) => {
     const y = Y + 12 + j * 160 * k;
-    if (j) s += `<path d="M${X + 16} ${y}H${X + W - 16}" stroke="#a2cf73" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>`;
+    if (j) s += `<path d="M${X + 16} ${y}H${X + W - 16}" stroke="#7bb986" stroke-width="2.5" stroke-dasharray="1 5" stroke-linecap="round"/>`;
     s += `<g transform="translate(${X + 12} ${y}) scale(${k})">${ART.scale(p.scales[j], j + 1, items, vals, { sel: j === 1 ? sel : -1, agree: false })}</g>`;
   });
   s += `</g><rect x="0" y="-40" width="390" height="${H + 40}" rx="14" fill="none" stroke="${OL}" stroke-width="3"/>`;
