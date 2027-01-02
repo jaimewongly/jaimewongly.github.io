@@ -1,5 +1,7 @@
 """Builds js/visit.js: the closet's drawings, for other pages that show the friends visiting (the arcade hill and
-peekers, Cookie Box's and Sweet Sleuth's regulars).
+peekers, Cookie Box's and Sweet Sleuth's regulars, and the pizzeria's queue).
+Every game LOADS this one file (../dress-up/js/visit.js), on the web and in the iPhone app; nobody keeps a copy,
+so there is nothing to hand-sync (tools/smoke/friends.py fails on a stray visit.js).
 
 It wraps js/cast.js, js/gifts.js, js/shoes.js and js/closet.js in a private scope, so the only thing it adds to a page is window.COZY_VISIT.
 Run it after any change to any of them:

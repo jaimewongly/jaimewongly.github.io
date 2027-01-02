@@ -13,6 +13,9 @@ same common item (a strawberry, a teacup) must look the same everywhere too.
 - `dress-up/js/closet.js` holds the friends list (names, home games) and each friend's pieces and fits.
 - `python dress-up/tools/build_visit.py` rebuilds `dress-up/js/visit.js` (`window.COZY_VISIT`), which other
   pages use to draw visiting friends in the player's outfit. Run it after any change to cast.js or closet.js.
+  Every page loads `../dress-up/js/visit.js` itself (the pizzeria too, on every host); never copy it into a game.
+- Room plushie spots read every plushie in `house/js/plushies.js` via `R.plushOptions(lead)` (`arcade/js/rooms.js`);
+  never hand-pick a list. `tools/merge_helper.py` runs `friends.py` as a WARN when a branch touches cast files.
 - **Never draw a cast friend from scratch** in a game. Load `../dress-up/js/visit.js`, or for a few fixed friends,
   bake their usual look with a small bake tool in the game's `tools/` (Bath Time's `bake-friends.html`).
 - Names are fixed; take them from `closet.js`. Check `tools/smoke/friends.py` after any change.
