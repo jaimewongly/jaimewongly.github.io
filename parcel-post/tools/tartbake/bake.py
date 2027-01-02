@@ -73,6 +73,9 @@ def field10(kind):
         s += S8.hexfield(27.5, lambda x, y: use("fbk%d" % rng.randrange(6), "BLACK_SIL", x, y, rng.uniform(0, 360), 2.15), rng)
     elif kind == "peach":
         return C.field_peach()          # Jaime 2027-01-02: peach slices laid as a rose like the mango
+    elif kind in ("lemon", "cherry"):   # tarts 8 and 9 (2027-01-02): mock/lemoncherry.py
+        import lemoncherry as LC
+        return LC.field(kind)
     elif kind == "strawberry":
         s += S8.hexfield(21, lambda x, y: use("sbh%d" % rng.randrange(5), "STRAW_SIL", x, y, rng.uniform(0, 360), 1.55), rng)
     else:
@@ -95,7 +98,7 @@ B.border = _border
 def pure_centre(kind, rng=None):
     return f'<g transform="translate({CX} {CY})">{S8.dome8(34)}</g>'
 
-FRUITS = S9.FRUITS
+FRUITS = S9.FRUITS + ["lemon", "cherry"]   # appended, so the old rotation order (and old saves' tarts) stay put
 fix = lambda s: s.replace('href="#blu', 'href="#bb').replace('href="#kw', 'href="#kk')
 
 # ---------------------------------------------------------------- Jaime 2027-01-02 (round 3): the final centrepieces

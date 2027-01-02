@@ -47,7 +47,7 @@
     ["pear","tart",[{k:"petalring",r:77.97,r0:42,n:11,w:10.92,rot:0,c:2},{k:"dots",r:53.52,n:16,d0:4.2,d1:7.14,rot:303.68,c:3},{k:"disc",r:21.34,n:10,c:1},{k:"vine",r:48.54,a0:20,a1:160,n:6,c:0},{k:"border",r:65.29,n:18,c:4}],[3,0,1,2]]
   ];
   const IDS = DATA.map((d) => d[0]);
-  const TIDS = ["strawberry", "blueberry", "raspberry", "kiwi", "blackberry", "mango", "peach"], TNAME = { strawberry: "Strawberry", blueberry: "Blueberry", raspberry: "Raspberry", kiwi: "Kiwi", blackberry: "Blackberry", mango: "Mango", peach: "Peach" }, NC = DATA.length, TOTAL = 9;
+  const TIDS = ["strawberry", "blueberry", "raspberry", "kiwi", "blackberry", "mango", "peach", "lemon", "cherry"], TNAME = { strawberry: "Strawberry", blueberry: "Blueberry", raspberry: "Raspberry", kiwi: "Kiwi", blackberry: "Blackberry", mango: "Mango", peach: "Peach", lemon: "Lemon", cherry: "Cherry" }, NC = DATA.length, TOTAL = 9;
   const IV = { base: "#f2e7d1", panel: "#f0e4cc", rail: "#f8efdd", shade: "#dccdae", bead: "#e0d0b2" };
   const WAL = { base: "#7e5236", panel: "#8a5c3c", rail: "#9c6c48", shade: "#62402a", grain: "#69432b" };
   const BRASS = "#c49a48", BRASSD = "#a47c34", BRASSL = "#e2c27a", MARBLE = "#f7f1e6", VEIN = "#ddd2c1";
@@ -71,7 +71,7 @@
     try {
       const v = JSON.parse(localStorage.getItem(TKEY) || "null");
       if (v && Array.isArray(v.tarts)) v.tarts.forEach((k) => { if (TIDS.includes(k)) s.add(k); });
-      if (v && v.wins > 0) TIDS.slice(0, Math.min(TIDS.length, Math.floor(v.wins))).forEach((k) => s.add(k));
+      if (v && v.wins > 0) TIDS.slice(0, Math.min(7, Math.floor(v.wins))).forEach((k) => s.add(k));
     } catch (e) { /* no save: no tarts yet */ }
     return s;
   }
