@@ -213,7 +213,8 @@
     var n = sp.n || 4, col = FILL[sp.variant] || sp.tint || "#7fa650", s = "";
     s += '<path d="M' + x + ',' + (y + 9 * k) + ' Q' + (x + 1.5 * k) + ',' + (y + 4 * k) + ' ' + x + ',' + y + '" fill="none" stroke="' + INK + '" stroke-width="1.5" stroke-linecap="round"/>';
     for (var q = 0; q < n; q++) s += '<path transform="translate(' + x + ' ' + y + ') rotate(' + (q * 360 / n - 90 + (n === 4 ? 45 : 0)) + ') scale(' + (.42 * k * (n > 4 ? .88 : 1)) + ')" d="' + LEAF + '" fill="' + col + '" stroke="' + INK + '" stroke-width="' + (2.6 / k) + '"/>';
-    if (sp.id === "pinkbl" || sp.id === "flower") s += '<circle cx="' + (x - 5 * k) + '" cy="' + (y - 5 * k) + '" r="' + (2.6 * k) + '" fill="#e7a3b8" stroke="' + INK + '" stroke-width="1"/>';
+    if (sp.id === "pinkbl" || sp.id === "flower") s += '<circle cx="' + (x - 5 * k) + '" cy="' + (y - 5 * k) + '" r="' + (2.6 * k) + '" fill="' + (sp.id === "flower" ? "#f4efe0" : "#e7a3b8") + '" stroke="' + INK + '" stroke-width="1"/>';
+    if (sp.id === "butter") s += '<circle cx="' + (x - 5 * k) + '" cy="' + (y - 5 * k) + '" r="' + (2.4 * k) + '" fill="#e8c23a" stroke="' + INK + '" stroke-width="1"/>';
     return s;
   }
   // the Clover Cabinet in the Herbarium (2027-01-02 b): the big iron-and-brass case under its fanlight, the 20 cards on
@@ -242,7 +243,7 @@
     s += '<rect x="' + X0 + '" y="' + Y0 + '" width="128" height="160" fill="#f6eed9"' + S + ' stroke-width="2"/>';
     L.forEach(function (sp, i) {
       var c = i % 4, r = Math.floor(i / 4), x = X0 + c * CW + 5, y = Y0 + r * RH + 4, have = !!R[sp.id], legend = sp.id === "seven";
-      s += '<rect x="' + x + '" y="' + y + '" width="' + (CW - 10) + '" height="' + (RH - 9) + '" rx="2.5" fill="' + (have ? "#fffdf8" : legend ? "#f3e2ae" : "#c4b48e") + '" stroke="' + (legend ? GOLD2 : INK) + '" stroke-width="1.3"/>';
+      s += '<rect x="' + x + '" y="' + y + '" width="' + (CW - 10) + '" height="' + (RH - 9) + '" rx="2.5" fill="' + (have ? "#fffdf8" : legend ? "#f3e2ae" : "#c4b48e") + '" stroke="' + (legend && !have ? GOLD2 : INK) + '" stroke-width="1.3"/>';
       if (have) s += mini(x + (CW - 10) / 2, y + (RH - 9) / 2 - 2, sp, 1.22);
       else s += '<circle cx="' + (x + (CW - 10) / 2) + '" cy="' + (y + (RH - 9) / 2) + '" r="4.5" fill="none" stroke="' + (legend ? "#c49a48" : "rgba(122,78,50,.35)") + '" stroke-width="1.2" stroke-dasharray="2 2"/>';
     });
