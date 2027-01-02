@@ -290,22 +290,22 @@
       intro: "It's the summer beetle show at the Sunville fair. Every beetle has a secret weight, and the balance scales are the only way to tell.",
       looks: "Looks don't tell: a big beetle can be all puffed-up wing cases, and a tiny one can be the heavyweight.",
     },
-    colours: { felt: "#f6ead0", rail: "#c9935a", line: "#e2cc9c", wall: PAL.sky, title: "#2f7a52", shadow: "#bcd7a8", tagc: "#5e7b45", panel: "#fbf3e4",
+    colours: { felt: "#bfe08f", rail: "#c9935a", line: "#a2cf73", wall: PAL.sky, title: "#2f7a52", shadow: "#bcd7a8", tagc: "#5e7b45", panel: "#fbf3e4",
       accent: "#f2c94c", accentLedge: "#b9902a", strip: "#3f6b3f", stripPaper: "#eef4e6", stripLine: "#86a873", cardTitle: "#2f7a52", pager: "#f2c94c", pagerLedge: "#b9902a" },
-    scale: { brass: "#e0ae48", brassD: "#b07f2a", brassL: "#f4d07e", pan: "#ecc060", panD: "#c9962e", chain: OL, shadow: "#e2cfa6",
+    scale: { brass: "#e0ae48", brassD: "#b07f2a", brassL: "#f4d07e", pan: "#ecc060", panD: "#c9962e", chain: OL, shadow: "#86b45a",
       tag: "#fbf3e4", chip: "#f2c94c", chipEmpty: "#fbf3e4", ring: "#ffe7a0", ringLine: "#cf5a54" },
     css: [
-      `#shelf { background-color: #f6ead0; background-image: url("data:image/svg+xml,${sprig(270)}"), url("data:image/svg+xml,${sprig(180)}");` +
+      `#shelf { background-color: #bfe08f; background-image: url("data:image/svg+xml,${sprig(270)}"), url("data:image/svg+xml,${sprig(180)}");` +
         ` background-repeat: no-repeat; background-position: left 6px bottom 6px, right 6px bottom 6px; background-size: 26px 26px; padding-bottom: 10px;` +
         ` border: 8px solid #c9935a; outline: 2.5px solid var(--ink); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 #8a5a34; }`,
-      `#shelf::before { content: ""; position: absolute; inset: 6px; border: 1.8px dashed #d9b97a; border-radius: 8px; pointer-events: none; }`,
+      `#shelf::before { content: ""; position: absolute; inset: 6px; border: 1.8px dashed #90c25f; border-radius: 8px; pointer-events: none; }`,
       `.fringe { display: none; }`,
-      `.page svg.scale.sc-t { border-top: 2.5px dotted #e2cc9c; } .page svg.scale.sc-l { border-left: 2.5px dotted #e2cc9c; }`,
+      `.page svg.scale.sc-t { border-top: 2.5px dotted #a2cf73; } .page svg.scale.sc-l { border-left: 2.5px dotted #a2cf73; }`,
       `.weigh-card { position: relative; background: #fbf3e4; border: 8px solid #c9935a; outline: 2.5px solid var(--ink); outline-offset: 0; box-shadow: inset 0 0 0 2px var(--ink), 0 5px 0 #8a5a34; margin-top: 14px; padding-top: 4px; }`,
       `.wc-title { position: relative; z-index: 1; display: inline-block; background: #d3d6dc; color: #2f7a52; font-style: normal; font-size: 0.95rem; padding: 1px 16px 2px; line-height: 1.25; margin-top: -21px; border: 2px solid var(--ink); border-radius: 7px; box-shadow: 0 2px 0 #9aa0a8; }`,
       `.wi.sel .slot { border: 3px solid #cf5a54; background: #fbf3e4; box-shadow: 0 0 0 3px #f6c3c3; }`,
       `.pad button.used { background: #e6dcc6; color: #ab9878; border-color: #ab9878; }`,
-      `.how-pic .felt { background: #f6ead0; border-color: #c9935a; }`,
+      `.how-pic .felt { background: #bfe08f; border-color: #c9935a; }`,
     ].join("\n"),
     icon: BASE + "beetles/ladybird.svg",
     load, wall, orn, win,
