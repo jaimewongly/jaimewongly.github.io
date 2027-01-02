@@ -387,9 +387,9 @@ def corner_tops(kind):
         elif kind == "peach":
             x, y = GX + 36 + qx * (WB - 72), GY + 36 + qy * (WB - 72)
             art = f'<circle cx="{x + 1.5}" cy="{y + 2.5}" r="23" fill="#3a1208" opacity=".2"/><circle cx="{x}" cy="{y}" r="23" fill="#f5a35c"/>' + peach_rose(random.Random(j), x, y, 24, .6, 5, 9, 15)
-        elif kind == "lemon":   # a little rose of candied half-wheels, like the mango's corners
-            x, y = GX + 36 + qx * (WB - 72), GY + 36 + qy * (WB - 72)
-            art = f'<circle cx="{x + 1.5}" cy="{y + 2.5}" r="22" fill="#3a1208" opacity=".2"/><circle cx="{x}" cy="{y}" r="22" fill="{LC.RIND}" stroke="{O}" stroke-width="1.2"/>' + LC.lemon_rose(x, y, 22, .72, random.Random(j), r0=3, dr=7.2, gap=16)
+        elif kind == "lemon":   # Jaime round 2: a toasted meringue kiss, like the centre's (the lemon-rose piles were weird)
+            x, y = GX + 38 + qx * (WB - 76), GY + 38 + qy * (WB - 76)
+            art = kiss(x, y, 16, qx * .8 + qy * .4)
         elif kind == "cherry":  # a star-tip rosette topped with one whole cherry on its stem
             x, y = GX + 38 + qx * (WB - 76), GY + 38 + qy * (WB - 76)
             art = rosette(x, y, 15, 9, 1.25, qx * .8 + qy * .4) + LC.use(LC.CHS[j % 2], "CH_SIL", x + 1, y - 1, j * 70 + 200, 1.05)
