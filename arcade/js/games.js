@@ -703,8 +703,8 @@ window.ARCADE_GAMES = [
   },
 
   {
-    id: "parcel-post", name: "Parcel Post", url: "/parcel-post/", img: "img/parcel-post.jpg", saves: ["parcel-post."],
-    blurb: "Wrap the sheet into parcels, one stamp each.", color: "#e9caaf", tags: ["puzzle", "cozy"],
+    id: "parcel-post", name: "Tartlet", url: "/parcel-post/", img: "img/parcel-post.jpg", saves: ["parcel-post."], aka: "Parcel Post",
+    blurb: "Cut a golden fruit tart into slices of fruit, one number each, and finish it as a showpiece tart.", color: "#e9c6af", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("parcel-post.v1") || {};
       // endless only since 2026-12-27: wins counts every sheet ever wrapped (an older save: its sheets, Endless and Daily)

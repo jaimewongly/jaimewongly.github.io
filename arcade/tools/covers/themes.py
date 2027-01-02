@@ -48,7 +48,7 @@ T = {
   "galaxies":        (232, '[["smoon", 36, 38, -10, 1.05], ["cross", 102, 32, 0, .85], ["sstar", 100, 100, 12, .8], ["cross", 34, 104, 0, .8], ["dot", 68, 70, 0, .8]]', (50, 80), (40, 82)),   # Lantern Graveyard (2026-12-31): the churchyard's night-sky blue, washed light (its dark neighbours rule out a navy wall), with moons, stars and grave crosses
   "patchwork-sums": (157, 'lay("cup", "flower")', {"w": "#568c77", "i": "#7fae98", "T": 140, "dark": 1}, (34, 80)),   # Teatime Sums glow-up 13: the tea shop's jade teacup wallpaper (dark: the board is cream)
   "little-pinball": (8,   'lay("star", "marble")', (70, 88), (60, 85)),   # its red-and-cream cabinet
-  "parcel-post": (28,  'lay("stamp", "bow")', (58, 81), (56, 80)),   # kraft-paper caramel
+  "parcel-post": (24,  'lay("cherry", "spark")', (60, 83), (56, 80)),   # Tartlet: golden-crust apricot, with berries and the gold leaf's sparkle
   "cake-stacks": (51,  'lay("cake", "cherry")', (80, 85), (78, 81)),   # butter-cream, the game's own yellow (clear of Little Pinball's cherry)
   "masyu":           (228, 'lay("cloud", "blimp")', (60, 88), (52, 85)),
   "balance": (164, 'lay("stones", "shell")', (42, 85), (40, 82)),   # Wobble Rock: its sea
