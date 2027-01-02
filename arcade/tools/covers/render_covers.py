@@ -22,7 +22,7 @@ from check_covers import games
 
 # boards a game draws live with its own code: the page, and the element to capture
 LIVE_BOARDS = {"trail-ride": ("trail-ride/tools/cover-board.html", "#board"), "bath-time": ("bath-time/tools/cover-board.html", "#board"), "orbit-cipher": ("orbit-cipher/tools/cover-board.html", "#board"), "turtle-tilt": ("turtle-tilt/tools/cover-board.html", "#board"), "rain-garden": ("rain-garden/tools/cover-board.html", "#board"), "shunting-yard": ("shunting-yard/tools/cover-board.html", "#board"), "raindrop-run": ("raindrop-run/tools/cover-board.html", "#board"), "sliding-vines": ("sliding-vines/tools/cover-board.html", "#board"), "word-square": ("word-square/tools/cover-board.html", "#board"), "garden-strands": ("garden-strands/tools/cover-board.html", "#board"), "just-a-splash": ("just-a-splash/tools/cover-board.html", "#board"), "trench-lights": ("trench-lights/tools/cover-board.html", "#board"), "hanagrams": ("hanagrams/tools/cover-board.html", "#board"), "vine-weaver": ("vine-weaver/tools/cover-board.html", "#board"), "seating-plan": ("seating-plan/tools/cover-board.html", "#board"), "weigh-in": ("arcade/tools/covers/weigh-in-board.html", "#board"), "icing-on-top": ("arcade/tools/covers/icing-on-top-board.html", "#board"), "galaxies": ("arcade/tools/covers/galaxies-board.html", "#board")}
-LANDSCAPE = {"juice-junction": (844, 390)}
+LANDSCAPE = {"juice-junction": (844, 390), "sunny-slice": (844, 390)}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
@@ -122,6 +122,8 @@ GAME_BOARDS = {
 # takes in the game's own surroundings at its sides) and written to boards/sq-<id>.png. Run: render_covers.py --sq-boards <id>
 # then square/make_squares.py <id>. The covers and share pictures never use these.
 SQ_BOARDS = {
+    "sunny-slice": ("sunny-slice-pizzeria/?shot=kitchen", "", "[250, 68, 320, 320]"),
+    "juice-junction": ("juice-junction/?nohelp", GAME_BOARDS["juice-junction"][1] + ";document.querySelector('header.hf').style.visibility='hidden'", "[454, 0, 390, 390]"),
 }
 
 
@@ -201,8 +203,9 @@ def main():
                 if setup: b.js(setup); time.sleep(1.5)
                 x, y, w, h = b.js(rect)
                 s = max(w, h); x, y = x + w / 2 - s / 2, y + h / 2 - s / 2   # made square round the rect's centre
-                x = max(0, min(x, vw - s)); y = max(0, min(y, vh - s)); s = min(s, vw, vh)
-                shot = b.cmd("Page.captureScreenshot", format="png", clip={"x": x, "y": y, "width": s, "height": s, "scale": 1})
+                if os.environ.get('SQFREE'): x, y, s = x + (s - w) / 2, y + (s - h) / 2, None   # debug: the rect as given
+                if s: x = max(0, min(x, vw - s)); y = max(0, min(y, vh - s)); s = min(s, vw, vh)
+                shot = b.cmd("Page.captureScreenshot", format="png", clip={"x": x, "y": y, "width": s or w, "height": s or h, "scale": 1})
                 open(os.path.join(HERE, "boards", "sq-" + id + ".png"), "wb").write(base64.b64decode(shot["data"]))
                 e = errors(b); print("square view", id, "ok" if not e else e, flush=True)
             if not boards: ids = []   # --sq-boards alone: only the square views, no covers

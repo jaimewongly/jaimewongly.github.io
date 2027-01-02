@@ -39,6 +39,10 @@ LEFT_GAP = 0.025         # the friend's leftmost pixel this far from the left ed
 #   frcrop: [y0, y1] fraction rows of the friend grab to keep (e.g. Lofty: the basket, not the whole balloon)
 #   nofriend: True (no buddy on the card)
 SQ = {
+    "racer": {"crop": [0.0, 0.0, 0.7143, 1.0]},
+    "jazz-jam": {"crop": [0.0, 0.0, 1.0, 0.502]},
+    "billiards": {"crop": [0.0, 0.21, 1.0, 0.7636]},
+    "bonk-a-clown": {"crop": [0.0, 0.0, 1.0, 0.6285]},
 }
 
 
