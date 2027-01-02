@@ -666,7 +666,7 @@
     if (q > 0) {
       const e = ease(q), swing = 10 * Math.sin(Math.min(1, q) * Math.PI * 2.2) * (1 - Math.min(1, q));
       F.card.setAttribute("transform", `translate(0 ${(-40 * (1 - e)).toFixed(1)})`); F.card.setAttribute("opacity", Math.min(1, q * 3).toFixed(2));
-      F.card.innerHTML = TART.card(F.CX + 40, F.CY - 32, -8 + swing, 1.05);
+      F.card.innerHTML = TART.card(F.CX + 80, F.CY - 68, -8 + swing, 1.05);
     }
   }
   // a finished tart, as it's left after the show (a reload, or Admire)
@@ -697,6 +697,8 @@
     S.solved[bk] = (Number(S.solved[bk]) || 0) + 1;
     S.wins = (S.wins || 0) + 1;   // every tart ever finished (read by the Arcade page)
     finKind = TART.FRUITS[(S.wins - 1) % TART.FRUITS.length];   // the finale fruit goes round the seven, tart by tart
+    if (!Array.isArray(S.tarts)) S.tarts = [];
+    if (!S.tarts.includes(finKind)) S.tarts.push(finKind);   // the menu and the museum: this tart is made
     persist();
     renderChrome();
     $("foot").classList.add("won");

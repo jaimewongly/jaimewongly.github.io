@@ -1,35 +1,119 @@
-/* (glow-up, Mr. Picky round 2) Little Constellations: a stargazing hill. The Milky Way and the hill scene are in
-   js/scene.js; here: their layout, the board's sky made a little see-through, the stars' glow, the thread lines.
-   Layout, sizes and hit areas are unchanged. */
-.lc-scene { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
-.lc-scene svg { position: absolute; display: block; overflow: visible; }
-.lc-milky { inset: 0; width: 100%; height: 100%; }
-.lc-hill { left: 0; bottom: 0; width: 100%; height: 230px; }
-@media (min-width: 700px) and (min-height: 700px) { .lc-hill { height: 250px; } }
-/* phones on their side: the page scrolls and the board covers the bottom, so just the Milky Way */
-@media (max-height: 520px) { .lc-hill { display: none; } }
+/* Castles in the Sky: the page backdrop (js/scene.js) and the board's castle art (js/castles-art.js).
+   Day is the pastel sunset; the win moves through deep sunset, dusk and night (body.cs-deep / cs-dusk / cs-night).
+   Beauty pass 2027-01-02: a richer sky, a half-set sun in a warm haze, three misty ridges (warm rose far, cooler
+   lavender near) with snowcaps on every peak, three-tone fluffy clouds. Every colour below is a variable per phase. */
+.cs-back { position: fixed; inset: 0; z-index: -1; pointer-events: none; overflow: hidden; }
+.cs-sky { position: absolute; inset: 0; opacity: 0; transition: opacity 1.6s ease; }
+.cs-sky.day { opacity: 1; background: linear-gradient(180deg, #f2c0cc 0%, #f8c8c2 20%, #fcc7b0 40%, #f9b9b4 56%, #f1b0c6 70%, #deb1da 86%, #c8aade 100%); }
+.cs-sky.deep { background: linear-gradient(180deg, #e993a6 0%, #f29c92 30%, #f08f98 52%, #cf8dbb 74%, #a088c8 100%); }
+.cs-sky.dusk { background: linear-gradient(180deg, #4f4590 0%, #7c62a8 40%, #c184ae 74%, #e9a3a0 100%); }
+.cs-sky.night { background: linear-gradient(180deg, #1d1b4b 0%, #2c2868 42%, #473d82 76%, #6a5596 100%); }
+body.cs-deep .cs-sky.deep, body.cs-dusk .cs-sky.dusk, body.cs-night .cs-sky.night { opacity: 1; }
+.cs-starsky, .cs-land { position: absolute; left: 0; top: 0; width: 100%; height: 100%; display: block; }
+.cs-land *, .cs-land stop { transition: fill 1.6s ease, opacity 1.6s ease, stop-color 1.6s ease, stop-opacity 1.6s ease; }
 
-/* the board: the same night bands, a little see-through, with a soft starlit rim instead of a hard card edge */
-#board { background: linear-gradient(180deg, rgba(48, 45, 85, 0.78), rgba(69, 58, 102, 0.72) 50%, rgba(92, 69, 109, 0.7));
-  box-shadow: 0 0 0 2px rgba(150, 140, 210, 0.55), 0 0 22px rgba(190, 180, 255, 0.18), 0 10px 30px rgba(0, 0, 0, 0.22); }
-
-/* each star's own soft glow, breathing */
-.island-glow { fill: url(#halo-grad); opacity: 0.32; pointer-events: none; }
-.island.done .island-glow { opacity: 0.5; }
-.island.dim .island-glow { opacity: 0.05; }
-@media (prefers-reduced-motion: no-preference) {
-  .island-glow { animation: lc-breathe 4s ease-in-out infinite; }
-  .lc-tw { animation: twinkle 3.2s ease-in-out infinite alternate; }
-  .lc-fly { animation: lc-blink 3.4s ease-in-out infinite; }
-  .lc-lamp { animation: lc-blink 5s ease-in-out infinite; }
+/* the colours, day first. aN/bN: a ridge's top and its misty foot; laN/saN: its lit and shade faces */
+.cs-back {
+  --a0: #f2bfcb; --b0: #fbd8d2; --la0: #ffe4cf; --sa0: #d69cbc;
+  --a1: #d69cc2; --b1: #efc2d2; --la1: #ffd7c6; --sa1: #a877b4;
+  --a2: #9c6cae; --b2: #cba0c8; --la2: #f4bfc2; --sa2: #6e4c92;
+  --a3: #8c64a6; --b3: #c49cc8;
+  --lit-op: .7; --shade-op: .5;
+  --snow: #fff6f1; --snow-s: #edd6e8; --mist: #fde4e4; --mist-op: .3;
+  --cl-s: #e3b2cf; --cl-b: #fbdfe8; --cl-t: #fffaf4; --cl-bk: .9;
+  --haze: #ffe2a6; --haze-op: .75; --sun: #ffe9b0;
+  --fc-rk: #c6a6d2; --fc-rkl: #d8bedf; --fc-gr: #cfd6b4; --fc-wl: #f7e6e6; --fc-ws: #ecd6de; --fc-dr: #c49ab8; --fc-pf: #f6dbe4; --fc-pft: #fff3f0; --far-lt: #c49ab8; --far-f: none;
 }
-@keyframes lc-breathe { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
-.island-glow { transform-box: fill-box; transform-origin: center; }
-@keyframes lc-blink { 0%, 100% { opacity: 0.25; } 45%, 60% { opacity: 1; } }
+body.cs-deep .cs-back {
+  --a0: #e3a3c0; --b0: #f6c0c4; --la0: #ffd6c4; --sa0: #b784bb;
+  --a1: #cf95c2; --b1: #eeb6c8; --la1: #ffcfc4; --sa1: #a276b4;
+  --a2: #b086c0; --b2: #d7a8cc; --la2: #f0c4d2; --sa2: #8763a6;
+  --a3: #9d78b6; --b3: #c39cc8;
+  --snow: #ffe9e2; --snow-s: #e5bfd6; --mist: #f8cfd2;
+  --cl-s: #d6a2c2; --cl-b: #f6cdd8; --cl-t: #ffe7df; --cl-bks: #b987b6; --cl-bkb: #d9a7c8; --cl-bkt: #eec3d6;
+  --haze: #ffc98a; --sun: #ffd9a0; --far-lt: #ffd95a; --far-f: brightness(.92) saturate(.95);
+}
+body.cs-dusk .cs-back {
+  --a0: #9a7bb4; --b0: #b690bf; --la0: #d6a8c4; --sa0: #6c5596;
+  --a1: #8268a8; --b1: #9e80b4; --la1: #c497bc; --sa1: #5a4786;
+  --a2: #6d5696; --b2: #866aa6; --la2: #a880b0; --sa2: #4a3a78;
+  --a3: #5c4886; --b3: #735c9a;
+  --lit-op: .45; --shade-op: .5;
+  --snow: #dcd0ee; --snow-s: #aa98cc; --mist: #b89cc4; --mist-op: .7;
+  --cl-s: #7f68a6; --cl-b: #a48abd; --cl-t: #c6a8cc; --cl-bks: #67528f; --cl-bkb: #806aa4; --cl-bkt: #9a82b8;
+  --haze: #ffb88a; --haze-op: .4; --sun: #ffc98e; --far-lt: #ffd95a; --far-f: brightness(.82) saturate(.9);
+}
+body.cs-night .cs-back {
+  --a0: #433a7c; --b0: #4c4286; --la0: #5a4f92; --sa0: #2b2560;
+  --a1: #3a3272; --b1: #433a7c; --la1: #4e4488; --sa1: #262156;
+  --a2: #302a66; --b2: #383070; --la2: #40387a; --sa2: #1f1b4c;
+  --a3: #29245c; --b3: #2f2964;
+  --lit-op: .4; --shade-op: .5;
+  --snow: #bcb8e4; --snow-s: #8a84c2; --mist: #4a4283; --mist-op: .6;
+  --cl-s: #342e6a; --cl-b: #463e80; --cl-t: #5a5094; --cl-bks: #2a2560; --cl-bkb: #363070; --cl-bkt: #433b7c;
+  --haze: #ffb88a; --haze-op: 0; --sun: #ffc98e; --far-lt: #ffd95a; --far-f: brightness(.6) saturate(.8);
+}
 
-/* the lines: a fine bright thread down each, with beads of light */
-.bridge .thread { stroke: #fffef6; opacity: 0.85; stroke-linecap: round; pointer-events: none; }
-.bridge .bead { fill: #fffef6; opacity: 0.9; pointer-events: none; }
-.bridge.flash .thread, .bridge.flash .bead { opacity: 0.3; }
-/* tall tablets: the button row runs right across the bottom, so the picnic would hide behind it; keep the moon and hill */
-@media (min-width: 700px) and (orientation: portrait) { .lc-picnic { display: none; } }
+.a0 { stop-color: var(--a0); } .b0 { stop-color: var(--b0); } .a1 { stop-color: var(--a1); } .b1 { stop-color: var(--b1); }
+.a2 { stop-color: var(--a2); } .b2 { stop-color: var(--b2); } .a3 { stop-color: var(--a3); } .b3 { stop-color: var(--b3); }
+.la0 { stop-color: var(--la0); stop-opacity: var(--lit-op); } .la1 { stop-color: var(--la1); stop-opacity: var(--lit-op); } .la2 { stop-color: var(--la2); stop-opacity: var(--lit-op); }
+.sa0 { stop-color: var(--sa0); stop-opacity: var(--shade-op); } .sa1 { stop-color: var(--sa1); stop-opacity: var(--shade-op); } .sa2 { stop-color: var(--sa2); stop-opacity: var(--shade-op); }
+.lz, .sz { stop-color: var(--mist); stop-opacity: 0; }
+.cs-ridge .snow path { fill: var(--snow); } .cs-ridge .snow-s path { fill: var(--snow-s); }
+.cs-ridge.r1 .snow, .cs-ridge.r1 .snow-s { opacity: .88; }
+.mi0 { stop-color: var(--mist); stop-opacity: 0; } .mi1 { stop-color: var(--mist); stop-opacity: var(--mist-op); } .mi2 { stop-color: var(--mist); stop-opacity: 0; }
+.cs-mist.m3 { opacity: .75; }
+/* the clouds: shade underneath, body, sunlit tops */
+.cs-cl .s { fill: var(--cl-s); } .cs-cl .b { fill: var(--cl-b); } .cs-cl .t { fill: var(--cl-t); }
+.cs-cl.bk { opacity: var(--cl-bk); }
+.cs-cl.bk .s { fill: var(--cl-bks, #cf9fc6); } .cs-cl.bk .b { fill: var(--cl-bkb, #e8bcd8); } .cs-cl.bk .t { fill: var(--cl-bkt, #f6d8e6); }
+.cs-far { opacity: .9; }
+.cs-bank-fill { fill: var(--cl-b); } .cs-bank-fill.bk { fill: var(--cl-s); opacity: .6; }
+/* the far castles: hazed body (dimmed by the phase), windows that light at dusk */
+.cs-far .bd { filter: var(--far-f); transition: filter 1.6s ease; }
+.cs-far .rk { fill: var(--fc-rk); } .cs-far .rkl { fill: var(--fc-rkl); } .cs-far .gr { fill: var(--fc-gr); }
+.cs-far .wl { fill: var(--fc-wl); } .cs-far .ws { fill: var(--fc-ws); } .cs-far .dr { fill: var(--fc-dr); }
+.cs-far .rfs { fill: #7a4e7a; opacity: .16; } .cs-far .fl { fill: #e88aa8; }
+.cs-far .pf { fill: var(--fc-pf); } .cs-far .pft { fill: var(--fc-pft); }
+.cs-far .lt rect { fill: var(--far-lt); }
+/* the sun: a warm haze, then the house sun (or the glow disc) half set behind the far ridge */
+.hz0 { stop-color: var(--haze); stop-opacity: var(--haze-op); } .hz1 { stop-color: var(--haze); stop-opacity: calc(var(--haze-op) * .4); } .hz2 { stop-color: var(--haze); stop-opacity: 0; }
+.cs-sun .disc { fill: var(--sun); } .cs-sun .halo { fill: var(--sun); opacity: .3; } .cs-sun .halo2 { fill: var(--sun); opacity: .45; }
+.cs-sun .hsr { fill: #ffb15e; stroke: #b0684a; stroke-width: .55; stroke-linejoin: round; }
+.cs-sun .hsd { fill: #ffd86a; stroke: #b0684a; stroke-width: .55; }
+.cs-sun { transition: transform 2.4s ease, opacity 1.6s ease; }
+body.cs-deep .cs-sun { transform: translateY(26px); }
+body.cs-dusk .cs-sun, body.cs-night .cs-sun { transform: translateY(70px); opacity: 0; }
+.cs-moon { fill: #fff0c0; opacity: 0; transition: opacity 1.6s ease; }
+.cs-stars { opacity: 0; transition: opacity 1.6s ease; }
+body.cs-dusk .cs-stars { opacity: .45; }
+body.cs-night .cs-stars, body.cs-night .cs-moon { opacity: 1; }
+
+/* gentle motion: the mist bands and the cloud bank drift slowly, stars twinkle, flags and lanterns flutter */
+@media (prefers-reduced-motion: no-preference) {
+  .cs-bank .front { animation: cs-drift 46s ease-in-out infinite alternate; }
+  .cs-bank .back { animation: cs-drift-b 58s ease-in-out infinite alternate; }
+  .cs-mist.m1 { animation: cs-drift-b 64s ease-in-out infinite alternate; }
+  .cs-mist.m2 { animation: cs-drift 54s ease-in-out infinite alternate; }
+  .cs-mist.m3 { animation: cs-drift-b 48s ease-in-out infinite alternate; }
+  .cs-tw { animation: cs-twinkle 3.2s ease-in-out infinite alternate; }
+  .castle .wave { animation: cs-flutter 2.6s ease-in-out infinite; transform-box: fill-box; transform-origin: left center; }
+  .lantern .glowc { animation: cs-flicker 2.2s ease-in-out infinite; }
+}
+@keyframes cs-drift { to { transform: translateX(18px); } }
+@keyframes cs-drift-b { to { transform: translateX(-24px); } }
+@keyframes cs-twinkle { from { opacity: .25; } to { opacity: 1; } }
+@keyframes cs-flutter { 0%, 100% { transform: scaleX(1) skewY(0); } 50% { transform: scaleX(.86) skewY(-6deg); } }
+@keyframes cs-flicker { 0%, 100% { opacity: .3; } 50% { opacity: .5; } }
+/* the win's lanterns pop in along the bridges, and the constellation draws itself */
+.lantern { opacity: 0; transition: opacity .5s ease; }
+.lantern.on { opacity: 1; }
+.cs-const { position: fixed; left: 0; top: 0; width: 100%; height: 100%; pointer-events: none; z-index: 5; }
+.cs-const { transition: opacity .8s ease; }
+.cs-const.gone { opacity: 0; }
+.cs-const .ln { transition: stroke-dashoffset .5s ease; }
+.cs-const .st { opacity: 0; transition: opacity .35s ease; }
+.cs-const .st.on { opacity: 1; }
+/* at night the header's pickers step aside for the constellation, and come back with the card */
+.top .pickers, .top .hs-strip { transition: opacity .8s ease; }
+body.cs-show .top .pickers, body.cs-show .top .hs-strip { opacity: 0; pointer-events: none; }

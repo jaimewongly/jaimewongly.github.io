@@ -28,6 +28,15 @@ GAME_BOARDS = {
     # Clover Journal (2027-01-02): the specimen plate part swept (seed 42), one four-leaf pressed, the beetles wandering
     "clover-journal": ("clover-journal/?nohelp=1&seed=42", """(() => { localStorage.removeItem("cloverjournal.v1"); return __x.ready.then(() => { __x.sweepSome(.5, 3); __x.findOne(); document.getElementById("note").hidden = true; return true; }); })()""",
      """(() => { const r = document.getElementById('field').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
+    # Castles in the Sky (2027-01-02, the Little Constellations reskin): a 7x7 part-built kingdom, a few castles done
+    # (flags up, gold shields), shot with its sunset sky and mountains behind (the board has no frame of its own)
+    "little-constellations": ("little-constellations/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)); document.querySelectorAll('dialog[open]').forEach(d => d.close());
+      if (HashiApp.game.puzzle.w !== 7) { document.querySelector('[data-size="7"]').click(); for (let i = 0; i < 40 && (HashiApp.game.puzzle.w !== 7 || !document.getElementById('loading').hidden); i++) await w(200); }
+      await w(500); const A = HashiApp, gm = A.game, g = A.graph; const h = Hashi.hint(g, gm.counts.map(() => 0));
+      let s = 5; const rnd = () => (s = (s * 16807) % 2147483647) / 2147483647; h.answer.forEach((c, k) => { gm.counts[k] = c && rnd() < .8 ? c : 0; });
+      Theme.onChange(); document.getElementById('buddy').hidden = true; return true; })()""",
+     """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x - 6, r.y - 10, r.width + 12, r.height + 16]; })()""",
+     """localStorage.setItem('hashi-bridges.v1', JSON.stringify({size: 7, diff: 'medium', seenHow: true, games: {}, best: {}}))"""),
     # Tartlet (2027-01-02, the Parcel Post reskin): a fresh 5x5 tart with all but two fruit slices cut, the patchwork showing
     "parcel-post": ("parcel-post/", """(() => { document.getElementById('help').hidden = true; __pp.solveIt(2); return true; })()""",
      """(() => { const r = document.getElementById('board').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),

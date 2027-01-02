@@ -83,7 +83,7 @@
   // drawing's units (read off each drawing in the Dress-Up Closet's cast; they all smile on the centre line). A friend
   // not listed falls back to a little under the middle of the closet's head circle.
   const MOUTH = { tumble: [100, 129], capy: [100, 132], baba: [100, 132], skunky: [100, 129], leelee: [100, 135], jingles: [100, 132], daisy: [100, 128], mabel: [100, 128], snowball: [100, 133],
-    hazel: [100, 129], lion: [100, 133], pepper: [100, 130], lenteja: [100, 127], pip: [100, 128], luigi: [100, 128], cheese: [100, 131], gator: [100, 133], camel: [100, 133], blueberry: [100, 154] };
+    hazel: [100, 129], lion: [100, 133], pepper: [100, 130], lenteja: [100, 127], pip: [100, 128], luigi: [100, 128], cheese: [100, 131], gator: [100, 133], camel: [100, 133], blueberry: [100, 154], typhoon: [100, 140] };
   function mouthOf(id, box) {
     let m = MOUTH[id];
     if (!m) { const V = window.COZY_VISIT; let h = null; try { h = V && V.faceBox(id); } catch (e) { h = null; }
@@ -201,7 +201,7 @@
     back.setAttribute("href", !r ? "town.html" + G.q : "#" + (route.all ? route.room : ""));
     back.setAttribute("aria-label", !r ? "Back to the town" : route.all ? `Back to the ${r.name}` : "Back to the museum's hall");
     $("mu-h").textContent = !r ? "Museum" : route.all ? r.plaque : r.name; $("mu-h").classList.toggle("mu-h-long", route.room === "lounge" || (route.room === "conservatory" && !route.all)); $("mu-h").classList.toggle("mu-h-dino", route.room === "dinohall" && !route.all);
-    $("mu-sub").textContent = !r ? "your collections, on show" : route.room === "cafe" && !route.all && patOn() ? `${D.count("cupcake").got} cupcakes · ${PAT.count().got} cakes` : r.sub || countLine(route.room);
+    $("mu-sub").textContent = !r ? "your collections, on show" : route.room === "cafe" && !route.all && patOn() ? (n => `${n} ${n === 1 ? "pastry" : "pastries"}`)(D.count("cupcake").got + PAT.count().got + PAT.count().tarts) : r.sub || countLine(route.room);
     const mk = $("mu-mark"); mk.innerHTML = A.ICON.museum;   // inside a room, the little museum is a way back to the hall
     if (r) { mk.removeAttribute("aria-hidden"); mk.setAttribute("role", "link"); mk.setAttribute("tabindex", "0"); mk.setAttribute("aria-label", "Back to the museum's hall"); mk.classList.add("mu-tap"); }
     else { mk.setAttribute("aria-hidden", "true"); mk.removeAttribute("role"); mk.removeAttribute("tabindex"); mk.removeAttribute("aria-label"); mk.classList.remove("mu-tap"); }
@@ -948,7 +948,7 @@
   // Each page has a back button that comes back to the café when it is opened with ?from=museum.
   const MENUS = [["cake-stacks", "Cake Stacks", "every cake in the caf\u00e9"], ["sweet-sleuth", "Sweet Sleuth", "every chocolate in the shop"], ["snug-lunch", "Snug Lunch", "every food in the kitchen"],
     ["cookie-box", "Cookie Box", "every cookie in the bakery"], ["kakuro", "Dim Sums", "every dish on the cart"],
-    ["icing-on-top", "Pudding & Co.", "every cake in the patisserie"]];
+    ["icing-on-top", "Pudding & Co.", "every cake in the patisserie"], ["parcel-post", "Tartlet", "every tart in the patisserie"]];
   // each game's name comes from games.js (the master list), the one written here only if it can't be found; a hidden game's menu is left out
   const MENU_GAME = (dir) => (window.ARCADE_GAMES || []).find((g) => typeof g.url === "string" && g.url.startsWith(`/${dir}/`));   // the app build adds index.html
   const menus = () => MENUS.filter(([dir]) => !(window.ARCADE_HIDDEN || []).includes((MENU_GAME(dir) || {}).id)).map(([dir, name, what]) => [dir, (MENU_GAME(dir) || {}).name || name, what]);
@@ -981,7 +981,7 @@
     if (card.type === "cake") {   // one of the game's cakes in Pudding & Co.'s cabinet
       const k = PAT.card(card.i);
       return `<div class="art${k.found ? "" : " locked"}" style="background:#f6eedd">${k.art}${k.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>
-        <h2 id="mu-card-h">${esc(k.name)}</h2>${k.found ? `<span class="from">${esc(k.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span><p class="fact">${esc(k.fact)}</p>${nav(card.i + 1, PAT.N, "cake")}${close}`;
+        <h2 id="mu-card-h">${esc(k.name)}</h2>${k.found ? `<span class="from">${esc(k.from)}</span>` : ""}<span class="flo">${A.ICON.flourish}</span><p class="fact">${esc(k.fact)}</p>${nav(card.i + 1, PAT.N, "treat")}${close}`;
     }
     const R = ROOMS[route.room], it = list[card.i], bg = it.deep ? ({ reef: "#cdebf1", kelp: "#d5eadb", open: "#4a7fb2", twilight: "#3a6390", midnight: "#2c4b75", trench: "#3d5478" }[it.zone] || "#3a6390") : { fish: "#cfeaf7", cupcake: "#fff1dc", beetle: "#e7f1cf", fossil: "#f3e3c4", plant: "#e4ecd6" }[R.kind];
     return `<div class="art${it.found ? "" : " locked"}" style="background:${bg}">${it.deep && DP ? DP.draw(it.id) : artOf(R.kind, R.kind === "plant" ? Object.assign({}, it, { big: true }) : it)}${it.found ? "" : `<span class="mu-q" aria-hidden="true">?</span>`}</div>

@@ -113,20 +113,25 @@ def shell_crown(R=46, n=14, inner=True):
 def mix(a, b, t):
     pa, pb = [int(a[i:i+2], 16) for i in (1, 3, 5)], [int(b[i:i+2], 16) for i in (1, 3, 5)]
     return "#" + "".join(f"{round(pa[i] + (pb[i] - pa[i]) * t):02x}" for i in range(3))
-def rose(x, y, k, base, rot=0):
-    """a garden rose from above: three rings of cupped two-tone petals with rolled lighter rims, a furled bud"""
+def rose(x, y, k, base, rot=0, soft=False, line=None):
+    """a garden rose from above: three rings of cupped two-tone petals with rolled lighter rims, a furled bud.
+    soft: the rims are a gentle tonal lighten of the petal (the wine rose: a strong pale rim read as a mistake)"""
     dk, lt, rim = mix(base, "#300010", .35), mix(base, "#ffffff", .3), mix(base, "#ffffff", .55)
+    if soft: lt, rim = mix(base, "#ffffff", .12), mix(base, "#ff6a9a", .3)
+    # line: (outer ring, inner rings) outline colours instead of the house brown (the wine rose, 2027-01-02)
+    lo, li = line if line else (O, O)
+    sw = lambda c, w: f'stroke="{c}" stroke-width="{w}" stroke-linejoin="round" stroke-linecap="round"'
     s = f'<g transform="translate({f1(x)} {f1(y)}) rotate({rot}) scale({k})"><circle cx="2" cy="3" r="15.5" fill="{SHC}" opacity=".24"/>'
     for ri, (R, n, a0, w, col) in enumerate(((9.6, 6, 0, 7.4, base), (6.0, 5, 30, 5.8, mix(base, "#ffffff", .1)), (3.0, 4, 10, 4.2, mix(base, "#ffffff", .2)))):
         for i in range(n):
             a = math.radians(a0 + i * 360 / n)
             px, py = polar(R, a)
             s += (f'<g transform="translate({f1(px)} {f1(py)}) rotate({f1(math.degrees(a) + 90)})">'
-                  f'<path d="M{-w} {w*.35}C{-w*1.05} {-w*.85} {w*1.05} {-w*.85} {w} {w*.35}C{w*.5} {w*.8} {-w*.5} {w*.8} {-w} {w*.35}Z" fill="{col}" {ow(1.05)}/>'
+                  f'<path d="M{-w} {w*.35}C{-w*1.05} {-w*.85} {w*1.05} {-w*.85} {w} {w*.35}C{w*.5} {w*.8} {-w*.5} {w*.8} {-w} {w*.35}Z" fill="{col}" {sw(lo if ri == 0 else li, 1.05)}/>'
                   f'<path d="M{-w*.7} {w*.5}C{-w*.4} {w*.05} {w*.4} {w*.05} {w*.7} {w*.5}C{w*.35} {w*.72} {-w*.35} {w*.72} {-w*.7} {w*.5}Z" fill="{dk}" opacity=".55"/>'
                   f'<path d="M{-w*.82} {-w*.05}C{-w*.6} {-w*.62} {w*.6} {-w*.62} {w*.82} {-w*.05}" fill="none" stroke="{rim}" stroke-width="{f1(w*.26)}" stroke-linecap="round"/>'
                   f'<path d="M{-w*.5} {-w*.2}Q0 {-w*.45} {w*.5} {-w*.2}" fill="none" stroke="{lt}" stroke-width="{f1(w*.16)}" stroke-linecap="round" opacity=".8"/></g>')
-    s += f'<circle r="2.6" fill="{dk}" {ow(1)}/><path d="M-1.4 1C-2.2 -.8 -.6 -2 .9 -1.4C2 -.8 1.6 .9 .4 1" fill="none" stroke="{rim}" stroke-width=".9" stroke-linecap="round"/>'
+    s += f'<circle r="2.6" fill="{dk}" {sw(li, 1)}/><path d="M-1.4 1C-2.2 -.8 -.6 -2 .9 -1.4C2 -.8 1.6 .9 .4 1" fill="none" stroke="{rim}" stroke-width=".9" stroke-linecap="round"/>'
     return s + "</g>"
 def rose_petal(x, y, k, base, rot=0):
     """a loose rose petal: cupped, a deeper heart at the base, a rolled lighter rim, fine veins"""
@@ -188,10 +193,12 @@ VIOLA_BLUES = {  # back petals, lower petals
 VIOLA = VIOLA_BLUES["cornflower"]
 RASP_REDS = {"crimson": "#a8102c", "wine": "#7e0c30", "magenta": "#a8105a", "garnet": "#8c1020"}
 RASP_ROSE = RASP_REDS["wine"]
+ROSE_LINES = {"current": None, "A": ("#4a0620", "#4a0620"), "B": ("#3a0418", "#5e0c2c")}   # A: deep wine all over; B: darkest silhouette, softer garnet inside
+RASP_LINE = "B"
 PURPLES = {  # blackberry pansies
     "cooler": ("#3a2a8a", "#5a4cb0"), "warmer": ("#6a1a6e", "#8e3a90"), "lighter": ("#8458c8", "#a47ee0"),
     "redder": ("#6e1048", "#922a68"), "bluer": ("#2a2a9a", "#4848c0")}
-BK_PANSY = PURPLES["warmer"]
+BK_PANSY = PURPLES["redder"]   # Jaime 2027-01-02: the redder purple
 STRAW_ROSE = "#c81a34"
 PEACH_ROSE = "#d8505a"   # deep coral
 PEACH_ROSE_DK = "#b82a5e"   # the darker pink rose beside it       # blush coral-peach
@@ -220,7 +227,7 @@ def blue_B():    # a spiral of shells (a big piped swirl) with a viola posy
     return s
 def rasp_A():    # six spooned quenelles laid round a wine rose like a pinwheel (tangential, so they read as cream, not petals), gold
     s = "".join(quenelle(*polar(31, i * 2 * math.pi / 6), i * 2 * math.pi / 6 + math.pi / 2 + .42, 19, 9) for i in range(6))
-    s += rose(0, 0, 1.6, RASP_ROSE)
+    s += rose(0, 0, 1.6, RASP_ROSE, soft=True, line=ROSE_LINES[RASP_LINE])
     return s + gold(16, -15, 2.1)
 def rasp_B():    # a big single star-tip rosette crowned with a wine rose and two loose petals
     s = rosette(0, 0, 46, 11, 1.35, peak=False)

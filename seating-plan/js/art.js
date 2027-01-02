@@ -303,7 +303,7 @@
     tumble: [0, -0.082], capy: [0, -0.065], baba: [0, -0.079], skunky: [0, 0.016], leelee: [0, -0.095],
     jingles: [0, -0.057], daisy: [0, -0.13], mabel: [0, -0.082], snowball: [0, -0.087], hazel: [0, 0.016],
     lion: [0, -0.043], pepper: [0, -0.103], lenteja: [0, -0.095], pip: [0, -0.06], luigi: [0, -0.082],
-    cheese: [0, -0.079], snowpig: [0, -0.068], blueberry: [0, -0.098], camel: [0, -0.046]
+    cheese: [0, -0.079], snowpig: [0, -0.068], blueberry: [0, -0.098], camel: [0, -0.046], typhoon: [0, -0.06]
   };
   // a place card on its little brass stand, centred on (0, 0). photo: a data URL of the friend's portrait or null
   function card(id, name, photo, uid) {

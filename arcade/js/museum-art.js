@@ -344,14 +344,14 @@
     // the case for n cupcakes: [x, y, w, h, columns, rows]
     caseFor: (n) => { const cols = n > 12 ? 5 : 4, rows = Math.max(3, Math.ceil(n / cols)); return [24, 152, 240, rows * (rows > 3 ? 46 : 60), cols, rows]; } };
   // The tall café (Pudding & Co. is out; Jaime's pick 12-31, option A): Pudding & Co.'s vitrine fills the whole back
-  // wall (js/museum-patisserie.js draws it, in these same units, the counter top at y 962), you come in at the counter
+  // wall (js/museum-patisserie.js draws it, in these same units, the counter top at y 1310: the vitrine is nine shelves, three of them Tartlet's tarts), you come in at the counter
   // and the page scrolls UP to its crown. The cupcakes sit in a glass-fronted counter, the MENUS on an easel on the
   // floor. dyC / dyF: how far the counter and the floor moved down from the short café's (counter 404, floor 490).
   // (12-31 polish: the case is 22 taller, so every cupcake, the birthday one's candle too, stands at the one size;
   // Rosie sits a teacup lower, lift 14; her joke bubble sits up by her over the vitrine's foot, jokeX / jokeY)
-  const CAFE_T = (() => { const ct = 962, ft = ct + 214, h = ft + 232, dyC = ct - 404, dyF = ft - 490, lift = 14;
+  const CAFE_T = (() => { const ct = 1310, ft = ct + 214, h = ft + 232, dyC = ct - 404, dyF = ft - 490, lift = 14;
     return { w: 390, h, ct, ft, dyC, dyF, tall: true, bunting: 6, table: [262, 640 + dyF, 1.12], guest: [316, 676 + dyF, 160], server: [324, 432 + dyC - lift, 150],
-      caseFor: () => [18, ct + 25, 354, 140, 6, 2], jar: [250, 352 + dyC], land: ct - 8, tip: [326, 318 + dyC - lift], joke: ct - 4, jokeR: 286, cupH: .88, shelf: 750,
+      caseFor: () => [18, ct + 25, 354, 140, 6, 2], jar: [250, 352 + dyC], land: ct - 8, tip: [326, 318 + dyC - lift], joke: ct - 4, jokeR: 286, cupH: .88, shelf: 1098,
       toys: [["menus", 111, ft + 38, 1], ["bell", 180, 384 + dyC, 1], ["cup", 300, 606 + dyF, 1], ["food", 238, 612 + dyF, 1], ["jar", 274, 352 + dyC, 1]] }; })();
   function cafeRoom(o) {
     const [tx, ty, tk] = CAFE.table, [cx, cy, cw, ch, , rows] = o.box || CAFE.caseFor(12);

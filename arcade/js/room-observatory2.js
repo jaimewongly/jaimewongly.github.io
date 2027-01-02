@@ -996,7 +996,7 @@
       scope: (api) => ["Have a look: " + api.pick("figure").name + ", right overhead.", "Steady... there it is!"],
       map: ["A map of tonight's sky, pinned up so you don't forget."],
       lamp: ["A little moon for indoors."], globe: ["Give it a shake: snow stars!"],
-      book: ["The Star Chart from Little Constellations."], orrery: ["Round and round they go."],
+      book: ["The Star Chart from Castles in the Sky."], orrery: ["Round and round they go."],
     },
     activities: [{ id: "gaze", label: "Stargazing", title: "Stargazing", sub: "through the telescope", icon: GAZE_ICON, pin: { x: 37, y: 99 }, open: gaze }],
     draw,

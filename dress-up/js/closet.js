@@ -180,6 +180,10 @@
         { id: "sky", label: "Bell ribbon, sky", c: { rb: "#7fb6e8" } }, { id: "navy", label: "Bell ribbon, navy", c: { rb: "#3f5175" } },
       ] },
     ] },
+    // (2027-01-02) Typhoon joins the cast (Jaime's locked look): the water dragon, Castles in the Sky's friend and cover
+    // buddy. Aqua, a narrow head, two pale-gold horns, short whiskers, tall side fins, little wings and a fin tail, drawn by
+    // the game's own code (little-constellations/js/typhoon.js) on the house body. Nothing of his own to wear or hold.
+    { id: "typhoon", name: "Typhoon", game: "Castles in the Sky", pieces: [] },
     // (2026-12-27) Blueberry, the horse, joins the cast (Jaime: "Blueberry approved... he should join everybody"): Trail
     // Ride's pony, standing up. The house body with his own head, tall ears and a swept-back indigo crest, so every shared
     // piece fits him. Nothing of his own to wear or hold: the closet dresses him.
@@ -217,7 +221,8 @@
   ];
   // the round picker icons: a square crop centred on each face (measured from the drawings: house-kit heads sit at
   // 100,104; Tile Garden's Hazel and Skunky at 100,101; the lion's mane makes his face wider)
-  const FACE = { hazel: [100, 101, 180], skunky: [100, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184] };
+  const FACE = { hazel: [100, 101, 180], skunky: [100, 101, 180], lion: [100, 106, 198], rosie: [100, 146, 196], cheese: [100, 110, 184],
+    typhoon: [100, 102, 190] };   // Typhoon: the circle takes in both horns and the fins' feet (2027-01-02)
   for (const f of FRIENDS) { const [cx, cy, S] = FACE[f.id] || [100, 104, 176]; f.head = `${cx - S / 2} ${cy - S / 2} ${S} ${S}`; f.dx = cx - 100; f.dy = cy - 104; }
   // ---------------- things held in a paw (Jaime, batch 6): every holder can also hold nothing ----------------
   const HAND = {
@@ -267,6 +272,11 @@
     // the brim clears his brows (Jaime, 2026-12-27)
     blueberry: { ear: [136, 66, 20], at: Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"]
       .map((k) => [k, "translate(0,-18)"])) },
+    // Typhoon's two horns rise from his crown and his tall fins stand out at the sides: a flower tucks in between the right
+    // horn and the right fin (2027-01-02; hats and the rest are fitted on the sweep sheet)
+    // ball caps sit 7 higher so the brim clears his brows and the horns show on both sides of the crown
+    typhoon: { ear: [150, 78, 20], at: Object.fromEntries(["cap-navy", "cap-red", "cap-sky", "cap-mint", "cap-butter", "cap-cream-red", "cap-red-cream", "cap-sky-navy", "cap-mint-cream", "cap-butter-tomato", "cap-sage-brown"]
+      .map((k) => [k, "translate(0,-7)"])) },
     // Pickle's eyes sit up on two bumps, so his hats sit higher, between them, and a flower tucks on the right bump;
     // (Jaime, 2026-12-23) a full-size ball cap was goofy: it's small, on his middle bump; the leaf hat would hide his eyes
     // the camel (Jaime, 2026-12-23): hats smaller, sitting on his woolly head puff (as Pickle's do on his middle bump);
@@ -404,7 +414,8 @@
     camel: [100, 100, 24],   // Camel: up by about his blush's height (Jaime, 2026-12-23)
     gator: [100, 87, 36],
     snowpig: [100, 106, 25],   // Snowball's eyes sit a little higher and wider on his round head   // Pickle's eyes are up on his two bumps, set wide (Jaime, 2026-12-23: lowered by most of an eye's height)
-    blueberry: [100, 104, 26] };   // Blueberry's eyes, over his big muzzle
+    blueberry: [100, 104, 26],   // Blueberry's eyes, over his big muzzle
+    typhoon: [100, 110, 25] };   // Typhoon's tall eyes, a little wide-set on his narrow head
   for (const f of FRIENDS) f.pieces.splice(Math.min(1, f.pieces.length), 0, { id: "face", label: "Glasses", marker: "FACE", crop: `${f.dx + 36} 50 128 100`,
     options: [{ id: "none", label: "No glasses", f: "none" }, { id: "round", label: "Round glasses", face: "round" },
       { id: "square", label: "Square glasses", face: "square" }, { id: "heart", label: "Heart glasses", face: "heart" }] });
@@ -421,7 +432,7 @@
     // all "A" (pupils 2 below the heart's middle). Capy, Jingles and Rosie as if their eyes were Tumble's.
     const DY = { tumble: [0, -3.9, 5.1], capy: [0, -4, 5], baba: [1, -3, 6], skunky: [3.2, -0.8, 2.2], leelee: [1.1, -2.9, 6.1], jingles: [0, -4, 5],
       daisy: [1.1, -2.9, 6.1], mabel: [1.1, -2.9, 6.1], snowball: [4.1, 0.1, 9.1], hazel: [7.4, 7.4, 8.4], lion: [2.1, 6.1, 3.1], pepper: [5.1, 5.1, 6.1],
-      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], lenteja: [2.1, 6.1, 7.1], snowpig: [2.1, 6.1, 7.1], blueberry: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
+      pip: [1.2, 5.2, 6.2], luigi: [2.1, 6.1, 7.1], lenteja: [2.1, 6.1, 7.1], snowpig: [2.1, 6.1, 7.1], blueberry: [2.1, 6.1, 7.1], typhoon: [2.1, 6.1, 7.1], cheese: [-0.8, 3.2, 4.2], rosie: [0, 4, 5] };
     const gift = /^gift-/.test(kind), k0 = kind; if (gift) kind = "round";   // letter gifts sit where the round glasses do
     const [x, y0, dx0] = EYES[f.id] || [100, 112, 24], y = y0 - UP[kind] + ((NUDGE[f.id] || {})[kind] || 0) + (DY[f.id] || [0, 0, 0])[{ round: 0, square: 1, heart: 2 }[kind]] + ((window.__GLASSES_DY || {})[f.id + "/" + kind] || 0);   // (mockups can shift them)
     // (Jaime, 2026-12-23) Pickle's eyes are set wide: his lenses sit right over each eye and are bigger
@@ -1482,7 +1493,9 @@
     // shoes (js/shoes.js): over leg wear and the usual look (after the skirt layer, which holds the trousers), under
     // dresses (before it); a dress with no skirt layer cuts them at its hem
     if (shoe && SHOES) { const lay = SHOES.layer(worn, !!skirt);
-      s = SHOES.dress(lay.over && !s.includes("@SKIRT@") ? s.replace("@NECK@", "@SKIRT@@NECK@") : s, f.id, shoe[0], shoe[1], lay); }
+      s = SHOES.dress(lay.over && !s.includes("@SKIRT@") ? s.replace("@NECK@", "@SKIRT@@NECK@") : s, f.id, shoe[0], shoe[1], lay);
+      // Typhoon's foot claws (drawn last, over everything) would poke out under a boot or sneaker: shoes cover them
+      if (f.id === "typhoon") s = s.replace(/<g class="tf-claws">[\s\S]*?<\/g>/, ""); }
     for (const [m, key] of Object.entries(frags)) {
       let frag = (C.frags && C.frags[m] && C.frags[m][key]) || "";
       // colour tokens can sit inside a part too (Leelee's chopstick tips match her bow)

@@ -677,8 +677,8 @@ window.ARCADE_GAMES = [
   },
 
   {
-    id: "little-constellations", name: "Little Constellations", url: "/little-constellations/", img: "img/little-constellations.jpg", saves: ["hashi-bridges."],
-    blurb: "Join the stars into glowing constellations.", color: "#d4c8ea", tags: ["puzzle", "cozy"],
+    id: "little-constellations", name: "Castles in the Sky", url: "/little-constellations/", img: "img/little-constellations.jpg", saves: ["hashi-bridges."], aka: "Little Constellations",
+    blurb: "Join floating castles with rope bridges into one kingdom in the clouds, then watch it light up at nightfall.", color: "#eabdc9", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("hashi-bridges.v1") || {};
       const n = Array.isArray(d.chart) ? d.chart.length : 0;

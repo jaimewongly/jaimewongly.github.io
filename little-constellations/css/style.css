@@ -21,8 +21,8 @@ button, input { font: inherit; color: inherit; }
 button { cursor: pointer; }
 [hidden] { display: none !important; }
 
-/* the dusk sky: flat bands, plus sparkles in the margins (drawn by app.js) */
-.page-sky { position: fixed; inset: 0; z-index: -1; width: 100%; height: 100%; background: var(--page-bands); pointer-events: none; }
+/* the page colour under the sunset backdrop (js/scene.js) */
+.page-sky { position: fixed; inset: 0; z-index: -2; width: 100%; height: 100%; background: var(--bg); pointer-events: none; }
 
 #app { min-height: 100dvh; padding: max(10px, env(safe-area-inset-top)) 12px max(12px, env(safe-area-inset-bottom)); }
 /* house top spacing (2026-12-23): under a notch or status bar the title plate starts 26px below the safe area;
@@ -71,7 +71,12 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 .card.how .hs-sw { color: var(--muted); }
 
 /* ---------- board ---------- */
+/* the board sits centred in the space between the timer and the buttons (2027-01-02): the screen fills the
+   page and the board's auto margins share the spare height */
+#app { display: flex; flex-direction: column; }
+#play-screen { flex: 1 0 auto; }
 #board-wrap {
+  margin-block: auto;
   position: relative;
   /* --fit-h is the height left over once the header, hint line and buttons are in (app.js) */
   width: min(100%, 640px, var(--fit-h, calc(100dvh - 320px)));
@@ -79,9 +84,8 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
   aspect-ratio: 1;
 }
 #board {
-  display: block; width: 100%; height: 100%;
-  background: var(--board-bands); border-radius: var(--board-radius);
-  box-shadow: 0 0 0 2px var(--line), 0 10px 30px rgba(0, 0, 0, 0.25);
+  display: block; width: 100%; height: 100%; overflow: visible;
+  background: transparent; border-radius: var(--board-radius);
   touch-action: none; user-select: none; -webkit-user-select: none;
 }
 .loading {
@@ -145,9 +149,6 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 .bridge.lit .core { stroke: var(--bridge-lit); }
 #board.solved .island.done .island-halo { opacity: 1; transition-duration: 0.8s; }
 
-/* the win's shooting-star shower (app.js): a full-screen layer over the board and margins, under the card */
-#shower { position: fixed; inset: 0; width: 100%; height: 100%; z-index: 9; pointer-events: none; overflow: hidden; }
-#shower .shower-head { transform-box: fill-box; transform-origin: center; }
 
 /* ---------- toolbar ---------- */
 .tools { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; width: 100%; max-width: 640px; }
@@ -178,6 +179,7 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 .card.how h3 { margin: 14px 0 4px; font-size: 1.05rem; font-weight: 600; }
 .card.how ul { padding-left: 20px; margin: 6px 0; line-height: 1.45; }
 .card.how .card-btns { justify-content: flex-end; }
+.win-card .card-btns .tool { padding-left: 16px; padding-right: 16px; min-width: 116px; justify-content: center; }
 .win-thumb { position: relative; width: 150px; margin: 0 auto 8px; }
 #win-thumb svg { width: 150px; height: 150px; display: block; border-radius: 14px; background: var(--board-bands); box-shadow: 0 0 0 2px var(--line); }
 .win-thumb .thumb-line { stroke: var(--bridge-lit); stroke-linecap: round; }
@@ -208,7 +210,6 @@ h1 { font-family: var(--font-title); font-size: 1.5rem; margin: 0; font-weight: 
 
 @media (prefers-reduced-motion: reduce) {
   *, *::before, *::after { animation: none !important; transition: none !important; }
-  #shower { display: none; }
 }
 
 /* Title fits its plate on phones (2026-12-21): the long name shrinks with the screen between the
@@ -235,7 +236,39 @@ html .hf { --hf-size-tight: clamp(15px, calc((100vw - 228px) / 9.4), 17px); --hf
   .win-thumb, #win-thumb svg { width: 190px; height: 190px; }
 }
 
-/* House outline standard (2026-12-21): island stars have a 2 px outline on screen at every board size */
-#board .island-shape { vector-effect: non-scaling-stroke; stroke-width: 2px; }
 /* short screens (a phone held sideways): a card taller than the screen scrolls, so its buttons can be reached */
 @media (max-height: 560px) { .card { max-height: calc(100dvh - 32px); overflow-y: auto; } }
+
+/* ---------- Castles in the Sky (2027-01-02): the look from Jaime's mock-up ---------- */
+.seg { background: var(--seg); border-color: var(--seg-line); }
+.seg button { color: var(--seg-text); font-weight: 500; }
+.seg button[aria-checked="true"] { background: var(--accent); color: var(--accent-text); }
+.icon-btn { border: 2.5px solid var(--line); background: var(--surface); box-shadow: var(--shadow); color: var(--text); }
+.tool { border: 2.5px solid var(--line); border-radius: 22px; background: var(--surface); box-shadow: var(--shadow); color: var(--text); }
+.tool.toggle[aria-pressed="true"] { border-color: var(--line); background: #ffeaa0; color: var(--accent-text); }
+.hs-new { border-radius: 16px; }
+.modal { background: rgba(58, 40, 70, 0.42); }
+.card { border: 2.5px solid var(--line); box-shadow: 0 4px 0 var(--line), 0 14px 40px rgba(60, 30, 60, 0.25); }
+.card h2 { color: #8a4a9e; }
+/* a hint: the hinted bridge and its islands pulse softly; a blocked bridge flashes */
+.island-halo { fill: var(--halo, #fff3b0); opacity: 0; transition: opacity 0.25s; }
+.island.active .island-halo { opacity: 0.55; }
+.island.done .island-halo, #board.solved .island.done .island-halo { opacity: 0; }
+.island.done.active .island-halo { opacity: 0.55; }
+.preview { opacity: .65; } .preview.remove { opacity: .35; }
+.island.hinted .island-halo { animation: hint-halo 0.8s ease-in-out 3; }
+.bridge.hinted { animation: cs-hint 0.8s ease-in-out 3; }
+.bridge.flash { animation: cs-flash 0.5s ease 2; }
+@keyframes cs-hint { 50% { opacity: 0.45; } }
+@keyframes cs-flash { 50% { opacity: 0.2; } }
+.preview line { stroke-linecap: round; }
+.preview .glow { stroke: var(--bridge-preview); opacity: 0.35; }
+.preview .core { stroke: #b57546; opacity: 0.9; }
+.preview.remove .core { stroke-dasharray: 0.1 0.14; opacity: 0.7; }
+/* the win card's little picture: this kingdom's constellation on the night sky */
+#win-thumb svg { background: linear-gradient(180deg, #1d1b4b, #473d82); box-shadow: 0 0 0 2.5px var(--line); }
+.win-thumb .thumb-line { stroke: #ffe9a6; }
+.win-thumb .thumb-glow { stroke: #ffe9a6; opacity: 0.25; }
+.win-thumb .thumb-star { fill: #ffe27a; stroke: var(--outline); stroke-linejoin: round; }
+.win-thumb .mascot { right: -40px; top: -26px; width: 64px; height: 84px; transform: rotate(6deg); }
+.hf .sound-btn svg { stroke: var(--text); } .hf .sound-btn .spk { fill: #fffaf3; }

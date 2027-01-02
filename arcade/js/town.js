@@ -107,7 +107,8 @@
   const PARTY = { luigi: 168, capy: 132, skunky: 207, baba: 139, jingles: 147, tumble: 165, rosie: 175, lion: 150, cheese: 134, leelee: 144, gator: 167, camel: 123,
     daisy: [134, 233], pepper: 146, pip: 126, mabel: 149, snowball: 138, hazel: 210, lenteja: 165,
     snowpig: 157,   // Snowball, the white pig (2026-12-24); "snowball" is the polar bear, shown as Pudding
-    blueberry: [179, 235] };   // Blueberry, the horse (2026-12-27): his ears stand taller, so his picture is taller, as Daisy's is
+    blueberry: [179, 235],
+    typhoon: 175 };   // Typhoon, the water dragon (2027-01-02); his fins and tail make his picture a little wider than tall   // Blueberry, the horse (2026-12-27): his ears stand taller, so his picture is taller, as Daisy's is
   const sizeOf = (id) => { const p = PARTY[id]; return Array.isArray(p) ? p : [p, 220]; };
   const partyOf = (id) => { if (!PARTY[id]) return null; const [w, h] = sizeOf(id); return { id, img: `img/friends/party-${id}.png`, ar: w / h, k: h / 220 }; };
   let closetFavs = [];
@@ -768,6 +769,9 @@
   // The friend is a small card (their face, their name) among that day's notices; a tap opens their bigger paper.
   // (Snowball the white pig's id is "snowpig": "snowball" is the polar bear, shown as Pudding.)
   const NEW_PALS = [
+    { id: "typhoon", name: "Typhoon", date: "2027-01-02", until: "2027-02-06", img: "img/friends/party-typhoon.png",
+      hello: "He is the little water dragon from Castles in the Sky, and now he joins everyone in the closet.",
+      links: [["Play Castles in the Sky", "/little-constellations/"], ["Dress him up", "/dress-up/"]] },
     { id: "blueberry", name: "Blueberry", date: "2026-12-27", until: "2027-02-03", img: "img/friends/party-blueberry.png",
       hello: "He is the pony from Trail Ride, and now he stands up tall with everyone.",
       links: [["Play Trail Ride", "/trail-ride/"], ["Dress him up", "/dress-up/"]] },
@@ -809,6 +813,7 @@
   // Test: town.html?board=demo&news=1 (these notices), ?board=show (every notice).
   const NEWS_DATA = [
     { game: "clover-journal", date: "2027-01-02", head: "Clover Journal", line: "find the four-leaf clovers", note: "A new game by the windmill: Clover Journal! Swipe to sweep the pink and white clover blossoms aside, find the four-leaf clovers (look closely, some three-leafs try to fool you) and press every one into a botanist's journal. Beetles wander the patch, and Hint sends one to sit on a lucky clover. Very rarely a patch hides one of twenty rare specimens, each with its own plate, and the museum's Conservatory has a new Clover Cabinet to show them.", links: [["Play Clover Journal", "/clover-journal/"]] },
+    { id: "castles-sky", game: "little-constellations", date: "2027-01-02", img: "img/little-constellations.jpg", head: "Castles in the Sky", line: "Little Constellations, all new", note: "Little Constellations is Castles in the Sky now! The same bridges puzzle, high above pink sunset mountains: join the floating castles with rope bridges, and each shield says how many bridges that castle needs. A finished castle raises its flag and lights its windows. Join them all into one kingdom and the day ends with lanterns along the bridges, nightfall and the kingdom's own constellation, to new music. And say hello to Typhoon, the little water dragon who lives there.", links: [["Play Castles in the Sky", "/little-constellations/", "little-constellations"]] },
     { game: "pyrotechnics", date: "2027-01-01", head: "Pyrotechnics", line: "a fireworks chain puzzle", note: "A new game at the Fairground: Pyrotechnics! Drop shells (Ring, Cross, Willow and Spinner) into the mortars so that one match sets off the whole sky in a single chain, then watch the fireworks go up. Every puzzle is new, on Easy, Medium or Hard and a small or big sky.", links: [["Play Pyrotechnics", "/pyrotechnics/", "pyrotechnics"]] },
     { game: "juice-junction", date: "2026-12-31", head: "Juice Junction", line: "a new juice-pouring rush", note: "A new game at the Fairground: Juice Junction! Turn the tubes to lead red, yellow and blue juice from the barrels to the thirsty gophers, and mix two juices for orange, green or purple. Mind the sludge, and serve every gopher before they get grumpy. Turn your phone sideways to play.", links: [["Play Juice Junction", "/juice-junction/", "juice-junction"]] },
     { id: "marble-wagon", date: "2026-12-31", img: "img/marble-run.jpg", head: "Marble Machine", line: "a travelling show wagon", note: "Marble Machine has moved into a travelling show wagon: cream and cherry paint, a scalloped awning with warm bulbs, little pennants and big spoked wheels, parked in a meadow at dusk. A brass horn pours the marbles in, the rails are plain brass with ruby clamps, the marbles are a touch smaller, and purple is a brighter violet. Same machines, same turns.", links: [["Play Marble Machine", "/marble-run/", "marble-run"]] },
