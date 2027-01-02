@@ -202,6 +202,7 @@
     { id: "hazel", name: "Hazel" }, { id: "leelee", name: "Leelee" }, { id: "tumble", name: "Tumble" }, { id: "snowball", name: "Pudding" },
     { id: "pepper", name: "Pepper" }, { id: "pip", name: "Pip" }, { id: "luigi", name: "Luigi" }, { id: "daisy", name: "Daisy" },
     { id: "lenteja", name: "Lenteja" }, { id: "gator", name: "Pickle" }, { id: "camel", name: "Camel" },
+    { id: "blueberry", name: "Blueberry" }, { id: "typhoon", name: "Typhoon" },
   ];
   const inner = (svg) => svg.replace(/^<svg[^>]*>|<\/svg>$/g, "");
 
