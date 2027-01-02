@@ -12,13 +12,19 @@
  * Hidden games: while "icing-on-top" is in window.ARCADE_HIDDEN the café is its short self (the window and the chalk
  * board, no vitrine). ?cakes=show shows it anyway, for test pictures.
  *
+ * Tartlet's tarts (2027-01-02) stand on three shelves of their own at the TOP of the same vitrine (Tartlet is Pudding's
+ * shop too), above the cakes: seven tarts, drawn with Tartlet's own baked art (parcel-post/js/tart-art.js, loaded here
+ * when the café opens). A tart is found once Tartlet has finished a puzzle whose finale was that tart: the save is
+ * parcel-post.v1, tarts = [fruit names] plus the first min(wins, 7) fruits of the finale rotation (see parcel-post/js/menu.js).
+ * Cards 0-17 are the cakes, 18-24 the tarts.
+ *
  * MUSEUM_PAT: on(), got() (a Set of flavour ids), vitrine() (its drawing, in the tall café's units: museum-art.js
  * CAFE_T), fill(scene, h) (draws the cakes into #muPatWall once loaded, and lays the cake buttons over them),
  * card(i) ({ name, found, art }), count() ({ got, of }).
  * Each cake's drawing: [flavour, cake shape, stencils, the order they go on], made once with
  * ICING.make("petite", "medium", 7 + n * 31, flavour) and kept here, so nothing is generated on the phone. */
 (function () {
-  const A = window.MUSEUM_ART, KEY = "icing-on-top-v1", INK = "#7a4e32";
+  const A = window.MUSEUM_ART, KEY = "icing-on-top-v1", TKEY = "parcel-post.v1", INK = "#7a4e32";
   const S = (w) => `stroke="${INK}" stroke-width="${w}" stroke-linejoin="round" stroke-linecap="round"`;
   const DATA = [
     ["mango","round",[{k:"scring",r:91.7,n:24,w:11,c:2},{k:"skyline",r:85.73,yo:-8,c:0},{k:"pearls",r:22.77,n:6,dr:8,rot:37,c:1},{k:"curls",r:50.7,n:7,s:13,rot:13.79,c:3},{k:"nuts",r:82.82,n:14,s:8,c:1}],[0,1,3,2]],
@@ -41,6 +47,7 @@
     ["pear","tart",[{k:"petalring",r:77.97,r0:42,n:11,w:10.92,rot:0,c:2},{k:"dots",r:53.52,n:16,d0:4.2,d1:7.14,rot:303.68,c:3},{k:"disc",r:21.34,n:10,c:1},{k:"vine",r:48.54,a0:20,a1:160,n:6,c:0},{k:"border",r:65.29,n:18,c:4}],[3,0,1,2]]
   ];
   const IDS = DATA.map((d) => d[0]);
+  const TIDS = ["strawberry", "blueberry", "raspberry", "kiwi", "blackberry", "mango", "peach"], TNAME = { strawberry: "Strawberry", blueberry: "Blueberry", raspberry: "Raspberry", kiwi: "Kiwi", blackberry: "Blackberry", mango: "Mango", peach: "Peach" }, NC = DATA.length, TOTAL = 9;
   const IV = { base: "#f2e7d1", panel: "#f0e4cc", rail: "#f8efdd", shade: "#dccdae", bead: "#e0d0b2" };
   const WAL = { base: "#7e5236", panel: "#8a5c3c", rail: "#9c6c48", shade: "#62402a", grain: "#69432b" };
   const BRASS = "#c49a48", BRASSD = "#a47c34", BRASSL = "#e2c27a", MARBLE = "#f7f1e6", VEIN = "#ddd2c1";
@@ -58,7 +65,19 @@
     } catch (e) { /* no save: nothing yet */ }
     return s;
   }
-  const count = () => ({ got: got().size, of: DATA.length });
+  // Tartlet's tarts made: its own list, plus the first min(wins, 7) of the rotation (the finale fruit goes round the seven)
+  function gotTarts() {
+    const s = new Set();
+    try {
+      const v = JSON.parse(localStorage.getItem(TKEY) || "null");
+      if (v && Array.isArray(v.tarts)) v.tarts.forEach((k) => { if (TIDS.includes(k)) s.add(k); });
+      if (v && v.wins > 0) TIDS.slice(0, Math.min(TIDS.length, Math.floor(v.wins))).forEach((k) => s.add(k));
+    } catch (e) { /* no save: no tarts yet */ }
+    return s;
+  }
+  // everything on show: cake ids, and "t:" + fruit for a tart (a fruit name is also a cake flavour: mango, blueberry)
+  const haveAll = () => { const s = got(); gotTarts().forEach((k) => s.add("t:" + k)); return s; };
+  const count = () => ({ got: got().size, of: DATA.length, tarts: gotTarts().size, tartsOf: TOTAL });
 
   // ---------- Pudding & Co.'s own drawings ----------
   // Its art.js is window.ART, the name Cake Stacks' art (the café's cake dome) uses too: the patisserie keeps its own
@@ -71,6 +90,9 @@
     loading = (window.ICING_THEME ? Promise.resolve() : add("../icing-on-top/js/theme.js" + V))
       .then(() => (window.ICING ? null : add("../icing-on-top/js/cake.js" + V)))
       .then(() => { const keep = window.ART; return add("../icing-on-top/js/art.js" + V).then(() => { IA = window.ART; window.ART = keep; if (keep === undefined) delete window.ART; }); })
+      .then(() => (window.TART ? null : add("../parcel-post/js/tart-art.js?v=20270101centres").catch(() => {})))
+      .then(() => (window.TARTMENU ? null : add("../parcel-post/js/menu.js?v=20270102menu").catch(() => {})))
+      .then(() => { if (window.TART) window.TART.mountDefs(); })
       .catch(() => { IA = null; });
     return loading;
   }
@@ -82,9 +104,12 @@
     const p = puzzle(i), F = flav(i), k = 1.2, D = IA.defs(p);
     let g = `<g transform="translate(150 118)">` + IA.cake3q(p, p.ans, { k, ids: D.ids });
     const tops = (F && F.tops) || [], spots = IA.toppingSpots(p, tops.length);
-    g += tops.map((t, n) => [spots[n][0] * k, spots[n][1] * k * IA.SQ, t]).sort((a, b) => a[1] - b[1]).map(([x, y, t]) => `<g transform="translate(${f1(x)} ${f1(y)})">${IA.topping(t)}</g>`).join("") + `</g>`;
+    g += tops.map((t, n) => [spots[n][0] * k, spots[n][1] * k * IA.SQ, t]).sort((a, b) => a[1] - b[1]).map(([x, y, t]) => `<g transform="translate(${f1(x)} ${f1(y)})">${tag(IA.topping(t))}</g>`).join("") + `</g>`;
     return { defs: D.svg, g };
   }
+  // the P & Co. tag on a cake: the game draws it with the page's font and (for the dark cakes) a dark card. Here it is always
+  // the cream card, in the game's font (Playfair Display italic, gold), squeezed to sit inside the card with a margin.
+  const tag = (svg) => svg.replace(/(<rect x="-23" y="-22" width="46" height="27" rx="3" fill=")#[0-9a-fA-F]+/, "$1#f6eedd").replace('class="plaque-t"', `font-family="'Playfair Display', Georgia, serif" font-style="italic" font-weight="600" font-size="10" fill="#c49a48" textLength="35" lengthAdjust="spacingAndGlyphs"`);
   const BOX = [];   // each cake's measured box, once
   function box(i) {
     if (BOX[i]) return BOX[i];
@@ -101,6 +126,7 @@
     return `<svg x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" viewBox="${b.map(f1).join(" ")}" preserveAspectRatio="xMidYMax meet" overflow="visible">${c.defs}${found ? c.g : `<g filter="url(#muCakeSil)">${c.g}</g>`}</svg>`;
   }
   function card(i) {
+    if (i >= NC) return tartCard(i - NC);
     const found = got().has(IDS[i]);
     let art = ""; try { if (IA) { const c = drawCake(i), b = box(i); art = `<svg viewBox="${b.map(f1).join(" ")}" aria-hidden="true">${c.defs}${c.g}</svg>`; } } catch (e) { art = ""; }
     const F = flav(i), style = F && F.style;
@@ -110,7 +136,7 @@
   }
 
   // ---------- the vitrine ----------
-  const X0 = 34, X1 = 356, GX0 = 48, GX1 = 342, GY0 = 184, RH = 116, ROWS = 6, CW = (GX1 - GX0) / 3, GB = GY0 + ROWS * RH;
+  const X0 = 34, X1 = 356, GX0 = 48, GX1 = 342, GY0 = 184, RH = 116, ROWS = 9, CW = (GX1 - GX0) / 3, GB = GY0 + ROWS * RH;
   const TINT = "#cfe0d4";   // the deeper glass behind a cake not found yet
   let rs = 1; const rnd = () => { rs = (rs * 9301 + 49297) % 233280; return rs / 233280; };
   // walnut grain: long wavy lines along a piece (dir "v" up and down, "h" across)
@@ -145,6 +171,50 @@
   // 5 - k / 3, counting from the top, so the bottom shelves fill first. at[i] = [column, shelf] of cake i.
   function slots(have) { const order = IDS.map((id, i) => i).sort((a, b) => (have.has(IDS[b]) ? 1 : 0) - (have.has(IDS[a]) ? 1 : 0) || a - b), at = [];
     order.forEach((i, k) => { at[i] = [k % 3, ROWS - 1 - Math.floor(k / 3)]; }); return at; }
+  // ---------- Tartlet's tarts ----------
+  // the tarts stand on the top three shelves, three to a shelf (nine slots: seven tarts so far, two still to be designed,
+  // shown as the unfound silhouette of an empty shell); found ones first, filling from the bottom up
+  function tslots(have) { const order = Array.from({ length: TOTAL }, (_, i) => i).sort((a, b) => (have.has("t:" + TIDS[b]) ? 1 : 0) - (have.has("t:" + TIDS[a]) ? 1 : 0) || a - b), at = [];
+    order.forEach((i, k) => { at[i] = [k % 3, 2 - Math.floor(k / 3)]; }); return at; }
+  // One finished tart as Tartlet's finale ends (centrepiece, corner toppings, gold leaf and the P & Co. card), laid in the
+  // cakes' gentle 3/4 view: the flat tart is turned a little and squashed to 0.6 (the cakes' own SQ), with a band of crust
+  // under its edge, on a SQUARE footed stand of the cakes' stand colours (ivory plate, stem, foot). Local units: the tart's
+  // middle at (0, 0), the drawing inside TVB.
+  const TVB = "-216 -124 432 322", TSQ = 0.6, TROT = -8, TOL = INK;
+  const TSTAND = { stand: "#efe7da", standD: "#d6cbbb", lace: "#f6f0e5" };
+  function tartFlat(k, found) {
+    const T = window.TART, img = (u) => `<image href="${u}" width="352" height="356"/>`;
+    let g = img(T.shell(5)) + (k ? img(T.base(k)) : "");
+    if (found) g += T.tops(k).map((o) => o.svg).join("") + T.tartCentre(k) + T.card(T.CX + 40, T.CY - 32, -8, 1.05).replace('font-size="10.5" fill="#c49a48">', 'font-size="10" fill="#c49a48" textLength="35" lengthAdjust="spacingAndGlyphs">');
+    return g;
+  }
+  function tartG(k, found) {
+    const T = window.TART, R = TROT * Math.PI / 180, ca = Math.cos(R), sa = Math.sin(R), half = 188, depth = 14, thick = 16, py = depth + 2;
+    const cor = [[-1, -1], [1, -1], [1, 1], [-1, 1]].map(([x, y]) => [(x * ca - y * sa) * half, (x * sa + y * ca) * half * TSQ + py]);
+    const poly = (pts, dy = 0) => pts.map(([x, y]) => f1(x) + "," + f1(y + dy)).join(" ");
+    let g = `<path d="M-22,${py + 128} L-34,${py + 160} H34 L22,${py + 128} Z" fill="${TSTAND.stand}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`
+      + `<ellipse cx="0" cy="${py + 162}" rx="64" ry="11" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5"/>`
+      + `<polygon points="${poly(cor, thick)}" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`;
+    for (let i = 0; i < 4; i++) { const p = cor[i], q = cor[(i + 1) % 4]; if ((p[1] + q[1]) / 2 > py + 1) g += `<polygon points="${poly([p, q], 0)} ${poly([q, p], thick)}" fill="${TSTAND.standD}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`; }
+    g += `<polygon points="${poly(cor)}" fill="${TSTAND.stand}" stroke="${TOL}" stroke-width="5" stroke-linejoin="round"/>`
+      + `<polygon points="${poly(cor.map(([x, y]) => [x * .92, (y - py) * .92 + py]))}" fill="none" stroke="${TSTAND.lace}" stroke-width="6" stroke-linejoin="round"/>`;
+    // the tart: its crust's edge as a band (the shell, darkened, stacked downward), then the tart itself
+    const flat = (dy) => `<g transform="translate(0 ${dy}) scale(1 ${TSQ}) rotate(${TROT}) translate(${-T.CX} ${-T.CY + 2})">`;
+    let side = ""; for (let d = depth; d >= 2; d -= 3) side += `${flat(d)}<image href="${T.shell(5)}" width="352" height="356"/></g>`;
+    g += `<g filter="url(#muTartSide)">${side}</g>` + `${flat(0)}${tartFlat(k, found)}</g>`;
+    return g;
+  }
+  // tart j in the box x, y, w, h, the stand's foot on the bottom edge; one not made yet is a flat silhouette
+  function placeTart(j, x, y, w, h, found) {
+    const g = tartG(TIDS[j] || null, found);
+    return `<svg x="${f1(x)}" y="${f1(y)}" width="${f1(w)}" height="${f1(h)}" viewBox="${TVB}" preserveAspectRatio="xMidYMax meet" overflow="visible">${found ? g : `<g filter="url(#muCakeSil)">${g}</g>`}</svg>`;
+  }
+  function tartCard(j) {
+    const k = TIDS[j] || null, found = !!k && gotTarts().has(k), T = window.TART;
+    let art = ""; try { if (T) { T.mountDefs(); const g = tartG(k, found); art = `<svg viewBox="${TVB}" aria-hidden="true">${found ? g : `<g filter="url(#muCakeSil)">${g}</g>`}</svg>`; } } catch (e) { art = ""; }
+    const d = window.TARTMENU && window.TARTMENU.DESC && k ? window.TARTMENU.DESC[k] : "A golden tart shell filled with vanilla custard, finished with its centrepiece.";
+    return { name: found ? TNAME[k] + " tart" : "Not found yet", found, art, fact: found ? d : k ? "Finish a puzzle in Tartlet and the tart it ends with takes its place on the shelf." : "A new tart is coming to Tartlet. It will take this place on the shelf.", from: "From Tartlet" };
+  }
   // the vitrine, in the tall café's units (390 wide; its feet stand behind the counter, whose top is at y 962)
   function vitrine(have) {
     const at = slots(have); let s = "";
@@ -170,42 +240,50 @@
     s += `<rect x="${GX0}" y="${GY0}" width="${GX1 - GX0}" height="${GB - GY0}" fill="${BACK}"/>`;
     for (let c = 0; c < 3; c++) for (let r = 0; r < ROWS; r++) s += `<rect x="${f1(GX0 + c * CW + 7)}" y="${GY0 + r * RH + 6}" width="${f1(CW - 14)}" height="${RH - 22}" rx="3" fill="none" stroke="#e8dcc4" stroke-width="1.3"/>`;
     let cakes = "";
+    const tat = tslots(have);
+    s += Array.from({ length: TOTAL }, (_, j) => (j < TIDS.length && have.has("t:" + TIDS[j]) ? "" : `<rect x="${f1(GX0 + tat[j][0] * CW)}" y="${GY0 + tat[j][1] * RH}" width="${f1(CW)}" height="${RH - 11}" fill="${TINT}"/>`)).join("");
     s += IDS.map((id, i) => (have.has(id) ? "" : `<rect x="${f1(GX0 + at[i][0] * CW)}" y="${GY0 + at[i][1] * RH}" width="${f1(CW)}" height="${RH - 11}" fill="${TINT}"/>`)).join("");
     for (let r = 0; r < ROWS; r++) { const sy = GY0 + (r + 1) * RH - 11;
       s += `<rect x="${GX0}" y="${sy}" width="${GX1 - GX0}" height="9" fill="${MARBLE}" ${S(1.6)}/>` + A.veins(GX0, sy, GX1 - GX0, 9, 21 + r * 5, { every: 52, vein: VEIN, w: 1.4 }) + `<rect x="${GX0}" y="${sy + 9}" width="${GX1 - GX0}" height="2.4" fill="${BRASS}"/>`; }
     if (IA) DATA.forEach((d, i) => { const [c, r] = at[i], x = GX0 + c * CW, y = GY0 + r * RH;
       try { cakes += place(i, x + 8, y + 10, CW - 16, RH - 23, have.has(d[0])); } catch (e) { /* one cake that will not draw leaves its place empty */ } });
+    if (IA && window.TART) Array.from({ length: TOTAL }, (_, j) => { const [c, r] = tat[j], x = GX0 + c * CW, y = GY0 + r * RH;
+      try { cakes += placeTart(j, x + 8, y + 10, CW - 16, RH - 23, j < TIDS.length && have.has("t:" + TIDS[j])); } catch (e) { /* one tart that will not draw leaves its place empty */ } });
     s += `<g id="muPatCakes">${cakes}</g>`;
     // glass glints, the two walnut door frames with brass beads, the ornate handles
-    for (let c = 0; c < 3; c++) [0, 3].forEach((r) => { const x = GX0 + c * CW, y = GY0 + r * RH; s += `<path d="M${f1(x + 12)},${y + 30} L${f1(x + 30)},${y + 12} M${f1(x + 13)},${y + 42} L${f1(x + 22)},${y + 33}" stroke="#fbf6ec" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; });
+    for (let c = 0; c < 3; c++) [0, 3, 6].forEach((r) => { const x = GX0 + c * CW, y = GY0 + r * RH; s += `<path d="M${f1(x + 12)},${y + 30} L${f1(x + 30)},${y + 12} M${f1(x + 13)},${y + 42} L${f1(x + 22)},${y + 33}" stroke="#fbf6ec" stroke-width="3" stroke-linecap="round" opacity=".6"/>`; });
     s += `<rect x="${GX0}" y="${GY0}" width="${GX1 - GX0}" height="${GB - GY0}" fill="none" ${S(2.2)}/>`;
     [1, 2].forEach((k) => { const x = GX0 + k * CW; s += `<rect x="${f1(x - 4.5)}" y="${GY0}" width="9" height="${GB - GY0}" fill="${WAL.base}" ${S(1.8)}/><path d="M${f1(x)},${GY0 + 3} V${GB - 3}" stroke="${BRASS}" stroke-width="1.6"/>`;
-      s += handle(f1(x - 10), GY0 + RH * 3 - 6, -1) + handle(f1(x + 10), GY0 + RH * 3 - 6, 1); });
+      s += handle(f1(x - 10), GY0 + RH * 4.5 - 6, -1) + handle(f1(x + 10), GY0 + RH * 4.5 - 6, 1); });
     s += [GX0, GX1].map((x) => `<path d="M${x},${GY0 + 3} V${GB - 3}" stroke="${BRASS}" stroke-width="1.4" transform="translate(${x === GX0 ? -3 : 3} 0)"/>`).join("");
     // the base: rails, two drawers with bail pulls, the brass count plate, the scrolled feet
     s += `<rect x="28" y="${GB}" width="334" height="10" rx="2" fill="${WAL.rail}" ${S(2.2)}/><path d="M32,${GB + 5} H358" stroke="${BRASS}" stroke-width="1.6"/>`;
     s += `<rect x="${X0}" y="${GB + 10}" width="${X1 - X0}" height="68" fill="${WAL.base}" ${S(2.4)}/>` + grain(X0, GB + 10, X1 - X0, 68, 8, "h").replace("stroke-width=\"1.1\"", "stroke-width=\".9\"");
     [[44, 110], [236, 110]].forEach(([x, w]) => { s += `<rect x="${x}" y="${GB + 18}" width="${w}" height="52" rx="3" fill="${WAL.panel}" ${S(2)}/>` + cathedral(x + w / 2, GB + 22, w, 44) + `<rect x="${x + 5}" y="${GB + 23}" width="${w - 10}" height="42" rx="2" fill="none" stroke="${WAL.rail}" stroke-width="1.6"/>` + bail(x + w / 2, GB + 40); });
-    const n = have.size, all = n >= DATA.length;
-    s += `<rect x="161" y="${GB + 28.5}" width="68" height="32" rx="5" fill="${INK}"/><rect x="161" y="${GB + 26}" width="68" height="32" rx="5" fill="${BRASSL}" ${S(1.8)}/><rect x="164" y="${GB + 29}" width="62" height="26" rx="3" fill="none" stroke="${BRASS}" stroke-width="1.2"/>
-      <text x="195" y="${GB + 41}" text-anchor="middle" font-family="ui-rounded, 'SF Pro Rounded', Nunito, 'Segoe UI', sans-serif" font-weight="900" font-size="10.5" letter-spacing="1" fill="${INK}">${all ? "ALL 18" : `${n} OF ${DATA.length}`}</text>
-      <text x="195" y="${GB + 51.5}" text-anchor="middle" font-family="ui-rounded, 'SF Pro Rounded', Nunito, 'Segoe UI', sans-serif" font-weight="900" font-size="7.5" letter-spacing="1.4" fill="${INK}">CAKES</text>`;
+    const n = IDS.filter((id) => have.has(id)).length, all = n >= DATA.length;
+    const tn = TIDS.filter((k) => have.has("t:" + k)).length, tall = tn >= TOTAL;   // the count plate: the cakes, then Tartlet's tarts
+    s += `<rect x="161" y="${GB + 20.5}" width="68" height="50" rx="5" fill="${INK}"/><rect x="161" y="${GB + 18}" width="68" height="50" rx="5" fill="${BRASSL}" ${S(1.8)}/><rect x="164" y="${GB + 21}" width="62" height="44" rx="3" fill="none" stroke="${BRASS}" stroke-width="1.2"/>
+      <text x="195" y="${GB + 32}" text-anchor="middle" font-family="ui-rounded, 'SF Pro Rounded', Nunito, 'Segoe UI', sans-serif" font-weight="900" font-size="10" letter-spacing="1" fill="${INK}">${all ? "ALL 18" : `${n} OF ${DATA.length}`}</text>
+      <text x="195" y="${GB + 40.5}" text-anchor="middle" font-family="ui-rounded, 'SF Pro Rounded', Nunito, 'Segoe UI', sans-serif" font-weight="900" font-size="7" letter-spacing="1.4" fill="${INK}">CAKES</text>
+      <path d="M172,${GB + 44} H218" stroke="${BRASS}" stroke-width="1.2"/>
+      <text x="195" y="${GB + 54.5}" text-anchor="middle" font-family="ui-rounded, 'SF Pro Rounded', Nunito, 'Segoe UI', sans-serif" font-weight="900" font-size="10" letter-spacing="1" fill="${INK}">${tall ? "ALL " + TOTAL : `${tn} OF ${TOTAL}`}</text>
+      <text x="195" y="${GB + 62.5}" text-anchor="middle" font-family="ui-rounded, 'SF Pro Rounded', Nunito, 'Segoe UI', sans-serif" font-weight="900" font-size="7" letter-spacing="1.4" fill="${INK}">TARTS</text>`;
     s += `<rect x="28" y="${GB + 78}" width="334" height="10" rx="2" fill="${WAL.rail}" ${S(2.2)}/>`;
     s += [[34, 1], [356, -1]].map(([x, sd]) => `<path d="M${x},${GB + 88} H${x + sd * 26} C${x + sd * 26},${GB + 96} ${x + sd * 20},${GB + 98} ${x + sd * 16},${GB + 98} C${x + sd * 12},${GB + 98} ${x + sd * 10},${GB + 102} ${x + sd * 10},${GB + 106} H${x} Z" fill="${WAL.shade}" ${S(2)}/>`).join("");
     return s;
   }
   // the buttons over the cakes, for their plaques (h: the café's height, in its units)
-  const buttons = (have, h) => { const at = slots(have); return DATA.map((d, i) => { const [c, r] = at[i], f = have.has(d[0]);
-    return `<button type="button" class="mu-cake${f ? "" : " locked"}" data-cake="${i}" aria-label="${f ? nameOf(i).replace(/"/g, "&quot;") : "Not found yet"}" style="left:${(100 * (GX0 + c * CW + 4) / 390).toFixed(2)}%;top:${(100 * (GY0 + r * RH + 4) / h).toFixed(2)}%;width:${(100 * (CW - 8) / 390).toFixed(2)}%;height:${(100 * (RH - 14) / h).toFixed(2)}%"></button>`; }).join(""); };
+  const buttons = (have, h) => { const at = slots(have), tat = tslots(have); return DATA.map((d, i) => [d[0], i, at[i]]).concat(Array.from({ length: TOTAL }, (_, j) => [j < TIDS.length ? "t:" + TIDS[j] : "t:-", NC + j, tat[j]])).map(([id, i, [c, r]]) => { const f = have.has(id);
+    return `<button type="button" class="mu-cake${f ? "" : " locked"}" data-cake="${i}" aria-label="${f ? (i >= NC ? (TNAME[TIDS[i - NC]] || "Tart") + " tart" : nameOf(i)).replace(/"/g, "&quot;") : "Not found yet"}" style="left:${(100 * (GX0 + c * CW + 4) / 390).toFixed(2)}%;top:${(100 * (GY0 + r * RH + 4) / h).toFixed(2)}%;width:${(100 * (CW - 8) / 390).toFixed(2)}%;height:${(100 * (RH - 14) / h).toFixed(2)}%"></button>`; }).join(""); };
   // the café draws vitrine() into #muPatWall at once (shelves, glass, crown); fill() puts the cakes in when the
   // game's art has loaded, and the buttons over them
-  const draw = () => vitrine(got());
+  const draw = () => vitrine(haveAll());
   function fill(scene, h) {
-    const have = got();
+    const have = haveAll();
     return load().then(() => { const g = scene.querySelector("#muPatWall"); if (!IA || !g || !document.contains(scene)) return;
       g.innerHTML = vitrine(have); scene.querySelectorAll(".mu-cake").forEach((b) => b.remove()); scene.insertAdjacentHTML("beforeend", buttons(have, h)); });
   }
   // the vitrine's three glass doors, [x0, y0, x1, y1] each, inside the walnut door frames (the café's glint, museum.js)
   const glass = [0, 1, 2].map((c) => [f1(GX0 + c * CW + (c ? 4.5 : 0)), GY0, f1(GX0 + (c + 1) * CW - (c < 2 ? 4.5 : 0)), GB]);
-  window.MUSEUM_PAT = { on, got, count, vitrine: draw, fill, card, glass, N: DATA.length };
+  window.MUSEUM_PAT = { on, got, count, vitrine: draw, fill, card, glass, N: DATA.length + TOTAL };
 })();

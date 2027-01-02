@@ -37,6 +37,8 @@
   <meta name="theme-color" content="#fbf1dd">
   <link rel="icon" href="icons/favicon.svg" type="image/svg+xml">
   <script src="js/museum-gate.js?v=20261225web1"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@1,600&display=swap" rel="stylesheet">
   <link rel="stylesheet" href="css/museum.css?v=20261231glint">
   <link rel="stylesheet" href="css/museum-bugzoo.css?v=20261230fix0">
   <link rel="stylesheet" href="css/museum-cons.css?v=20270101museum">
@@ -45,7 +47,7 @@
 <body>
   <svg class="mu-defs" width="0" height="0" aria-hidden="true" focusable="false"><defs>
     <filter id="muSil" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values="0 0 0 0 0.2  0 0 0 0 0.14  0 0 0 0 0.11  0 0 0 1 0"/></filter>
-    <filter id="muCakeSil" color-interpolation-filters="sRGB"><feFlood flood-color="#b2cbbb"/><feComposite in2="SourceAlpha" operator="in"/></filter>
+    <filter id="muCakeSil" color-interpolation-filters="sRGB"><feFlood flood-color="#b2cbbb"/><feComposite in2="SourceAlpha" operator="in"/></filter><filter id="muTartSide" color-interpolation-filters="sRGB"><feColorMatrix type="matrix" values=".66 0 0 0 0  0 .52 0 0 0  0 0 .4 0 0  0 0 0 1 0"/></filter>
   </defs></svg>
   <header class="mu-top">
     <a class="mu-back" id="mu-back" href="town.html"><span id="mu-back-ic"></span><b id="mu-back-t">Town</b></a>
