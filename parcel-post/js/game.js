@@ -697,6 +697,8 @@
     S.solved[bk] = (Number(S.solved[bk]) || 0) + 1;
     S.wins = (S.wins || 0) + 1;   // every tart ever finished (read by the Arcade page)
     finKind = TART.FRUITS[(S.wins - 1) % TART.FRUITS.length];   // the finale fruit goes round the seven, tart by tart
+    if (!Array.isArray(S.tarts)) S.tarts = [];
+    if (!S.tarts.includes(finKind)) S.tarts.push(finKind);   // the menu and the museum: this tart is made
     persist();
     renderChrome();
     $("foot").classList.add("won");
