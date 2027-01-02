@@ -1,4 +1,4 @@
-// Mole Pop: soft, cozy sounds made with the Web Audio API (no sound files). The voice is the arcade's shared one.
+// Tide Peekers: soft, cozy sounds made with the Web Audio API (no sound files). The voice is the arcade's shared one.
 // Everything runs through one quiet master gain, a gentle low-pass filter, then the house compressor and limiter.
 window.SND = (() => {
   let ctx = null, master = null, on = true;
@@ -169,7 +169,7 @@ window.SND = (() => {
     LN, LINST, lab, buzz,
 
     tap() { lab(LV.tap, (v) => v.tone({ f: 1200, dur: 0.035, vol: 0.08, type: "triangle", lp: 3200, attack: 0.002 })); },
-    // a mole is popped: a soft round thump, a rubbery "pop" and one little bell up the scale
+    // a creature is tapped: a soft round thump, a rubbery "pop" and one little bell up the scale
     bonk(step = 0) {
       buzz("light");
       const f = SCALE[Math.min(SCALE.length - 1, step)];
@@ -179,7 +179,7 @@ window.SND = (() => {
         v.bell({ at: 0.04, f, vol: 0.045, parts: LINST.glock, len: 0.45, wet: 0.25 });
       });
     },
-    // the flowerpot hat knocked off: a hollow clay "tok"
+    // the hermit crab tucks into its shell: a hollow little "tok"
     pot() {
       buzz("select");
       lab(LV.pot, (v) => {
@@ -188,7 +188,7 @@ window.SND = (() => {
         v.tone({ at: 0.02, f: 980, dur: 0.05, vol: 0.025, type: "sine", lp: 3000 });
       });
     },
-    // a gold mole: the pop, then a twinkly run
+    // the gold garibaldi: the pop, then a twinkly run
     gold() {
       buzz("medium");
       lab(LV.gold, (v) => {
@@ -196,19 +196,19 @@ window.SND = (() => {
         [[LN.E6, 0.02], [LN.G6, 0.09], [LN.C7, 0.16], [LN.E7, 0.23]].forEach(([f, t]) => v.bell({ at: t, f, vol: 0.05, parts: LINST.celesta, len: 0.7, wet: 0.35 }));
       });
     },
-    // a gold mole peeks up: one soft twinkle, so the ear can find it
+    // the gold garibaldi peeks up: one soft twinkle, so the ear can find it
     goldUp() { lab(LV.rise, (v) => v.bell({ f: LN.A6, vol: 0.035, parts: LINST.celesta, len: 0.5, wet: 0.4 })); },
-    // Daisy was popped by mistake: a gentle "boing" giggle (no buzz: a mistake never buzzes)
+    // the clam was tapped by mistake: a gentle "boing" giggle (no buzz: a mistake never buzzes)
     daisy() {
       lab(LV.daisy, (v) => {
         v.tone({ f: 420, to: 700, glide: 0.09, dur: 0.12, vol: 0.06, type: "sine", lp: 2400, vib: [18, 30] });
         v.tone({ at: 0.13, f: 640, to: 480, glide: 0.08, dur: 0.11, vol: 0.05, type: "sine", lp: 2400 });
       });
     },
-    // Daisy was left alone: she waves, and a little two-note "thanks"
+    // the clam was left alone: a little two-note "thanks"
     thanks() { lab(LV.thanks, (v) => [[LN.G5, 0], [LN.C6, 0.08]].forEach(([f, t]) => v.bell({ at: t, f, vol: 0.04, parts: LINST.musicBox, wet: 0.3 }))); },
-    // a tap on an empty hole: a soft puff of soil
-    dirt() { lab(LV.dirt, (v) => v.noise({ filter: "lowpass", f: 900, to: 300, dur: 0.08, vol: 0.05, attack: 0.004 })); },
+    // a tap on an empty pool: a little splash
+    dirt() { lab(LV.dirt, (v) => { v.noise({ filter: "bandpass", f: 1500, to: 600, q: 0.8, dur: 0.1, vol: 0.05, attack: 0.004 }); v.tone({ f: 420, to: 760, glide: 0.05, dur: 0.07, vol: 0.03, type: "sine", lp: 2400 }); }); },
     // the combo goes up a step: two bright notes
     combo(k) {
       buzz("light", 0.12);
@@ -219,7 +219,7 @@ window.SND = (() => {
     ready(go) { if (go) buzz("light"); lab(LV.ready, (v) => v.bell({ f: go ? LN.C6 : LN.G5, vol: 0.06, parts: LINST.glock, len: go ? 0.8 : 0.4, wet: 0.3 })); },
     // time is up: one warm bell (no buzzer)
     bell() { buzz("medium"); lab(LV.bell, (v) => { v.bell({ f: LN.G5, vol: 0.08, parts: LINST.chime, len: 1.2, wet: 0.4 }); v.bell({ at: 0.02, f: LN.D6, vol: 0.04, parts: LINST.chime, len: 1.0, wet: 0.4 }); }); },
-    // one mole of the show's wave sings its note
+    // one creature of the show's wave sings its note
     sing(i) { lab(LV.tap * 1.3, (v) => v.bell({ f: SCALE[i % SCALE.length], vol: 0.05, parts: LINST.musicBox, len: 0.6, wet: 0.35 })); },
     // a petal cannon in the show: a soft "pfup" (no buzz)
     cannon() { lab(LV.tap * 2.24, (v) => { v.noise({ filter: "lowpass", f: 1800, to: 500, dur: 0.16, vol: 0.07, attack: 0.008 }); v.tone({ f: 300, to: 560, glide: 0.05, dur: 0.07, vol: 0.05, type: "sine", lp: 2000, attack: 0.003 }); }); },
@@ -246,7 +246,7 @@ window.SND = (() => {
     music: null,
   };
 
-  // ---- the garden tune: a bouncy little two-step on a soft wooden marimba, well under the pops ----
+  // ---- the tide pool tune: a bouncy little two-step on a soft wooden marimba, well under the pops ----
   api.music = (() => {
     const BEAT = 0.3, BAR = BEAT * 4;
     const bars = [

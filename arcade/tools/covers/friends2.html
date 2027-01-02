@@ -8,7 +8,7 @@ cover's props drawn on top (most of them from newfriends.html, the approved frie
 <html><head><meta charset="utf-8"><style>html,body{margin:0;background:transparent}#f svg{display:block;overflow:visible}</style></head>
 <body><div id="f"></div><script>
 const Q = new URLSearchParams(location.search), C = Q.get("c"), SC = +(Q.get("s") || 3);
-const CODE = Q.get("code") || "file:///C:/Users/justi/code/";   // ?code=<url of the one repo>/ reads the closet from there
+const CODE = Q.get("code") || "../../../";   // the repo root: the closet is read from there (?code=<url>/ for another copy)
 const load = (s) => new Promise((ok, no) => { const e = document.createElement("script"); e.src = s; e.onload = ok; e.onerror = no; document.head.appendChild(e); });
 (async () => {
   // the approved friends sheet's helpers and prop drawings
@@ -45,13 +45,13 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     `<circle cx="-7" cy="-4" r="2.4" fill="${O}"/><circle cx="7" cy="-4" r="2.4" fill="${O}"/><path d="M-3 1 q3 3 6 0" stroke="${O}" stroke-width="2" fill="none" stroke-linecap="round"/>` +
     `<ellipse cx="-13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/><ellipse cx="13" cy="1" rx="4" ry="2.6" fill="#ffb3c4"/></g>`;
 
-  // Mole Pop: a little watering can in her paw, tipped so the spout points out of the picture
-  const wateringCan = `<g transform="translate(168 204) rotate(-14)"><path d="M14 -6 L44 -26 L48 -21 L22 4 Z" fill="#7fc0a8" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-    `<ellipse cx="47" cy="-25" rx="6" ry="9" transform="rotate(-36 47 -25)" fill="#a9dcc8" stroke="${O}" stroke-width="3.6"/>` +
-    `<path d="M-18 -22 C-30 -22 -32 6 -18 8" fill="none" stroke="${O}" stroke-width="9" stroke-linecap="round"/><path d="M-18 -22 C-30 -22 -32 6 -18 8" fill="none" stroke="#7fc0a8" stroke-width="3.6" stroke-linecap="round"/>` +
-    `<path d="M-20 -14 C-20 -24 22 -24 22 -14 L20 18 C20 24 -18 24 -18 18 Z" fill="#8fd0b6" stroke="${O}" stroke-width="4" stroke-linejoin="round"/>` +
-    `<ellipse cx="1" cy="-16" rx="16" ry="4.5" fill="#6aa892" stroke="${O}" stroke-width="3"/>` +
-    `<path d="M-6 0 c0 -5 7 -5 7 0 c0 -5 7 -5 7 0 c0 5 -7 9 -7 11 c0 -2 -7 -6 -7 -11 Z" fill="#ff9ab5" stroke="${O}" stroke-width="2.4" stroke-linejoin="round"/></g>`;
+  // Tide Peekers: a little sand pail hanging from her paw, a sea star on its front and the spade sticking out
+  const sandPail = `<g transform="translate(166 214) rotate(5)"><path d="M9 -10 L17 -40" stroke="${O}" stroke-width="9.5" stroke-linecap="round"/><path d="M9 -10 L17 -40" stroke="#ffd45e" stroke-width="4" stroke-linecap="round"/>` +
+    `<path d="M10 -43 C8 -51 14 -58 21 -58 C28 -56 29 -48 25 -40 Z" fill="#ffd45e" stroke="${O}" stroke-width="3.8" stroke-linejoin="round"/>` +
+    `<path d="M-23 -9 C-22 -34 20 -34 23 -9" fill="none" stroke="${O}" stroke-width="8" stroke-linecap="round"/><path d="M-23 -9 C-22 -34 20 -34 23 -9" fill="none" stroke="#fffaf3" stroke-width="3" stroke-linecap="round"/>` +
+    `<path d="M-15 -10 C-9 -19 9 -19 15 -10 Z" fill="#f3dcae" stroke="${O}" stroke-width="3.4" stroke-linejoin="round"/>` +
+    `<path d="M-23 -8 L-16 27 C-15 31 15 31 16 27 L23 -8 Z" fill="#e8705a" stroke="${O}" stroke-width="4" stroke-linejoin="round"/><path d="M-26 -13 H26 V-5 H-26 Z" fill="#f08f78" stroke="${O}" stroke-width="3.8" stroke-linejoin="round"/>` +
+    `<path transform="translate(0 11)" d="M0 -10 C2.6 -10 3.2 -4.2 4 -3.4 C5 -2.6 10.6 -4 10.6 -1.6 C10.6 0.9 5.8 2.4 5.8 4 C5.8 5.8 8.8 9.8 6.4 10.6 C4 11.4 1.6 6.6 0 6.6 C-1.6 6.6 -4 11.4 -6.4 10.6 C-8.8 9.8 -5.8 5.8 -5.8 4 C-5.8 2.4 -10.6 0.9 -10.6 -1.6 C-10.6 -4 -5 -2.6 -4 -3.4 C-3.2 -4.2 -2.6 -10 0 -10 Z" fill="#ffd9a8" stroke="${O}" stroke-width="2.6" stroke-linejoin="round"/></g>`;
 
   // Pocket Parlour (billiards): a cue held upright in her paw, the blue chalked tip by her ear
   const cue = `<g><path d="M177 238 L141 22" stroke="${O}" stroke-width="13" stroke-linecap="round"/>` +
@@ -117,7 +117,7 @@ const load = (s) => new Promise((ok, no) => { const e = document.createElement("
     "beetle-match": { who: "mabel", ward: { head: "leaf2" }, after: magnifier },                                             // Beetle Match: Mabel with a magnifying glass (2026-12-23) and the closet's Leaf on her head (Jaime, 2026-12-24); her first cover since Camel took Parcel Post
     "masyu": { who: "snowpig", ward: { ribbon: "mustard", hand: "pinwheel" } },   // Breezy Blimp: Snowball the white pig with his paper pinwheel and mustard bell ribbon (Jaime, 2026-12-24); Pepper had it before
     "snug-lunch": { who: "leelee", ward: { bow: "mustard", dimsum: "none", head: "leafhat" }, after: onigiri },   // and the closet's Leaf hat (Jaime, 2026-12-24)        // Snug Lunch: Leelee, her bow and an onigiri (2026-12-23); Pepper is on the Bakery's cupcake Two by Two
-    "mole-pop": { who: "hazel", ward: { head: "own", hand: "none" }, after: wateringCan },   // Mole Pop (launched 2026-12-25): Hazel the gardener in her own sun hat, with a little watering can (no visiting friend in the game)
+    "mole-pop": { who: "hazel", ward: { head: "own", hand: "none" }, after: sandPail },   // Tide Peekers (Mole Pop until 2027-01-02): Hazel in her own sun hat, with a little sand pail (no visiting friend in the game)
     "billiards": { who: "pepper", ward: { head: "none", neck: "none", hand: "none" }, after: cue },   // Pocket Parlour (not launched yet): Pepper, the parlour's host, with a cue held upright
     "racer": { who: "skunky", ward: { hand: "none" }, after: Q.get("noflag") ? "" : racingFlag },   // Toot Toot Rally (on the list 2026-12-28): Skunky, who drives the Cookie Tin, waving the chequered flag   // Hoodoo Digs (2026-12-27): Pickle the fossil hunter, his dig outfit for this game only
   };

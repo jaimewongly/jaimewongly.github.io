@@ -114,6 +114,17 @@ window.TIDE_ART = (() => {
     return inside(d + " L540 440 H116 Z", "#ea9a96", ribs(0.6, 1.04, "#f4bcb4", 15) + `<path d="M116 440 C110 300 200 222 328 222 C456 222 546 300 540 440 Z" fill="#fbeee4"/>` + ribs(0.5, 0.78, "#f1dcd8", 7)) +
       inside("M104 420 C190 372 466 372 552 420 C546 480 516 530 470 570 H186 C140 530 110 480 104 420 Z", "#ea9a96", Array.from({ length: 11 }, (_, i) => L(`M${128 + i * 40} 420 L${218 + i * 22} 580`, "#f4bcb4", 13)).join("") + `<path d="M90 420 C190 364 466 364 566 420 C466 474 190 474 90 420 Z" fill="#fbeee4"/>`) + L("M104 420 C190 468 466 468 552 420", O, W) +
       `<circle cx="328" cy="364" r="82" fill="#fbf6ee" ${S(W)}/><path d="M392 322 A76 76 0 0 1 268 408 A92 92 0 0 0 392 322 Z" fill="#dcdcee"/>${E(300, 334, 20, 14, "#fff")}`; };
+  // the hermit crab after the first tap: tucked into its shell, two eyes in the dark and a claw across the door
+  const hermitIn = () => { const c = "#dd7740", dk = "#c2602f", sh = "#8c7593", sd = "#705b7b", sl = "#ab94b0";
+    return inside("M150 560 C136 470 158 392 214 352 C210 316 236 288 268 278 C270 244 300 214 340 196 C362 216 372 244 368 272 C404 286 424 316 420 350 C486 388 520 470 506 560 Z", sh,
+      L("M214 352 Q318 412 420 350", sd, 22) + L("M268 278 Q318 306 368 272", sd, 15) + L("M250 322 Q318 352 392 318 M292 246 Q324 260 358 240", sl, 8)) + L("M214 352 Q318 412 420 350 M268 278 Q318 306 368 272", O, 7) +
+      P("M204 560 C196 452 250 398 328 396 C408 398 460 452 452 560 Z", "#f3e6d8") + P("M228 560 C222 468 268 422 328 420 C390 422 434 468 428 560 Z", "#54405c", 0) +
+      [288, 352].map((x) => `<ellipse cx="${x}" cy="458" rx="19" ry="22" fill="${RING}" ${S(6)}/>${E(x, 462, 12, 15, PUPIL)}${E(x + 5, 455, 4.6, 4.6, "#fff")}`).join("") +
+      inside("M238 580 C232 520 262 494 304 502 C316 510 314 522 326 530 C340 504 372 494 404 512 C420 530 420 556 414 580 Z", c, `<path d="M230 546 H420 V590 H230 Z" fill="${dk}"/>` + E(286, 528, 6, 6, "#f4b184") + E(372, 530, 6, 6, "#f4b184")); };
+  // the clam tapped by mistake: it snaps shut over its pearl
+  const clamShut = () => { const top = "M104 430 C112 318 200 250 328 250 C456 250 544 318 552 430 C466 462 190 462 104 430 Z", ribs = [-5, -4, -3, -2, -1, 0, 1, 2, 3, 4, 5];
+    return inside("M104 430 C190 462 466 462 552 430 C546 486 516 532 470 570 H186 C140 532 110 486 104 430 Z", "#ea9a96", ribs.map((i) => L(`M${328 + i * 40} 440 L${328 + i * 22} 580`, "#f4bcb4", 13)).join("")) +
+      inside(top, "#ea9a96", ribs.map((i) => L(`M${328 + i * 13} 250 Q${328 + i * 36} 330 ${328 + i * 42} 450`, "#f4bcb4", 13)).join("")); };
   const LIST = {
     star: { name: "Ochre sea star", w: 36, art: star5 }, urchin: { name: "Purple sea urchin", w: 34, art: urchin }, crab: { name: "Purple shore crab", w: 46, art: crab },
     octopus: { name: "Giant Pacific octopus", w: 44, art: octopus }, hermit: { name: "Hermit crab", w: 42, art: hermit }, sculpin: { name: "Tidepool sculpin", w: 42, art: sculpin },
@@ -140,5 +151,7 @@ window.TIDE_ART = (() => {
     const u = "tw" + (++uid), C = LIST[id], [d1, d2] = DECO[deco % DECO.length], tr = `transform="translate(0 ${n(down * (1 - k))})"`;
     return `<defs><clipPath id="${u}"><path d="${WL}"/></clipPath></defs>${BACK}${d1}${POOL}${C ? `<g clip-path="url(#${u})"><g ${tr}><g transform="${AT}">${C.art(f)}</g></g></g>${k > 0.1 ? ripple(id) : ""}` : `<path d="M38 121 Q50 125 62 121 M70 117 Q77 120 84 117" fill="none" stroke="${FOAM}" stroke-width="3" stroke-linecap="round"/>`}${LIP}${d2}${C && C.over && k > 0.85 ? `<g transform="${AT}">${C.over(f)}</g>` : ""}`;
   }
-  return { LIST, hole, BACK, POOL, LIP, DECO, WL, ripple, stone, weed, mussel, S, O };
+  // for the game: one creature in the pool's units; face up | bonk, or hide (the hermit crab tucked in) and shut (the clam)
+  const draw = (id, f) => `<g transform="${AT}">${f === "hide" ? hermitIn() : f === "shut" ? clamShut() : LIST[id].art(f)}</g>`;
+  return { LIST, draw, hole, BACK, POOL, LIP, DECO, WL, ripple, stone, weed, mussel, S, O };
 })();

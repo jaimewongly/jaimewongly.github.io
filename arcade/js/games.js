@@ -204,7 +204,7 @@ window.ARCADE_PLACE = {
   "carrot-patch": "windmill", "tile-garden": "windmill", "lantern-festival": "windmill",
   "beetle-match": "windmill",   // Jaime's "windmill section" idea for beetles
   "teeny-golf": "windmill",   // a windmill is the classic mini golf hole
-  "mole-pop": "windmill",   // Jaime, 2026-12-25: the moles pop up in a garden by the windmill
+  "mole-pop": "harbour",   // TIDE PEEKERS (Mole Pop, by the windmill, until 2027-01-02): the tide pools by the Harbour
   "strata": "windmill",   // STRATA: the cliff dig at the windmill (no new building)
   "billiards": "cottage",   // Pocket Parlour: a billiards table in Pepper's parlour
   "teacup-cryptics": "booknook", "plain-crossword": "booknook", "fours-company": "booknook", "sunny-stacks": "booknook",
@@ -947,10 +947,12 @@ window.ARCADE_GAMES = [
     read: (s) => { const d = s.json("just-a-splash-v1") || {}, st = s.vals(d.stats).filter((x) => x && typeof x === "object");
       const n = st.reduce((a, x) => a + (x.served | 0), 0);
       return { stats: [n && `${n} served`], cont: s.vals(d.games).some((g) => g && !g.solved && Array.isArray(g.path) && g.path.length > 0) }; } },
+  // Tide Peekers since 2027-01-02 (the same game and saves, as a tide pool: nine creatures, a hermit crab that takes two
+  // taps, the gold garibaldi, and a pearl clam to leave alone; Hazel on the cover with a sand pail). Before that:
   // Mole Pop (launched 2026-12-25). Moles pop up in a garden by the windmill; Daisy pops up too, with her carrot, and is the one
   // NOT to pop. No visiting friend in the game (Jaime, 2026-12-25). Cover buddy: Hazel in her own sun hat and the closet's
   // butter flower neckerchief, holding a little watering can. Saves in molepop.v1: best = top score, cur = the round in progress.
-  { id: "mole-pop", name: "Mole Pop", url: "/mole-pop/", img: "img/mole-pop.jpg", saves: ["molepop."], blurb: "Moles keep popping up in the garden by the windmill: tap them before they duck, and leave Daisy be.", color: "#cae3b5", tags: ["cozy", "action"],
+  { id: "mole-pop", name: "Tide Peekers", url: "/mole-pop/", img: "img/mole-pop.jpg", saves: ["molepop."], aka: "Mole Pop", blurb: "Sea creatures keep peeking out of the tide pools: tap them before they duck, and leave the clam to its pearl.", color: "#eedbb5", tags: ["cozy", "action"],
     read: (s) => { const d = s.json("molepop.v1"), b = d && typeof d.best === "number" && d.best > 0 ? d.best : 0;
       return { stats: [b && `Best ${b.toLocaleString("en")}`], cont: !!(d && d.cur && typeof d.cur === "object") }; } },
   // Pocket Parlour (billiards; built 2026-12-26, launched 2026-12-27 on Jaime's yes). A cozy billiards table

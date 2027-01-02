@@ -26,6 +26,9 @@ LANDSCAPE = {"juice-junction": (844, 390), "sunny-slice": (844, 390)}
 # boards taken from the game itself on a phone (390 x 844, 3x) through its own picture-capture switches (localhost only):
 # the page, the set-up script, and a script returning the board's [x, y, w, h] on the page
 GAME_BOARDS = {
+    # Tide Peekers: the beach mid-round, five creatures up, nobody in the pools the friend stands by
+    "mole-pop": ("mole-pop/", """(() => { __mp.pose([[0, 'octopus'], [2, 'star'], [4, 'urchin'], [5, 'gold'], [7, 'crab']]); document.getElementById('sign').style.display = 'none'; return true; })()""",
+                 "(() => { const r = document.getElementById('stage').getBoundingClientRect(); return [r.x + 3, r.y + 3, r.width - 6, r.height - 6]; })()"),
     # Clover Journal (2027-01-02): the specimen plate part swept (seed 42), one four-leaf pressed, the beetles wandering
     "clover-journal": ("clover-journal/?nohelp=1&seed=42", """(() => { localStorage.removeItem("cloverjournal.v1"); return __x.ready.then(() => { __x.sweepSome(.5, 3); __x.findOne(); document.getElementById("note").hidden = true; return true; }); })()""",
      """(() => { const r = document.getElementById('field').getBoundingClientRect(); return [r.x, r.y, r.width, r.height]; })()"""),
@@ -129,8 +132,8 @@ SQ_BOARDS = {
     "sunny-slice": ("sunny-slice-pizzeria/?shot=kitchen", "(() => { game.scene.getScenes(true).forEach(s => { if (s.chefC) s.chefC.setVisible(false); if (s.hands) s.hands.length = 0; }); return true; })()", "[250, 68, 320, 320]"),
     # Little Pinball: the carousel half of the table filling the square, ball in play
     "little-pinball": ("little-pinball/", """(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __pb.manual = true; __pb.place(236, 330); __pb.draw(); return true; })()""", "[34, 268, 326, 326]"),
-    # Mole Pop: the mole holes filling the square, nobody up in any hole the friend stands near
-    "mole-pop": ("mole-pop/", """(() => { __mp.pose([[1, 'pot'], [2, 'daisy'], [5, 'gold']]); document.getElementById('sign').style.display = 'none'; return true; })()""", "[14, 264, 362, 362]"),
+    # Tide Peekers: the sea and two rows of pools filling the square, nobody up in the pool the friend stands by
+    "mole-pop": ("mole-pop/", """(() => { __mp.pose([[1, 'octopus'], [2, 'star'], [4, 'urchin'], [5, 'gold']]); document.querySelector('.tp-light').style.display = 'none'; document.getElementById('sign').style.display = 'none'; return true; })()""", "[16, 246, 358, 358]"),
     # Jazz Jam: the band on its stage. The card's friend is Lion with his bass, so the stage's own Lion steps off, and so does
     # Luigi, who would be hidden behind him
     "jazz-jam": ("jazz-jam/?nohelp", """(() => { const s = document.querySelector('#stage svg'), q = (w) => s.querySelector('.jz-p[data-who="' + w + '"]');
