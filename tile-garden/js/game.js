@@ -95,10 +95,10 @@
   const board = $("board");
   const tileCache = {};
   const baseTile = k => tileCache[k] || (tileCache[k] = A.box(FINDS[k]));
-  const sxy = i => [pos[i][0] * (A.TW / 2) - pos[i][2] * A.DEPTH, pos[i][1] * (A.TH / 2) - pos[i][2] * A.DEPTH];
+  const sxy = i => [pos[i][0] * (A.TW / 2) - pos[i][2] * A.DX, pos[i][1] * (A.TH / 2) - pos[i][2] * A.DEPTH];
   // the states, drawn over a box: a dusky shade on the whole box when it can't move yet, a cream rim when it can, a thick
   // gold frame when it's picked, and a pulsing red-and-cream frame for a hint
-  const R = A.R, OV = `<path class="ov-dim" d="M${R},-1 H${A.TW - R} L${A.TW + A.DEPTH + 1},${A.DEPTH + 1} V${A.TH + A.DEPTH + 1} H${A.DEPTH + 1} L-1,${A.TH - R} V${R} Q-1,-1 ${R},-1 Z"/>` +
+  const R = A.R, OV = `<path class="ov-dim" d="M${R},-1 H${A.TW - R} L${A.TW + A.DX + 1},${A.DEPTH + 1} V${A.TH + A.DEPTH + 1} H${A.DX + 1} L-1,${A.TH - R} V${R} Q-1,-1 ${R},-1 Z"/>` +
     `<rect class="ov-free" x="1.9" y="1.9" width="${A.TW - 3.8}" height="${A.TH - 3.8}" rx="${R - 1.4}"/>` +
     `<g class="ov-sel"><rect x="1.6" y="1.6" width="${A.TW - 3.2}" height="${A.TH - 3.2}" rx="${R - 1}"/><rect class="in" x="4" y="4" width="${A.TW - 8}" height="${A.TH - 8}" rx="${R - 2}"/></g>` +
     `<g class="ov-hint"><rect x="1.6" y="1.6" width="${A.TW - 3.2}" height="${A.TH - 3.2}" rx="${R - 1}"/><rect class="in" x="4" y="4" width="${A.TW - 8}" height="${A.TH - 8}" rx="${R - 2}"/></g>`;
@@ -110,7 +110,7 @@
       if (!G.alive[i]) continue;
       const [x, y] = sxy(i);
       // a raised tile casts a soft shadow on the layer under it, so you can see how tall the stacks are
-      const sh = pos[i][2] ? `<rect class="drop" x="${A.DEPTH + 3}" y="${A.DEPTH + 4}" width="${A.TW}" height="${A.TH}" rx="${R}"/>` : "";
+      const sh = pos[i][2] ? `<rect class="drop" x="-2.5" y="${A.DEPTH + 2}" width="${A.TW + A.DX + 5.5}" height="${A.TH + 2}" rx="${R + 1}"/>` : "";
       h += `<g class="tile" data-i="${i}" transform="translate(${x},${y})">${sh}<g class="tf">${baseTile(G.kinds[i])}${OV}</g></g>`;
     }
     h += `</g><g id="fx"></g>`;
@@ -134,7 +134,7 @@
   }
   function bounds(of = pos) {
     let x0 = 1e9, y0 = 1e9, x1 = -1e9, y1 = -1e9;
-    of.forEach(p => { const x = p[0] * (A.TW / 2) - p[2] * A.DEPTH, y = p[1] * (A.TH / 2) - p[2] * A.DEPTH; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + A.TW + A.DEPTH); y1 = Math.max(y1, y + A.TH + A.DEPTH); });
+    of.forEach(p => { const x = p[0] * (A.TW / 2) - p[2] * A.DX, y = p[1] * (A.TH / 2) - p[2] * A.DEPTH; x0 = Math.min(x0, x); y0 = Math.min(y0, y); x1 = Math.max(x1, x + A.TW + A.DX); y1 = Math.max(y1, y + A.TH + A.DEPTH); });
     return [x0 - 4, y0 - 4, x1 - x0 + 8, y1 - y0 + 8];
   }
   const safeProbe = document.createElement("div");   // measures the notch and the home bar's extra (env() can't be read from JS directly)
@@ -196,14 +196,14 @@
     if (key === sceneKey) return; sceneKey = key;
     $("scene").innerHTML = A.scene(cw, ih, { awn0, awn1, edge, things });
     // the parts that move, each on its own small layer: flags in the sky, lamps along the roof's edge, their pools of light
-    const live = $("live"), n = Math.max(3, Math.round(cw / (tall || wide ? 170 : 118)));
-    const from = wide ? bd.left : 0, to = wide ? cw : cw, step = (to - from) / n, gap = bd.top - awn1;
+    const live = $("live"), n = Math.max(3, Math.round((wide ? bd.right - bd.left : cw) / (tall || wide ? 170 : 118)));
+    const from = wide ? bd.left : 0, to = wide ? bd.right : cw, step = (to - from) / n, gap = bd.top - awn1;
     let h = "";
     const flagY = Math.round(document.querySelector(".hf-plate").getBoundingClientRect().top + scrollY - 4);
     h += `<div class="flags" style="top:${flagY}px">${A.bunting(cw)}</div>`;
     for (let i = 0; i < n; i++) {
       const lx = Math.round(from + (i + 0.5) * step), drop = Math.max(3, Math.min(14, gap - 16));
-      if (gap > 10) h += `<div class="pool" style="left:${lx - step * 0.56}px;top:${awn1 + drop + 4}px;width:${step * 1.12}px;height:${step * 0.8}px;animation-delay:-${(i * 1.7).toFixed(1)}s"></div>`;
+      if (gap > 10) h += `<div class="pool" style="left:${lx - step * 0.48}px;top:${awn1 + drop + 4}px;width:${step * 0.96}px;height:${step * 0.72}px;animation-delay:-${(i * 1.7).toFixed(1)}s"></div>`;
       if (gap > 10) h += `<div class="lamp" style="left:${lx - 16}px;top:${awn1 - 2}px;animation-delay:-${(i * 1.3).toFixed(1)}s">${A.lampSvg(drop)}</div>`;
     }
     h += `<div class="roofline" style="top:${awn1 - 13}px">${A.roofBulbs(cw)}</div>`;   // dark until the win's last string
@@ -629,7 +629,7 @@
     const K = [KA, KB, KB, KC, KA, KC];   // boot, record, record, teddy, boot, and a teddy on top
     const dnb = D.neighbours(P);
     let alive, selD, hintD, nudge, t = 0, step = 0;
-    const xy = i => [P[i][0] * A.TW / 2 - P[i][2] * A.DEPTH, P[i][1] * A.TH / 2 - P[i][2] * A.DEPTH];
+    const xy = i => [P[i][0] * A.TW / 2 - P[i][2] * A.DX, P[i][1] * A.TH / 2 - P[i][2] * A.DEPTH];
     svg.setAttribute("viewBox", `-9 -9 ${5 * A.TW + 20} ${A.TH + 22}`);
     function draw() {
       let h = "";

@@ -33,9 +33,9 @@ button { font: inherit; color: inherit; }
 @keyframes flags { 0%, 100% { transform: skewX(-2.5deg) scaleY(.97); } 50% { transform: skewX(2.5deg) scaleY(1.04); } }
 .lamp { transform-origin: 50% 0; animation: lamp 5.5s ease-in-out infinite; }
 @keyframes lamp { 0%, 100% { transform: rotate(-2.4deg); } 50% { transform: rotate(2.4deg); } }
-/* a flat warm pool of light on the cloth under each lamp, breathing slowly */
-.pool { border-radius: 50%; background: #d9def0; opacity: .2; animation: pool 5s ease-in-out infinite; }
-@keyframes pool { 50% { opacity: .29; } }
+/* a pool of light on the cloth under each lamp, breathing slowly (pale blue: a yellow one goes grey on the blue cloth) */
+.pool { border-radius: 50%; background: radial-gradient(closest-side, #dfe3f6 50%, rgba(223, 227, 246, 0)); opacity: .3; animation: pool 5s ease-in-out infinite; }
+@keyframes pool { 50% { opacity: .42; } }
 .win-night .pool { animation: none; opacity: .06; transition: opacity .5s; }
 .win-lit .pool { animation: none; opacity: 0; transition: opacity .5s; }
 .hf { --hf-title: #b5533c; --hf-shadow: #7b5f6c; padding-top: 26px; }   /* the title plate starts 26px below the notch (house rule, 2026-12-23) */
@@ -48,7 +48,7 @@ button { font: inherit; color: inherit; }
 .side { display: flex; flex-direction: column; align-items: center; gap: 8px; width: 100%; }
 
 /* ---------- picker: just the layout (endless only, like Little Constellations) ---------- */
-.optrow { display: flex; align-items: center; gap: 8px; width: min(100%, 440px); }
+.optrow { display: flex; align-items: center; justify-content: center; gap: 8px; width: min(100%, 440px); }
 .optrow[hidden] { display: none; }
 .optrow .lb { flex: 0 0 58px; font-size: 13px; font-weight: 600; color: var(--soft); }
 .tabs { display: flex; gap: 6px; flex-wrap: wrap; }

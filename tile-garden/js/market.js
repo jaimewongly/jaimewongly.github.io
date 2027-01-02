@@ -13,15 +13,16 @@ window.MARKET = (() => {
   }
 
   // ---------- the boxes ----------
-  // box face size in board units; boxes stack up and to the left by DEPTH per layer
-  const TW = 40, TH = 52, DEPTH = 6, R = 4.5;
+  // box face size in board units; boxes stack up by DEPTH and only a little to the left (DX) per layer, so a raised box
+  // hides as little as it can of the free box beside it
+  const TW = 40, TH = 52, DEPTH = 6, DX = 3.4, R = 4.5;
   // one box, its lid's top-left at 0,0: two sides you can see (right, then a darker front), the lid in the find's own
   // colour, the find itself, and a paper price tag tied to the top edge (the strip above the find is the tag's own)
   function box(find) {
-    const d = DEPTH, bg = find.bg, r = shade(bg, -0.3), f = shade(bg, -0.46);
-    return `<path d="M${TW - 3},1 L${TW + d - 2},${d + 1} Q${TW + d},${d + 2} ${TW + d},${d + 4} V${TH + d - 4} Q${TW + d},${TH + d} ${TW + d - 4},${TH + d} H${d + 4} Q${d + 2},${TH + d} ${d + 1},${TH + d - 1.5} L1,${TH - 3} Z" fill="${r}" ${ol(2)}/>` +
-      `<path d="M2,${TH - 2} H${TW - 2} L${TW + d - 2.4},${TH + d - 1.4} Q${TW + d - 3},${TH + d - 1} ${TW + d - 4},${TH + d - 1} H${d + 4} Z" fill="${f}"/>` +
-      `<path d="M${TW - 1.5},${TH - 1.5} L${TW + d - 1.6},${TH + d - 1.6}" ${ol(1.3)}/>` +
+    const d = DEPTH, e = DX, bg = find.bg, r = shade(bg, -0.3), f = shade(bg, -0.46);
+    return `<path d="M${TW - 3},1 L${TW + e - 1.5},${d + 1} Q${TW + e},${d + 2} ${TW + e},${d + 4} V${TH + d - 4} Q${TW + e},${TH + d} ${TW + e - 4},${TH + d} H${e + 4} Q${e + 2},${TH + d} ${e + 1},${TH + d - 1.5} L1,${TH - 3} Z" fill="${r}" ${ol(2)}/>` +
+      `<path d="M2,${TH - 2} H${TW - 2} L${TW + e - 1.8},${TH + d - 1.4} Q${TW + e - 2.4},${TH + d - 1} ${TW + e - 4},${TH + d - 1} H${e + 4} Z" fill="${f}"/>` +
+      `<path d="M${TW - 1.5},${TH - 1.5} L${TW + e - 1.4},${TH + d - 1.6}" ${ol(1.3)}/>` +
       `<rect width="${TW}" height="${TH}" rx="${R}" fill="${bg}" ${ol(2)}/>` +
       `<g transform="translate(1.6,13.4) scale(.767)">${find.svg}</g>` + TAG;
   }
@@ -90,6 +91,10 @@ window.MARKET = (() => {
       s += `<rect y="${gy}" width="${W}" height="${H - gy}" fill="${C.ground}"/><path d="M0,${gy} H${W}" stroke="${O}" stroke-width="2"/>`;
       let peb = ""; for (let x = 8, i = 0; x < W; x += 21, i++) peb += `<ellipse cx="${x + (i % 3) * 4}" cy="${gy + 7 + (i * 7) % Math.max(8, H - gy - 10)}" rx="${4 + (i % 2) * 2}" ry="2" fill="${i % 2 ? C.groundD : C.groundL}"/>`;
       s += peb;
+    }
+    if (things && !edge) {   // wide screens: the bric-a-brac stands on a long wooden bench along the bottom
+      const [x0, x1, y] = things, a = x0 - 12, w = x1 - x0 + 24;
+      s += `<rect x="${a + 8}" y="${y}" width="${w - 16}" height="${H - y + 6}" fill="${C.wood}" ${ol(2.2)}/><rect x="${a}" y="${y - 5}" width="${w}" height="10" rx="3" fill="${C.woodL}" ${ol(2.2)}/><path d="M${a + 26},${y + 11} H${a + w * 0.38} M${a + w * 0.5},${y + 13} H${a + w - 40}" stroke="${C.woodD}" stroke-width="1.5" stroke-linecap="round"/>`;
     }
     if (things) s += bricabrac(...things);
     return s + `</svg>`;
@@ -200,5 +205,5 @@ window.MARKET = (() => {
   // the small ornament for the title plate: a price tag on its string
   const ornament = () => `<svg viewBox="0 0 40 40" xmlns="http://www.w3.org/2000/svg"><path d="M20,1 C12,4 13,10 19,13" fill="none" ${ol(1.800)}/><path d="M12,16 L19,8 L27,15 V36 Q27,38 25,38 H14 Q12,38 12,36 Z" transform="rotate(14 20 22)" fill="#f2c04e" ${ol(2.200)}/><g transform="rotate(14 20 22)"><circle cx="19.500" cy="14.500" r="2" fill="#fffaf0" ${ol(1.400)}/><path d="M16,23 H23 M16,28 H23 M16,33 H20.500" stroke="#c8614d" stroke-width="2" stroke-linecap="round"/></g></svg>`;
 
-  return { O, TW, TH, DEPTH, R, C, GLOWS, shade, box, scene, bunting, lampSvg, bulbOff, bulbOn, stall, roofBulbs, lantern, spark, icon, ornament };
+  return { O, TW, TH, DEPTH, DX, R, C, GLOWS, shade, box, scene, bunting, lampSvg, bulbOff, bulbOn, stall, roofBulbs, lantern, spark, icon, ornament };
 })();
