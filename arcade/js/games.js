@@ -476,7 +476,7 @@ window.ARCADE_GAMES = [
   // Flea Market since 2027-01-02 (the same game and saves, as an evening flea market: price-tagged boxes of old treasures, and
   // the stalls light up at the end; Tumble on the cover with the lava lamp). Before that: Tile Garden, with Hazel.
   {
-    id: "tile-garden", name: "Flea Market", aka: "Tile Garden", url: "/tile-garden/", img: "img/tile-garden.jpg", saves: ["tile-garden-"],
+    id: "tile-garden", name: "Flea Market", url: "/tile-garden/", img: "img/tile-garden.jpg", saves: ["tile-garden-"], aka: "Tile Garden",
     blurb: "Pair up price-tagged old treasures until the whole stall is sold.", color: "#ebbfbc", tags: ["puzzle", "cozy"],
     read(s) {
       const d = s.json("tile-garden-v1") || {};
