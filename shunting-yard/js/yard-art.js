@@ -168,8 +168,8 @@
     else {
       const m = (lx - 26) / 2;   // the middle of the free ground left of the sidings
       put(T(36, 92, tower(0, 0), 1), 8, 10, 74, 98); put(pond(m + 4, two ? 196 : 200, two ? 1.22 : 0.98), m - 68, 152, m + 78, 244);
-      if (two) { put(round(104, 128, 0.95, 1) + round(140, 138, 0.8), 80, 76, 162, 142); put(table(64, 296), 30, 262, 98, 300); put(logs(142, 300) + clump(112, 300, "#ffd451", 0.8), 100, 264, 172, 306); put(coal(184, 372) + sleepers(184, 404), 160, 346, 206, 412); }
-      else { put(round(100, 128, 0.86, 1), 78, 76, 124, 134); put(table(58, 288), 24, 256, 92, 294); put(bush(112, 290, 0.8, "#fff"), 96, 272, 130, 296); put(coal(178, 372) + sleepers(176, 402), 152, 350, 202, 410); }
+      if (two) { put(round(104, 128, 0.95, 1) + round(140, 138, 0.8), 80, 76, 162, 142); put(table(64, 296), 30, 262, 98, 300); put(logs(142, 300) + clump(112, 300, "#ffd451", 0.8), 100, 264, 172, 306); put(bush(183, 411, 0.6, "#fff6e0"), 168, 396, 198, 414); }
+      else { put(round(100, 128, 0.86, 1), 78, 76, 124, 134); put(table(58, 288), 24, 256, 92, 294); put(bush(112, 290, 0.8, "#fff"), 96, 272, 130, 296); put(bush(183, 411, 0.6, "#fff6e0"), 168, 396, 198, 414); }
       put(bush(16, 262, 0.8, "#f0728a"), 0, 246, 32, 268);
     }
     const a = geo.sidings[0].x, b = geo.sidings[1].x, mid = (a + b) / 2, e1 = geo.sidings[1].end, rx = (a + MX) / 2;
@@ -203,7 +203,7 @@
 
   /* ----- the station board: the very same cars and engine ----- */
   const boardEngine = () => `<svg viewBox="-58 -34 110 58" aria-hidden="true">${engine()}${T(CAB_X, 0, babaHead())}</svg>`;
-  const badge = (i) => `<svg viewBox="-43 -23 86 46" aria-hidden="true">${car(i)}${carMark(i, 11)}</svg>`;
+  const badge = (i) => `<svg viewBox="-38.5 -21.5 77 43" aria-hidden="true">${car(i)}${carMark(i, 11)}</svg>`;
 
   /* ----- the page: soft layered ranges, a pine wood, flowery meadow and a split-rail fence ----- */
   const ridge = (w, h, y, amp, st, f, lit, snow, sd) => { seed = sd; const pts = []; for (let x = -40; x < w + 60; x += st * (0.35 + R() * 0.4)) pts.push([x, y - (pts.length % 2 ? amp * (0.55 + R() * 0.45) : amp * R() * 0.3)]); let s = pa(`M-40 ${h} L` + pts.map((p) => p.map(n).join(" ")).join(" L") + ` L${w + 60} ${h} Z`, f); pts.forEach((p, i) => { if (!(i % 2) || !pts[i + 1]) return; const [x, t] = p, q = pts[i + 1], o = pts[i - 1], g = (a, b, f2) => [a[0] + (b[0] - a[0]) * f2, a[1] + (b[1] - a[1]) * f2]; s += pa(`M${n(x)} ${n(t)} L${q.map(n).join(" ")} L${n(x + (q[0] - x) * 0.3)} ${n(q[1] + 16)} L${n(x + (q[0] - x) * 0.34)} ${n(t + (q[1] - t) * 0.55)} L${n(x - 3)} ${n(t + (q[1] - t) * 0.34)} Z`, lit); if (snow) { const a = g(p, o, 0.36), b = g(p, q, 0.3); s += pa(`M${n(x)} ${n(t)} L${a.map(n).join(" ")} L${n(x - (x - a[0]) * 0.55)} ${n(a[1] - 5)} L${n(x - (x - a[0]) * 0.2)} ${n(a[1] + 5)} L${n(x + (b[0] - x) * 0.4)} ${n(b[1] - 4)} L${b.map(n).join(" ")} Z`, snow); } }); return s; };
@@ -217,7 +217,7 @@
     return s;
   }
   function pageWall(w, h) {
-    const low = h < 520, foot = low ? 150 : 250, fy = h - (low ? 34 : 62);
+    const low = h < 520, foot = low ? 150 : h < 620 ? 196 : 250, fy = h - (low ? 34 : 62);
     let s = backdrop(w, h, 68, foot);
     seed = 33; for (let x = -4; x < w + 14; x += 13 + R() * 15) s += pine(x, foot + 12 + R() * 20, 0.62 + R() * 0.5, R() < 0.5 ? "#4f8560" : "#5f966a", "#79ad7f");
     s += pa(`M-20 ${h * 0.5} C${w * 0.15} ${h * 0.42} ${w * 0.3} ${h * 0.56} ${w * 0.5} ${h * 0.5} C${w * 0.52} ${h * 0.66} ${w * 0.2} ${h * 0.62} -20 ${h * 0.72} Z`, "#aacf84");

@@ -555,7 +555,7 @@
     }
     persist();
   }
-  function ring(x, y) { layers.hi.innerHTML = `<circle class="hint-ring" cx="${f1(x)}" cy="${f1(y)}" r="46"/><circle class="hint-ring in" cx="${f1(x)}" cy="${f1(y)}" r="48.5"/>`; }
+  function ring(x, y) { layers.yard.appendChild(layers.hi); layers.hi.innerHTML = `<circle class="hint-ring in" cx="${f1(x)}" cy="${f1(y)}" r="42"/><circle class="hint-ring" cx="${f1(x)}" cy="${f1(y)}" r="46"/><circle class="hint-ring in" cx="${f1(x)}" cy="${f1(y)}" r="50"/>`; }
 
   /* ---------- status ---------- */
   function updateStatus() {
@@ -668,7 +668,7 @@
   }
   const ZOOM = 1.4;
   function finishedLook() {
-    buildCountry(); placeSide(side.stopX); showCountry(true); zoomTo(ZOOM);
+    buildCountry(); placeSide(side.stopX); showCountry(true); zoomTo(1);
     finished = true; tip("");
     $("order").querySelectorAll(".ord").forEach((o) => o.classList.add("on"));
     updateStatus();
@@ -725,7 +725,7 @@
       }, rafs, (x) => 1 - Math.pow(1 - x, 2.2));
     });
     at(plan.whistle2, () => { if (side) { const tr = side.train.getAttribute("transform") || ""; const m = /translate\(([-\d.]+)/.exec(tr); if (m) { sidePuff(+m[1], true); setTimeout(() => sidePuff(+m[1] - 20, true), 200); } } });
-    at(plan.stop - 0.6, () => showTween(1300, (x) => zoomTo(1 + (ZOOM - 1) * x), rafs, easeIO));
+    at(plan.stop - 0.6, () => showTween(2600, (x) => zoomTo(1 + (ZOOM - 1) * Math.sin(Math.PI * x) ** 2), rafs, (x) => x));   // in on Baba's wave, then back out to the whole train
     const GRACE = 1200;   // ms: taps and keys are ignored this long, then the "Tap to skip" chip shows
     const t0 = performance.now();
     const chip = document.createElement("div"); chip.className = "skip-chip"; chip.textContent = "Tap to skip"; chip.hidden = true;
