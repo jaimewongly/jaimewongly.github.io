@@ -116,7 +116,7 @@ def finale_body(kind, rng, uid):
     o = OPT[kind]
     if kind == "lemon":
         s = B.medallion(b, hi, 138)
-        s += B.border(LMW, "LW_SIL", 1.5, 17, inset=22, rot_in=False, spin=37)   # round 2: wheels ~1.6x bigger
+        # round 3 (Jaime): no ring of wheels round the border: custard and crust show round the swirl, like the mango
         cid = uid("lmr")
         if o == 0:
             s += f'<clipPath id="{cid}"><circle cx="{B.CX}" cy="{B.CY}" r="132"/></clipPath><g clip-path="url(#{cid})">{lemon_rose(B.CX, B.CY, 136, 2.7, rng, r0=3, dr=7.0, gap=16.5)}</g>'
