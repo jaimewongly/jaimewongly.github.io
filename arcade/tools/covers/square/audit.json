@@ -1,15 +1,15 @@
 {
  "icing-on-top": {
   "src": "icing-on-top.png",
-  "aspect": 1.048,
+  "aspect": 1.0,
   "short_px": 992,
-  "long_px": 1040,
-  "fill": 0.046,
+  "long_px": 992,
+  "fill": 0.0,
   "board_box": [
    0,
-   22,
+   0,
    960,
-   916
+   960
   ],
   "friend": {
    "w": 0.338,
@@ -20,15 +20,15 @@
  },
  "snug-lunch": {
   "src": "snug-lunch.png",
-  "aspect": 1.064,
-  "short_px": 677,
-  "long_px": 720,
-  "fill": 0.059,
+  "aspect": 1.0,
+  "short_px": 676,
+  "long_px": 676,
+  "fill": 0.0,
   "board_box": [
    0,
-   28,
+   0,
    960,
-   903
+   960
   ],
   "friend": {
    "w": 0.352,
@@ -39,14 +39,14 @@
  },
  "cookie-box": {
   "src": "cookie-box.png",
-  "aspect": 0.885,
+  "aspect": 1.0,
   "short_px": 624,
-  "long_px": 705,
-  "fill": 0.115,
+  "long_px": 624,
+  "fill": 0.0,
   "board_box": [
-   110,
    0,
-   850,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -58,14 +58,14 @@
  },
  "sweet-sleuth": {
   "src": "sweet-sleuth.png",
-  "aspect": 0.959,
+  "aspect": 1.0,
   "short_px": 740,
-  "long_px": 772,
-  "fill": 0.042,
+  "long_px": 740,
+  "fill": 0.0,
   "board_box": [
-   20,
    0,
-   920,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -77,14 +77,14 @@
  },
  "cake-stacks": {
   "src": "cake-stacks.png",
-  "aspect": 0.964,
+  "aspect": 1.0,
   "short_px": 1122,
-  "long_px": 1164,
-  "fill": 0.036,
+  "long_px": 1122,
+  "fill": 0.0,
   "board_box": [
-   17,
    0,
-   925,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -115,14 +115,14 @@
  },
  "just-a-splash": {
   "src": "just-a-splash.png",
-  "aspect": 0.865,
-  "short_px": 1040,
-  "long_px": 1202,
-  "fill": 0.134,
+  "aspect": 1.0,
+  "short_px": 1019,
+  "long_px": 1019,
+  "fill": 0.0,
   "board_box": [
-   129,
    0,
-   831,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -134,15 +134,15 @@
  },
  "hamster-tubes": {
   "src": "sq-hamster-tubes.png",
-  "aspect": 1.001,
+  "aspect": 1.0,
   "short_px": 1369,
-  "long_px": 1370,
-  "fill": 0.001,
+  "long_px": 1369,
+  "fill": 0.0,
   "board_box": [
    0,
    0,
    960,
-   959
+   960
   ],
   "friend": {
    "w": 0.328,
@@ -191,15 +191,15 @@
  },
  "toy-box": {
   "src": "toy-box.png",
-  "aspect": 1.006,
+  "aspect": 1.0,
   "short_px": 672,
-  "long_px": 676,
-  "fill": 0.006,
+  "long_px": 672,
+  "fill": 0.0,
   "board_box": [
    0,
-   3,
+   0,
    960,
-   954
+   960
   ],
   "friend": {
    "w": 0.314,
@@ -210,14 +210,14 @@
  },
  "circuit-trace": {
   "src": "circuit-trace.png",
-  "aspect": 0.781,
+  "aspect": 1.0,
   "short_px": 786,
-  "long_px": 1007,
-  "fill": 0.22,
+  "long_px": 786,
+  "fill": 0.0,
   "board_box": [
-   211,
    0,
-   749,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -248,14 +248,14 @@
  },
  "trail-ride": {
   "src": "trail-ride.png",
-  "aspect": 0.815,
+  "aspect": 1.0,
   "short_px": 538,
-  "long_px": 660,
-  "fill": 0.184,
+  "long_px": 538,
+  "fill": 0.0,
   "board_box": [
-   177,
    0,
-   783,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -304,10 +304,10 @@
   }
  },
  "word-square": {
-  "src": "word-square.png",
+  "src": "sq-word-square.png",
   "aspect": 1.0,
-  "short_px": 1040,
-  "long_px": 1040,
+  "short_px": 1476,
+  "long_px": 1476,
   "fill": 0.0,
   "board_box": [
    0,
@@ -324,14 +324,14 @@
  },
  "sliding-vines": {
   "src": "sliding-vines.png",
-  "aspect": 0.877,
+  "aspect": 1.0,
   "short_px": 1040,
-  "long_px": 1186,
-  "fill": 0.123,
+  "long_px": 1040,
+  "fill": 0.0,
   "board_box": [
-   118,
    0,
-   842,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -362,14 +362,14 @@
  },
  "garden-strands": {
   "src": "garden-strands.png",
-  "aspect": 0.879,
-  "short_px": 940,
-  "long_px": 1069,
-  "fill": 0.121,
+  "aspect": 1.0,
+  "short_px": 808,
+  "long_px": 808,
+  "fill": 0.0,
   "board_box": [
-   116,
    0,
-   844,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -381,14 +381,14 @@
  },
  "little-constellations": {
   "src": "little-constellations.png",
-  "aspect": 0.99,
+  "aspect": 1.0,
   "short_px": 1158,
-  "long_px": 1170,
-  "fill": 0.01,
+  "long_px": 1158,
+  "fill": 0.0,
   "board_box": [
-   5,
    0,
-   950,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -419,14 +419,14 @@
  },
  "yarn-paws": {
   "src": "yarn-paws.png",
-  "aspect": 0.987,
+  "aspect": 1.0,
   "short_px": 748,
-  "long_px": 758,
-  "fill": 0.014,
+  "long_px": 748,
+  "fill": 0.0,
   "board_box": [
-   6,
    0,
-   947,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -457,14 +457,14 @@
  },
  "snowfall-stars": {
   "src": "snowfall-stars.png",
-  "aspect": 0.96,
+  "aspect": 1.0,
   "short_px": 1126,
-  "long_px": 1173,
-  "fill": 0.04,
+  "long_px": 1126,
+  "fill": 0.0,
   "board_box": [
-   19,
    0,
-   922,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -476,15 +476,15 @@
  },
  "noon-and-moon": {
   "src": "noon-and-moon.png",
-  "aspect": 1.013,
+  "aspect": 1.0,
   "short_px": 1101,
-  "long_px": 1115,
-  "fill": 0.012,
+  "long_px": 1101,
+  "fill": 0.0,
   "board_box": [
    0,
-   6,
+   0,
    960,
-   948
+   960
   ],
   "friend": {
    "w": 0.323,
@@ -551,10 +551,10 @@
   }
  },
  "jazz-jam": {
-  "src": "jazz-jam.png",
+  "src": "sq-jazz-jam.png",
   "aspect": 1.0,
-  "short_px": 480,
-  "long_px": 480,
+  "short_px": 572,
+  "long_px": 572,
   "fill": 0.0,
   "board_box": [
    0,
@@ -685,14 +685,14 @@
  },
  "double-bubble-frosting": {
   "src": "double-bubble-frosting.png",
-  "aspect": 0.973,
+  "aspect": 1.0,
   "short_px": 721,
-  "long_px": 741,
-  "fill": 0.027,
+  "long_px": 721,
+  "fill": 0.0,
   "board_box": [
-   13,
    0,
-   934,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -704,14 +704,14 @@
  },
  "sunny-stacks": {
   "src": "sunny-stacks.png",
-  "aspect": 0.998,
+  "aspect": 1.0,
   "short_px": 464,
-  "long_px": 465,
-  "fill": 0.002,
+  "long_px": 464,
+  "fill": 0.0,
   "board_box": [
-   1,
    0,
-   958,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -742,14 +742,14 @@
  },
  "plain-crossword": {
   "src": "plain-crossword.png",
-  "aspect": 0.934,
+  "aspect": 1.0,
   "short_px": 1404,
-  "long_px": 1504,
-  "fill": 0.067,
+  "long_px": 1404,
+  "fill": 0.0,
   "board_box": [
-   32,
    0,
-   896,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -799,15 +799,15 @@
  },
  "picross": {
   "src": "picross.png",
-  "aspect": 1.117,
+  "aspect": 1.0,
   "short_px": 564,
-  "long_px": 630,
-  "fill": 0.105,
+  "long_px": 564,
+  "fill": 0.0,
   "board_box": [
    0,
-   50,
+   0,
    960,
-   859
+   960
   ],
   "friend": {
    "w": 0.378,
@@ -818,14 +818,14 @@
  },
  "seating-plan": {
   "src": "seating-plan.png",
-  "aspect": 0.798,
+  "aspect": 1.0,
   "short_px": 1040,
-  "long_px": 1304,
-  "fill": 0.202,
+  "long_px": 1040,
+  "fill": 0.0,
   "board_box": [
-   194,
    0,
-   766,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -913,14 +913,14 @@
  },
  "parcel-post": {
   "src": "parcel-post.png",
-  "aspect": 0.989,
+  "aspect": 1.0,
   "short_px": 1056,
-  "long_px": 1068,
-  "fill": 0.011,
+  "long_px": 1056,
+  "fill": 0.0,
   "board_box": [
-   5,
    0,
-   949,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -989,14 +989,14 @@
  },
  "rain-garden": {
   "src": "rain-garden.png",
-  "aspect": 0.798,
+  "aspect": 1.0,
   "short_px": 1040,
-  "long_px": 1303,
-  "fill": 0.202,
+  "long_px": 1040,
+  "fill": 0.0,
   "board_box": [
-   194,
    0,
-   766,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -1008,14 +1008,14 @@
  },
  "beetle-match": {
   "src": "beetle-match.png",
-  "aspect": 0.796,
+  "aspect": 1.0,
   "short_px": 718,
-  "long_px": 902,
-  "fill": 0.204,
+  "long_px": 718,
+  "fill": 0.0,
   "board_box": [
-   196,
    0,
-   764,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -1028,8 +1028,8 @@
  "clover-journal": {
   "src": "sq-clover-journal.png",
   "aspect": 1.0,
-  "short_px": 1736,
-  "long_px": 1736,
+  "short_px": 1528,
+  "long_px": 1528,
   "fill": 0.0,
   "board_box": [
    0,
@@ -1046,14 +1046,14 @@
  },
  "strata": {
   "src": "strata.png",
-  "aspect": 0.895,
-  "short_px": 1050,
-  "long_px": 1173,
-  "fill": 0.105,
+  "aspect": 1.0,
+  "short_px": 1024,
+  "long_px": 1024,
+  "fill": 0.0,
   "board_box": [
-   101,
    0,
-   859,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -1103,14 +1103,14 @@
  },
  "shunting-yard": {
   "src": "shunting-yard.png",
-  "aspect": 0.909,
-  "short_px": 1200,
-  "long_px": 1320,
-  "fill": 0.091,
+  "aspect": 1.0,
+  "short_px": 1199,
+  "long_px": 1199,
+  "fill": 0.0,
   "board_box": [
-   43,
    0,
-   873,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -1141,15 +1141,15 @@
  },
  "spider-solitaire": {
   "src": "spider-solitaire.png",
-  "aspect": 1.09,
-  "short_px": 732,
-  "long_px": 798,
-  "fill": 0.082,
+  "aspect": 1.0,
+  "short_px": 669,
+  "long_px": 669,
+  "fill": 0.0,
   "board_box": [
    0,
-   39,
+   0,
    960,
-   881
+   960
   ],
   "friend": {
    "w": 0.37,
@@ -1178,16 +1178,16 @@
   }
  },
  "dress-up": {
-  "src": "dress-up.png",
-  "aspect": 1.088,
-  "short_px": 1018,
-  "long_px": 1108,
-  "fill": 0.081,
+  "src": "sq-dress-up.png",
+  "aspect": 1.0,
+  "short_px": 1287,
+  "long_px": 1287,
+  "fill": 0.0,
   "board_box": [
    0,
-   39,
+   0,
    960,
-   882
+   960
   ],
   "friend": {
    "w": 0.365,
@@ -1217,14 +1217,14 @@
  },
  "bath-time": {
   "src": "bath-time.png",
-  "aspect": 0.988,
+  "aspect": 1.0,
   "short_px": 636,
-  "long_px": 644,
-  "fill": 0.012,
+  "long_px": 636,
+  "fill": 0.0,
   "board_box": [
-   6,
    0,
-   948,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -1274,14 +1274,14 @@
  },
  "tile-garden": {
   "src": "tile-garden.png",
-  "aspect": 0.869,
+  "aspect": 1.0,
   "short_px": 476,
-  "long_px": 548,
-  "fill": 0.131,
+  "long_px": 476,
+  "fill": 0.0,
   "board_box": [
-   126,
    0,
-   834,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -1312,14 +1312,14 @@
  },
  "balloon-heights": {
   "src": "balloon-heights.png",
-  "aspect": 0.974,
+  "aspect": 1.0,
   "short_px": 1170,
-  "long_px": 1201,
-  "fill": 0.026,
+  "long_px": 1170,
+  "fill": 0.0,
   "board_box": [
-   12,
    0,
-   935,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -1331,14 +1331,14 @@
  },
  "carrot-patch": {
   "src": "carrot-patch.png",
-  "aspect": 0.995,
+  "aspect": 1.0,
   "short_px": 756,
-  "long_px": 760,
-  "fill": 0.005,
+  "long_px": 756,
+  "fill": 0.0,
   "board_box": [
-   2,
    0,
-   955,
+   0,
+   960,
    960
   ],
   "friend": {
@@ -1350,14 +1350,14 @@
  },
  "kakuro": {
   "src": "kakuro.png",
-  "aspect": 0.973,
+  "aspect": 1.0,
   "short_px": 792,
-  "long_px": 814,
-  "fill": 0.027,
+  "long_px": 792,
+  "fill": 0.0,
   "board_box": [
-   13,
    0,
-   934,
+   0,
+   960,
    960
   ],
   "friend": {

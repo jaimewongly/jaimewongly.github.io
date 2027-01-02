@@ -42,9 +42,28 @@ LEFT_GAP = 0.025         # the friend's leftmost pixel this far from the left ed
 #   fr: another game's friend grab to use   solo: True keeps only the friend (drops loose bits, e.g. juggled gems)
 #   nofriend: True (no buddy on the card)
 SQ = {
+    # The game fills the whole square, never a plain strip beside it (Jaime, 2027-01-02): tall and wide boards are cut
+    # where nothing is sliced through (between rows, above a header)
+    "cookie-box": {"crop": [0.0, 0.03, 1.0, 0.915]},
+    "just-a-splash": {"crop": [0.01, 0.0, 0.99, 0.848]},
+    "circuit-trace": {"crop": [0.0, 0.157, 1.0, 0.938]},
+    "trail-ride": {"crop": [0.0, 0.125, 1.0, 0.94]},
+    "sliding-vines": {"crop": [0.0, 0.0, 1.0, 0.877]},
+    "garden-strands": {"crop": [0.07, 0.06, 0.93, 0.816]},
+    "seating-plan": {"crop": [0.0, 0.202, 1.0, 1.0]},
+    "rain-garden": {"crop": [0.0, 0.135, 1.0, 0.933]},
+    "beetle-match": {"crop": [0.0, 0.0, 1.0, 0.796]},
+    "clover-journal": {"crop": [0.06, 0.065, 0.94, 0.945]},
+    "strata": {"crop": [0.01, 0.127, 0.985, 1.0]},
+    "shunting-yard": {"crop": [0.0, 0.03, 1.0, 0.939]},
+    "plain-crossword": {"crop": [0.0, 0.066, 1.0, 1.0]},
+    "picross": {"crop": [0.105, 0.0, 1.0, 1.0]},
+    "spider-solitaire": {"crop": [0.131, 0.04, 0.97, 0.955]},
+    "tile-garden": {"crop": [0.0, 0.131, 1.0, 1.0]},
+    "snug-lunch": {"crop": [0.03, 0.0, 0.97, 1.0]},
+    "hanagrams": {"fit": True},   # its own page colour runs to the edges, so nothing to trim
     "racer": {"crop": [0.2, 0.0, 0.7107, 0.715]},
     "hamster-tubes": {"crop": [0.05, 0.035, 0.945, 0.93]},   # clear of the cut-off toys under the board
-    "jazz-jam": {"crop": [0.355, 0.0, 1.0, 0.324]},
     "billiards": {"crop": [0.0, 0.21, 1.0, 0.7636]},
     "balloon-heights": {"fr": "weigh-in"},   # Lofty: Snowball standing with his pinwheel, as on Best in Show (Jaime, 2027-01-02)
     "little-pinball": {"solo": True},        # Luigi without the loose sparks, so he stands as far left as the others
@@ -68,7 +87,7 @@ def board_layer(id, g, t):
     if "crop" in t:
         x0, y0, x1, y1 = t["crop"]; im = im.crop((round(x0 * w0), round(y0 * h0), round(x1 * w0), round(y1 * h0)))
     w, h = im.size
-    if src == sq and abs(w / h - 1) > 0.01:   # a made square view: cover-crop to square, centred
+    if not t.get("fit") and (src == sq or 0.94 < w / h < 1.07) and w != h:   # nearly square: cover-crop to square, centred
         s = min(w, h); im = im.crop(((w - s) // 2, (h - s) // 2, (w - s) // 2 + s, (h - s) // 2 + s)); w = h = s
     k = min(N / w, N / h); bw, bh = round(w * k), round(h * k)
     im = im.resize((bw, bh), Image.LANCZOS)

@@ -121,7 +121,7 @@ GAME_BOARDS = {
 # "", a script returning [x, y, w, h], optional save script); the rect is made square round its centre (so a tall board
 # takes in the game's own surroundings at its sides) and written to boards/sq-<id>.png. Run: render_covers.py --sq-boards <id>
 # then square/make_squares.py <id>. The covers and share pictures never use these.
-SQVIEW = {i: (600, 844) for i in ("hive-five", "stained-glass", "hamster-tubes", "marble-run", "clover-journal", "pyrotechnics", "raindrop-run", "vine-weaver", "galaxies")}   # a square view's phone size when it isn't 390 x 844 (a wider page lets a tall board show its own surroundings)
+SQVIEW = {"dress-up": (1180, 1100)} | {i: (600, 844) for i in ("hive-five", "stained-glass", "hamster-tubes", "marble-run", "clover-journal", "pyrotechnics", "raindrop-run", "vine-weaver", "galaxies", "jazz-jam", "word-square")}   # a square view's phone size when it isn't 390 x 844 (a wider page lets a tall board show its own surroundings)
 def R(sel, pad=0):
     return "(() => { const r = document.querySelector('%s').getBoundingClientRect(); return [r.x - %d, r.y - %d, r.width + %d, r.height + %d]; })()" % (sel, pad, pad, 2 * pad, 2 * pad)
 SQ_BOARDS = {
@@ -129,8 +129,24 @@ SQ_BOARDS = {
     "sunny-slice": ("sunny-slice-pizzeria/?shot=kitchen", "(() => { game.scene.getScenes(true).forEach(s => { if (s.chefC) s.chefC.setVisible(false); if (s.hands) s.hands.length = 0; }); return true; })()", "[250, 68, 320, 320]"),
     # Little Pinball: the carousel half of the table filling the square, ball in play
     "little-pinball": ("little-pinball/", """(() => { document.querySelectorAll('dialog[open]').forEach(d => d.close()); __pb.manual = true; __pb.place(236, 330); __pb.draw(); return true; })()""", "[34, 268, 326, 326]"),
-    # Mole Pop: the mole holes filling the square, nobody up in the two holes behind the friend
-    "mole-pop": ("mole-pop/", """(() => { __mp.pose([[0, 'pot'], [1, 'mole', 'bonk'], [2, 'daisy'], [4, 'gold'], [5, 'mole'], [8, 'mole']]); document.getElementById('sign').style.display = 'none'; return true; })()""", "[14, 264, 362, 362]"),
+    # Mole Pop: the mole holes filling the square, nobody up in any hole the friend stands near
+    "mole-pop": ("mole-pop/", """(() => { __mp.pose([[1, 'pot'], [2, 'daisy'], [5, 'gold']]); document.getElementById('sign').style.display = 'none'; return true; })()""", "[14, 264, 362, 362]"),
+    # Jazz Jam: the band on its stage. The card's friend is Lion with his bass, so the stage's own Lion steps off, and so does
+    # Luigi, who would be hidden behind him
+    "jazz-jam": ("jazz-jam/?nohelp", """(() => { const s = document.querySelector('#stage svg'), q = (w) => s.querySelector('.jz-p[data-who="' + w + '"]');
+      q('lion').style.display = 'none'; q('luigi').style.display = 'none'; s.querySelectorAll('.jz-solo[data-c="lion"], .jz-solo[data-c="luigi"]').forEach((e) => { e.style.display = 'none'; }); return true; })()""", "(() => { const r = document.querySelector('#stage svg').getBoundingClientRect(), h = r.height - 6; return [r.x + r.width * 0.25, r.y + 3, h, h]; })()"),
+    # Word Square Garden: a few loose letters planted, no whole words (Jaime: "STEW / WIPE" read strangely)
+    "word-square": ("word-square/tools/cover-board.html?scatter=1", "", R('#board', -14)),
+    # Dress-Up Closet: nine different outfits from the rack, on Tumble, close up (body wear, not a wall of his own heads)
+    "dress-up": ("dress-up/", """(async () => { const w = (ms) => new Promise(r => setTimeout(r, ms)), hit = (s, t) => { const e = [...document.querySelectorAll(s)].find(e => e.textContent.trim().endsWith(t)); if (e) e.click(); };
+      hit('button', "Let's dress up"); await w(400); hit('.tab', 'Outfit'); await w(500);
+      const want = ['Overalls, tomato', 'Sundress, butter', 'Varsity jacket, teal', 'Cardigan, coral', 'Pinafore, berry', 'Red-striped tee, denim', 'Smock dress, sky', 'Patissier apron', 'Vest, mustard'];
+      const all = [...document.querySelectorAll('.tile')], keep = want.map(t => all.find(e => e.textContent.includes(t))).filter(Boolean), box = all[0].parentElement;
+      all.forEach(e => { if (!keep.includes(e)) e.style.display = 'none'; }); keep.forEach(e => box.appendChild(e));
+      box.id = 'sqbox'; box.style.cssText += ';display:grid;grid-template-columns:repeat(3,128px);gap:10px;width:404px;max-height:none;overflow:visible';
+      keep.forEach(e => [...e.children].forEach(c => { if (!c.querySelector('svg') && c.tagName !== 'svg') c.style.display = 'none'; }));
+      scrollTo(0, 0); await w(500); return true; })()""",
+     "(() => { const b = [...document.querySelectorAll('#sqbox .tile')].filter(e => e.offsetWidth).map(e => e.getBoundingClientRect()), x = Math.min(...b.map(r => r.left)), y = Math.min(...b.map(r => r.top)), X = Math.max(...b.map(r => r.right)), Y = Math.max(...b.map(r => r.bottom)); return [x - 5, y - 5, X - x + 10, Y - y + 10]; })()"),
     # Many Monsters: a puzzle with orange and lawn bottom left, so the purple Grave Wraith stands out
     "galaxies": ("arcade/tools/covers/galaxies-board.html?seed=7", "", R('#board', -11)),
     "juice-junction": ("juice-junction/?nohelp", GAME_BOARDS["juice-junction"][1] + ";document.querySelector('header.hf').style.visibility='hidden'", "[454, 0, 390, 390]"),

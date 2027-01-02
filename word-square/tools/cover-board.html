@@ -16,7 +16,9 @@
   const p = SQ.generate(q.get("diff") || "medium", +(q.get("seed") || 31));
   const n = p.n, g = ART.geometry(p), runs = SQ.runs(p);
   // planted: the top two rows and the first column, plus the givens
-  const shown = (i) => p.givens.includes(i) || ((i / n) | 0) < 2 || i % n === 0;
+  // (?scatter=1, the square card: loose letters here and there, no whole word yet)
+  const LOOSE = [0, 1, 3, 6, 7, 9, 11, 14];
+  const shown = (i) => q.get("scatter") ? LOOSE.includes(i) : p.givens.includes(i) || ((i / n) | 0) < 2 || i % n === 0;
   const ok = runs.map((ru) => ru.cells.every(shown));
   const inW = new Set(); runs.forEach((ru, k) => { if (ok[k]) ru.cells.forEach((c) => inW.add(c)); });
   let s = ART.bed(g, p);
